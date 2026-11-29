@@ -1405,7 +1405,7 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
         SetDestination(Chunk.CenterPointWorld);
     }
 
-    public void SetChunk(TaskType type)
+    public void SetChunk(TaskType type, bool silent = false)
     {
         if (!animator) animator = GetComponentInChildren<Animator>();
         if (!chunkManager) chunkManager = FindAnyObjectByType<ChunkManager>();
@@ -1416,6 +1416,18 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
         }
 
         Island = GameManager.Islands.FindPlayerIsland(this);
+
+        // the islet at the foot of the world tower is a calm place for a healer too, as GotoClosest makes it for everyone
+        // else: no area, a place on the plaza and the word about it, and the island's rate (PlayerProgression.TrainAway)
+        if (WorldTower.Calm(this))
+        {
+            Chunk = null;
+            taskTarget = null;
+            playerAnimations.ResetAnimationStates();
+            WorldTower.Settle(this, silent);
+            return;
+        }
+
         Chunk = chunkManager.GetChunkOfType(this, type);
         if (Chunk == null && type == TaskType.Fighting && TrainingHealing) Chunk = HealerChunk();
         playerAnimations.ResetAnimationStates();
@@ -2008,7 +2020,7 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
         // training healing is enough if you stay in place.
         if (TrainingHealing)
         {
-            SetChunk(type);
+            SetChunk(type, silent);
         }
         else
         {
