@@ -5,13 +5,13 @@
 // (tools/ravebridge/intro-pictures.cs). Pictures already there are skipped; delete one to draw it again. Copy them as
 // JPGs into Assets/World/WhatsNew/Resources/WhatsNew/whatsnew-N.jpg after (tools/whatsnew/README.md).
 // Set Only to a few names to draw just those. Every picture costs money: never run it twice while jobs are running.
-var Only = new[] { "whatsnew-7", "whatsnew-8", "whatsnew-9" };
+var Only = new[] { "whatsnew-1" };
 const string Style = "Stylized low-poly 3D game art in the style of a cozy fantasy village game, soft warm lighting, chunky simple shapes, " +
     "clean flat-shaded polygons, gentle ambient occlusion, rich but not garish colours, no text, no letters, no numbers, no user interface, no border, no frame. ";
 const string Wide = "Wide cinematic composition, the subject in the middle third so the edges can be cropped, a clear readable silhouette. ";
 var pictures = new System.Collections.Generic.List<(string Name, string Prompt)>
 {
-    ("whatsnew-1", "A small band of colourful adventurers, a knight with a shield, an archer and a mage, fighting a towering crowned skeleton king in an overgrown stone ruin with vine-covered pillars; one sword trails fire, an arrow crackles with lightning, the mage's staff throws frost; dramatic golden evening light."),
+    ("whatsnew-1", "A small band of colourful adventurers, a knight, an archer and a mage, fighting a towering crowned skeleton king in an overgrown stone ruin with vine-covered pillars; one sword trails fire, an arrow crackles with lightning, the mage's staff throws frost; the knight in the middle holds his round shield by its grip on his left forearm, raised in front of his chest, and swings the flaming sword in his right hand, the shield clearly in his hand and nowhere near his shoulder; dramatic golden evening light."),
     ("whatsnew-2", "A sturdy adventurer in plate armour and a round shield bracing against a green goblin's heavy club blow, the club glancing off the shield in a burst of sparks, a soft warm red glow of vitality around the adventurer, a grassy village square with wooden houses behind."),
     ("whatsnew-3", "Four adventurers standing back to back in a circle, each holding a weapon of a different element: a sword wreathed in flames, an axe coated in glittering ice and frost, a spear crackling with blue lightning, and a dagger dripping glowing green poison, the elements lighting their faces, a dark forest clearing at dusk."),
     ("whatsnew-4", "An adventurer training against a wooden practice dummy in a quiet courtyard at night, above them in the sky a glowing constellation shaped like a branching skill tree, stars joined by golden lines, a few stars brightly lit and the rest faint, a lantern and a weapon rack nearby."),
