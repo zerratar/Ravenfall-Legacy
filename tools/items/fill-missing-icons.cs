@@ -1,13 +1,18 @@
 // Run with: unity command eval_file --file tools/items/fill-missing-icons.cs
 //
-// Gives every item in the catalog (Data/Repositories/items.json) an icon in Assets/Resources/Items: any item without
-// one gets the website's picture (RavenNest Publish/wwwroot/imgs/items/<slug>.png), imported as a sprite like the
-// rest. Run it before a release build; items the website has no picture for are listed (make those by hand). The
-// game also fetches a missing icon from the website at runtime (EquipmentSlot.GetItemSprite), for items newer than
-// the build. Assets/Resources is not versioned, so the icons live on the build machine.
-var website = @"G:\Ravenfall\Projects\RavenNest\Publish\wwwroot\imgs\items\";
+// Gives every item in the catalog (the local server's api/items, else Data/Repositories/items.json) an icon in
+// Assets/Resources/Items: any item without one gets the website's picture
+// (RavenNest src/RavenNest.Blazor/wwwroot/imgs/items/<slug>.png; Publish only has the older ones), imported as a
+// sprite like the rest. Run it before a release build; items the website has no picture for are listed (make those
+// by hand). The game also fetches a missing icon from the website at runtime (EquipmentSlot.GetItemSprite), for items
+// newer than the build. Assets/Resources is not versioned, so the icons live on the build machine.
+var website = @"G:\Ravenfall\Projects\RavenNest\src\RavenNest.Blazor\wwwroot\imgs\items\";
 var folder = "Assets/Resources/Items/";
-var items = Newtonsoft.Json.Linq.JArray.Parse(System.IO.File.ReadAllText("Data/Repositories/items.json"));
+// The catalog: the local RavenNest server's api/items when it runs (Data/Repositories/items.json is from May 2025
+// and misses everything newer: class gear, Dark Fortress, Legendaries).
+Newtonsoft.Json.Linq.JArray items;
+try { using (var web = new System.Net.WebClient()) items = Newtonsoft.Json.Linq.JArray.Parse(web.DownloadString("http://localhost/api/items")); }
+catch { items = Newtonsoft.Json.Linq.JArray.Parse(System.IO.File.ReadAllText("Data/Repositories/items.json")); }
 var copied = new System.Collections.Generic.List<string>();
 var nowhere = new System.Collections.Generic.List<string>();
 foreach (var item in items)
