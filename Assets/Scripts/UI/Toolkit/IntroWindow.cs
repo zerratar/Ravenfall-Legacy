@@ -34,6 +34,20 @@ namespace Shinobytes.UI
 
         public bool IsOpen => root != null && root.panel != null;
 
+        /// <summary>
+        ///     Seconds a page stays before the window turns to the next one by itself, and closes itself after the last
+        ///     (0, the default: never). Any click on the window or key it answers to stops it for good, so a streamer who
+        ///     reads it keeps it as long as they like; a stream left alone does not keep it in the middle of the screen
+        ///     (the owner, 2026-11-29: a streamer with automatic updates had What's new stuck there for everyone).
+        /// </summary>
+        public float AutoAdvance;
+
+        /// <summary>The streamer clicked the window or pressed one of its keys.</summary>
+        public bool Touched { get; private set; }
+
+        /// <summary>It closed itself after its last page (<see cref="AutoAdvance"/>), with nobody touching it.</summary>
+        public bool ClosedByItself { get; private set; }
+
         private VisualElement root;
         private VisualElement picture, body, dots, keys;
         private Label counter, title, text;
@@ -101,6 +115,8 @@ namespace Shinobytes.UI
             root.AddToClassList("rf-intro");
             // the dimmed screen takes the clicks: nothing behind it is walked to or hit
             root.RegisterCallback<PointerDownEvent>(e => e.StopPropagation());
+            // any click inside it, buttons and dots included, means someone is reading: no more turning by itself
+            root.RegisterCallback<PointerDownEvent>(_ => Touched = true, TrickleDown.TrickleDown);
 
             var panel = new VisualElement();
             panel.AddToClassList("rf-intro__panel");
@@ -225,10 +241,21 @@ namespace Shinobytes.UI
             body.style.opacity = appear;
             body.style.translate = new Translate(0, (1f - appear) * 12f);
 
+            if (AutoAdvance > 0f && !Touched && t >= AutoAdvance)
+            {
+                if (page >= Pages.Length - 1)
+                {
+                    ClosedByItself = true;
+                    Close();
+                }
+                else Show(page + 1);
+                return;
+            }
+
             if (Keybinds.IsTyping) return;
-            if (Input.GetKeyDown(KeyCode.Escape)) { EscapeKey.Claim(); Close(); }
-            else if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) Next();
-            else if (Input.GetKeyDown(KeyCode.LeftArrow) && page > 0) Show(page - 1);
+            if (Input.GetKeyDown(KeyCode.Escape)) { Touched = true; EscapeKey.Claim(); Close(); }
+            else if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) { Touched = true; Next(); }
+            else if (Input.GetKeyDown(KeyCode.LeftArrow) && page > 0) { Touched = true; Show(page - 1); }
         }
 
         /// <summary>The picture's bottom edge fades into the panel: clear at the top, the panel's colour at the bottom.</summary>

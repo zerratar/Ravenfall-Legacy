@@ -1175,6 +1175,9 @@ public static class Localization
     public static string UI_RB_INTRO_DONE = "Let's go!";
     public static string UI_RB_INTRO_OPEN = "Introduction to Ravebridge";
     public static string UI_WHATSNEW_EYEBROW = "What's new in v{0}";
+    public static string UI_WHATSNEW_CARD_NOTE = "Click to see what is new.";
+    public static string UI_WHATSNEW_CARD_TIP = "Open What's new";
+    public static string UI_WHATSNEW_CARD_HIDE = "Hide";
     public static string UI_WHATSNEW_1_TITLE = "Combat, rebuilt";
     public static string UI_WHATSNEW_1_TEXT = "Fights work in a new way: health from Vitality and armor, armor that takes damage off instead of making blows miss, five elements, combat skills, battle pets, gems, gear for your role, rare finds and the tower. Here is the short version.";
     public static string UI_WHATSNEW_2_TITLE = "Health and armor";

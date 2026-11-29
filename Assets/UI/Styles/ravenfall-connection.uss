@@ -446,3 +446,16 @@
 .rf-update--honour .rf-update__title {
     color: rgb(255, 224, 130);
 }
+
+
+/* What's new closed itself with nobody reading (WhatsNew): the update card's look, clickable to open the pages again. */
+.rf-whatsnew-card {
+    cursor: link;
+}
+
+.rf-whatsnew-card:hover {
+    border-left-color: var(--rf-accent);
+    border-right-color: var(--rf-accent);
+    border-top-color: var(--rf-accent);
+    border-bottom-color: var(--rf-accent);
+}

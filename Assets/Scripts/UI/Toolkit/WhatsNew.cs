@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Shinobytes.UI
 {
@@ -8,6 +9,11 @@ namespace Shinobytes.UI
     /// elements, combat skills, battle pets, gems, the tower), with the chat commands in gold. It waits until the game has
     /// loaded and nothing else is on screen (a cutscene, another introduction), so it never stacks on them. Once per
     /// streamer per version on this PC; the settings (Interface, "What's new") open it again.
+    /// <para>Nobody may be at the PC when it opens (automatic updates restart the game on their own), so that first time
+    /// it turns a page every <see cref="PageSeconds"/> seconds and closes itself after the last, unless the streamer
+    /// clicks it or presses a key (IntroWindow.AutoAdvance; the owner, 2026-11-29: a stream had it stuck in the middle of
+    /// the screen). When it closed itself, a small card in the bottom left corner's stack offers it again ("What's new
+    /// in v0.9.7"), on this start and the next ones, until the streamer opens it or hides the card.</para>
     /// </summary>
     public sealed class WhatsNew : MonoBehaviour
     {
@@ -16,6 +22,13 @@ namespace Shinobytes.UI
 
         /// <summary>Seconds after the game has loaded and signed in before it may open.</summary>
         private const float Settle = 8f;
+
+        /// <summary>Seconds a page stays when it opened by itself, before it turns to the next.</summary>
+        private const float PageSeconds = 20f;
+
+        // what the seen key holds: opened but not read (it closed itself, or the game stopped while it was open), and read
+        private const int Shown = 1;
+        private const int Read = 2;
 
         private static readonly IntroWindow.Page[] Pages =
         {
@@ -33,6 +46,9 @@ namespace Shinobytes.UI
         private static IntroWindow window;
         private float readySince = -1f;
         private float nextCheck;
+        private bool offered;           // the first opening is done, or not due this session
+        private static VisualElement card;
+        private static bool cardHidden; // the card's x, or the pages read: gone for this session
 
         public static bool IsOpen => window != null && window.IsOpen;
 
@@ -54,12 +70,31 @@ namespace Shinobytes.UI
             }
         }
 
-        public static void Open()
+        /// <summary>Opens the pages for a streamer who asked for them (the settings, the card): they stay until closed.</summary>
+        public static void Open() => Open(false);
+
+        private static void Open(bool byItself)
         {
             if (IsOpen) return;
-            window = IntroWindow.Open("whats-new", string.Format(Localization.UI_WHATSNEW_EYEBROW, Version), "WhatsNew/", Pages);
+            var key = SeenKey;
+            window = IntroWindow.Open("whats-new", string.Format(Localization.UI_WHATSNEW_EYEBROW, Version), "WhatsNew/", Pages, () => Closed(key));
             if (window == null) return;
-            PlayerPrefs.SetInt(SeenKey, 1);
+            if (byItself) window.AutoAdvance = PageSeconds;
+            if (PlayerPrefs.GetInt(key, 0) < Shown) Remember(key, Shown);
+        }
+
+        private static void Closed(string key)
+        {
+            var closed = window;
+            window = null;
+            if (closed == null || closed.ClosedByItself) return; // not read: the card offers it again
+            Remember(key, Read);
+            cardHidden = true;
+        }
+
+        private static void Remember(string key, int state)
+        {
+            PlayerPrefs.SetInt(key, state);
             PlayerPrefs.Save();
         }
 
@@ -73,6 +108,11 @@ namespace Shinobytes.UI
         {
             if (Time.unscaledTime < nextCheck) return;
             nextCheck = Time.unscaledTime + 1f;
+            if (offered)
+            {
+                RefreshCard();
+                return;
+            }
             if (!Calm())
             {
                 readySince = -1f;
@@ -80,14 +120,82 @@ namespace Shinobytes.UI
             }
             if (readySince < 0f) readySince = Time.unscaledTime;
             if (Time.unscaledTime - readySince < Settle) return;
-            if (PlayerPrefs.GetInt(SeenKey, 0) == 1)
+            // never opened for this streamer: open it, turning its own pages; opened before: at most the card
+            if (PlayerPrefs.GetInt(SeenKey, 0) == 0) Open(true);
+            if (IsOpen || PlayerPrefs.GetInt(SeenKey, 0) != 0) offered = true;
+        }
+
+        /// <summary>The card in the bottom left stack: there while the pages were shown but never read.</summary>
+        private static void RefreshCard()
+        {
+            var game = GameManager.Instance;
+            var show = !cardHidden && !IsOpen && game && game.RavenNest != null && game.RavenNest.SessionStarted
+                       && PlayerPrefs.GetInt(SeenKey, 0) == Shown;
+            if (!show)
             {
-                // seen: nothing more to do this session
-                enabled = false;
+                if (card != null) card.style.display = DisplayStyle.None;
                 return;
             }
-            Open();
-            if (IsOpen) enabled = false;
+            if (card == null || card.panel == null) BuildCard();
+            if (card != null) card.style.display = DisplayStyle.Flex;
+        }
+
+        private static void BuildCard()
+        {
+            VisualElement stack = null;
+            foreach (var doc in FindObjectsByType<UIDocument>())
+            {
+                stack = doc.rootVisualElement?.Q<VisualElement>(className: "rf-conn-stack");
+                if (stack != null) break;
+            }
+            if (stack == null) return;
+
+            card?.RemoveFromHierarchy();
+            // the update card's look (amber, news), as a button: a click opens the pages
+            card = new VisualElement { name = "whats-new-card", tooltip = Localization.UI_WHATSNEW_CARD_TIP };
+            card.AddToClassList("rf-conn-server");
+            card.AddToClassList("rf-conn-server--outdated");
+            card.AddToClassList("rf-update");
+            card.AddToClassList("rf-whatsnew-card");
+            card.RegisterCallback<UnityEngine.UIElements.ClickEvent>(_ => Open());
+
+            var icon = new Label("\uf005") { pickingMode = PickingMode.Ignore }; // a star
+            icon.AddToClassList("rf-icon");
+            icon.AddToClassList("rf-conn-server__icon");
+            card.Add(icon);
+
+            var body = new VisualElement { pickingMode = PickingMode.Ignore };
+            body.AddToClassList("rf-conn-server__body");
+            body.AddToClassList("rf-update__body");
+            card.Add(body);
+
+            var head = new VisualElement { pickingMode = PickingMode.Ignore };
+            head.AddToClassList("rf-update__head");
+            var title = new Label(string.Format(Localization.UI_WHATSNEW_EYEBROW, Version)) { pickingMode = PickingMode.Ignore };
+            title.AddToClassList("rf-conn-server__title");
+            title.AddToClassList("rf-update__title");
+            head.Add(title);
+            var close = new Button(() =>
+            {
+                // hidden for good: the streamer saw the offer and said no
+                Remember(SeenKey, Read);
+                cardHidden = true;
+                RefreshCard();
+            }) { text = "\uf00d", tooltip = Localization.UI_WHATSNEW_CARD_HIDE };
+            close.AddToClassList("rf-icon");
+            close.AddToClassList("rf-update__close");
+            close.RegisterCallback<UnityEngine.UIElements.ClickEvent>(e => e.StopPropagation());
+            head.Add(close);
+            body.Add(head);
+
+            var note = new Label(Localization.UI_WHATSNEW_CARD_NOTE) { pickingMode = PickingMode.Ignore };
+            note.AddToClassList("rf-conn-server__note");
+            body.Add(note);
+
+            // under the update card when there is one, so a new version's news stays on top
+            var update = stack.Q<VisualElement>("update-card");
+            var at = update != null ? stack.IndexOf(update) + 1 : 0;
+            stack.Insert(Mathf.Clamp(at, 0, stack.childCount), card);
         }
 
         /// <summary>Signed in, loaded, and nothing else on the screen. (The pages come with the build, so no version check.)</summary>
