@@ -63,3 +63,23 @@ they are.
 
 The music files are not in git (WAV is ignored, the Suno MP3s are not added), and neither is the library, which is
 built from the files. Builds come from the machine that has them.
+
+## Tower prompts (20 to 29), not wired yet
+
+The tower has no music of its own yet: its floors play the day's playlist (prompts 1 and 2), which is why it feels like
+the same songs over and over (the owner, 2026-11-29). Prompts for Suno, Instrumental on; both versions of each are
+worth keeping. **Keep the files out of `Assets/Sounds/Music` until the tower situations exist in MusicManager**: a
+number the table does not know plays by day everywhere.
+
+| # | Situation (planned) | Title | Style prompt |
+|---|---|---|---|
+| 20 | Mossgate, floor 1's town | Lanterns of Mossgate | Cozy fantasy village theme, warm acoustic guitar, recorder and soft fiddle, gentle hand percussion, mossy forest hamlet at the foot of a giant tower, friendly and calm, 90 bpm, loopable, instrumental |
+| 21 | The Overgrown Halls, floor 1's parts | Roots in the Stone | Light adventurous orchestral, pizzicato strings, wooden flute, marimba and soft taiko, exploring vine-covered ancient halls, curious and brisk with a heroic lift, 110 bpm, loopable, instrumental |
+| 22 | Rimeholt, floor 2's town | Hearth of Rimeholt | Nordic folk tavern warmth, nyckelharpa, frame drum, low male choir humming, crackling hearth mood in a snowy village, steady and homely, 85 bpm, loopable, instrumental |
+| 23 | The Frozen Vault, floor 2's parts | The Frozen Vault | Cold mysterious fantasy, glass celesta, glockenspiel, airy strings and deep low brass, slow pulse of frame drum, icy caverns and glowing runes, tense but beautiful, 95 bpm, loopable, instrumental |
+| 24 | Galewharf, floor 3's town | Harbor in the Clouds | Breezy sky harbor shanty, accordion, mandolin, whistles and light strings, wind chimes, cheerful sailors' town above the clouds, bright and bouncy, 105 bpm, loopable, instrumental |
+| 25 | The Storm Spire, floor 3's parts | Climbing the Storm | Driving fantasy adventure, fast ostinato strings, rolling toms, soaring horns, distant thunder rumble in the mix, crackling electric synth texture, windy and urgent, 130 bpm, loopable, instrumental |
+| 26 | Rooms of the crypt and the marsh | Lanterns in the Crypt | Dark whimsical fantasy, low cello, bass clarinet, music box, muted pizzicato, creaking ambience, sneaking through a spooky crypt, more playful than scary, 90 bpm, loopable, instrumental |
+| 27 | A guardian (a part's mini boss) | The Guardian Stirs | Energetic fantasy battle, staccato brass, taiko and snare, fast strings, short heroic motifs, a tough but fun boss fight, punchy and rhythmic, 140 bpm, loopable, instrumental |
+| 28 | A floor boss | Crown of the Floor | Epic fantasy boss battle, full orchestra and choir, pounding war drums, dramatic brass, rising tension and triumphant swells, big climactic fight at the top of a tower floor, 150 bpm, loopable, instrumental |
+| 29 | The world tower's islet | At the Foot of the Tower | Majestic awe-filled fantasy, slow swelling strings, warm horns, harp arpeggios, soft choir, looking up at a colossal ancient tower over the sea, hopeful and grand, 75 bpm, loopable, instrumental |
