@@ -1314,13 +1314,20 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
                     return;
                 }
 
-                ChunkManager.StrictLevelRequirements = false;
-
+                // nothing fits under the island's level rules: a fallback for this player's choice alone. It used to turn
+                // ChunkManager.StrictLevelRequirements off for the whole game until the session settings set it again, so
+                // one player at the edge changed the rules for everyone in the stream. Now: the highest area their combat
+                // or skill level reaches (a healer as in SetChunk, the lowest when none, where the island's rules say
+                // "level too low"), and the "not high enough" reply as before when nothing does.
                 var chunks = chunkManager.GetChunksOfType(Island, type);
                 var skill = GetSkill(type) ?? GetActiveSkillStat(); // if its null, then its a combat skill
 
+                if (type == TaskType.Fighting && TrainingHealing)
+                {
+                    Chunk = HealerChunk();
+                }
                 // but if its still null, we can't do any extra step checks. Not a valid task to skill
-                if (skill != null)
+                else if (skill != null)
                 {
                     foreach (var chunk in chunks)
                     {
@@ -1353,23 +1360,11 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
                         var arg1 = "";
                         var msg = "";
 
-                        if (ChunkManager.StrictLevelRequirements && reqCombat > 1 && reqSkill > 1)
+                        // the fallback above takes combat or skill level, so the reply says so (the same words as when
+                        // the setting was turned off right before this)
+                        if (reqCombat > 1)
                         {
-                            msg = Localization.NOT_HIGH_ENOUGH_SKILL_AND_COMBAT;
-                            arg0 = reqCombat.ToString();
-                            arg1 = reqSkill.ToString();
-                        }
-                        else if (reqCombat > 1)
-                        {
-                            if (ChunkManager.StrictLevelRequirements)
-                            {
-                                msg = Localization.NOT_HIGH_ENOUGH_COMBAT;
-                            }
-                            else
-                            {
-                                msg = Localization.NOT_HIGH_ENOUGH_SKILL_OR_COMBAT;
-                            }
-
+                            msg = Localization.NOT_HIGH_ENOUGH_SKILL_OR_COMBAT;
                             arg0 = type.ToString();
                             arg1 = reqCombat.ToString();
 
