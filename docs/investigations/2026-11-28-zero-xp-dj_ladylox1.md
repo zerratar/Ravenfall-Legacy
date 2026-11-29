@@ -92,7 +92,11 @@ Ideas not done:
   only the no-experience warning (AnnounceNoExpGain) says why. A reply like GotoClosest's "not high enough" would be
   clearer.
 - A healer told to heal on the world tower's islet takes SetChunk, not GotoClosest, so it never gets WorldTower.Settle.
+  Done 2026-11-29 (5ce14dc1): SetChunk does the islet's calm place handling too. The experience was never lost (the
+  islet has no areas and TrainAway already paid anyone standing there); the reply and the plaza place were missing.
 - GotoClosest turns ChunkManager.StrictLevelRequirements off for the whole game when a player finds no area, until
-  the session settings set it again: level rules that change with what someone else did.
+  the session settings set it again: level rules that change with what someone else did. Done 2026-11-29 (6eada777):
+  the fallback is that player's choice alone (a healer gets HealerChunk), the setting is written only by the session
+  settings, which the server sends at sign in and every 10 s.
 - A !why or !exp reply that names the reason (resting, level too low, nobody to heal, target level reached) would have
   answered this report on its own.
