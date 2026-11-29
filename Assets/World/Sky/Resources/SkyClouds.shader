@@ -326,6 +326,7 @@ Shader "Hidden/Ravenfall/SkyClouds"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
             TEXTURE2D_X(_SkyCloudBuffer); // half the screen's size
+            TEXTURE2D_X(_WorldTextMask);  // where world text covers the screen (WorldTextMask), 0 to 1
             float4 _SkyCloudTexel;        // xy one texel of the buffer in uv
             float _CloudNight;            // 0 by day, 1 in the dark: how much the stars show
             float _CloudGroundFlash;      // a lightning flash on the land just now, 0 for none
@@ -362,6 +363,7 @@ Shader "Hidden/Ravenfall/SkyClouds"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 float2 uv = input.texcoord;
                 half4 scene = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv, 0);
+                half3 text = scene.rgb; // the scene as it was, kept where world text is
                 float2 px = _SkyCloudTexel.xy;
                 half4 centre = SAMPLE_TEXTURE2D_X_LOD(_SkyCloudBuffer, sampler_LinearClamp, uv, 0);
                 half4 acc = centre * 4.0;
@@ -399,8 +401,12 @@ Shader "Hidden/Ravenfall/SkyClouds"
                     }
                 }
                 // lightning lights everything under the cloud for a moment, blue-white
-                scene.rgb = scene.rgb * (1.0 + _CloudGroundFlash * half3(0.85, 0.92, 1.0)) + _CloudGroundFlash * 0.015;
-                return half4(scene.rgb * acc.a + acc.rgb, scene.a);
+                half3 flash = 1.0 + _CloudGroundFlash * half3(0.85, 0.92, 1.0);
+                scene.rgb = scene.rgb * flash + _CloudGroundFlash * 0.015;
+                half3 clouded = scene.rgb * acc.a + acc.rgb;
+                // world text stays in front of the clouds and out of the grey sky's tint
+                half keep = SAMPLE_TEXTURE2D_X_LOD(_WorldTextMask, sampler_PointClamp, uv, 0).r;
+                return half4(lerp(clouded, text * flash + _CloudGroundFlash * 0.015, keep), scene.a);
             }
             ENDHLSL
         }

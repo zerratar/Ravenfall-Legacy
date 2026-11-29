@@ -34,6 +34,7 @@ public static class SkyClouds
     private static readonly int LookId = Shader.PropertyToID("_CloudLook");
     private static readonly int BufferId = Shader.PropertyToID("_SkyCloudBuffer");
     private static readonly int TexelId = Shader.PropertyToID("_SkyCloudTexel");
+    private static readonly int TextMaskId = Shader.PropertyToID("_WorldTextMask");
     private static readonly int NightId = Shader.PropertyToID("_CloudNight");
     private static readonly int FlashId = Shader.PropertyToID("_CloudFlash");
     private static readonly int GroundFlashId = Shader.PropertyToID("_CloudGroundFlash");
@@ -357,8 +358,20 @@ public static class SkyClouds
             public Material material;
             public TextureHandle source;
             public TextureHandle clouds;
+            public TextureHandle textMask;
+            public bool hasTextMask;
             public Vector4 texel;
         }
+
+        private sealed class TextMaskData
+        {
+            public RendererListHandle list;
+        }
+
+        private static readonly ShaderTagId[] TextPasses =
+        {
+            new ShaderTagId("SRPDefaultUnlit"), new ShaderTagId("UniversalForward"), new ShaderTagId("UniversalForwardOnly"),
+        };
 
         public Pass()
         {
@@ -387,6 +400,35 @@ public static class SkyClouds
             var buffer = renderGraph.CreateTexture(half);
             renderGraph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(source, buffer, material, 0), "Sky Clouds March");
 
+            // where world text covers the screen (WorldTextMask): the composite keeps the scene there
+            var textMask = TextureHandle.nullHandle;
+            var maskShader = WorldTextMask.Shader;
+            if (maskShader && resources.cameraDepthTexture.IsValid())
+            {
+                var renderingData = frameData.Get<UniversalRenderingData>();
+                var cameraData = frameData.Get<UniversalCameraData>();
+                var lightData = frameData.Get<UniversalLightData>();
+                var drawing = RenderingUtils.CreateDrawingSettings(new List<ShaderTagId>(TextPasses), renderingData, cameraData, lightData, SortingCriteria.CommonTransparent);
+                drawing.overrideShader = maskShader;
+                drawing.overrideShaderPassIndex = 0;
+                var filtering = new FilteringSettings(RenderQueueRange.transparent) { renderingLayerMask = WorldTextMask.Bit };
+                var list = renderGraph.CreateRendererList(new RendererListParams(renderingData.cullResults, drawing, filtering));
+
+                var maskDesc = full;
+                maskDesc.format = GraphicsFormat.R8_UNorm;
+                maskDesc.clearBuffer = true;
+                maskDesc.clearColor = Color.clear;
+                maskDesc.name = "World Text Mask";
+                textMask = renderGraph.CreateTexture(maskDesc);
+                using var builder = renderGraph.AddRasterRenderPass<TextMaskData>("World Text Mask", out var data);
+                data.list = list;
+                builder.UseRendererList(list);
+                builder.UseTexture(resources.cameraDepthTexture);
+                builder.SetRenderAttachment(textMask, 0);
+                builder.AllowPassCulling(false);
+                builder.SetRenderFunc((TextMaskData d, RasterGraphContext context) => context.cmd.DrawRendererList(d.list));
+            }
+
             full.name = "Sky Clouds";
             var target = renderGraph.CreateTexture(full);
             using (var builder = renderGraph.AddRasterRenderPass<CompositeData>("Sky Clouds Composite", out var data))
@@ -395,14 +437,19 @@ public static class SkyClouds
                 data.source = source;
                 data.clouds = buffer;
                 data.texel = new Vector4(1f / half.width, 1f / half.height, 0f, 0f);
+                data.textMask = textMask;
+                data.hasTextMask = textMask.IsValid();
                 builder.UseTexture(source);
                 builder.UseTexture(buffer);
+                if (data.hasTextMask) builder.UseTexture(textMask);
                 builder.SetRenderAttachment(target, 0);
                 builder.SetRenderFunc((CompositeData d, RasterGraphContext context) =>
                 {
                     RTHandle clouds = d.clouds;
                     d.material.SetTexture(BufferId, clouds);
                     d.material.SetVector(TexelId, d.texel);
+                    if (d.hasTextMask) d.material.SetTexture(TextMaskId, (RTHandle)d.textMask);
+                    else d.material.SetTexture(TextMaskId, Texture2D.blackTexture);
                     Blitter.BlitTexture(context.cmd, d.source, new Vector4(1f, 1f, 0f, 0f), d.material, 1);
                 });
             }
