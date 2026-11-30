@@ -44,6 +44,8 @@ namespace Shinobytes.UI
         private VisualElement hud;
         private Label announce;
         private Label title;
+        private string titleText;
+        private string announceText;
         private Label level;
         private Label raiders;
         private Label timer;
@@ -145,8 +147,8 @@ namespace Shinobytes.UI
             ResetShown();
             bound = true;
 
-            if (title != null) title.text = Localization.UI_RAID_TITLE;
-            if (announce != null) announce.text = Localization.UI_RAID_BOSS_APPEARED;
+            if (title != null) title.text = titleText ?? Localization.UI_RAID_TITLE;
+            if (announce != null) announce.text = announceText ?? Localization.UI_RAID_BOSS_APPEARED;
 
             // Force every cached value to be written once against the fresh tree.
             shownLevel = int.MinValue;
@@ -175,6 +177,16 @@ namespace Shinobytes.UI
             visible = true;
             joinable = true;
             joinText = NotificationScreenView.WithCommand(Localization.UI_RAID_JOIN, command);
+
+            // a break (v0.9.8) says what it is: its rank and its guardian
+            var raid = GameManager.Instance ? GameManager.Instance.Raid : null;
+            var broke = raid ? raid.Break : null;
+            titleText = broke != null
+                ? string.Format(CultureInfo.InvariantCulture, broke.Gate.Red ? Localization.UI_BREAK_TITLE_RED : Localization.UI_BREAK_TITLE, broke.Gate.RankName)
+                : Localization.UI_RAID_TITLE;
+            announceText = broke != null ? string.Format(CultureInfo.InvariantCulture, Localization.UI_BREAK_APPEARED, broke.Gate.Part?.Boss?.Name ?? "") : Localization.UI_RAID_BOSS_APPEARED;
+            if (title != null) title.text = titleText;
+            if (announce != null) announce.text = announceText;
 
             // A new raid starts from full health; without this the ghost bar would drain down from
             // wherever the last raid ended.

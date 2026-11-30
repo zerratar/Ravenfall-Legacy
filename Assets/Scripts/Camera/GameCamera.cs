@@ -229,7 +229,7 @@ public class GameCamera : MonoBehaviour
             }
             else if (state == GameCameraType.Raid)
             {
-                SetOrbitCameraTarget(raidManager?.Boss?.transform);
+                SetOrbitCameraTarget(raidManager ? raidManager.BossTransform : null);
             }
             else if (state == GameCameraType.Race)
             {

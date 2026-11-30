@@ -1592,3 +1592,50 @@ touch a group"). The owner: fix it and tune.
   with the crowd up to twelve times a full group's (`TowerPressure`), about 2.5 minutes for 100 players by this fight,
   under one for 300. Small groups on floor 2 still meet knock-outs, as before (the playtest's open call).
 
+
+## 17. Breaks: the build plan (2026-11-30)
+
+Raids become breaks (section 5; the owner's decisions in section 14, village damage left out). As with gates, the
+raid's event stays (announce, `!raid`, auto join with its costs, the timer, rewards, the HUD); what changes is what
+comes out and what it does.
+
+- **Where a break comes from**: a gate nobody went into breaks when its join window ends: its guardian and a horde of
+  its floor's monsters come out onto an island. And the raid timer now and then opens one by itself (a gate's rules:
+  rank by the climb and the players, a reached floor).
+- **What comes out**: the gate floor's guardian (the tower's own model, numbers and moves through BossKit) at the
+  break's rank, and a horde of the floor's monsters round it, copied from the floor's layout (loaded for a moment as a
+  gate place when no gate is open). Not the old raid boss.
+- **Joining**: `!raid` and raid auto join as before; raiders go for the horde near them, then the guardian.
+- **Rewards**: a gate's by rank (api/tower/gate), and its sigils count for the climb like a gate's.
+- **Havoc while it is open** (section 14, all approved, no village damage):
+  - it grows stronger every five minutes it stands (the guardian's blows and health, more of the horde);
+  - its monsters go for players training or gathering on that island, not only the raiders;
+  - the village's bonus is off while it is open;
+  - after ten minutes it spreads: a second horde comes out on the next island.
+  - After twenty minutes uncleared it goes back through the gate (the raid's timeout), havoc and all.
+- **A setting turns breaks off**: gates then just close, and raids are the old raids.
+
+Steps: (1) the break on the raid's engine, from an unjoined gate and from the raid timer, rewards and sigils, the
+setting; (2) the havoc; (3) the HUD's rank and stage, chat lines.
+
+### Built: breaks (2026-11-30)
+
+- `BreakRun` (Dungeon/BreakRun.cs) on the raid's event (`RaidManager` break mode, `BossEnemy`/`BossIsland` in place
+  of the classic boss for everything outside it). A break takes its monsters from the gate floor's layout
+  (`BreakRun.Kit`: the templates copied into the main world while the scene is loaded, then the scene goes).
+- **Sources**: the raid timer (and raid scrolls) open a break with a gate's rules; a gate nobody went into breaks when
+  its join window ends ("Nobody went into ... It breaks!"). The classic raid boss when no break can come out, or with
+  the setting off.
+- **Raiders** count at the break's level (as in a gate), go for the horde near them, then the guardian; the guardian
+  grows with the raiders as they come in (keeping its share of health and its stages) and fights with BossKit.
+- **Havoc**: its horde goes for anyone on the island (two on a player at most), every five minutes it grows a stage
+  (the guardian faster and harder, four more of the horde), at stage two a horde of eight breaks out on another
+  island, the village's bonus is off while it stands, and after twenty minutes it goes back through its gate.
+- **Rewards** as a cleared gate of its rank (api/tower/gate), its sigils count for the climb.
+- **Setting**: Settings > Game > World, "Gate breaks" (on by default).
+- **Played on the local server**: a C-rank break of Jarl Rimebeard on Mangrove; pushed two stages (horde 10 to 26,
+  spread to Kyojin); 35 raiders came in and the guardian grew to 672,750 health; they averaged 84% health with four
+  knock-outs and felled it in about three minutes; paid 34 rewards. A gate started with nobody broke as the Frozen
+  Warden on Eldara. Not tried: the horde going for players who are not raiders on the island, the twenty minute
+  timeout, a raid scroll into a break, the setting off.
+

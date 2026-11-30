@@ -635,6 +635,27 @@ public sealed class TowerFloor : TowerPlace
         return count;
     }
 
+    /// <summary>
+    ///     Copies of the templates of these models under <paramref name="holder"/> (a break takes its monsters out of
+    ///     the floor's scene, BreakRun.Kit): asleep there, as the templates are. How many were found.
+    /// </summary>
+    public int CopyTemplates(Transform holder, IEnumerable<string> models)
+    {
+        var done = new HashSet<string>();
+        var made = 0;
+        foreach (var model in models)
+        {
+            if (string.IsNullOrEmpty(model) || !done.Add(model)) continue;
+            var template = Template(model);
+            if (!template) continue;
+            var copy = Instantiate(template.gameObject, holder);
+            copy.name = template.name;
+            copy.transform.localScale = template.transform.localScale;
+            made++;
+        }
+        return made;
+    }
+
     private EnemyController Template(string model)
     {
         if (!Templates) return null;

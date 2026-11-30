@@ -378,6 +378,7 @@ namespace Shinobytes.UI
             Switch(c, Localization.UI_SETTINGS_NO_RAIDS, Localization.UI_SETTINGS_NO_RAIDS_HINT, SettingsApplier.DisableRaids, SettingsApplier.Defaults.DisableRaids, SettingsApplier.SetDisableRaids);
             Switch(c, Localization.UI_SETTINGS_NO_DUNGEONS, Localization.UI_SETTINGS_NO_DUNGEONS_HINT, SettingsApplier.DisableDungeons, SettingsApplier.Defaults.DisableDungeons, SettingsApplier.SetDisableDungeons);
             Switch(c, Localization.UI_SETTINGS_RAVEBRIDGE_UPRISINGS, Localization.UI_SETTINGS_RAVEBRIDGE_UPRISINGS_HINT, SettingsApplier.RavebridgeUprisings, SettingsApplier.Defaults.RavebridgeUprisings, SettingsApplier.SetRavebridgeUprisings);
+            Switch(c, Localization.UI_SETTINGS_GATE_BREAKS, Localization.UI_SETTINGS_GATE_BREAKS_HINT, SettingsApplier.GateBreaks, SettingsApplier.Defaults.GateBreaks, SettingsApplier.SetGateBreaks);
             Switch(c, Localization.UI_SETTINGS_SILLY, Localization.UI_SETTINGS_SILLY_HINT, SettingsApplier.SillySurprisesSetting, SettingsApplier.Defaults.SillySurprises, SettingsApplier.SetSillySurprises);
             Switch(c, Localization.UI_SETTINGS_TOWER_OPEN, Localization.UI_SETTINGS_TOWER_OPEN_HINT, SettingsApplier.TowerOpen, SettingsApplier.Defaults.TowerOpen, SettingsApplier.SetTowerOpen);
             Switch(c, Localization.UI_SETTINGS_JOIN_CODE, Localization.UI_SETTINGS_JOIN_CODE_HINT, SettingsApplier.RequireJoinCode, SettingsApplier.Defaults.RequireJoinCode, SettingsApplier.SetRequireJoinCode);

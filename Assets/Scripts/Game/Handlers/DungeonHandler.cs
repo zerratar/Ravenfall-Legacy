@@ -35,15 +35,19 @@ public class DungeonHandler : IAwayHandler
     public GateRun Gate => InDungeon && dungeon != null ? dungeon.Gate : null;
 
     /// <summary>
-    ///     The level this player counts at in a gate (docs/tower-worlds-proposal.md section 16: looser than on a tower
-    ///     part), or 0 outside one.
+    ///     The level this player counts at in a gate or as a raider of a break (docs/tower-worlds-proposal.md sections
+    ///     16 and 17: looser than on a tower part), or 0 elsewhere.
     /// </summary>
     public int SyncLevel
     {
         get
         {
             var gate = Gate;
-            return gate != null && gate.Phase != GateRun.GatePhase.Loading ? gate.Gate.SyncLevel : 0;
+            if (gate != null && gate.Phase != GateRun.GatePhase.Loading) return gate.Gate.SyncLevel;
+            // a raider of a break counts at its level too (it is a gate's guardian out on an island)
+            var raid = player && player.GameManager ? player.GameManager.Raid : null;
+            var broke = raid ? raid.Break : null;
+            return broke != null && player.raidHandler != null && player.raidHandler.InRaid ? broke.Gate.SyncLevel : 0;
         }
     }
 

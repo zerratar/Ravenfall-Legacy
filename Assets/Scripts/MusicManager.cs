@@ -216,8 +216,8 @@ public class MusicManager : MonoBehaviour
 
         if (game.StreamRaid && game.StreamRaid.Started) yield return MusicContext.War;
         // a raid is on while its boss lives (RaidManager.Started is about the timer for the next raid)
-        var boss = game.Raid ? game.Raid.Boss : null;
-        if (boss && boss.Enemy && !boss.Enemy.Stats.IsDead) yield return MusicContext.RaidBoss;
+        var boss = game.Raid ? game.Raid.BossEnemy : null;
+        if (boss && !boss.Stats.IsDead) yield return MusicContext.RaidBoss;
 
         var camera = Camera.main;
         var dungeons = game.Dungeons;

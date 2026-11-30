@@ -14,7 +14,7 @@ public class PlayerStartRaidEventHandler : GameEventHandler<RavenNest.Models.Pla
                 return;
             }
 
-            if (Game.Raid && !Game.Raid.Started && !Game.Raid.Boss)
+            if (Game.Raid && !Game.Raid.Started && !Game.Raid.BossEnemy)
             {
                 if (Game.Events.IsActive)
                 {

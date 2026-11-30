@@ -405,6 +405,8 @@ namespace Assets.Scripts
 
         public float GetExpBonusBySkill(Skill skill)
         {
+            // a break is out (BreakRun, docs/tower-worlds-proposal.md 17): the village's bonus is gone while it stands
+            if (BreakRun.VillageBonusLost) return 0;
             if (expBonusByType.TryGetValue(GameMath.GetHouseTypeBySkill(skill), out var bonus))
             {
                 return bonus.Bonus / 100f;

@@ -664,13 +664,14 @@ public class GameManager : MonoBehaviour, IGameManager
         raidStats.PlayersCount = Raid.Raiders.Count;
         raidStats.SecondsLeft = Raid.SecondsLeft;
         raidStats.Counter = Raid.Counter;
-        if (Raid.Boss != null)
+        var raidBoss = Raid.BossEnemy;
+        if (raidBoss)
         {
-            var health = Raid.Boss.Enemy.Stats.Health;
+            var health = raidBoss.Stats.Health;
             raidStats.BossHealthCurrent = health.CurrentValue;
             raidStats.BossHealthMax = health.MaxValue;
-            raidStats.BossHealthPercent = Raid.Boss.Enemy.Stats.HealthPercent;
-            raidStats.BossLevel = Raid.Boss.Enemy.Stats.CombatLevel;
+            raidStats.BossHealthPercent = raidBoss.Stats.HealthPercent;
+            raidStats.BossLevel = raidBoss.Stats.CombatLevel;
         }
 
         return raidStats;
@@ -2303,9 +2304,9 @@ public class GameManager : MonoBehaviour, IGameManager
             if (GUI.Button(GetButtonRect(buttonIndex++), "Kill raid boss"))
             {
                 var randomPlayer = raidManager.Raiders.Random();
-                if (raidManager.Boss && randomPlayer)
+                if (raidManager.BossEnemy && randomPlayer)
                 {
-                    raidManager.Boss.Enemy.TakeDamage(randomPlayer, raidManager.Boss.Enemy.Stats.Health.CurrentValue);
+                    raidManager.BossEnemy.TakeDamage(randomPlayer, raidManager.BossEnemy.Stats.Health.CurrentValue);
                 }
             }
         }

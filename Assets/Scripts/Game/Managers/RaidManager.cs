@@ -50,8 +50,31 @@ public class RaidManager : MonoBehaviour, IEvent
     public bool HasBeenAnnounced { get; private set; }
     public PlayerController Initiator { get; private set; }
 
-    public string EventName => "Raid " + Boss?.name ?? "Raid";
-    public bool IsEventActive => Started || (Boss != null && Boss.Enemy && !Boss.Enemy.Stats.IsDead);
+    public string EventName => breakRun != null ? breakRun.Name : "Raid " + Boss?.name ?? "Raid";
+    public bool IsEventActive => Started || (BossEnemy && !BossEnemy.Stats.IsDead);
+
+    // ---- Breaks (v0.9.8, docs/tower-worlds-proposal.md section 17) ----------------------------------------------
+
+    private BreakRun breakRun;
+    private bool breakLoading;
+
+    /// <summary>The break out now, or null (none, or a classic raid boss).</summary>
+    public BreakRun Break => breakRun;
+
+    /// <summary>The boss of the raid: a break's guardian or the classic raid boss.</summary>
+    public EnemyController BossEnemy => breakRun != null ? breakRun.Guardian : Boss ? Boss.Enemy : null;
+
+    public Transform BossTransform => breakRun != null ? (breakRun.Guardian ? breakRun.Guardian.transform : null) : Boss ? Boss._transform : null;
+
+    public IslandController BossIsland => breakRun != null ? breakRun.Island : Boss ? Boss.Island : null;
+
+    public int BossLevel => BossEnemy ? BossEnemy.Stats.CombatLevel : 0;
+
+    /// <summary>Breaks happen (the streamer's setting; off: raids are the classic ones and gates just close).</summary>
+    public static bool BreaksOn => SettingsApplier.GateBreaks;
+
+    /// <summary>How long a break stands before it goes back through its gate.</summary>
+    public const float BreakSeconds = 20f * 60f;
 
     public string RequiredCode;
 
@@ -68,7 +91,7 @@ public class RaidManager : MonoBehaviour, IEvent
 
     public RaidJoinResult CanJoin(PlayerController player)
     {
-        if (!Started || !Boss || !Boss.Enemy)
+        if (!Started || !BossEnemy)
         {
             return RaidJoinResult.NoActiveRaid;
         }
@@ -81,8 +104,8 @@ public class RaidManager : MonoBehaviour, IEvent
             }
         }
 
-        var currentHealth = (float)Boss.Enemy.Stats.Health.CurrentValue;
-        var maxHealth = Boss.Enemy.Stats.Health.MaxValue;
+        var currentHealth = (float)BossEnemy.Stats.Health.CurrentValue;
+        var maxHealth = BossEnemy.Stats.Health.MaxValue;
         if (currentHealth / maxHealth < minHealthToJoin)
         {
             return RaidJoinResult.MinHealthReached;
@@ -122,7 +145,7 @@ public class RaidManager : MonoBehaviour, IEvent
 
         lock (mutex)
         {
-            var bossHealth = Boss.Enemy.Stats.Health;
+            var bossHealth = BossEnemy.Stats.Health;
             if (raidingPlayers.Count == 0 || bossHealth.CurrentValue == bossHealth.MaxValue)
             {
                 // reset the start time until someone joins or boss health is the same.
@@ -139,6 +162,8 @@ public class RaidManager : MonoBehaviour, IEvent
 
         player.EnsureComponents();
         player.raidHandler.OnEnter();
+        // a break's guardian takes the numbers for the raiders there are while it is untouched
+        if (breakRun != null) breakRun.Rescale(raidingPlayers.Count);
 
         // whenever a player joins, we take the sum of all combat skills and equipment
         // this needs to be recorded for every raid that occurs
@@ -177,6 +202,14 @@ public class RaidManager : MonoBehaviour, IEvent
 
             RequiredCode = gameManager.RequireCodeForDungeonOrRaid ? EventCode.New() : null;
 
+            // a break comes out when breaks are on: the floor's layout loads a moment for its monsters, and the raid
+            // begins when they are out (the classic boss when that fails)
+            if (BreaksOn && TowerManager.Instance)
+            {
+                OpenBreakAsync(null, initiator, onActivated);
+                return true;
+            }
+
             var raidBossSpawned = SpawnRaidBoss();
             if (!raidBossSpawned)
             {
@@ -185,6 +218,117 @@ public class RaidManager : MonoBehaviour, IEvent
                 return false;
             }
 
+            BeginRaid(initiator, onActivated);
+            return true;
+        }
+        else if (initiator != null)
+        {
+            gameManager.RavenBot?.Announce(Localization.MSG_RAID_START_ERROR);
+        }
+        else
+        {
+            if (gameManager.Events.IsEventCooldownActive)
+            {
+                Shinobytes.Debug.LogWarning("Raid could not be started. There is an active cooldown. " + gameManager.Events.EventCooldownTimeLeft + " seconds left.");
+            }
+            else
+            {
+                Shinobytes.Debug.LogWarning("Raid could not be started.");
+            }
+        }
+
+        nextRaidTimer = gameManager.Events.RescheduleTime;
+        return false;
+    }
+
+    /// <summary>
+    ///     A gate nobody went into breaks (DungeonManager): its guardian and horde come out on an island at once, the
+    ///     kit taken from its place before the place went. False when no raid can start now.
+    /// </summary>
+    public bool StartBreak(BreakRun.Kit kit)
+    {
+        if (kit == null || Started || breakLoading || !gameManager.Events.TryStart(this, true))
+        {
+            kit?.Destroy();
+            return false;
+        }
+        HasBeenAnnounced = false;
+        RequiredCode = gameManager.RequireCodeForDungeonOrRaid ? EventCode.New() : null;
+        OpenBreakAsync(kit, null, null);
+        return true;
+    }
+
+    private async void OpenBreakAsync(BreakRun.Kit kit, PlayerController initiator, Action<string> onActivated)
+    {
+        breakLoading = true;
+        try
+        {
+            if (kit == null)
+            {
+                var tower = TowerManager.Instance;
+                var streamStep = tower.State != null ? tower.State.Floor : 1;
+                var level = GateRun.GroupLevel(gameManager.Players.GetAllPlayers().Where(x => x && !x.IsBot).ToList());
+                var definition = RavenNest.Combat.Gates.Open(streamStep, level, new System.Random(), RavenNest.Combat.GateGoal.Boss);
+                var done = new System.Threading.Tasks.TaskCompletionSource<TowerManager.GatePlace>();
+                var place = tower.LoadGatePlace(definition.Layout, p => done.TrySetResult(p));
+                await done.Task;
+                if (place.Floor && !place.Failed) kit = BreakRun.Kit.From(place.Floor, definition);
+                tower.UnloadGatePlace(place);
+            }
+
+            if (kit != null && SpawnBreak(kit))
+            {
+                BeginRaid(initiator, onActivated);
+                return;
+            }
+            kit?.Destroy();
+
+            // no break could come out: the classic raid boss
+            Shinobytes.Debug.LogWarning("Break: no monsters could come out, a classic raid instead.");
+            if (SpawnRaidBoss())
+            {
+                BeginRaid(initiator, onActivated);
+                return;
+            }
+            gameManager.Events.End(this);
+            nextRaidTimer = gameManager.Events.RescheduleTime;
+        }
+        catch (Exception exc)
+        {
+            Shinobytes.Debug.LogError("Break could not be opened: " + exc);
+            kit?.Destroy();
+            gameManager.Events.End(this);
+            nextRaidTimer = gameManager.Events.RescheduleTime;
+        }
+        finally
+        {
+            breakLoading = false;
+        }
+    }
+
+    // the break's guardian and horde out on an island the raid could be on
+    private bool SpawnBreak(BreakRun.Kit kit)
+    {
+        var chunk = chunkManager
+            ? chunkManager.GetChunks()
+                .Where(x => x.Type != TaskType.Alchemy && x.Type != TaskType.Cooking && x.Type != TaskType.Crafting && x.Type != TaskType.Arena)
+                .Where(x => x.Island && !x.Island.EventOnly && !x.Island.Locked)
+                .OrderBy(x => UnityEngine.Random.value)
+                .FirstOrDefault()
+            : null;
+        if (chunk == null) return false;
+        var expected = Mathf.Max(5, gameManager.Players.GetPlayerCount(true) / 3);
+        breakRun = BreakRun.Open(this, kit, chunk.Island, BossSpot(chunk), expected);
+        if (breakRun == null) return false;
+        chunk.Island.Statistics.RaidBossesSpawned++;
+        timeoutTimer = BreakSeconds;
+        return true;
+    }
+
+    // the raid is on: the boss (a break's guardian or the classic one) is out
+    private void BeginRaid(PlayerController initiator, Action<string> onActivated)
+    {
+        {
             Initiator = initiator;
 
             notifications.OnBeforeRaidStart();
@@ -211,27 +355,7 @@ public class RaidManager : MonoBehaviour, IEvent
             }
 
             AutoJoinPlayers();
-
-            return true;
         }
-        else if (initiator != null)
-        {
-            gameManager.RavenBot?.Announce(Localization.MSG_RAID_START_ERROR);
-        }
-        else
-        {
-            if (gameManager.Events.IsEventCooldownActive)
-            {
-                Shinobytes.Debug.LogWarning("Raid could not be started. There is an active cooldown. " + gameManager.Events.EventCooldownTimeLeft + " seconds left.");
-            }
-            else
-            {
-                Shinobytes.Debug.LogWarning("Raid could not be started.");
-            }
-        }
-
-        nextRaidTimer = gameManager.Events.RescheduleTime;
-        return false;
     }
 
 
@@ -342,6 +466,15 @@ public class RaidManager : MonoBehaviour, IEvent
 
     public void Announce()
     {
+        if (breakRun != null)
+        {
+            var island = breakRun.Island ? breakRun.Island.Identifier : "";
+            var message = gameManager.RequireCodeForDungeonOrRaid ? Localization.MSG_BREAK_START_CODE : Localization.MSG_BREAK_START;
+            gameManager.RavenBot?.Announce(message, breakRun.Name, BossLevel.ToString(), island);
+            this.HasBeenAnnounced = true;
+            return;
+        }
+
         // the boss rolls an element each time: say which, so a fighter in the wrong set knows why the fight drags
         var element = CombatRules.Enabled && Boss.Enemy.BossElement != RavenNest.Combat.Element.Physical ? Boss.Enemy.BossElement.ToString().ToLowerInvariant() : null;
         if (gameManager.RequireCodeForDungeonOrRaid)
@@ -387,6 +520,13 @@ public class RaidManager : MonoBehaviour, IEvent
             if (Boss != null && Boss.gameObject != null)
             {
                 Destroy(Boss.gameObject);
+            }
+
+            if (breakRun != null)
+            {
+                if (!bossKilled && !gameManager.HasMessageFilter("RaidResult")) gameManager.RavenBot.Announce(Localization.MSG_BREAK_GONE, breakRun.Gate.Part?.Boss?.Name ?? "");
+                breakRun.Close();
+                breakRun = null;
             }
 
             gameManager.Ferry.AssignBestCaptain();
@@ -450,6 +590,14 @@ public class RaidManager : MonoBehaviour, IEvent
         var playersInRaid = players.Where(x => x.raidHandler.GetParticipationPercentage() >= 0.2);
 
         var playersToBeRewarded = playersInRaid.OrderByDescending(x => x.raidHandler.GetParticipationPercentage()).Select(x => x.Id).ToArray();
+
+        // a break pays as a cleared gate of its rank, and its sigils count for the climb
+        if (breakRun != null)
+        {
+            var gate = breakRun.Gate;
+            await gameManager.Dungeons.RewardGateAsync((int)gate.Rank, gate.BossStep, gate.Red, 0, playersToBeRewarded);
+            return;
+        }
 
         await RewardPlayersAsync(playersToBeRewarded);
     }
@@ -580,35 +728,38 @@ public class RaidManager : MonoBehaviour, IEvent
             return;
         }
 
-        if (!Boss && Started)
+        var boss = BossEnemy;
+        if (!boss && Started)
         {
             EndRaid(true, false);
             return;
         }
 
-        if (notifications && Boss)
+        if (breakRun != null && Started) breakRun.Update();
+
+        if (notifications && boss)
         {
-            if (Boss.Enemy.Stats.Health.CurrentValue <= 0)
+            if (boss.Stats.Health.CurrentValue <= 0)
             {
                 EndRaid(true, false);
                 return;
             }
 
             timeoutTimer -= GameTime.deltaTime;
-            if (timeoutTimer <= 0f && Boss.Enemy.Stats.Health.CurrentValue > 0)
+            if (timeoutTimer <= 0f && boss.Stats.Health.CurrentValue > 0)
             {
                 EndRaid(false, true);
                 return;
             }
 
-            var proc = (float)Boss.Enemy.Stats.Health.CurrentValue / Boss.Enemy.Stats.Health.MaxValue;
+            var proc = (float)boss.Stats.Health.CurrentValue / boss.Stats.Health.MaxValue;
             if (proc < minHealthToJoin)
             {
                 notifications.HideRaidJoinInfo();
             }
 
-            notifications.SetRaidBossLevel(Boss.Enemy.Stats.CombatLevel);
-            notifications.SetHealthBarValue(proc, Boss.Enemy.Stats.Health.MaxValue);
+            notifications.SetRaidBossLevel(boss.Stats.CombatLevel);
+            notifications.SetHealthBarValue(proc, boss.Stats.Health.MaxValue);
             notifications.UpdateRaidTimer(timeoutTimer);
             notifications.SetRaiderCount(Raiders.Count);
         }
@@ -642,7 +793,7 @@ public class RaidManager : MonoBehaviour, IEvent
     ///     from the island's spawn, clear of cliffs and walls (the centre dropped onto the first rock below it stood the
     ///     boss in Ironhill's iron mountain). The old spot, the centre a little up, when the navmesh has nothing there.
     /// </summary>
-    private static Vector3 BossSpot(Chunk chunk)
+    internal static Vector3 BossSpot(Chunk chunk)
     {
         var centre = chunk.CenterPointWorld;
         var mask = NavMeshHelper.AreaMaskAt(centre);

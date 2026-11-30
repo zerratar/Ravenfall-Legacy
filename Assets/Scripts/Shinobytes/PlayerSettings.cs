@@ -24,6 +24,7 @@ public class PlayerSettings
     public bool? RegattaCamera;
     /// <summary>Ravebridge's goblin uprisings start by themselves now and then (off: only the streamer starts Ravebridge).</summary>
     public bool? RavebridgeUprisings;
+    public bool? GateBreaks;
     /// <summary>The silly things in the world, the rare silly moments and the special days' jokes (SillySurprises).</summary>
     public bool? SillySurprises;
     /// <summary>Chat can go into the tower with !tower (off: the tower is closed on this stream).</summary>
@@ -457,6 +458,7 @@ public class PlayerSettings
             Serialize(sw, "canObserveEmptyIslands", obj.CanObserveEmptyIslands);
             Serialize(sw, "regattaCamera", obj.RegattaCamera);
             Serialize(sw, "ravebridgeUprisings", obj.RavebridgeUprisings);
+            Serialize(sw, "gateBreaks", obj.GateBreaks);
             Serialize(sw, "sillySurprises", obj.SillySurprises);
             Serialize(sw, "towerOpen", obj.TowerOpen);
             Serialize(sw, "effectWords", obj.EffectWords);

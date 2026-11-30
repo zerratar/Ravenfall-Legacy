@@ -116,6 +116,7 @@ public static class SettingsApplier
         public const bool RaceCamera = true;
         // off by default (the owner, 2026-11-23): Ravebridge opens when the streamer starts it
         public const bool RavebridgeUprisings = false;
+        public const bool GateBreaks = true;
         public const bool SillySurprises = true;
         public const bool TowerOpen = true;
         public const bool EffectWords = true;
@@ -1024,6 +1025,11 @@ public static class SettingsApplier
     public static bool RavebridgeUprisings => PlayerSettings.Instance.RavebridgeUprisings.GetValueOrDefault(Defaults.RavebridgeUprisings);
 
     public static void SetRavebridgeUprisings(bool value) => PlayerSettings.Instance.RavebridgeUprisings = value;
+
+    /// <summary>Breaks (raids from v0.9.8): off, raids are the classic ones and a gate nobody goes into just closes.</summary>
+    public static bool GateBreaks => PlayerSettings.Instance.GateBreaks.GetValueOrDefault(Defaults.GateBreaks);
+
+    public static void SetGateBreaks(bool value) => PlayerSettings.Instance.GateBreaks = value;
 
     /// <summary>
     /// The silly surprises (docs/easter-eggs.md): the jokes placed in the world, the rare moments (a tree that says ow)

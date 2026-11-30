@@ -428,13 +428,13 @@ namespace RavenNest.SDK
                     r.EndTime = now;
                 }
 
-                var boss = gameManager.Raid.Boss;
-                if (boss && !boss.Enemy.Stats.IsDead)
+                var boss = gameManager.Raid.BossEnemy;
+                if (boss && !boss.Stats.IsDead)
                 {
-                    var health = boss.Enemy.Stats.Health;
+                    var health = boss.Stats.Health;
                     r.CurrentBossHealth = health.CurrentValue;
                     r.MaxBossHealth = health.Level;
-                    r.BossCombatLevel = boss.Enemy.Stats.CombatLevel;
+                    r.BossCombatLevel = boss.Stats.CombatLevel;
                     r.PlayersJoined = gameManager.Raid.Raiders.Count;
                 }
             }

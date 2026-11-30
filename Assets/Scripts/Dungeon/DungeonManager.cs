@@ -1347,7 +1347,13 @@ public class DungeonManager : MonoBehaviour, IEvent
         {
             if (joinedPlayers.Count == 0)
             {
+                // nobody went in: with breaks on, the gate breaks (its guardian and horde out on an island, the
+                // raid's event; docs/tower-worlds-proposal.md 17), its monsters taken from its place before it goes
+                var kit = RaidManager.BreaksOn && gate != null && gate.Floor ? BreakRun.Kit.From(gate.Floor, gate.Gate) : null;
+                var name = gate != null ? gate.Name : "";
                 ResetDungeon();
+                if (kit != null && gameManager.Raid && gameManager.Raid.StartBreak(kit) && !gameManager.HasMessageFilter("DungeonResult"))
+                    gameManager.RavenBot.Announce(Localization.MSG_BREAK_FROM_GATE, name);
                 return;
             }
             startedTime = DateTime.UtcNow;

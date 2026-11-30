@@ -53,7 +53,7 @@ public class RaidHandler : MonoBehaviour
             return;
         }
 
-        if (Overlay.IsOverlay || !gameManager.Raid.Started || !gameManager.Raid.Boss)
+        if (Overlay.IsOverlay || !gameManager.Raid.Started || !gameManager.Raid.BossEnemy)
         {
             return;
         }
@@ -63,7 +63,10 @@ public class RaidHandler : MonoBehaviour
             return;
         }
 
-        var target = gameManager.Raid.Boss._transform;
+        // a break: the horde near them first, then its guardian (BreakRun.NextTarget)
+        var foe = gameManager.Raid.Break != null ? gameManager.Raid.Break.NextTarget(player) : gameManager.Raid.BossEnemy;
+        if (!foe) return;
+        var target = foe.transform;
         PlayerController healTarget = null;
         if (player.TrainingHealing)
         {
@@ -113,7 +116,7 @@ public class RaidHandler : MonoBehaviour
         var distance = Vector3.Distance(_transform.position, target.position);
         if (distance <= range)
         {
-            if (!player.TrainingHealing && gameManager.Raid.Boss.Enemy.Stats.IsDead)
+            if (!player.TrainingHealing && foe.Stats.IsDead)
             {
                 return;
             }
@@ -130,7 +133,7 @@ public class RaidHandler : MonoBehaviour
             }
             else
             {
-                player.Attack(gameManager.Raid.Boss.Enemy);
+                player.Attack(foe);
             }
         }
         else
@@ -173,19 +176,19 @@ public class RaidHandler : MonoBehaviour
         this.previousTask = this.player.GetTask();
         this.previousTaskArgument = this.player.GetTaskArgument();
 
-        if (!gameManager || !gameManager.Raid || !gameManager.Raid.Boss)
+        if (!gameManager || !gameManager.Raid || !gameManager.Raid.BossEnemy)
         {
             StartCoroutine(WaitForStart());
             return;
         }
 
-        var boss = gameManager.Raid.Boss;
-        if (player.Island != boss.Island)
+        var bossIsland = gameManager.Raid.BossIsland;
+        if (bossIsland && player.Island != bossIsland)
         {
             teleported = true;
             prevPosition = _transform.position;
             previousIsland = player.Island;
-            player.teleportHandler.Teleport(boss.Island.SpawnPosition);
+            player.teleportHandler.Teleport(bossIsland.SpawnPosition);
         }
 
         if (player.RaidSkill != null)
@@ -198,7 +201,7 @@ public class RaidHandler : MonoBehaviour
     {
         var tries = 0;
         var maxTries = 10000;
-        while (!gameManager || !gameManager.Raid || !gameManager.Raid.Boss)
+        while (!gameManager || !gameManager.Raid || !gameManager.Raid.BossEnemy)
         {
             yield return null;
             yield return new WaitForSeconds(0.1f);
@@ -208,14 +211,14 @@ public class RaidHandler : MonoBehaviour
             }
         }
 
-        var boss = gameManager.Raid.Boss;
+        var island = gameManager.Raid.BossIsland;
 
-        if (player.Island != boss.Island)
+        if (island && player.Island != island)
         {
             teleported = true;
             prevPosition = _transform.position;
             previousIsland = player.Island;
-            player.teleportHandler.Teleport(boss.Island.SpawnPosition);
+            player.teleportHandler.Teleport(island.SpawnPosition);
         }
     }
 
@@ -234,7 +237,7 @@ public class RaidHandler : MonoBehaviour
             //++player.Statistics.RaidsWon;
 
             var proc = gameManager.Raid.GetParticipationPercentage(RaidEnterTime) * Math.Max(1, gameManager.SessionSettings.RaidExpFactor);
-            var raidBossCombatLevel = gameManager.Raid.Boss.Enemy.Stats.CombatLevel;
+            var raidBossCombatLevel = gameManager.Raid.BossLevel;
             var factor = Mathf.Max(raidBossCombatLevel / 300, 40) * 0.125 * proc;
             player.AddExp(Skill.Slayer, factor);
 

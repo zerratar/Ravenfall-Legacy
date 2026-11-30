@@ -21,9 +21,9 @@ public class RaidKillBoss : ChatBotCommandHandler
             {
                 var raidManager = Game.Raid;
                 var randomPlayer = raidManager.Raiders.Random();
-                if (raidManager.Boss && randomPlayer)
+                if (raidManager.BossEnemy && randomPlayer)
                 {
-                    raidManager.Boss.Enemy.TakeDamage(randomPlayer, raidManager.Boss.Enemy.Stats.Health.CurrentValue);
+                    raidManager.BossEnemy.TakeDamage(randomPlayer, raidManager.BossEnemy.Stats.Health.CurrentValue);
                     Shinobytes.Debug.Log(player.Name + " used their admin powers to kill the raid boss.");
                 }
             }
