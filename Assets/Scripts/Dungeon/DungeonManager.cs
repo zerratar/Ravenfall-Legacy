@@ -222,9 +222,17 @@ public class DungeonManager : MonoBehaviour, IEvent
         ScheduleNextDungeon();
     }
 
+    /// <summary>
+    ///     While the climb's part waits for sigils, the next gate opens within this many seconds (the usual wait is 25
+    ///     minutes to two and a half hours, longer than a part takes).
+    /// </summary>
+    public const float SigilGateSeconds = 20f * 60f;
+
     private void ScheduleNextDungeon()
     {
         nextDungeonTimer = UnityEngine.Random.Range(minTimeBetweenDungeons, maxTimeBetweenDungeons);
+        var tower = TowerManager.Instance;
+        if (tower && tower.NeedsSigils()) nextDungeonTimer = Mathf.Min(nextDungeonTimer, UnityEngine.Random.Range(SigilGateSeconds * 0.5f, SigilGateSeconds));
 
     }
 
@@ -1006,6 +1014,8 @@ public class DungeonManager : MonoBehaviour, IEvent
                 gameManager.RavenBot.Announce(Localization.MSG_DUNGEON_VICTORY_NO_CONNECTION);
             return;
         }
+        // the sigils it brought back for the climb (the server counted them with the clear)
+        if (TowerManager.Instance) TowerManager.Instance.GateCleared(playersToBeRewarded.Length, red);
         Shinobytes.Debug.Log("Gate cleared: " + rewards.Length + " rewards for " + playersToBeRewarded.Length + " players (rank " + rank + ", step " + step + (red ? ", red" : "") + ", extra " + extra + ")");
         AddItems(rewards);
     }
@@ -1166,6 +1176,12 @@ public class DungeonManager : MonoBehaviour, IEvent
         if (Started) return;
         if (nextDungeonTimer > 0f)
         {
+            // the climb came to a part that asks for sigils since this wait began: no longer than a sigil gate's
+            if (nextDungeonTimer > SigilGateSeconds && Time.frameCount % 300 == 0)
+            {
+                var tower = TowerManager.Instance;
+                if (tower && tower.NeedsSigils()) nextDungeonTimer = UnityEngine.Random.Range(SigilGateSeconds * 0.5f, SigilGateSeconds);
+            }
             nextDungeonTimer -= GameTime.deltaTime;
             if (nextDungeonTimer <= 0f)
             {

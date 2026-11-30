@@ -3647,6 +3647,7 @@ public static class Localization
     public static string UI_GATE_ROOM = "Room {0} of {1}";
     public static string UI_GATE_CLEAR = "Clear the way";
     public static string UI_GATE_TITLE = "{0}-rank gate";
+    public static string MSG_GATE_SIGILS = Meta("tower", "info", "gate") + "The gate brought back {count} {sigils} for the climb ({have}/{need}).";
     public static string UI_GATE_TITLE_RED = "Red {0}-rank gate";
     public static string UI_GATE_GOAL_RACE = "race the clock to its guardian ({0})";
     public static string UI_GATE_GOAL_VAULT = "a vault: open its chests, then face a small guardian";

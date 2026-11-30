@@ -1548,3 +1548,19 @@ two, `Gates.MaxExtraRolls`; a red gate's one on top).
   (fix and retune the ice vault, fix at the clip's own pace, or leave them). Only blows at an escort's villager wait
   for the swing (EnemyController.AttackTarget).
 
+### Built: step 4, sigils for the climb (2026-11-30)
+
+- Each floor has a sigil (Verdant, Rime, Storm) and a town person who asks for them (Warden Elm, the keeper of the
+  tower gate; Hilda Embersmith; Tinker Volt). Every fifth part asks for two before its guardian, the floor boss's
+  part for three ("Bring 2 Rime Sigils from the gates").
+- Passive, like every other objective: a cleared gate brings back one sigil, one more with three players or more, one
+  more with eight or more, one more from a red gate, counted on the climb's part while it asks for them. Nothing goes
+  into anyone's bag and nobody hands anything in. Chat says it: "The gate brought back 2 Rime Sigils for the climb
+  (2/2)."
+- While the climb's part waits for sigils the next gate opens within 10 to 20 minutes (the usual wait is 25 minutes to
+  two and a half hours), and a dungeon scroll opens one at once.
+- A game older than 0.9.8 has no gates: the server counts its sigils as brought on its next report, so a stream that
+  has not updated never stops at a fifth part.
+- Not played end to end: the local game still says 0.9.7.0a until the release bumps it, so the local server counts
+  the sigils as brought at once. The rules have tests and the texts were read in the editor.
+

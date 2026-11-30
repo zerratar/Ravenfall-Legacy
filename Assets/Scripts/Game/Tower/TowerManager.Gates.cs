@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using RavenNest.Combat;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -34,6 +35,36 @@ public sealed partial class TowerManager
     }
 
     private readonly List<GatePlace> gatePlaces = new List<GatePlace>();
+
+    // ---- Sigils (step 4): what gates bring back for the climb ---------------------------------------------------
+
+    /// <summary>The climb's part asks for its floor's sigils and has not got them all: gates matter now.</summary>
+    public bool NeedsSigils(out int have, out int need)
+    {
+        have = need = 0;
+        if (State == null || AllCleared) return false;
+        var q = Tower.GateItemOf(Tower.Get(StreamFloor));
+        if (q == null) return false;
+        have = Progress(q.Id);
+        need = q.Amount;
+        return have < need;
+    }
+
+    public bool NeedsSigils() => NeedsSigils(out _, out _);
+
+    /// <summary>
+    ///     A gate was cleared (DungeonManager, after the server paid it): its sigils count on the climb's part on the
+    ///     server; here chat hears it and the panel catches up.
+    /// </summary>
+    public void GateCleared(int players, bool red)
+    {
+        if (!NeedsSigils(out var have, out var need)) return;
+        var band = Tower.BandOf(StreamFloor);
+        var brought = Mathf.Min(need - have, Tower.GateSigils(players, red));
+        if (band == null || brought <= 0) return;
+        Announce(Localization.MSG_GATE_SIGILS, brought, brought == 1 ? band.Sigil : band.Sigils, Mathf.Min(need, have + brought), need);
+        RefreshState();
+    }
 
     private bool IsGateScene(Scene scene)
     {
