@@ -1232,6 +1232,16 @@ Decided by the owner. Planned for v0.9.8 on my recommendation (the owner was fin
   is gone until repaired with resources). Never lost exp, items or training time.
 - **A setting turns breaks off** (gates then just close), as Ravebridge uprisings have.
 
+**Changed by the owner (2026-11-30): no village damage in v0.9.8.** Not as an opt-in and not as a random effect. In the
+end it should be part of the game itself, done the real way: the break's boss is on the Home island and goes for the
+buildings when nobody holds its aggro. Players take its aggro and kill it; with no players to stop it, it walks to the
+buildings and breaks them one by one, each taking many hits. That opens village upgrades later (sturdier buildings,
+defenses, towers that shoot) so a village can hold off lower level bosses alone. It means that kind of break always
+comes out on Home. Later work, not in v0.9.8.
+
+Gate rank (the owner, 2026-11-30): the stream's climb sets the highest rank a gate can have; the joined players'
+levels pick the rank within that.
+
 Why v0.9.8: about the size of the tower's steps 1 and 2 together (floor-themed gates from the room kits, ranks, five
 goal kinds, red gates, rewards and key items on the server, the GateItem objective in tower parts, portals on the
 islands, breaks with spreading and village damage, settings and texts). v0.9.7 reaches only three floors, so gates
@@ -1420,3 +1430,90 @@ part's monsters pay two to three times the island, as before the change (the bot
 - **Untested**: real players with a real chat; a Healing player's top-up and bonus (the rule is the same code path);
   floor 3's guardians at the new levels in the game (the simulator only); the website's badges at full width (the
   page was read as text); 30 players on floor 3; a part of the frost vault with packs (the crypt was played).
+
+## 16. Gates: the build plan (2026-11-30)
+
+The owner said "lets go" on sections 4, 5 and 14 (with the village damage taken out, see section 14). This is how
+gates are built, in the order they land. Breaks come after gates and get their own section.
+
+### Rank, level and theme
+
+- **Ranks by level**, the same for every stream: E under 50, D 50 to 99, C 100 to 199, B 200 to 349, A 350 to 599,
+  S 600 and up (`RavenNest.Combat.Gates`). A rank is a level range on the tower's own scale (`Tower.Level`).
+- **The climb caps the rank** (the owner): a stream's highest gate rank is the rank of the level of the part it is on.
+  A stream on floor 1 gets E and D gates, floor 2 C and B, floor 3 B and A.
+- **The joined players pick the rank within the cap** (the owner): the group's level (the average of its best combat
+  skills) gives a rank; the gate takes the lower of that and the cap.
+- **A strong group in a low gate** (the owner, 2026-11-30: "relatively simple for a high level group, but not too
+  easy; in an S rank less scaling is needed"): both of the owner's means, each a little.
+  - The monsters stand a share above the rank's level, pulled toward the group: the gate's level is the group's level
+    held inside the rank (and under the climb's level), plus a quarter of the way to the group's level, at most half
+    of it again. Level 900 players in a D gate on floor 1, part 5: monsters at 75, players counted at 94.
+  - The players are synced down as on a tower part (`Tower.Sync`), but looser: to the gate's level times 1.25 (the
+    tower's 1.1), so strong players still feel strong. Their gear, trees and gems count, as in the tower.
+  - The closer the group is to the rank, the less of either happens; a group at the rank's level meets the rank.
+- **Theme**: the floor whose parts cover the gate's level, never a floor the stream has not reached (it is capped by
+  the climb). Its monsters, its look and element, and one of its reached parts' guardians as the gate's boss: the
+  floor's guardians come back in its gates.
+
+### Goals
+
+The five goals of section 4, as a list of kinds (`GateGoal`) so more can come:
+- **Boss**: walk the rooms, kill the boss (the classic). Layouts with rooms (the crypt, the ice vault, the great hall).
+- **Waves**: hold out against waves of the floor's monsters for a time, then its guardian. Arena layouts.
+- **Race**: the boss goal against the clock; beating the clock adds a reward roll, missing it only loses that.
+- **Vault**: few fights, more chests along the rooms (the Find objective's chests reused), a small guardian.
+- **Escort**: a lost NPC of the floor's town walks out through the rooms; the monsters go for it.
+
+Boss and Waves come first (step 1), then Race, Vault and Escort.
+
+**Red gates** (rare, about one in twelve): nobody leaves until the boss falls (no `!dungeon leave`, no auto exit when
+a player dies: they recover as in the tower), the monsters a little stronger, one rank's better loot.
+
+### Rewards
+
+A new server call carries the rank, the floor, the goal and red (the old dungeon-reward stays for v0.9.7 games):
+- Loot tier by rank: E and D the common table, C 1, B 2, A 3, S 4 (today's heroic), red one tier up.
+- The floor's element gem chance and pet eggs (`PetEggs`, EggSource.Dungeon by tier), Legendaries and Substitution
+  from S as the heroic dungeon today.
+- **Key items** for the tower's parts (step 2): `TowerObjectiveKind.GateItem` parts ask for an item only that
+  floor's gates drop.
+
+### In the game
+
+- The gate is the dungeon's event as today (announce, join window, `!dungeon join`, scrolls, auto join with its
+  costs, the HUD and meters, rewards); what changes is the place. The Lunas Tickle Basement retires.
+- The place is a tower layout loaded in a gate slot of its own, away from the tower's slots, filled by
+  `TowerFloor.Apply` with a gate definition (the floor's monsters at the gate's level). A layout with rooms walks
+  them with its `TowerRoute`.
+- A gate's guardian fights with the tower guardians' moves (slam, spit, help, enrage) through BossKit. The tower's
+  own fight keeps its copy in TowerManager for now, so the released tower is not touched; it moves over to BossKit
+  once gates have been played.
+- Players in a gate are not climbers: the tower's own checks (who is on a part, the climb's objectives) must not see
+  them, and a gate never feeds the climb's objectives.
+
+### Steps
+
+1. Gate data and rules in RavenNest.Combat with tests; the reward call on the server.
+2. The game: the gate place on the tower's layouts, the Boss and Waves goals, ranks and sync, the HUD's rank and goal.
+3. Race, Vault, Escort, red gates.
+4. Key items and the GateItem objective in the tower's parts.
+5. Breaks (their own section), then the portal on the island and its beam to the world tower.
+
+### Built: steps 1 and 2 (2026-11-30)
+
+- **Shared rules** (RavenNest 5203d3ef): `RavenNest.Combat.Gates` (ranks, cap, pull, sync, theme, red, loot tier,
+  the gate as a part) with tests; `POST api/tower/gate/{rank}/{step}/{red}/{bonus}` pays a cleared gate.
+- **The game**: `GateRun` (Dungeon/GateRun.cs) runs a gate in a tower layout loaded by `TowerManager.LoadGatePlace`
+  (TowerManager.Gates.cs, gate places stand east of the build spot, the tower's areas west; one scene loads at a time
+  for both). The dungeon's event is unchanged around it (announce, join, auto join, scrolls, HUD, meters); its place
+  is the gate's, or the old basement when no gate can be loaded. Players are synced to the gate's level
+  (`CombatRules.SyncGateLevel`, the pets too), a red gate's knocked out players get up inside, the camera follows the
+  group, the music is the dungeon's at the gate's place. The guardian's moves come from `BossKit`.
+- **Played on the local server** (two level 1200+ characters, the stream on floor 2, part 2): a red C-rank gate to the
+  Glacier (monsters 215, players counted at 269), a C-rank waves gate there (three waves, then Jarl Rimebeard), a red
+  C-rank gate to the Ice Vault (as on part 4: four rooms opening one by one, a knock out back up inside, the Frozen
+  Warden). Each ended in a win and the server paid it (2, 2 and 4 rewards for two players).
+- **Not tried yet**: real chat (the lines were muted), auto join and scrolls into a gate, a gate while a climb's part
+  loads, a crowd, potato mode, the red gate's 15 minute limit, an S gate, the crypt on floor 1, the old basement as the
+  fallback.

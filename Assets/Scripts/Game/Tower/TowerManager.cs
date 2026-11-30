@@ -35,7 +35,7 @@ using UnityEngine.SceneManagement;
 ///     (<see cref="TowerCutscene"/>); joins wait for the first. The first time a stream fights a boss, a short intro shows
 ///     it taunting before the fight starts, and every boss falls in slow motion with the floor's number.
 /// </summary>
-public sealed class TowerManager : MonoBehaviour
+public sealed partial class TowerManager : MonoBehaviour
 {
     public enum TowerPhase
     {
@@ -1208,6 +1208,7 @@ public sealed class TowerManager : MonoBehaviour
                 if (!s.isLoaded || !IsScene(s, scene)) continue;
                 var taken = false;
                 foreach (var a in areas) if (a != area && a.Scene == s) { taken = true; break; }
+                if (IsGateScene(s)) taken = true;
                 if (taken) continue;
                 got = true;
                 arrived = s;
@@ -2172,7 +2173,7 @@ public sealed class TowerManager : MonoBehaviour
     }
 
     // where a spit leaves the boss: high on its front, by its size
-    private static Vector3 Mouth(EnemyController boss, Vector3 toward)
+    internal static Vector3 Mouth(EnemyController boss, Vector3 toward)
     {
         var t = boss.transform;
         var bounds = new Bounds(t.position, Vector3.zero);
@@ -2190,7 +2191,7 @@ public sealed class TowerManager : MonoBehaviour
         return t.position + Vector3.up * (height * 0.75f) + flat * Mathf.Min(bounds.extents.x, bounds.extents.z) * 0.6f;
     }
 
-    private static float SlamRadius(EnemyController boss) => 4f + 1.5f * boss.transform.localScale.x;
+    internal static float SlamRadius(EnemyController boss) => 4f + 1.5f * boss.transform.localScale.x;
 
     /// <summary>How far from the guardian a player who sits the fight out stands at least: clear of its slam.</summary>
     public static float WatchDistance(EnemyController boss) => SlamRadius(boss) + 5f;
@@ -2384,7 +2385,7 @@ public sealed class TowerManager : MonoBehaviour
     }
 
     // the element a boss spits: its own, or its band's when it has none (the runtime numbers carry it)
-    private static RavenNest.Combat.Element SpitElement(EnemyController boss) =>
+    internal static RavenNest.Combat.Element SpitElement(EnemyController boss) =>
         boss.CombatDefinition != null ? boss.CombatDefinition.Element : RavenNest.Combat.Element.Physical;
 
     /// <summary>Someone the boss is not fighting: the one standing farthest from it (healers stand back).</summary>

@@ -21,7 +21,9 @@ public class DungeonProceed : ChatBotCommandHandler
             {
                 var dungeonManager = Game.Dungeons;
                 var players = dungeonManager.GetPlayers();
-                foreach (var enemy in dungeonManager.Dungeon.Room.Enemies)
+                // a gate: everything standing but its guardian; the old dungeon: the room's
+                System.Collections.Generic.IReadOnlyList<EnemyController> enemies = dungeonManager.Gate != null ? dungeonManager.GetAliveEnemies().AsList(e => e != dungeonManager.BossEnemy) : dungeonManager.Dungeon.Room.Enemies;
+                foreach (var enemy in enemies)
                 {
                     var randomPlayer = players.Random();
                     if (!enemy.Stats.IsDead)

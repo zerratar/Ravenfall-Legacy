@@ -31,6 +31,35 @@ public class DungeonHandler : IAwayHandler
 
     public bool Joined => dungeon != null && dungeon.JoinedDungeon(this.player);
 
+    /// <summary>The gate this player is in, or null (not in one, or in the old dungeon).</summary>
+    public GateRun Gate => InDungeon && dungeon != null ? dungeon.Gate : null;
+
+    /// <summary>
+    ///     The level this player counts at in a gate (docs/tower-worlds-proposal.md section 16: looser than on a tower
+    ///     part), or 0 outside one.
+    /// </summary>
+    public int SyncLevel
+    {
+        get
+        {
+            var gate = Gate;
+            return gate != null && gate.Phase != GateRun.GatePhase.Loading ? gate.Gate.SyncLevel : 0;
+        }
+    }
+
+    /// <summary>As the tower's: how much of the real health pool one point of synced health is in a gate. 1 outside.</summary>
+    public float SyncHealthScale
+    {
+        get
+        {
+            var level = SyncLevel;
+            if (level <= 0 || !player || player.Stats?.Health == null) return 1f;
+            var real = player.Stats.Health.MaxValue;
+            var pool = Mathf.Min(real, CombatRules.PlayerMaxHealth(level) + RavenNest.Combat.Tower.SyncGearHealth(player.Stats.Health.GearHealth, player.Stats.Health.ArmorHealth, level));
+            return pool > 0 ? Mathf.Max(1f, real / (float)pool) : 1f;
+        }
+    }
+
     //private void Start()
     //{
     //    if (!player) player = GetComponent<PlayerController>();
@@ -119,6 +148,17 @@ public class DungeonHandler : IAwayHandler
         if (enemyTarget && enemyTarget.Stats.IsDead)
             enemyTarget = null;
 
+        // a gate: the rooms or waves, then the guardian (GateRun says whom)
+        var gate = dungeon.Gate;
+        if (gate != null)
+        {
+            if (!enemyTarget || gate.Phase == GateRun.GatePhase.Boss && enemyTarget != gate.NextTarget(player) && !enemyTarget.InCombat)
+                enemyTarget = gate.NextTarget(player);
+            if (!enemyTarget) return;
+            AttackTarget();
+            return;
+        }
+
         var room = dungeon.Dungeon.Room;
         var roomType = room.RoomType;
         if (roomType == DungeonRoomType.Start)
@@ -157,7 +197,7 @@ public class DungeonHandler : IAwayHandler
         enemyTarget = null;
         healTarget = null;
 
-        if (!dungeon || dungeon == null || dungeon.Dungeon == null || !dungeon.Dungeon)
+        if (!dungeon || dungeon == null || (dungeon.Gate == null && (dungeon.Dungeon == null || !dungeon.Dungeon)))
         {
             if (waitForDungeon > 0)
             {
@@ -210,11 +250,36 @@ public class DungeonHandler : IAwayHandler
     public void Died()
     {
         dungeon.PlayerDied(this.player);
+        // a red gate: nobody leaves until its guardian falls; they get back up inside (PlayerController.Respawn)
+        var gate = Gate;
+        if (gate != null && gate.Gate.Red)
+        {
+            healTarget = null;
+            enemyTarget = null;
+            player.ClearTarget();
+            return;
+        }
         OnExit();
 
         healTarget = null;
         enemyTarget = null;
         player.ClearTarget();
+    }
+
+    /// <summary>A red gate: where a knocked out player gets back up inside it; false outside one.</summary>
+    public bool RespawnSpot(out Vector3 spot)
+    {
+        spot = default;
+        var gate = Gate;
+        if (gate == null || !gate.Gate.Red || !gate.Floor) return false;
+        spot = gate.RespawnSpot();
+        return true;
+    }
+
+    /// <summary>Back up in a red gate: in the fight again.</summary>
+    public void GotUp()
+    {
+        if (Gate != null && dungeon) dungeon.PlayerBack(player);
     }
 
     public Vector3 SpawnPosition
@@ -314,9 +379,11 @@ public class DungeonHandler : IAwayHandler
             {
                 player.Movement.DisableLocalAvoidance();
 
-                // unreachable enemy in dungeon
+                // unreachable enemy in dungeon (never a gate's guardian: its room opens, the way is there)
                 enemyTarget.IsUnreachable = true;
-                enemyTarget.TakeDamage(player, enemyTarget.Stats.Health.MaxValue);
+                var gate = dungeon.Gate;
+                if (gate == null || enemyTarget != gate.Boss)
+                    enemyTarget.TakeDamage(player, enemyTarget.Stats.Health.MaxValue);
             }
 
             enemyTarget = null;

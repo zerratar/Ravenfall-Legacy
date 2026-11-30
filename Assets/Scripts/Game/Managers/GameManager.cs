@@ -687,14 +687,15 @@ public class GameManager : MonoBehaviour, IGameManager
         dungeonStats.PlayersCount = Dungeons.GetPlayers().Count;
         dungeonStats.Counter = Dungeons.Counter;
 
-        if (Dungeons.Boss != null)
+        dungeonStats.BossLevel = Dungeons.BossLevel;
+        var dungeonBoss = Dungeons.BossEnemy;
+        if (dungeonBoss)
         {
-            var boss = Dungeons.Boss;
-            var health = boss.Enemy.Stats.Health;
+            var health = dungeonBoss.Stats.Health;
             dungeonStats.BossHealthCurrent = health.CurrentValue;
             dungeonStats.BossHealthMax = health.MaxValue;
-            dungeonStats.BossHealthPercent = boss.Enemy.Stats.HealthPercent;
-            dungeonStats.BossLevel = boss.Enemy.Stats.CombatLevel;
+            dungeonStats.BossHealthPercent = dungeonBoss.Stats.HealthPercent;
+            dungeonStats.BossLevel = dungeonBoss.Stats.CombatLevel;
         }
 
         return dungeonStats;
@@ -2395,7 +2396,7 @@ public class GameManager : MonoBehaviour, IGameManager
             if (GUI.Button(GetButtonRect(buttonIndex++), "Advance to next room"))
             {
                 var players = dungeonManager.GetPlayers();
-                foreach (var enemy in dungeonManager.Dungeon.Room.Enemies)
+                foreach (var enemy in dungeonManager.Gate != null ? dungeonManager.GetAliveEnemies().AsList(e => e != dungeonManager.BossEnemy) : (IReadOnlyList<EnemyController>)dungeonManager.Dungeon.Room.Enemies)
                 {
                     var randomPlayer = players.Random();
                     if (!enemy.Stats.IsDead)

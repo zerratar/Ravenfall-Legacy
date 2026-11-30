@@ -167,11 +167,12 @@ namespace Shinobytes.UI
                 dungeon = gm != null ? gm.Dungeons : null;
             }
 
-            var phase = !dungeon || !dungeon.Active || !dungeon.Dungeon
+            var phase = !dungeon || !dungeon.Active || !dungeon.HasPlace
                 ? Phase.Hidden
                 : dungeon.Started ? Phase.Running : Phase.Joining;
 
             ApplyPhase(phase);
+            if (phase != Phase.Hidden) RefreshTitle();
 
             if (phase == Phase.Joining)
             {
@@ -248,10 +249,22 @@ namespace Shinobytes.UI
                 .StartingIn((long)(announceSeconds * 1000f));
         }
 
+        // a gate's rank in the title ("C-rank gate", "Red B-rank gate"); the old dungeon's word otherwise
+        private string shownTitle;
+        private void RefreshTitle()
+        {
+            var gate = dungeon.Gate;
+            var text = gate != null
+                ? string.Format(CultureInfo.InvariantCulture, gate.Gate.Red ? Localization.UI_GATE_TITLE_RED : Localization.UI_GATE_TITLE, gate.Gate.RankName)
+                : Localization.UI_DUNGEON_TITLE;
+            if (text == shownTitle || title == null) return;
+            shownTitle = text;
+            title.text = text;
+        }
+
         private void RefreshJoining()
         {
-            var boss = dungeon.Boss;
-            var bossLevel = boss && boss.Enemy ? boss.Enemy.Stats.CombatLevel : 0;
+            var bossLevel = dungeon.BossLevel;
             SetLevel(bossLevel > 0
                 ? string.Format(CultureInfo.InvariantCulture, Localization.UI_RAID_LEVEL, Gold(bossLevel))
                 : string.Empty);
@@ -264,13 +277,21 @@ namespace Shinobytes.UI
 
         private void RefreshRunning()
         {
+            var gate = dungeon.Gate;
             var d = dungeon.Dungeon;
-            var inBossRoom = d.Room != null && d.Room == d.BossRoom;
-            var roomCount = d.Rooms != null ? d.Rooms.Length : 0;
-
-            SetLevel(inBossRoom || roomCount <= 0
-                ? Localization.UI_DUNGEON_BOSS_ROOM
-                : string.Format(CultureInfo.InvariantCulture, Localization.UI_DUNGEON_ROOM, Gold(d.CurrentRoomIndex + 1), Gold(roomCount)));
+            var inBossRoom = dungeon.InBossFight;
+            if (gate != null)
+            {
+                // the gate's progress: "Room 2 of 4", "Wave 2 of 3", "Guardian"
+                SetLevel(gate.Progress);
+            }
+            else
+            {
+                var roomCount = d.Rooms != null ? d.Rooms.Length : 0;
+                SetLevel(inBossRoom || roomCount <= 0
+                    ? Localization.UI_DUNGEON_BOSS_ROOM
+                    : string.Format(CultureInfo.InvariantCulture, Localization.UI_DUNGEON_ROOM, Gold(d.CurrentRoomIndex + 1), Gold(roomCount)));
+            }
 
             SetTimer((int)dungeon.Elapsed.TotalSeconds);
 
@@ -279,18 +300,19 @@ namespace Shinobytes.UI
             SetPlayers(string.Format(CultureInfo.InvariantCulture, Localization.UI_DUNGEON_ALIVE, Live(alive), joined));
 
             var enemyCount = dungeon.GetAliveEnemyCount();
+            // the boss is not counted: "0 enemies" beside its health bar read as if it were gone (checked every time:
+            // the count can reach 0 just before the boss fight begins)
+            SetShown(enemiesBox, !(inBossRoom && enemyCount == 0));
             if (enemyCount != shownEnemies && enemies != null)
             {
                 shownEnemies = enemyCount;
-                // the boss is not counted: "0 enemies" beside its health bar read as if it were gone
-                SetShown(enemiesBox, !(inBossRoom && enemyCount == 0));
                 enemies.text = enemyCount == 1
                     ? Localization.UI_DUNGEON_ENEMY_ONE
                     : string.Format(CultureInfo.InvariantCulture, Localization.UI_DUNGEON_ENEMIES, enemyCount);
             }
 
-            var boss = dungeon.Boss;
-            var stats = boss && boss.Enemy ? boss.Enemy.Stats : null;
+            var boss = dungeon.BossEnemy;
+            var stats = boss ? boss.Stats : null;
             // Level, not MaxLevel: the boss's health is scaled to the group by setting Level and
             // CurrentValue directly, which leaves MaxLevel at the unscaled value. The old bar used
             // Level too.

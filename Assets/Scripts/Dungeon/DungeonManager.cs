@@ -41,6 +41,12 @@ public class DungeonManager : MonoBehaviour, IEvent
 
     private DungeonController currentDungeon;
 
+    // the gate of this dungeon (v0.9.8, docs/tower-worlds-proposal.md section 16), or null when the old place runs
+    private GateRun gate;
+
+    /// <summary>The gate open now, or null (none, or the old dungeon's place because no gate could load).</summary>
+    public GateRun Gate => gate;
+
     private float dungeonStartTimer;
     private float nextDungeonTimer;
     private float notificationTimer;
@@ -71,9 +77,27 @@ public class DungeonManager : MonoBehaviour, IEvent
 
     public bool HasBeenAnnounced { get; private set; }
 
-    public string EventName => Dungeon?.Name ?? "Dungeon";
+    public string EventName => PlaceName;
 
-    public bool IsEventActive => Active && Dungeon != null && Dungeon?.BossRoom?.Boss != null;
+    public bool IsEventActive => Active && (gate != null || Dungeon != null && Dungeon?.BossRoom?.Boss != null);
+
+    /// <summary>What it is called: the gate's name, the old dungeon's, or "Dungeon".</summary>
+    public string PlaceName => gate != null ? gate.Name : Dungeon ? Dungeon.Name : "Dungeon";
+
+    /// <summary>A gate or the old place is there (the dungeon is open or running).</summary>
+    public bool HasPlace => gate != null || Dungeon;
+
+    /// <summary>The boss while it is there: the gate's guardian or the old dungeon's boss.</summary>
+    public EnemyController BossEnemy => gate != null ? gate.Boss : Boss ? Boss.Enemy : null;
+
+    /// <summary>The boss's level: known for a gate before its guardian is out.</summary>
+    public int BossLevel => gate != null ? gate.BossLevel : Boss && Boss.Enemy ? Boss.Enemy.Stats.CombatLevel : 0;
+
+    /// <summary>What the dungeon camera looks at.</summary>
+    public Transform CameraPoint => gate != null ? gate.CameraPoint : Dungeon ? Dungeon.CameraPoint : null;
+
+    /// <summary>The fight with the boss is on (the old boss room, or a gate's guardian).</summary>
+    public bool InBossFight => gate != null ? gate.Phase == GateRun.GatePhase.Boss : Dungeon && Dungeon.Room && Dungeon.Room.RoomType == DungeonRoomType.Boss;
 
     private int isProcessingRewardQueue;
     private float adjustStatsTimer;
@@ -82,6 +106,7 @@ public class DungeonManager : MonoBehaviour, IEvent
     {
         get
         {
+            if (gate != null) return gate.StartingPoint;
             if (!this.Dungeon)
             {
                 return Vector3.zero;
@@ -111,35 +136,41 @@ public class DungeonManager : MonoBehaviour, IEvent
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int GetEnemyCount()
     {
+        if (gate != null) return gate.Enemies().Count;
         return dungeonEnemyPool.HasLeasedEnemies ? dungeonEnemyPool.GetLeasedEnemies().Count : 0;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int GetAliveEnemyCount()
     {
+        if (gate != null) return gate.AliveEnemies();
         return dungeonEnemyPool.HasLeasedEnemies ? dungeonEnemyPool.GetLeasedEnemies().Count(IsAlive) : 0;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool HasAliveEnemies()
     {
+        if (gate != null) return gate.AliveEnemies() > 0;
         return dungeonEnemyPool.HasLeasedEnemies ? dungeonEnemyPool.GetLeasedEnemies().Any(IsAlive) : false;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReadOnlyList<EnemyController> GetAliveEnemies()
     {
+        if (gate != null) return gate.Enemies().AsList(x => x && IsAlive(x) && x != gate.Boss);
         return dungeonEnemyPool.HasLeasedEnemies ? dungeonEnemyPool.GetLeasedEnemies().AsList(IsAlive) : new List<EnemyController>();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public IReadOnlyList<EnemyController> GetEnemies()
     {
+        if (gate != null) return gate.Enemies();
         return dungeonEnemyPool.HasLeasedEnemies ? dungeonEnemyPool.GetLeasedEnemies() : new List<EnemyController>();
     }
 
     internal EnemyController GetNextEnemyTarget(PlayerController player)
     {
+        if (gate != null) return gate.NextTarget(player);
         var room = Dungeon.Room;
         var roomType = room.RoomType;
 
@@ -179,6 +210,9 @@ public class DungeonManager : MonoBehaviour, IEvent
     void Start()
     {
         if (!gameManager) gameManager = FindAnyObjectByType<GameManager>();
+
+        // level sync in a gate (docs/tower-worlds-proposal.md section 16)
+        CombatRules.SyncGateLevel = f => f is PlayerController p && p.dungeonHandler != null ? p.dungeonHandler.SyncLevel : 0;
 
         if (dungeons == null || dungeons.Length == 0)
         {
@@ -241,7 +275,7 @@ public class DungeonManager : MonoBehaviour, IEvent
         if (adjustStatsTimer > 0)
         {
             adjustStatsTimer -= GameTime.deltaTime;
-            if (adjustStatsTimer <= 0)
+            if (adjustStatsTimer <= 0 && gate == null)
             {
                 AdjustEnemyStats();
                 AdjustBossStats();
@@ -251,6 +285,7 @@ public class DungeonManager : MonoBehaviour, IEvent
         UpdateDungeonTimer();
         UpdateDungeonStartTimer();
         UpdateDungeon();
+        if (Started && gate != null) gate.Update();
     }
 
     private async Task ProcessRewardQueueAsync()
@@ -389,7 +424,7 @@ public class DungeonManager : MonoBehaviour, IEvent
 
     private void UpdateDungeonUI()
     {
-        if (this.Dungeon && Started)
+        if (this.Dungeon && Started && gate == null)
         {
             Notifications.UpdateInformation(this.GetAlivePlayerCount(), this.GetAliveEnemyCount(), this.Boss);
         }
@@ -406,13 +441,12 @@ public class DungeonManager : MonoBehaviour, IEvent
 
                 await Notifications.OnDungeonActivated();
 
-                SelectRandomDungeon();
+                var gateOpened = await OpenGate();
+                if (!gateOpened) SelectRandomDungeon();
 
-                var activeType = Dungeon.ActiveDungeonType;
-
-                if (SpawnDungeonBoss())
+                if (gateOpened || SpawnDungeonBoss())
                 {
-                    Shinobytes.Debug.Log($"Dungeon #{(dungeonIndex + 1)} has been activated: " + Dungeon.Name);
+                    Shinobytes.Debug.Log($"Dungeon #{(dungeonIndex + 1)} has been activated: " + PlaceName);
                     Initiator = initiator;
                     state = DungeonManagerState.Active;
                     dungeonStartTimer = timeForDungeonStart;
@@ -651,6 +685,17 @@ public class DungeonManager : MonoBehaviour, IEvent
         }
     }
 
+    /// <summary>Back up in a red gate (knocked out players get up inside it): standing again.</summary>
+    public void PlayerBack(PlayerController player)
+    {
+        lock (mutex)
+        {
+            if (!player || !joinedPlayerId.Contains(player.Id)) return;
+            deadPlayers.Remove(player);
+            if (!alivePlayers.Contains(player)) alivePlayers.Add(player);
+        }
+    }
+
     public void PlayerDied(PlayerController player)
     {
         alivePlayers.Remove(player);
@@ -864,7 +909,8 @@ public class DungeonManager : MonoBehaviour, IEvent
 
                 foreach (var player in joinedPlayers)
                 {
-                    Dungeon.AddExperienceReward(player);
+                    if (gate != null) AddGateExperience(player);
+                    else Dungeon.AddExperienceReward(player);
                 }
             }
             else
@@ -880,6 +926,12 @@ public class DungeonManager : MonoBehaviour, IEvent
     public async void RewardItemDrops(IReadOnlyList<PlayerController> joinedPlayers)
     {
         var playersToBeRewarded = joinedPlayers.Select(x => x.Id).ToArray();
+        if (gate != null)
+        {
+            var g = gate.Gate;
+            await RewardGateAsync((int)g.Rank, g.BossStep, g.Red, false, playersToBeRewarded);
+            return;
+        }
         var config = Dungeon.ActiveDungeonType;
         await RewardPlayersAsync(config.Tier, playersToBeRewarded);
     }
@@ -928,6 +980,49 @@ public class DungeonManager : MonoBehaviour, IEvent
         }
 
         AddItems(rewards);
+    }
+
+    /// <summary>A cleared gate's rewards from the server (api/tower/gate), queued and tried again as the old dungeon's are.</summary>
+    public async Task RewardGateAsync(int rank, int step, bool red, bool bonus, Guid[] playersToBeRewarded, int retryCount = 0)
+    {
+        if (playersToBeRewarded == null || playersToBeRewarded.Length == 0) return;
+        if (retryCount > 0)
+        {
+            if (retryCount > 1000) return;
+            await Task.Delay(retryCount > 30 ? 60_000 : (int)MathF.Min(retryCount * 1000, 10000));
+        }
+        if (!gameManager.RavenNest.ServerReady)
+        {
+            rewardQueue.Enqueue(() => RewardGateAsync(rank, step, red, bonus, playersToBeRewarded, retryCount));
+            return;
+        }
+        EventItemReward[] rewards = null;
+        try { rewards = await gameManager.RavenNest.Tower.GateClearedAsync(rank, step, red, bonus, playersToBeRewarded); }
+        catch (Exception exc) { Shinobytes.Debug.LogWarning("Gate rewards: " + exc.Message); }
+        if (rewards == null)
+        {
+            rewardQueue.Enqueue(() => RewardGateAsync(rank, step, red, bonus, playersToBeRewarded, retryCount + 1));
+            if (retryCount == 0 && !gameManager.HasMessageFilter("DungeonResult"))
+                gameManager.RavenBot.Announce(Localization.MSG_DUNGEON_VICTORY_NO_CONNECTION);
+            return;
+        }
+        Shinobytes.Debug.Log("Gate cleared: " + rewards.Length + " rewards for " + playersToBeRewarded.Length + " players (rank " + rank + ", step " + step + (red ? ", red" : "") + ")");
+        AddItems(rewards);
+    }
+
+    // the old dungeon's experience for a cleared gate: Slayer, and the skill each player trains
+    private void AddGateExperience(PlayerController player)
+    {
+        if (!player) return;
+        var slayer = 70 * 0.125 * Math.Max(1, gameManager.SessionSettings.DungeonExpFactor);
+        player.AddExp(Skill.Slayer, slayer);
+        var skill = Math.Max(5, slayer * 0.5);
+        if (player.dungeonHandler.Ferry.HasReturned && !player.dungeonHandler.Ferry.HasDestination)
+        {
+            player.AddExp(Skill.Sailing, skill);
+            return;
+        }
+        player.AddExp(skill);
     }
 
     private async void AddItems(EventItemReward[] rewards)
@@ -995,11 +1090,23 @@ public class DungeonManager : MonoBehaviour, IEvent
                 currentDungeon.ResetRooms();
             }
 
+            if (gate != null)
+            {
+                gate.Close();
+                gate = null;
+            }
+
             dungeonEnemyPool.ReturnAll();
 
             HideDungeonUI();
 
-            if (!currentDungeon) return;
+            if (!currentDungeon)
+            {
+                notificationTimer = notificationUpdate;
+                dungeonStartTimer = timeForDungeonStart;
+                gameManager.Camera.DisableDungeonCamera();
+                return;
+            }
 
             currentDungeon.DisableContainer();
             currentDungeon.gameObject.SetActive(false);
@@ -1081,7 +1188,12 @@ public class DungeonManager : MonoBehaviour, IEvent
 
     private void StartDungeon()
     {
-        Shinobytes.Debug.Log("Starting dungeon: " + currentDungeon.Name);
+        Shinobytes.Debug.Log("Starting dungeon: " + PlaceName);
+        if (gate != null)
+        {
+            StartGate();
+            return;
+        }
         SpawnEnemies();
 
         Notifications.Hide();
@@ -1104,6 +1216,12 @@ public class DungeonManager : MonoBehaviour, IEvent
 
     public void AnnounceDungeon(string code)
     {
+        if (gate != null)
+        {
+            AnnounceGate(code);
+            return;
+        }
+
         //var ioc = gameManager.gameObject.GetComponent<IoCContainer>();
         //var evt = ioc.Resolve<EventTriggerSystem>();
         //evt.TriggerEvent("dungeon", TimeSpan.FromSeconds(10));
@@ -1152,6 +1270,93 @@ public class DungeonManager : MonoBehaviour, IEvent
 
         HasBeenAnnounced = true;
 
+        gameManager.dungeonStatsJson.Update();
+    }
+
+    // ---- Gates (v0.9.8, docs/tower-worlds-proposal.md section 16) -------------------------------------------------
+
+    /// <summary>Tests in the editor: the next gates open as for a stream on this step (0: the stream's own).</summary>
+    public static int TestStep;
+    /// <summary>Tests in the editor: the next gates have this goal and are red or not (null: by chance).</summary>
+    public static RavenNest.Combat.GateGoal? TestGoal;
+    public static bool? TestRed;
+
+    /// <summary>
+    ///     Opens a gate for the stream: its rank from the stream's climb and the players likely to go in, its place a
+    ///     layout of a floor the stream has reached, loaded and filled. False when none could be opened (no tower,
+    ///     or its scene would not load): the old dungeon's place is used then.
+    /// </summary>
+    private async Task<bool> OpenGate()
+    {
+        if (gate != null)
+        {
+            gate.Close();
+            gate = null;
+        }
+        var tower = TowerManager.Instance;
+        if (!tower) return false;
+        try
+        {
+            var streamStep = TestStep > 0 ? TestStep : tower.State != null ? tower.State.Floor : 1;
+            var definition = RavenNest.Combat.Gates.Open(streamStep, GateRun.GroupLevel(LikelyPlayers()), new System.Random(), TestGoal, TestRed);
+            var run = new GateRun(this, definition);
+            gate = run;
+            if (await run.LoadAsync()) return true;
+            Shinobytes.Debug.LogWarning("Gate: " + definition.Layout + " could not be loaded, the old dungeon opens instead.");
+        }
+        catch (Exception exc)
+        {
+            Shinobytes.Debug.LogError("Gate could not be opened: " + exc);
+        }
+        if (gate != null) gate.Close();
+        gate = null;
+        return false;
+    }
+
+    // the players a gate is made for before anyone joined: everyone who is not a bot (all when that is nobody)
+    private List<PlayerController> LikelyPlayers()
+    {
+        var all = gameManager.Players.GetAllPlayers();
+        var list = new List<PlayerController>();
+        foreach (var p in all) if (p && !p.IsBot) list.Add(p);
+        if (list.Count == 0) list.AddRange(all);
+        return list;
+    }
+
+    // the joined players go in: the gate fits itself to them and fills its place
+    private void StartGate()
+    {
+        Notifications.Hide();
+        lock (mutex)
+        {
+            if (joinedPlayers.Count == 0)
+            {
+                ResetDungeon();
+                return;
+            }
+            startedTime = DateTime.UtcNow;
+            state = DungeonManagerState.Started;
+            CombatMeter.Dungeon.Begin();
+            gate.Begin(joinedPlayers);
+            foreach (var player in joinedPlayers) player.dungeonHandler.OnEnter();
+        }
+        gameManager.Ferry.AssignBestCaptain();
+        gameManager.dungeonStatsJson.Update();
+    }
+
+    private void AnnounceGate(string code)
+    {
+        Notifications.SetTimeout(dungeonStartTimer);
+        Notifications.SetLevel(gate.BossLevel);
+        Notifications.ShowDungeonActivated(code);
+
+        var g = gate.Gate;
+        var goal = g.Goal == RavenNest.Combat.GateGoal.Waves ? string.Format(Localization.UI_GATE_GOAL_WAVES, gate.Waves) : Localization.UI_GATE_GOAL_BOSS;
+        var message = gameManager.RequireCodeForDungeonOrRaid ? Localization.MSG_GATE_AVAILABLE_CODE : Localization.MSG_GATE_AVAILABLE;
+        gameManager.RavenBot.Announce(message, gate.Name, g.Floor.ToString(), goal, gate.BossName, gate.BossLevel.ToString());
+        if (g.Red) gameManager.RavenBot.Announce(Localization.MSG_GATE_RED, gate.BossName);
+
+        HasBeenAnnounced = true;
         gameManager.dungeonStatsJson.Update();
     }
 

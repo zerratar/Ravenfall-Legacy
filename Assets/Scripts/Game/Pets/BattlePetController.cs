@@ -332,9 +332,10 @@ public sealed class BattlePetController : MonoBehaviour
         return (float)Species.Stats.AttackInterval / ((1f + faster) * shared);
     }
 
-    // level sync on a tower floor (docs/tower-design.md): a pet fights at most at its owner's synced level, as the owner does
+    // level sync on a tower part or in a gate (docs/tower-design.md): a pet fights at most at its owner's synced level, as the owner does
     private int syncedTo;
-    private int SyncLevel() => Owner && CombatRules.SyncFloor != null ? Mathf.Max(0, CombatRules.SyncFloor(Owner)) : 0;
+    // (it took the part's step for a level until 2026-11-30: a level 40 pet fought at level 5 on part 5)
+    private int SyncLevel() => Owner ? Mathf.Max(0, CombatRules.SyncLevelOf(Owner)) : 0;
     private int EffectiveLevel(int synced) => synced > 0 ? Mathf.Clamp(Data.Level, 1, synced) : Mathf.Max(1, Data.Level);
 
     private void Attack(EnemyController target)

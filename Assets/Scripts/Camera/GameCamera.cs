@@ -213,9 +213,9 @@ public class GameCamera : MonoBehaviour
                 //focusTargetCamera.enabled = false;
                 if (gameManager.Dungeons.Started)
                 {
-                    var camPoint = gameManager.Dungeons.Dungeon.CameraPoint;
+                    var camPoint = gameManager.Dungeons.CameraPoint;
 
-                    SetOrbitCameraTarget(camPoint);
+                    if (camPoint) SetOrbitCameraTarget(camPoint);
 
                     //EnableFocusTargetCamera(camPoint);
                     //transform.position = camPoint.position;

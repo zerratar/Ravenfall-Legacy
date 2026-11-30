@@ -3633,6 +3633,22 @@ public static class Localization
     public static string MSG_DUNGEON_AVAILABLE_CODE = Meta("event", "dungeon") + "{dungeonName} is available. Type '!dungeon code' to join. Find the code on the stream.";
     public static string MSG_DUNGEON_AVAILABLE = Meta("event", "dungeon") + "{dungeonName} is available. Type !dungeon to join.";
 
+    // gates (dungeons from v0.9.8, docs/tower-worlds-proposal.md section 16)
+    public static string MSG_GATE_AVAILABLE = Meta("event", "dungeon", "gate") + "{gate} has opened (floor {floor}): {goal}. Its guardian is {boss}, level {level}. Type !dungeon to join.";
+    public static string MSG_GATE_AVAILABLE_CODE = Meta("event", "dungeon", "gate") + "{gate} has opened (floor {floor}): {goal}. Its guardian is {boss}, level {level}. Type '!dungeon code' to join. Find the code on the stream.";
+    public static string MSG_GATE_RED = Meta("dungeon", "info", "gate") + "It is a red gate: nobody leaves until {boss} falls. Knocked out players get back up inside.";
+    public static string MSG_GATE_WAVE = Meta("dungeon", "info", "gate") + "Wave {wave} of {waves}!";
+    public static string MSG_GATE_GUARDIAN = Meta("dungeon", "info", "gate") + "{boss} (level {level}) steps out to guard the gate. Bring it down!";
+    public static string MSG_GATE_RED_TIME = Meta("dungeon", "result", "gate") + "The red gate closed with {boss} still standing. Its treasure stays inside.";
+    public static string UI_GATE_GOAL_BOSS = "fight through to its guardian";
+    public static string UI_GATE_GOAL_WAVES = "hold out against {0} waves, then its guardian";
+    public static string UI_GATE_GUARDIAN = "Guardian";
+    public static string UI_GATE_WAVE = "Wave {0} of {1}";
+    public static string UI_GATE_ROOM = "Room {0} of {1}";
+    public static string UI_GATE_CLEAR = "Clear the way";
+    public static string UI_GATE_TITLE = "{0}-rank gate";
+    public static string UI_GATE_TITLE_RED = "Red {0}-rank gate";
+
     // RaidManager
     public static string MSG_RAID_TIMEOUT = Meta("raid", "result") + "Oh no! The raid boss was not killed in time. No rewards will be given.";
     public static string MSG_RAID_VICTORY_NO_CONNECTION = Meta("raid", "result") + "Victorious!! Raid boss was slain but unfortunately the connection to the server has been broken, rewards will be distributed later.";

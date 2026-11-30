@@ -358,9 +358,23 @@ public sealed class TowerFloor : TowerPlace
         foreach (var kv in zones) if (kv.Value <= zone && kv.Key) kv.Key.IsUnreachable = false;
     }
 
-    /// <summary>Someone in the tower is on this floor (not in the town).</summary>
+    /// <summary>
+    ///     The players of a gate when a gate has this place (GateRun, docs/tower-worlds-proposal.md section 16), else
+    ///     null: then they are the ones on it, and the tower's players never are.
+    /// </summary>
+    public IReadOnlyList<PlayerController> GatePlayers;
+
+    // a gate's player in it now
+    private bool InGate(PlayerController p) => p && !p.isDestroyed && !p.Removed && p.dungeonHandler != null && p.dungeonHandler.InDungeon;
+
+    /// <summary>Someone in the tower is on this floor (not in the town), or someone of its gate is in it.</summary>
     public bool AnyoneOn()
     {
+        if (GatePlayers != null)
+        {
+            for (var i = 0; i < GatePlayers.Count; i++) if (InGate(GatePlayers[i]) && !GatePlayers[i].Stats.IsDead) return true;
+            return false;
+        }
         var game = GameManager.Instance;
         if (!game || game.Players == null) return false;
         foreach (var p in game.Players.GetAllPlayers())
@@ -406,7 +420,18 @@ public sealed class TowerFloor : TowerPlace
         noticeable.Clear();
         onPlayer.Clear();
         var rallying = Route && Route.Valid && Route.Rallying;
-        foreach (var p in game.Players.GetAllPlayers())
+        if (GatePlayers != null)
+        {
+            // a gate's: its players (the guardian's fight has its own way)
+            for (var i = 0; i < GatePlayers.Count; i++)
+            {
+                var p = GatePlayers[i];
+                if (!InGate(p) || p.Stats.IsDead || rallying || onPlayer.ContainsKey(p)) continue;
+                noticeable.Add(p);
+                onPlayer[p] = 0;
+            }
+        }
+        else foreach (var p in game.Players.GetAllPlayers())
         {
             if (!p || p.isDestroyed || p.Removed || p.towerHandler == null || !p.towerHandler.InTower || p.towerHandler.Floor != this) continue;
             if (p.Stats.IsDead || rallying || p.towerHandler.InBossFight || p.towerHandler.SatOut) continue;

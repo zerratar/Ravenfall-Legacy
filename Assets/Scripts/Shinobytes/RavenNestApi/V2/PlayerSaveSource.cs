@@ -195,24 +195,25 @@ public static class PlayerSaveSource
 
         if (manager.Active)
         {
-            var dungeon = manager.Dungeon;
-            if (dungeon != null)
+            // the gate's or the old dungeon's
+            if (manager.HasPlace)
             {
                 d.IsActive = true;
-                d.Name = dungeon.Name;
+                d.Name = manager.PlaceName;
                 d.HasStarted = manager.Started;
                 d.StartTime = now.AddSeconds(manager.SecondsUntilStart);
 
                 d.PlayersAlive = manager.GetAlivePlayerCount();
                 d.PlayersJoined = d.PlayersAlive + manager.GetDeadPlayerCount();
                 d.EnemiesLeft = manager.GetAliveEnemies().Count;
-                var boss = manager.Boss;
+                d.BossCombatLevel = manager.BossLevel;
+                var boss = manager.BossEnemy;
                 if (boss)
                 {
-                    var health = boss.Enemy.Stats.Health;
+                    var health = boss.Stats.Health;
                     d.CurrentBossHealth = health.CurrentValue;
                     d.MaxBossHealth = health.Level;
-                    d.BossCombatLevel = boss.Enemy.Stats.CombatLevel;
+                    d.BossCombatLevel = boss.Stats.CombatLevel;
                 }
             }
             else

@@ -221,7 +221,15 @@ public class MusicManager : MonoBehaviour
 
         var camera = Camera.main;
         var dungeons = game.Dungeons;
-        if (dungeons && dungeons.Started && camera && camera.transform.position.y < DungeonDepth)
+        // a gate (v0.9.8): the dungeon's music where the camera is at its place, the guardian's fight the dungeon boss's
+        var gate = dungeons && dungeons.Started ? dungeons.Gate : null;
+        if (gate != null && camera && gate.Floor && NearGate(gate.Floor, camera.transform.position))
+        {
+            if (gate.Phase == GateRun.GatePhase.Boss) yield return MusicContext.DungeonBoss;
+            yield return MusicContext.Dungeon;
+            if (TowerPlaceContext(gate.Gate.Layout, out var gatePlace)) yield return gatePlace;
+        }
+        else if (dungeons && dungeons.Started && camera && camera.transform.position.y < DungeonDepth)
         {
             var room = dungeons.Dungeon ? dungeons.Dungeon.Room : null;
             if (room && room.RoomType == DungeonRoomType.Boss) yield return MusicContext.DungeonBoss;
@@ -263,6 +271,14 @@ public class MusicManager : MonoBehaviour
         if (Ambience.Darkness >= NightFrom) yield return MusicContext.Night;
         if (IslandContext(Ambience.Island, out var island)) yield return island;
         yield return MusicContext.Day;
+    }
+
+    // the camera at a gate's place (its reach and a margin, as the tower's look)
+    private static bool NearGate(TowerFloor floor, Vector3 eye)
+    {
+        var d = eye - floor.Centre;
+        d.y = 0f;
+        return d.magnitude <= floor.Radius + 200f;
     }
 
     /// <summary>A tower part's music by its layout (RavenNest.Combat.Tower): one song per band's parts, the crypt and marsh their own.</summary>

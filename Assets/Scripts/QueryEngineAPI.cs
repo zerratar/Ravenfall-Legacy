@@ -160,7 +160,7 @@ public class QueryEngineAPI
         context.Register("dungeon", () => new[] { gm.Dungeons },
             QueryEngineContext.Column<DungeonManager, bool>("Started", x => x.Started),
             QueryEngineContext.Column<DungeonManager, float>("SecondsUntilStart", x => x.SecondsUntilStart),
-            QueryEngineContext.Column<DungeonManager, string>("Name", x => x.Dungeon?.Name ?? ""),
+            QueryEngineContext.Column<DungeonManager, string>("Name", x => x.PlaceName ?? ""),
             QueryEngineContext.Column<DungeonManager, int>("Room", x => x.Dungeon?.CurrentRoomIndex ?? 0),
             QueryEngineContext.Column<DungeonManager, int>("Players", x => x.GetPlayerCount()),
             QueryEngineContext.Column<DungeonManager, int>("PlayersAlive", x => x.GetAlivePlayerCount()),

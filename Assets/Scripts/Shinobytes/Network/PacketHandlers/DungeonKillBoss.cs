@@ -21,9 +21,9 @@ public class DungeonKillBoss : ChatBotCommandHandler
             {
                 var dungeonManager = Game.Dungeons;
                 var randomPlayer = dungeonManager.GetPlayers().Random();
-                if (randomPlayer && dungeonManager.Boss)
+                if (randomPlayer && dungeonManager.BossEnemy)
                 {
-                    var boss = dungeonManager.Boss.Enemy;
+                    var boss = dungeonManager.BossEnemy;
                     boss.TakeDamage(randomPlayer, boss.Stats.Health.MaxValue);
                     Shinobytes.Debug.Log(player.Name + " used their admin powers to kill the dungeon boss.");
                 }

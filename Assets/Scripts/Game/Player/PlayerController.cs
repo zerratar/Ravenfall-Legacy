@@ -187,6 +187,14 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
 
     public bool Climbing => towerHandler != null && towerHandler.InTower;
 
+    /// <summary>
+    ///     How much of the real health pool one point of synced health is, on a tower part or in a gate: damage and
+    ///     healing taken there are multiplied by it. 1 where nothing is synced.
+    /// </summary>
+    public float SyncHealthScale =>
+        towerHandler != null && towerHandler.SyncFloor > 0 ? towerHandler.SyncHealthScale :
+        dungeonHandler != null ? dungeonHandler.SyncHealthScale : 1f;
+
     /// <summary>Out of the tower for good (a raid or dungeon they chose by hand): as !tower leave does.</summary>
     public void LeaveTower()
     {
@@ -2938,8 +2946,8 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
         if (Stats == null || Stats.IsDead)
             return false;
 
-        // level sync on a tower floor: a heal is the same share of the pool as it would be of the synced one
-        if (amount > 0 && towerHandler != null && towerHandler.SyncFloor > 0) amount = Mathf.RoundToInt(amount * towerHandler.SyncHealthScale);
+        // level sync on a tower floor or in a gate: a heal is the same share of the pool as it would be of the synced one
+        if (amount > 0) amount = Mathf.RoundToInt(amount * SyncHealthScale);
 
         // more healing received (Resilience)
         if (CombatRules.Enabled && amount > 0)
@@ -2992,8 +3000,8 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
         // Shield of the Many (Bulwark's Guardian): a guardian near takes its share of the blow in this player's place
         if (damage > 1 && attacker != null && attacker.IsEnemy) damage = CombatPaths.Guard(this, attacker, damage);
 
-        // level sync on a tower floor: a blow takes the same share of the pool as it would of the synced one
-        if (damage > 0 && towerHandler != null && towerHandler.SyncFloor > 0) damage = Mathf.RoundToInt(damage * towerHandler.SyncHealthScale);
+        // level sync on a tower floor or in a gate: a blow takes the same share of the pool as it would of the synced one
+        if (damage > 0) damage = Mathf.RoundToInt(damage * SyncHealthScale);
 
         if (attacker != null)
         {
@@ -3450,6 +3458,9 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
         // in the tower: back up by the floor's (or town's) arrival, still in the tower
         if (towerHandler != null && towerHandler.RespawnSpot(out var towerSpot))
             SetPosition(towerSpot);
+        // in a red gate: back up inside it (nobody leaves until its guardian falls)
+        else if (dungeonHandler != null && dungeonHandler.RespawnSpot(out var gateSpot))
+            SetPosition(gateSpot);
         else if (hero && hero != this && !hero.Stats.IsDead
             && UnityEngine.AI.NavMesh.SamplePosition(hero.Position - hero.transform.forward * 4f, out var beside, 6f, UnityEngine.AI.NavMesh.AllAreas))
             SetPosition(beside.position);
@@ -3468,6 +3479,9 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
         Stats.Health.Reset();
 
         Movement.Unlock();
+
+        // up again in a red gate: in its fight again
+        if (dungeonHandler != null && dungeonHandler.InDungeon) dungeonHandler.GotUp();
 
         if (Chunk != null && Chunk.Island != Island)
             GotoClosest(Chunk.ChunkType);

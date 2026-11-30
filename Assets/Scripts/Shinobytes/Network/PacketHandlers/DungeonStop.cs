@@ -24,7 +24,7 @@
                 return;
             }
 
-            Shinobytes.Debug.LogWarning("Dungeon '" + Game.Dungeons.Dungeon.Name + "' was forcibly stopped. (by " + user.DisplayName + ")");
+            Shinobytes.Debug.LogWarning("Dungeon '" + Game.Dungeons.PlaceName + "' was forcibly stopped. (by " + user.DisplayName + ")");
 
             Game.Dungeons.EndDungeonFailed(false);
             client.SendReply(gm, Localization.MSG_DUNGEON_FORCE_STOPPED);

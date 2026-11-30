@@ -110,6 +110,21 @@ public static class CombatRules
     /// </summary>
     public static System.Func<IAttackable, int> SyncFloor;
 
+    /// <summary>
+    ///     Level sync in a gate (docs/tower-worlds-proposal.md section 16): the level a fighter counts at there, or 0. Set
+    ///     by the dungeon (DungeonHandler.SyncLevel); the tower's <see cref="SyncFloor"/> comes first.
+    /// </summary>
+    public static System.Func<IAttackable, int> SyncGateLevel;
+
+    /// <summary>The level a fighter counts at where it is (a tower part or a gate), or 0 where nothing is synced.</summary>
+    public static int SyncLevelOf(IAttackable fighter)
+    {
+        if (fighter == null) return 0;
+        var floor = SyncFloor != null ? SyncFloor(fighter) : 0;
+        if (floor > 0) return Tower.SyncLevel(floor);
+        return SyncGateLevel != null ? SyncGateLevel(fighter) : 0;
+    }
+
     /// <summary>Timed changes to a fighter's sheet (skills' buffs and debuffs; the game's CombatEffects sets it).</summary>
     public static System.Action<IAttackable, CombatSheet> SheetModifiers;
 
@@ -252,6 +267,17 @@ public static class CombatRules
         {
             var synced = SyncFloor(fighter);
             if (synced > 0) Tower.Sync(sheet, synced, Tower.SyncGearHealth(stats.Health.GearHealth, stats.Health.ArmorHealth, Tower.SyncLevel(synced)));
+        }
+
+        // level sync in a gate: the same caps at the gate's sync level
+        if (SyncGateLevel != null && !fighter.IsEnemy && (SyncFloor == null || SyncFloor(fighter) <= 0))
+        {
+            var level = SyncGateLevel(fighter);
+            if (level > 0)
+            {
+                sheet.CapLevels(level, Tower.SyncGearHealth(stats.Health.GearHealth, stats.Health.ArmorHealth, level));
+                Tower.CapGear(sheet, level);
+            }
         }
 
         SheetModifiers?.Invoke(fighter, sheet); // Shield Wall, Expose Weakness, Disarm, Rally, Rapid Fire

@@ -472,7 +472,12 @@ namespace Shinobytes.UI
                     }
 
                     var d = dungeon ? dungeon.Dungeon : null;
-                    if (d == null || d.Rooms == null || d.Rooms.Length == 0)
+                    var gate = dungeon ? dungeon.Gate : null;
+                    if (gate != null)
+                    {
+                        text = gate.Progress;
+                    }
+                    else if (d == null || d.Rooms == null || d.Rooms.Length == 0)
                     {
                         text = Localization.UI_DUNGEON_TITLE;
                     }

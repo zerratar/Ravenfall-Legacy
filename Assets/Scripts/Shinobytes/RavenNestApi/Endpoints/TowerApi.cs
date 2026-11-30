@@ -81,6 +81,19 @@ namespace RavenNest.SDK.Endpoints
         }
 
         /// <summary>The part's guardian fell: who took part, whose blows landed last and how strong the group was.</summary>
+        /// <summary>
+        ///     A gate was cleared (dungeons from v0.9.8): its rank (E = 0 to S = 5), the part whose guardian guarded it,
+        ///     red, a goal's bonus, and everyone who went in. What they found.
+        /// </summary>
+        public Task<EventItemReward[]> GateClearedAsync(int rank, int step, bool red, bool bonus, Guid[] ids)
+        {
+            return request.Create().Identifier("gate").Method(rank.ToString())
+                .AddParameter(step.ToString()).AddParameter(red ? "true" : "false").AddParameter(bonus ? "true" : "false")
+                .AddParameter("values", ids)
+                .Build()
+                .SendAsync<EventItemReward[]>(ApiRequestTarget.Tower, ApiRequestType.Post);
+        }
+
         public Task<TowerClearResult> ClearedAsync(int floor, TowerClearReport report)
         {
             return request.Create().Identifier(floor.ToString()).Method("cleared").Build()
