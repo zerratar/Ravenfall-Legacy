@@ -15,6 +15,9 @@ public class AchievementReachedEventHandler : GameEventHandler<AchievementReache
             return;
         }
 
+        // the streamer can turn these off (Settings, bot messages): the achievement and its title are earned either way
+        if (gameManager.HasMessageFilter("Achievement")) return;
+
         var secret = data.Key == "wrong" || data.Key == "quitter" || data.Key == "nibbled" || data.Key == "treasure"
             || data.Key == "oddities" || data.Key == "penpal" || data.Key == "legend";
         gameManager.RavenBot.SendReply(player, secret ? Localization.MSG_ACHIEVEMENT_SECRET : Localization.MSG_ACHIEVEMENT_REACHED,

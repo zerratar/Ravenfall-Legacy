@@ -707,7 +707,12 @@ public static class QuestChat
         switch (result.Error)
         {
             case "busy": client.SendReply(gm, Localization.MSG_QUEST_CHAIN_BUSY, ChainName(result.Quest?.Key)); break;
-            case "taken": client.SendReply(gm, Localization.MSG_QUEST_CHAIN_STEP, ChainName(key), result.Quest.Step + 1, result.Quest.Steps, Story(key, result.Quest.Step), Task(result.Quest)); break;
+            case "taken":
+                client.SendReply(gm, Localization.MSG_QUEST_CHAIN_STEP, ChainName(key), result.Quest.Step + 1, result.Quest.Steps, Story(key, result.Quest.Step), Task(result.Quest));
+                // the spirit of the spring comes back up for a player who asks where they were
+                SpringSpirit.StepBegan(player, key, result.Quest.Step);
+                break;
+            case "notyet": client.SendReply(gm, Localization.MSG_QUEST_CHAIN_NOTYET, ChainName(key)); break;
             case "done": client.SendReply(gm, Localization.MSG_QUEST_CHAIN_FINISHED, ChainName(key)); break;
             // a sequel: the server names the chain that comes first
             case "locked": client.SendReply(gm, Localization.MSG_QUEST_CHAIN_LOCKED, ChainName(key), ChainName(result.Quest?.Key)); break;
@@ -744,7 +749,13 @@ public static class QuestChat
 
     private static async System.Threading.Tasks.Task AnswerAsync(GameManager game, PlayerController player, string argument, GameMessage gm, GameClient client)
     {
-        if (!int.TryParse(argument, out var answer)) { client.SendReply(gm, Localization.MSG_QUEST_ANSWER_USAGE); return; }
+        // a number, or a plain yes (1) or no (2) where the choices are those (the spirit of the spring's questions)
+        if (!int.TryParse(argument, out var answer))
+        {
+            if (argument == "yes" || argument == "y") answer = 1;
+            else if (argument == "no" || argument == "n") answer = 2;
+            else { client.SendReply(gm, Localization.MSG_QUEST_ANSWER_USAGE); return; }
+        }
         var result = await game.RavenNest.Quests.AnswerAsync(player.Id, answer);
         if (result == null) { client.SendReply(gm, Localization.MSG_QUEST_FAILED); return; }
         if (result.Ok) return; // the QuestCompleted event tells the next step
@@ -755,6 +766,15 @@ public static class QuestChat
             case "wrong":
                 client.SendReply(gm, Localization.MSG_QUEST_WRONG, Lookup("UI_CHAIN_" + q.Key + "_WRONG", Localization.UI_QUEST_WRONG_DEFAULT));
                 break;
+            // a wrong answer that ended the chain (the spirit of the spring takes a lie badly): it can be begun again tomorrow
+            case "failed":
+                {
+                    var line = Lookup("UI_CHAIN_" + q.Key + "_WRONG", Localization.UI_QUEST_WRONG_DEFAULT);
+                    client.SendReply(gm, Localization.MSG_QUEST_CHAIN_LOST, line, ChainName(q.Key));
+                    Say(game, player, line, q.Key);
+                    if (q.Key == SpringSpirit.Chain) SpringSpirit.Lied(player);
+                    break;
+                }
             case "notstep": client.SendReply(gm, Localization.MSG_QUEST_NOT_ANSWER, Task(q)); break;
             case "unknown" when q == null: client.SendReply(gm, Localization.MSG_QUEST_NO_CHAIN); break;
             default: client.SendReply(gm, Localization.MSG_QUEST_ANSWER_USAGE); break;

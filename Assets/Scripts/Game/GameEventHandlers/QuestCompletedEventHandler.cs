@@ -25,6 +25,8 @@ public class QuestCompletedEventHandler : GameEventHandler<QuestCompleted>
             var story = QuestChat.Story(quest.Key, quest.Step);
             bot.SendReply(player, Localization.MSG_QUEST_STEP_DONE, QuestChat.ChainName(quest.Key), quest.Step + 1, quest.Steps, story, QuestChat.Task(quest));
             QuestChat.Say(gameManager, player, story, quest.Key);
+            // the honest woodcutter's questions: the spirit of the spring rises with the next axe
+            SpringSpirit.StepBegan(player, quest.Key, quest.Step);
             return;
         }
 
@@ -46,6 +48,7 @@ public class QuestCompletedEventHandler : GameEventHandler<QuestCompleted>
                     bot.SendReply(player, Localization.MSG_QUEST_BOOK_HINT, Localization.SkillName(maxed), books.Key, ExperienceBooks.SkillNames(books, maxed));
                 }
                 QuestChat.Say(gameManager, player, QuestChat.Ending(quest.Key), quest.Key);
+                if (quest.Key == SpringSpirit.Chain) SpringSpirit.Honest(player);
                 if (!string.IsNullOrEmpty(data.DecorUnlocked))
                 {
                     var decor = gameManager.Village ? gameManager.Village.Decor : null;

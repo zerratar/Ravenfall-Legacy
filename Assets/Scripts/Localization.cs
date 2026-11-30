@@ -69,6 +69,8 @@ public static class Localization
     public static string MSG_QUEST_NOT_ANSWER = Meta("quest", "fail") + "There is nothing to answer right now. Now: {task}.";
     public static string MSG_QUEST_ANSWER_USAGE = Meta("quest", "info") + "Answer with !quest answer and the number of your choice.";
     public static string MSG_QUEST_WRONG = Meta("quest", "fail") + "{line} Try again!";
+    public static string MSG_QUEST_CHAIN_LOST = Meta("quest", "fail") + "{line} {chain} is over for today. You can begin it again tomorrow.";
+    public static string MSG_QUEST_CHAIN_NOTYET = Meta("quest", "fail") + "{chain}: not yet. After how it ended you will have to wait until tomorrow to begin it again.";
     public static string MSG_TITLE_LIST = Meta("title", "info") + "Your titles: {titles}. Wear one with !title 2, or none with !title off.";
     public static string MSG_TITLE_NONE = Meta("title", "info") + "You have no titles yet. Achievements and quest chains give them: see !achievements and !quest chains.";
     public static string MSG_TITLE_USAGE = Meta("title", "info") + "Pick a title by its number in !title, or !title off.";
@@ -284,6 +286,16 @@ public static class Localization
     public static string UI_MEDAL_BRONZE = "bronze";
     public static string UI_MEDAL_SILVER = "silver";
     public static string UI_MEDAL_GOLD = "gold";
+    // the honest woodcutter (docs/bonds-design.md): the old fable, at the hot spring on Kyo. Its three questions end
+    // the chain on a lie (UI_CHAIN_HONEST_WRONG is what the spirit does then).
+    public static string UI_CHAIN_HONEST = "The honest woodcutter";
+    public static string UI_CHAIN_HONEST_1 = "An old woodcutter in the tavern swears a spirit lives in the hot spring on Kyo, and that it has a thing for axes. Nobody believes him. You will want tired arms to find out: go and chop wood.";
+    public static string UI_CHAIN_HONEST_2 = "Your arms are tired and your grip is sweaty. A fine time to wash your axe in the hot spring on Kyo. What could go wrong.";
+    public static string UI_CHAIN_HONEST_3 = "Splash. Your axe slips into the spring. The water glows, and a spirit rises holding an axe of solid gold. 'Is this the axe you lost?' 1) Yes 2) No";
+    public static string UI_CHAIN_HONEST_4 = "The spirit nods and sinks. It comes up again with an axe of shining silver. 'Then is it this one?' 1) Yes 2) No";
+    public static string UI_CHAIN_HONEST_5 = "It rises a third time, holding a plain, worn axe with your thumbprints on the haft. 'This one, then?' 1) Yes 2) No";
+    public static string UI_CHAIN_HONEST_END = "'You did not lie to me, not even for gold,' says the spirit. 'So take all three.' It hands you the golden axe, the silver axe and your own, and sinks back with a smile.";
+    public static string UI_CHAIN_HONEST_WRONG = "The spirit looks at you for a long moment. 'That is not your axe.' It sinks with all three, yours too. The spring bubbles in a way that sounds a lot like laughing.";
     public static string UI_CHAIN_CAT = "The barkeep's lost cat";
     public static string UI_CHAIN_CAT_1 = "Sir Whiskers, the barkeep's cat, has run off again. He was last seen chasing fish by the docks. Lure him out with some fish.";
     public static string UI_CHAIN_CAT_2 = "He ate every sprat and ran into the woods. Follow the scratch marks on the trees.";
@@ -675,6 +687,7 @@ public static class Localization
     public static string UI_TITLE_LEGEND_1 = "Legendbearer";
     public static string UI_TITLE_LEGEND_2 = "Keeper of Legends";
     public static string UI_TITLE_CAT = "the Cat Whisperer";
+    public static string UI_TITLE_HONEST = "the Honest";
     public static string UI_TITLE_FISH = "the Patient";
     public static string UI_TITLE_FOUNDER = "the Founder";
     public static string UI_TITLE_SHIPWRIGHT = "the Shipwright";
@@ -2898,6 +2911,7 @@ public static class Localization
     public static string UI_TIP_SUBSTITUTION_SHADOW = "shadow phase";
     public static string UI_METER_PLAYER_ESCAPED = "PLAYER (ESCAPED)";
     public static string UI_LEGENDARY_SOUL_HARVEST = "Every enemy you struck that falls heals you for {0} of your health.";
+    public static string UI_BOND_HONEST_EDGE = "Held one in each hand: fortune favors the honest. {0} more loot from raids, gates and dungeons, and {1} more Woodcutting experience (the axes remember the woods).";
     public static string UI_BOND_HELLFIRE_BASTION = "Your thorns set the attacker on fire for {0} of their damage over {1} s, and an enemy that strikes you has a {2} chance to freeze in fear for {3} s. Bosses shrug the fear off.";
     public static string UI_TIP_BOND = "Bond with the {0}: {1}";
     public static string UI_TIP_BOND_AWAKE = "Awake: both pieces are worn.";
@@ -3421,6 +3435,8 @@ public static class Localization
     public static string UI_SETTINGS_BOT_TRAIN_HINT = "When a player trains something their island can't teach them.";
     public static string UI_SETTINGS_BOT_DUNGEON = "Dungeon results";
     public static string UI_SETTINGS_BOT_RAID = "Raid results";
+    public static string UI_SETTINGS_BOT_ACHIEVEMENTS = "Achievements";
+    public static string UI_SETTINGS_BOT_ACHIEVEMENTS_HINT = "A chat message when a player earns an achievement. Off: they still earn it and its title, and see it with !achievements.";
     public static string UI_SETTINGS_BOT_ITEMS = "Loot announcements";
     public static string UI_SETTINGS_BOT_ITEMS_HINT = "Only the chat messages about raid and dungeon loot. Players get their loot either way.";
 
@@ -3505,6 +3521,7 @@ public static class Localization
         switch (power)
         {
             case RavenNest.Combat.BondPower.HellfireBastion: return string.Format(UI_BOND_HELLFIRE_BASTION, P(v.BurnShare), N(v.BurnSeconds), P(v.FearChance), N(v.FearSeconds));
+            case RavenNest.Combat.BondPower.HonestEdge: return string.Format(UI_BOND_HONEST_EDGE, P(v.LootLuck), P(v.WoodcuttingExp));
         }
         return "";
     }

@@ -37,6 +37,17 @@ public static class CombatBonds
         return 0;
     }
 
+    /// <summary>
+    ///     What the awake bonds add to a skill's experience, as a share (the Honest Edge: Woodcutting; PlayerProgression
+    ///     multiplies with it).
+    /// </summary>
+    public static double ExpBonus(PlayerController player, RavenNest.Models.Skill skill)
+    {
+        if (skill != RavenNest.Models.Skill.Woodcutting) return 0;
+        var rank = Rank(player, BondPower.HonestEdge);
+        return rank > 0 ? Bonds.Values(BondPower.HonestEdge, rank).WoodcuttingExp : 0;
+    }
+
     private static bool IsBoss(IAttackable target)
     {
         if (target is EnemyController e && e && (e.IsRaidBoss || e.IsDungeonBoss)) return true;

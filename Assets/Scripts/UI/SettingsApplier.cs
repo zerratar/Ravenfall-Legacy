@@ -17,7 +17,7 @@ public static class SettingsApplier
     /// </summary>
     public static readonly string[] BotMessages =
     {
-        "ExpMultiplierExpire", "PlayerWelcome", "Disembark", "TrainWarning", "DungeonResult", "RaidResult", "ItemDrop"
+        "ExpMultiplierExpire", "PlayerWelcome", "Disembark", "TrainWarning", "DungeonResult", "RaidResult", "ItemDrop", "Achievement"
     };
 
     /// <summary>How long players are kept in the saved game state, by the expiry setting's index.</summary>

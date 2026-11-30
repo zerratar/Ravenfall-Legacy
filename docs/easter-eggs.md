@@ -160,6 +160,15 @@ website: Water, Mushroom, Salt, Sand, Cabbage (Nibbles), Eggs and Raw Chicken (S
 Copper Ore, Tin Ore, Coal, Wood Plank, Abraxas Token. Older funny ones: Message in a Bottle, Treasure Map, Banana,
 Mango, Golden Banana, Raw Anglerfish, Raw Sea Serpent, Holy Hand Grenade, Rubber Duck, Woollys Bell, Frostbeard Amulet.
 
+## The honest woodcutter (since 2026-11-30)
+
+The old fable, as a quest chain (`!quest begin honest`, docs/bonds-design.md): your axe slips into the hot spring on
+Kyo, and the spirit of the spring rises holding an axe of solid gold. "Is this the axe you lost?" Then a silver one.
+Then your own, "with your thumbprints on the haft". Say no, no, yes and it gives you all three ("You did not lie to
+me, not even for gold"): the Golden Axe and the Silver Axe, and the title "the Honest". Claim the gold and "it sinks
+with all three, yours too. The spring bubbles in a way that sounds a lot like laughing", and the chain is gone for a
+day. The spirit is really there in the spring while it asks (Game/Fun/SpringSpirit.cs).
+
 ## Hidden achievements and titles
 
 Counted on the server (`AchievementManager`), hidden on the website until earned, announced in chat as a secret

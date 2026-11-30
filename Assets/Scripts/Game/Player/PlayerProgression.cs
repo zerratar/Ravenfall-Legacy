@@ -69,6 +69,10 @@ public class PlayerProgression
             multi = Mathf.Max(rexp * multi, rexp);
         }
 
+        // a bond that is awake (docs/bonds-design.md): the Honest Edge's share more Woodcutting experience, on top of everything
+        var bond = CombatBonds.ExpBonus(player, skill);
+        if (bond > 0) multi *= (float)(1 + bond);
+
         return multi;
     }
 

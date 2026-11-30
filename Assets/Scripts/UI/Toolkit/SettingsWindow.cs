@@ -663,6 +663,8 @@ namespace Shinobytes.UI
             minutesRow.SetEnabled(SettingsApplier.AnnounceNoExp);
             BotSwitch(c, "DungeonResult", Localization.UI_SETTINGS_BOT_DUNGEON, Localization.UI_SETTINGS_BOT_DUNGEON_HINT);
             BotSwitch(c, "RaidResult", Localization.UI_SETTINGS_BOT_RAID, Localization.UI_SETTINGS_BOT_RAID_HINT);
+            // asked for on Discord (Tiger2wild, 2026-11-06): the achievement lines were a lot in a busy chat
+            BotSwitch(c, "Achievement", Localization.UI_SETTINGS_BOT_ACHIEVEMENTS, Localization.UI_SETTINGS_BOT_ACHIEVEMENTS_HINT);
 
             Section(c, Localization.UI_SETTINGS_SECTION_LOOT);
             VisualElement dropsRow = null;
