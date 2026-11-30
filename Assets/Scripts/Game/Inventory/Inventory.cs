@@ -1197,7 +1197,8 @@ public class Inventory : MonoBehaviour
                 }
             }
 
-            if (item.Item.Type == ItemType.TwoHandedAxe || item.Item.Type == ItemType.TwoHandedSword)
+            // a shield goes in the off-hand: a weapon of both hands takes it off, the spear too
+            if (InventoryItemFlags.IsTwoHanded(item.Item.Type))
             {
                 var shield = GetEquipmentOfType(ItemCategory.Armor, ItemType.Shield);
                 if (shield != null)
@@ -1415,6 +1416,13 @@ public class Inventory : MonoBehaviour
     {
         if (item == null || item.Item == null) return ItemSlot.None;
         return IsOffHand(item) ? ItemSlot.Shield : GetEquipmentSlot(item.Item.Type);
+    }
+
+    /// <summary>The melee weapon held is one of both hands (no shield with it).</summary>
+    public bool HoldsTwoHanded()
+    {
+        var main = GetMeleeWeapon();
+        return main != null && main.Item != null && InventoryItemFlags.IsTwoHanded(main.Item.Type);
     }
 
     /// <summary>The weapon held in the off-hand, when dual wielding.</summary>
@@ -1786,8 +1794,10 @@ public class Inventory : MonoBehaviour
             ? equippedItem.GetTotalStats()
             : 0;
 
-        // a weapon held in the off-hand is the dual wielder's pick, never swapped for a shield here
+        // a weapon held in the off-hand is the dual wielder's pick, never swapped for a shield here; and no shield
+        // goes on with a weapon of both hands
         if (IsOffHand(equippedItem)) return;
+        if (slot == ItemSlot.Shield && HoldsTwoHanded()) return;
 
         if ((category == ItemCategory.Pet && equippedItem != null) ||
             (player.IsDiaperModeEnabled &&

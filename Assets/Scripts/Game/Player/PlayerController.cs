@@ -3140,6 +3140,12 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
             return false;
         }
 
+        // a shield that arrives does not go on with a weapon of both hands
+        if (item.Type == ItemType.Shield && Inventory.HoldsTwoHanded())
+        {
+            return false;
+        }
+
         var currentEquipment = Inventory.GetEquipmentOfType(item.Category, item.Type);
         if (currentEquipment == null)
         {
@@ -3339,6 +3345,10 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
             // potentially, allow shields for mages. see whats the best option here...
 
             if ((TrainingHealing || TrainingMagic || TrainingRanged) && e.Item.Type == ItemType.Shield)
+                continue;
+
+            // a shield worn with a weapon of both hands (the server let both on before v0.9.8) does not count
+            if (e.Item.Type == ItemType.Shield && Inventory.HoldsTwoHanded())
                 continue;
 
             // the off-hand weapon's share of its aim, power and weapon stats (1 for everything else)
