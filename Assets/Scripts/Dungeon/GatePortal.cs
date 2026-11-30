@@ -8,7 +8,10 @@ using UnityEngine.AI;
 ///     to its floor's section of the world tower. A gate nobody goes into breaks out of it: the portal turns red and
 ///     the break's guardian and horde come out in front of it (RaidManager.SpawnBreak). A raid's break that came from
 ///     no gate opens one of its own the same way. Everything is made here in code (the repository keeps no prefabs).
-///     Potato mode keeps the rift, its shards and the beam, without the motes, the light or the beam's moving bands.
+///     The rift, the ring on the ground and the beam are drawn by Ravenfall/GatePortal (Assets/World/Gates, its material
+///     in Resources): a torn, flickering edge, energy swirling into a dark heart, the world behind bent toward it. Without
+///     that material the older look of textured squares stands in. Potato mode keeps the rift, its shards and the beam,
+///     without the bent world, the motes, sparks, lightning or the light.
 /// </summary>
 public sealed class GatePortal : MonoBehaviour
 {
@@ -52,6 +55,14 @@ public sealed class GatePortal : MonoBehaviour
     private Transform[] shards;
     private Vector3[] shardHome;
     private Material swirlMaterial, swirlBackMaterial, rimMaterial, groundMaterial, beamMaterial;
+    // drawn by the portal shader (shaded), else by the textured squares
+    private bool shaded;
+    private Material riftMaterial, shardMaterial;
+    private ParticleSystem sparks;
+    private LineRenderer[] arcs;
+    private float[] arcUntil;
+    private float nextArc;
+    private float seed;
     private LineRenderer beam;
     private ParticleSystem motes;
     private Light glow;
@@ -201,27 +212,45 @@ public sealed class GatePortal : MonoBehaviour
         rift.SetParent(transform, false);
         rift.localPosition = Vector3.up * (radius + 0.5f);
         rift.localScale = Vector3.zero;
+        seed = Random.Range(0f, 100f);
 
-        // the rift: a dark heart, two swirls turning against each other, a bright rim
-        Quad("Heart", rift, radius * 0.92f, Alpha(Textures.Heart, new Color(0.03f, 0.01f, 0.06f, 0.92f)), 0f);
-        swirlBackMaterial = Additive(Textures.Swirl, color * 0.6f);
-        swirlBack = Quad("Swirl (back)", rift, radius, swirlBackMaterial, -0.02f);
-        swirlBack.localScale = new Vector3(-radius * 2f, radius * 2f, 1f);
-        swirlMaterial = Additive(Textures.Swirl, color);
-        swirl = Quad("Swirl", rift, radius, swirlMaterial, -0.04f);
-        rimMaterial = Additive(Textures.Rim, color);
-        Quad("Rim", rift, radius * 1.12f, rimMaterial, -0.06f);
+        var template = Resources.Load<Material>("GatePortal");
+        shaded = template && template.shader && template.shader.isSupported;
+        if (shaded)
+        {
+            // the rift on one square (its edge at two thirds of the way out, the glow and the bent world beyond it)
+            riftMaterial = Shaded(template, 0f);
+            Quad("Rift", rift, radius * 1.5f, riftMaterial, 0f);
+            groundMaterial = Shaded(template, 2f);
+            var ring = Quad("Ground ring", transform, radius * 1.55f, groundMaterial, 0f);
+            ring.localPosition = Vector3.up * 0.06f;
+            ring.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        }
+        else
+        {
+            // the rift: a dark heart, two swirls turning against each other, a bright rim
+            Quad("Heart", rift, radius * 0.92f, Alpha(Textures.Heart, new Color(0.03f, 0.01f, 0.06f, 0.92f)), 0f);
+            swirlBackMaterial = Additive(Textures.Swirl, color * 0.6f);
+            swirlBack = Quad("Swirl (back)", rift, radius, swirlBackMaterial, -0.02f);
+            swirlBack.localScale = new Vector3(-radius * 2f, radius * 2f, 1f);
+            swirlMaterial = Additive(Textures.Swirl, color);
+            swirl = Quad("Swirl", rift, radius, swirlMaterial, -0.04f);
+            rimMaterial = Additive(Textures.Rim, color);
+            Quad("Rim", rift, radius * 1.12f, rimMaterial, -0.06f);
 
-        // a soft glow on the ground under it
-        groundMaterial = Additive(Textures.Rim, color * 0.5f);
-        var ground = Quad("Ground glow", transform, radius * 1.3f, groundMaterial, 0f);
-        ground.localPosition = Vector3.up * 0.08f;
-        ground.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            // a soft glow on the ground under it
+            groundMaterial = Additive(Textures.Rim, color * 0.5f);
+            var ground = Quad("Ground glow", transform, radius * 1.3f, groundMaterial, 0f);
+            ground.localPosition = Vector3.up * 0.08f;
+            ground.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        }
 
-        // dark shards of the floor's stone floating round the rim
+        // dark shards of the floor's stone floating round the rim, faintly lit from inside by the rift's color
         shardRing = new GameObject("Shards").transform;
         shardRing.SetParent(rift, false);
-        var stone = Stone();
+        var stone = shardMaterial = new Material(Stone()) { name = "Gate Portal Shard", hideFlags = HideFlags.DontSave };
+        stone.EnableKeyword("_EMISSION");
+        if (stone.HasProperty("_EmissionColor")) stone.SetColor("_EmissionColor", color * 0.25f);
         var count = 7 + (int)gate.Rank;
         shards = new Transform[count];
         shardHome = new Vector3[count];
@@ -244,6 +273,8 @@ public sealed class GatePortal : MonoBehaviour
         if (!potato)
         {
             motes = Motes();
+            sparks = Sparks();
+            Arcs();
             var light = new GameObject("Light");
             light.transform.SetParent(rift, false);
             light.transform.localPosition = Vector3.back * 1.2f;
@@ -285,6 +316,17 @@ public sealed class GatePortal : MonoBehaviour
         beam.widthCurve = new AnimationCurve(new Keyframe(0f, 0.4f), new Keyframe(0.05f, 1.4f), new Keyframe(0.5f, 5f), new Keyframe(1f, 7f));
         beam.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         beam.receiveShadows = false;
+        if (shaded)
+        {
+            // the shader's beam: along it in metres (uv.x 0 to 1 over the arc's length)
+            var arcLength = 0f;
+            for (var i = 1; i < points; i++) arcLength += Vector3.Distance(beam.GetPosition(i - 1), beam.GetPosition(i));
+            beam.textureMode = LineTextureMode.Stretch;
+            beamMaterial = Shaded(Resources.Load<Material>("GatePortal"), 1f);
+            beamMaterial.SetFloat("_Length", arcLength);
+            beam.sharedMaterial = beamMaterial;
+            return;
+        }
         beamMaterial = Additive(Textures.Beam, color * 0f);
         // one band of light every 60 m along it
         if (beamMaterial.HasProperty("_BaseMap")) beamMaterial.SetTextureScale("_BaseMap", new Vector2(1f / 60f, 1f));
@@ -321,11 +363,139 @@ public sealed class GatePortal : MonoBehaviour
         size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.3f));
         var renderer = go.GetComponent<ParticleSystemRenderer>();
         renderer.sharedMaterial = Additive(Textures.Dot, Color.white);
-        renderer.renderMode = ParticleSystemRenderMode.Billboard;
+        // streaks drawn in along their way
+        renderer.renderMode = ParticleSystemRenderMode.Stretch;
+        renderer.velocityScale = 0.12f;
+        renderer.lengthScale = 1.5f;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         renderer.receiveShadows = false;
         ps.Play();
         return ps;
+    }
+
+    private bool burstOpen, burstBroken;
+
+    // sparks thrown off the rim, falling
+    private ParticleSystem Sparks()
+    {
+        var go = new GameObject("Sparks");
+        go.transform.SetParent(transform, false);
+        var ps = go.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = ps.main;
+        main.playOnAwake = false;
+        main.loop = true;
+        main.duration = 30f;
+        main.maxParticles = 400;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.gravityModifier = 0.9f;
+        var emission = ps.emission;
+        emission.rateOverTime = 0f;
+        var shape = ps.shape;
+        shape.enabled = false;
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        var gradient = new Gradient();
+        gradient.SetKeys(
+            new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.8f, 0.6f), new GradientAlphaKey(0f, 1f) });
+        fade.color = gradient;
+        var renderer = go.GetComponent<ParticleSystemRenderer>();
+        renderer.sharedMaterial = Additive(Textures.Dot, Color.white);
+        renderer.renderMode = ParticleSystemRenderMode.Stretch;
+        renderer.velocityScale = 0.06f;
+        renderer.lengthScale = 1f;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
+        ps.Play();
+        return ps;
+    }
+
+    private void Burst(int count)
+    {
+        var hot = Color.Lerp(shown, Color.white, 0.5f);
+        for (var i = 0; i < count; i++)
+        {
+            var a = Random.Range(0f, Mathf.PI * 2f);
+            var dir = rift.right * Mathf.Cos(a) + rift.up * Mathf.Sin(a);
+            var p = new ParticleSystem.EmitParams
+            {
+                position = rift.position + dir * radius,
+                velocity = dir * Random.Range(3f, 9f) + rift.forward * Random.Range(-2f, 2f) + Vector3.up * Random.Range(0f, 3f),
+                startLifetime = Random.Range(0.6f, 1.4f),
+                startSize = Random.Range(0.06f, 0.14f),
+                startColor = hot,
+            };
+            sparks.Emit(p, 1);
+        }
+    }
+
+    // ---- Lightning at the rim -----------------------------------------------------------------------------------
+
+    private void Arcs()
+    {
+        arcs = new LineRenderer[3];
+        arcUntil = new float[3];
+        var material = Additive(Textures.Dot, Color.white);
+        for (var i = 0; i < arcs.Length; i++)
+        {
+            var go = new GameObject("Arc " + i);
+            go.transform.SetParent(transform, false);
+            var line = go.AddComponent<LineRenderer>();
+            line.useWorldSpace = true;
+            line.positionCount = 9;
+            line.alignment = LineAlignment.View;
+            line.widthMultiplier = 0.14f;
+            line.sharedMaterial = material;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+            line.enabled = false;
+            arcs[i] = line;
+        }
+        nextArc = Time.time + 1f;
+    }
+
+    // now and then a crackle of lightning jumps along the rim or out to a shard; a broken rift crackles more
+    private void Lightning(float now, float close)
+    {
+        if (closing < 0f && now >= nextArc && now - born > OpenSeconds)
+        {
+            nextArc = now + Random.Range(0.25f, broke >= 0f ? 0.8f : 1.8f);
+            for (var i = 0; i < arcs.Length; i++)
+            {
+                if (arcUntil[i] > now) continue;
+                Strike(arcs[i]);
+                arcUntil[i] = now + Random.Range(0.08f, 0.22f);
+                break;
+            }
+        }
+        for (var i = 0; i < arcs.Length; i++)
+        {
+            var on = arcUntil[i] > now;
+            arcs[i].enabled = on;
+            if (!on) continue;
+            var c = Color.Lerp(shown, Color.white, 0.6f) * close;
+            arcs[i].startColor = arcs[i].endColor = c;
+        }
+    }
+
+    private void Strike(LineRenderer line)
+    {
+        var scale = rift.localScale.x;
+        var a = Random.Range(0f, Mathf.PI * 2f);
+        Vector3 Rim(float angle, float reach) => rift.position + (rift.right * Mathf.Cos(angle) + rift.up * Mathf.Sin(angle)) * radius * reach * scale;
+        var from = Rim(a, 1f);
+        // along the rim, or out to one of the shards
+        var to = Random.value < 0.5f || shards == null || shards.Length == 0
+            ? Rim(a + Random.Range(0.4f, 1.1f) * (Random.value < 0.5f ? -1f : 1f), Random.Range(0.95f, 1.15f))
+            : shards[Random.Range(0, shards.Length)].position;
+        var n = line.positionCount;
+        for (var i = 0; i < n; i++)
+        {
+            var t = i / (float)(n - 1);
+            var jitter = (i == 0 || i == n - 1) ? Vector3.zero : Random.insideUnitSphere * radius * 0.12f * scale;
+            line.SetPosition(i, Vector3.Lerp(from, to, t) + jitter);
+        }
     }
 
     // ---- Every frame --------------------------------------------------------------------------------------------
@@ -354,7 +524,25 @@ public sealed class GatePortal : MonoBehaviour
 
         var breathe = 0.85f + 0.15f * Mathf.Sin(now * 2.1f);
         var bright = (breathe + flash) * close;
-        if (!potato || closing >= 0f || open < 1f)
+        if (shaded)
+        {
+            var broken = broke >= 0f ? 1f : 0f;
+            Shade(riftMaterial, shown, breathe + flash * 1.5f, close, broken);
+            Shade(groundMaterial, shown, (0.8f + flash) * open, close, broken);
+            if (beamMaterial)
+            {
+                var beamUp = Smooth((now - born - OpenSeconds * 0.6f) / 1.5f) * close;
+                Shade(beamMaterial, shown, 1.1f * (0.9f + flash), beamUp, broken);
+            }
+            shardRing.Rotate(0f, 0f, 9f * dt, Space.Self);
+            for (var i = 0; i < shards.Length; i++)
+            {
+                shards[i].localPosition = shardHome[i] + new Vector3(0f, 0f, Mathf.Sin(now * 0.9f + i * 1.7f) * 0.25f);
+                shards[i].Rotate(13f * dt, 21f * dt, 0f, Space.Self);
+            }
+            if (shardMaterial && shardMaterial.HasProperty("_EmissionColor")) shardMaterial.SetColor("_EmissionColor", shown * (0.2f + flash * 0.6f) * close);
+        }
+        else if (!potato || closing >= 0f || open < 1f)
         {
             swirl.Rotate(0f, 0f, -55f * dt, Space.Self);
             swirlBack.Rotate(0f, 0f, 32f * dt, Space.Self);
@@ -365,15 +553,29 @@ public sealed class GatePortal : MonoBehaviour
                 shards[i].Rotate(13f * dt, 21f * dt, 0f, Space.Self);
             }
         }
-        Tint(swirlMaterial, shown * bright);
-        Tint(swirlBackMaterial, shown * 0.6f * bright);
-        Tint(rimMaterial, shown * (1.1f + flash) * close);
-        Tint(groundMaterial, shown * 0.28f * open * close);
+        if (!shaded)
+        {
+            Tint(swirlMaterial, shown * bright);
+            Tint(swirlBackMaterial, shown * 0.6f * bright);
+            Tint(rimMaterial, shown * (1.1f + flash) * close);
+            Tint(groundMaterial, shown * 0.28f * open * close);
+        }
+
+        // sparks thrown out as it tears open and as it breaks
+        if (sparks)
+        {
+            if (!burstOpen && now - born > OpenSeconds * 0.35f) { burstOpen = true; Burst(60); }
+            if (broke >= 0f && !burstBroken) { burstBroken = true; Burst(110); }
+        }
+        if (arcs != null) Lightning(now, close);
 
         if (glow)
         {
             glow.color = shown;
-            glow.intensity = 6f * open * close * (breathe + flash * 2f);
+            // the lightning lights the ground for a moment
+            var arcLight = 0f;
+            if (arcUntil != null) foreach (var until in arcUntil) if (until > now) arcLight = 1f;
+            glow.intensity = 6f * open * close * (breathe + flash * 2f + arcLight * 0.8f);
         }
 
         if (motes && closing < 0f && now >= nextMote)
@@ -382,7 +584,7 @@ public sealed class GatePortal : MonoBehaviour
             Mote(shown);
         }
 
-        if (beam)
+        if (beam && !shaded)
         {
             // the beam comes after the rift is open, and goes first
             var beamUp = Smooth((now - born - OpenSeconds * 0.6f) / 1.5f) * close;
@@ -411,7 +613,7 @@ public sealed class GatePortal : MonoBehaviour
             position = at,
             velocity = (inward * 0.9f + swirlDir * 0.35f) * (r / life),
             startLifetime = life,
-            startSize = Random.Range(0.12f, 0.3f) * radius / 2.5f,
+            startSize = Random.Range(0.08f, 0.2f) * radius / 2.5f,
             startColor = Color.Lerp(c, Color.white, 0.35f),
         };
         motes.Emit(p, 1);
@@ -421,6 +623,8 @@ public sealed class GatePortal : MonoBehaviour
     {
         if (Gate == this) Gate = null;
         if (Break == this) Break = null;
+        Destroy(riftMaterial);
+        Destroy(shardMaterial);
         Destroy(swirlMaterial);
         Destroy(swirlBackMaterial);
         Destroy(rimMaterial);
@@ -435,6 +639,28 @@ public sealed class GatePortal : MonoBehaviour
     }
 
     // ---- Materials and shapes -----------------------------------------------------------------------------------
+
+    private Material Shaded(Material template, float mode)
+    {
+        var m = new Material(template) { name = "Gate Portal (" + mode + ")", hideFlags = HideFlags.DontSave };
+        m.SetFloat("_Mode", mode);
+        m.SetFloat("_Seed", seed);
+        // the world bent behind the rift needs the camera's copy of the scene, which potato mode may not keep
+        var pipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+        m.SetFloat("_Scene", !potato && pipeline && pipeline.supportsCameraOpaqueTexture ? 1f : 0f);
+        Shade(m, color, 1f, 0f, 0f);
+        return m;
+    }
+
+    private static void Shade(Material m, Color c, float bright, float fade, float broken)
+    {
+        if (!m) return;
+        c.a = 1f;
+        m.SetColor("_Color", c);
+        m.SetFloat("_Bright", bright);
+        m.SetFloat("_Fade", Mathf.Clamp01(fade));
+        m.SetFloat("_Broken", broken);
+    }
 
     private static void Tint(Material m, Color c)
     {

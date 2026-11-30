@@ -1658,7 +1658,17 @@ The last step of the gates' plan (section 16, step 5): `GatePortal` (Dungeon/Gat
 - **Breaks come out of it**: a gate nobody went into hands its portal to the break (`BreakRun.Kit.Portal`); it turns
   red with a flare and the guardian and horde stand in front of it. A raid's break with no gate behind it opens a red
   portal of its own. It closes when the break is over (the kit goes).
-- **Potato mode** keeps the rift, its shards and the beam; no motes, no light, no turning, no moving bands.
+- **The look, round 2** (the owner, 2026-11-30: "improve the portals"): drawn by its own shader,
+  `Ravenfall/GatePortal` (Assets/World/Gates/GatePortal.shader, its material in Assets/World/Gates/Resources), written
+  as code rather than a Shader Graph (the same thing in the end, and editable here). The rift: an edge torn by noise
+  and flickering, energy swirling into a dark heart with faint stars, the world behind bent toward the heart (the
+  camera's copy of the scene), a white-hot rim and a glow. The ground: two thin circles and a band of rune marks
+  turning slowly (the other way when broken). The beam: a colored core with energy flowing toward the tower. Round
+  it: shards lit faintly from inside in the rift's color, motes drawn in as streaks, sparks thrown off as it tears
+  open and as it breaks, lightning crackling along the rim and out to the shards (more often when broken). VFX Graph
+  was not used: a portal needs a few hundred particles, which the particle system does as well, and its graphs
+  cannot be made from code here. Without the material the first look (textured squares) stands in.
+- **Potato mode** keeps the rift, its shards and the beam; no bent world, motes, sparks, lightning or light.
 - **Played on the local server**: D-rank floor 1 gates on Ironhill, Atria and Iceheim (the first placement cut a
   column on Atria's plaza: the clear-ground check came from that), the arc to the tower seen from the side, a gate
   that auto join started (the flare), a gate started with nobody breaking out of its portal on Ironhill (red, the
