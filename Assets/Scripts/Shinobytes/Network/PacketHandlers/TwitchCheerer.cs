@@ -10,7 +10,9 @@
 
     public override void Handle(CheerBitsEvent data, GameMessage gm, GameClient client)
     {
-        //Game.RavenNest.EnqueueLoyaltyUpdate(data);
+        // for the cheerer's loyalty with the streamer: the global bot sends it to RavenNest itself, a local bot can't
+        // (RavenNest takes those from its own machine only), so from a local bot it goes with the game's session
+        if (client != null && client != Game.RavenBot.Remote) Game.RavenNest.EnqueueLoyaltyUpdate(data);
         Game.Twitch.OnCheer(data);
     }
 }

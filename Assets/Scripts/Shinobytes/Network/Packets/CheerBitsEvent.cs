@@ -9,6 +9,8 @@
     public bool IsSubscriber { get; }
     public bool IsVip { get; }
     public int Bits { get; }
+    // the chat message's id (bots from 2026-11-30)
+    public string EventId { get; }
 
     public CheerBitsEvent(
         string platform,
@@ -19,7 +21,8 @@
         bool isModerator,
         bool isSubscriber,
         bool isVip,
-        int bits)
+        int bits,
+        string eventId = null)
     {
         Platform = platform;
         Channel = channel;
@@ -30,5 +33,6 @@
         IsVip = isVip;
         DisplayName = displayName;
         Bits = bits;
+        EventId = eventId;
     }
 }
