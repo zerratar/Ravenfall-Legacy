@@ -72,6 +72,13 @@ boss), the part's place, or the town. The islet at the world tower's foot (islan
 parts share a song: the courtyard (and the great hall preview) 21, the marsh and the crypt 26, the glacier and the ice
 vault 23, the sky docks and the spire's crown 25. A place with no tracks falls through to the usual night, rain and day.
 
+Each tower place has one song of its own, so it mixes in songs from other places that fit (its own twice as often;
+the playlist never plays one song twice in a row): Mossgate with the day's and the build mode's town songs, Rimeholt
+with Iceheim's and the tavern's, Galewharf with the sea shanty and the town song, the courtyard with the day's and the
+menu's call to adventure, the crypt and marsh with the dungeon's and Ironhill's, the ice with Iceheim's and the
+dungeon's, the sky with the war's march and the arena's, a guardian with the dungeon boss's and the arena's, a floor
+boss with the raid boss's, the islet with the menu's and the sea's (MusicManager.AlikeContexts).
+
 The prompts, for new versions:
 
 | # | Situation | Title | Style prompt |

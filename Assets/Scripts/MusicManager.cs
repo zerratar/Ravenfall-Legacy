@@ -337,6 +337,22 @@ public class MusicManager : MonoBehaviour
                     AddAll(own);
                     AddAll(library.Get(MusicContext.Day));
                     break;
+                case MusicContext.Mossgate:
+                case MusicContext.Rimeholt:
+                case MusicContext.Galewharf:
+                case MusicContext.TowerCourtyard:
+                case MusicContext.TowerCrypt:
+                case MusicContext.TowerIce:
+                case MusicContext.TowerSky:
+                case MusicContext.TowerGuardian:
+                case MusicContext.TowerFloorBoss:
+                case MusicContext.TowerIslet:
+                    // a tower place has one song of its own: twice as often as the songs of other places that fit it
+                    if (own.Count == 0) break;
+                    AddAll(own);
+                    AddAll(own);
+                    foreach (var like in Alike(context)) AddAll(library.Get(like));
+                    break;
                 default:
                     AddAll(own);
                     break;
@@ -351,6 +367,34 @@ public class MusicManager : MonoBehaviour
         }
         return pool;
     }
+
+    // the songs of other places that fit a tower place, so its own one song does not play over and over
+    private static readonly MusicContext[] None = new MusicContext[0];
+    private static readonly Dictionary<MusicContext, MusicContext[]> AlikeContexts = new Dictionary<MusicContext, MusicContext[]>
+    {
+        // the cozy forest hamlet: the day's village songs and the build mode's town
+        { MusicContext.Mossgate, new[] { MusicContext.Day, MusicContext.Village } },
+        // the snowy Nordic town: Iceheim's peaks and the tavern's dance
+        { MusicContext.Rimeholt, new[] { MusicContext.Heim, MusicContext.Tavern } },
+        // the sailors' town above the clouds: the sea shanty and the build mode's town
+        { MusicContext.Galewharf, new[] { MusicContext.Sailing, MusicContext.Village } },
+        // exploring the overgrown halls: the curious walks of the day and the call to adventure
+        { MusicContext.TowerCourtyard, new[] { MusicContext.Day, MusicContext.Menu } },
+        // sneaking through the crypt and the marsh: the dungeon's caverns and Ironhill's deep earth
+        { MusicContext.TowerCrypt, new[] { MusicContext.Dungeon, MusicContext.Ironhill } },
+        // icy caverns and the glacier: Iceheim's peaks and the dungeon's caverns
+        { MusicContext.TowerIce, new[] { MusicContext.Heim, MusicContext.Dungeon } },
+        // the storm and the sky docks: the march of the brave and the arena's drive
+        { MusicContext.TowerSky, new[] { MusicContext.War, MusicContext.Arena } },
+        // a guardian: the dungeon boss and the arena
+        { MusicContext.TowerGuardian, new[] { MusicContext.DungeonBoss, MusicContext.Arena } },
+        // a floor boss: the raid boss's final stand
+        { MusicContext.TowerFloorBoss, new[] { MusicContext.RaidBoss } },
+        // looking up at the tower over the sea: the call to adventure and the sea
+        { MusicContext.TowerIslet, new[] { MusicContext.Menu, MusicContext.Sailing } },
+    };
+
+    private static MusicContext[] Alike(MusicContext context) => AlikeContexts.TryGetValue(context, out var alike) ? alike : None;
 
     private void AddAll(IReadOnlyList<AudioClip> clips)
     {
