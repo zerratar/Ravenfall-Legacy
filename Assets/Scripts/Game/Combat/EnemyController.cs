@@ -858,6 +858,15 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
         }
     }
 
+    /// <summary>
+    ///     The time to its next swing: its attack interval, but never less than its attack clip, so each swing's blow
+    ///     lands before the next swing starts. A clip longer than the interval started every swing over before its
+    ///     blow came: fifteen of the tower's monster kinds (every humanoid on a 1.5 s clip with an interval of 1.0 to
+    ///     1.4 s: goblins, skeletons, wraiths, pirates, the Dark Fortress dead) and Ravebridge's skeletons never hit
+    ///     anyone until 2026-11-30. They strike at their clip's pace now.
+    /// </summary>
+    private float SwingPaced() => movement ? Mathf.Max(attackInterval, movement.attackAnimationLength + 0.05f) : attackInterval;
+
     public void AttackTarget(PlayerController targetPlayer)
     {
         if (!targetPlayer) return;
@@ -879,10 +888,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
                     if (Vector3.Distance(Position, escort.transform.position) > attackRange * 1.25f + 0.6f) return;
                     if (escort.TakeBlow()) ClearTarget();
                 });
-                // the swing lands before the next starts: an attack clip longer than the attack interval (the
-                // skeleton's, the tormented soul's) would start over before its blow came. Only here: against
-                // players those enemies are left as they are (the owner's call, docs/tower-worlds-proposal.md 16)
-                attackTimer = Mathf.Max(attackInterval, movement.attackAnimationLength + 0.05f);
+                attackTimer = SwingPaced();
                 return;
             }
 
@@ -899,7 +905,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
                     var style = CombatDefinition != null ? CombatDefinition.Style : RavenNest.Combat.AttackStyle.Melee;
                     pet.TakeBlow(CombatRules.PetBlow(mine, style, pet.Sheet));
                 });
-                attackTimer = attackInterval;
+                attackTimer = SwingPaced();
                 return;
             }
 
@@ -942,7 +948,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
                 }
             });
 
-            attackTimer = attackInterval;
+            attackTimer = SwingPaced();
         }
     }
 

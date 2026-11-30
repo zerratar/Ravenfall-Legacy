@@ -404,6 +404,9 @@ public sealed class TowerFloor : TowerPlace
     /// </summary>
     public static int NoticeCap(int floor) => floor <= 1 ? 1 : 3;
 
+    /// <summary>The most monsters on one player of a gate before another goes for them.</summary>
+    public const int GateNoticeCap = 2;
+
     private const float NoticeSeconds = 0.5f;
     private float nextNotice;
     private readonly List<PlayerController> noticeable = new List<PlayerController>();
@@ -460,7 +463,8 @@ public sealed class TowerFloor : TowerPlace
         if (noticeable.Count == 0) return;
 
         var reach = NoticeMeters(Definition.Floor);
-        var cap = NoticeCap(Definition.Floor);
+        // a gate: two at most (a player knocked out there is out of it, where the tower gets them back up)
+        var cap = GatePlayers != null ? Mathf.Min(GateNoticeCap, NoticeCap(Definition.Floor)) : NoticeCap(Definition.Floor);
         for (var i = 0; i < enemies.Count; ++i)
         {
             var e = enemies[i];

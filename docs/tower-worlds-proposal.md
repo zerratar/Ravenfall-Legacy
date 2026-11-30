@@ -1539,14 +1539,7 @@ two, `Gates.MaxExtraRolls`; a red gate's one on top).
   gate); they get 1% a second back after three seconds unhurt (4% blows and slower help: a villager fell in the first
   room with two strong players). Alive when the guardian
   falls: two extra rolls and a thank you in chat; if they fall, the gate goes on without it.
-- **Found on the way, an open call for the owner**: enemies whose attack clip is longer than their attack interval
-  never land a blow, because each swing starts over the last before its blow comes (the skeleton model, 1.5 s
-  against 1.0 s: Ravebridge skeletons and the tower's Frozen Skeletons; the tormented soul, 1.5 s against 1.4 s: the
-  tower's Frost Wraiths). So in the live game those never hurt anyone, and floor 2's ice vault was tuned and played
-  that way. Letting the last blow land first was tried: two level 1200+ players synced to 300 then fell in 45 seconds
-  in a C-rank ice vault gate, where they had cleared red ones before. The fix is left out until the owner decides
-  (fix and retune the ice vault, fix at the clip's own pace, or leave them). Only blows at an escort's villager wait
-  for the swing (EnemyController.AttackTarget).
+- **Found on the way: monsters that never hit** (fixed and retuned on the owner's word, 2026-11-30, see below).
 
 ### Built: step 4, sigils for the climb (2026-11-30)
 
@@ -1563,4 +1556,39 @@ two, `Gates.MaxExtraRolls`; a red gate's one on top).
   has not updated never stops at a fifth part.
 - Not played end to end: the local game still says 0.9.7.0a until the release bumps it, so the local server counts
   the sigils as brought at once. The rules have tests and the texts were read in the editor.
+
+### Monsters that never hit, fixed and retuned (2026-11-30)
+
+An enemy whose attack clip outlasts its attack interval started each swing over before its blow came, so it never
+landed one. Fifteen of the tower's monster kinds were such (every humanoid on a 1.5 s clip with an interval of 1.0 to
+1.4 s: goblins, skeletons, wraiths, pirates, corsairs, the Dark Fortress dead) and Ravebridge's skeletons; whole
+parts (the crypt, the ice vault) did no damage at all, which is what the v0.9.7 playtest saw ("normal monsters barely
+touch a group"). The owner: fix it and tune.
+
+- **The fix**: an enemy's next swing waits for its clip (`EnemyController.SwingPaced`): those kinds strike at their
+  clip's pace (1.55 s), every other enemy as before.
+- **The tune**: with every monster striking, two level 1200+ players synced to floor 1, part 4 were knocked out three
+  times in two minutes. Part monsters now strike at a share of an island enemy of their level by floor
+  (`Tower.MonsterBlows`): 30% on floor 1, 40% on floor 2, 50% on floor 3, 60% from floor 4. Guardians and their
+  helpers keep their own numbers.
+- **Gates**: at most two monsters on one player (`TowerFloor.GateNoticeCap`, the tower's three on floor 2 and up), and
+  the old dungeon's pull of every monster near a blow is off in gates (it put five or more on one player in a pack): a
+  player knocked out in a gate is out of it.
+- **Measured** (local server, health over two minutes; a stream's crowd is the case that matters, two players the
+  worst one):
+
+| Where | Players | Average health | Lowest | Knock-outs |
+|---|---|---|---|---|
+| Floor 1, part 4 (crypt), before any share | 2 | 41 to 43% | 1 to 3% | 3 |
+| Floor 1, part 4, at 30% | 2 | 60 to 67% | 42% | 0 |
+| Floor 2, part 1 (glacier), at 40% | 2 | 49 to 58% | 0 to 1% | 2 (its raiders always hit) |
+| Floor 2, part 1, at 40% | 35 | 88% | 15% | 0 |
+| C-rank ice vault gate, before the share and cap | 2 | 75 to 80% | 1 to 4% | 2 |
+| C-rank ice vault gate, 40% and two at most | 2 | 56 to 64% | 32% | 0 |
+| C-rank ice vault gate, 40% and two at most | 35 | 100% | 75% | 0 |
+
+  With a crowd the monsters spread over many players and fall fast: the 35 cleared the gate's four rooms in 3.6
+  minutes and the Frozen Warden (828,000 health) in about three. A crowd's challenge is the guardian: its health grows
+  with the crowd up to twelve times a full group's (`TowerPressure`), about 2.5 minutes for 100 players by this fight,
+  under one for 300. Small groups on floor 2 still meet knock-outs, as before (the playtest's open call).
 

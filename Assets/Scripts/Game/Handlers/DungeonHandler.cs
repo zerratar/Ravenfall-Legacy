@@ -379,7 +379,9 @@ public class DungeonHandler : IAwayHandler
 
             // Aggro more enemies that are close to the one being attacked if it doesnt have an attacker.
 
-            var enemies = dungeon.GetEnemies();
+            // Not in a gate: its place notices players the tower's way, a few monsters on a player at most
+            // (TowerFloor.Notice); pulling every one near a blow in put five or more on one player in a pack.
+            var enemies = dungeon.Gate != null ? (System.Collections.Generic.IReadOnlyList<EnemyController>)System.Array.Empty<EnemyController>() : dungeon.GetEnemies();
             for (var i = 0; i < enemies.Count; ++i)
             {
                 var enemy = enemies[i];
