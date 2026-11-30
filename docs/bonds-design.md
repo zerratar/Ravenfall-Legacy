@@ -1,0 +1,95 @@
+# Bonds: gear that is stronger together
+
+The owner, 2026-11-30: "various new equipment that has certain bonus when used together like set bonuses ... two
+swords with similar names that are 'siblings', legendary ones perhaps, that once both are wielded have bonuses. And
+we could also have like a golden and silver axe like some of the legendary stories that once used together gives
+special bonuses." A draft to pick from; nothing here is built.
+
+## 1. What a bond is
+
+- **Two named pieces that belong together.** Each is a full item on its own (its stats, its own power if it is a
+  Legendary). Worn together, at the same time, they wake a **bond power** on top.
+- **Any two slots**: two weapons held one in each hand (needs Twin Blades, docs/dual-wield-design.md), a weapon and a
+  shield, a ring and an amulet. Not a whole set: two pieces, so the pair is the story.
+- **It grows with the weaker piece.** For Legendary pairs the bond's strength follows the lower awakening rank of the
+  two (docs/legendary-design.md section 6), so both get used.
+- **Seen**: the moment a bond wakes, a word over the character ("Bond: Eclipse") and a thin thread of light between
+  the two pieces for a breath (the portal's beam shader already draws such a line). On the website's gear page both
+  pieces show the bond and what it does, and whether it is awake.
+- **The server decides**, as everywhere: bonds are shared rules in RavenNest.Combat (like `Legendary`), the game
+  carries out the powers where the fight runs (like `CombatLegendary`), the server's gear sheet counts them.
+
+## 2. The first bonds (proposals)
+
+### Hellfire Bastion: the Hellhorn Mace and the Spiked Bulwark (both exist)
+
+Two of the five Legendaries already come from the same fortress and fit one hand each: a mace and a shield. The
+cheapest first bond, with no new items.
+
+- **Bond**: Iron Aegis's thorns burn (fire damage over a few seconds), and an enemy that strikes you has a chance to
+  be gripped by Dread (the mace's fear) itself. Bosses shrug off the fear, as with Dread now.
+- Who: a tank who climbed for both. A reason to own a second Legendary that is not just a bigger number.
+
+### Eclipse: Dawnbrand and Duskbrand (new, sibling swords)
+
+Two one-handed Legendary swords forged as a pair, one pale gold, one deep violet; the owner's "siblings".
+
+- **Alone**: Dawnbrand heals you a little with each hit; Duskbrand's hits drain the target's armor for a moment.
+- **Bond, held one in each hand**: blows alternate between light and dark, and every eighth hit both blades strike at
+  once, an **eclipse**: a burst on the enemies round the target, and a short moment where light and dark both apply.
+- **Found**: like the other Legendaries (bosses, Attack 950, the tower's top floor, an ending chosen). **The sibling
+  calls**: owning one doubles the chance of finding the other.
+
+### The Honest Edge: the Golden Axe and the Silver Axe (new, a quest and an easter egg)
+
+From the old fable of the honest woodcutter whose axe fell into the water.
+
+- **The quest**: woodcutting by a certain lake, now and then a player's axe slips into the water. A spirit of the lake
+  rises with a golden axe: "Is this your axe?" The player answers in chat (`!answer no`). Then a silver one. Then their
+  own plain one: `!answer yes`. **Honest**: the spirit gives them all three. **Lie** ("yes" to the gold): the spirit
+  sinks with every axe, theirs too, and the lake laughs at them for a day (a word over them when they pass it).
+- **The axes**: one-handed axes, not Legendaries but a new, lower tier ("Fabled"), so far more players get the fun:
+  Attack 300, the level Twin Blades opens at.
+- **Bond, held one in each hand**: an honest edge. Coins from every kill, a little more Woodcutting experience (the
+  axes remember the woods), and now and then a **golden log** when chopping with them worn (sells well, or a
+  village decor piece).
+- Goes in docs/easter-eggs.md.
+
+### Twin Stars: a ring and an amulet (new)
+
+Castor's Ring and Pollux's Amulet: two pieces of jewelry that belong to each other.
+
+- **Bond**: you and your battle pet share: a share of what heals either of you heals the other, and when one falls
+  the other gets a moment of fury. Ties dual pieces to pets (docs/battle-pets-design.md) and works for every combat
+  skill, since it uses no weapon slot.
+- Found: rare from gates of the higher ranks (B and up), the ring and the amulet separately.
+
+### Later candidates
+
+- The Batwing Staff and a new off-hand for magic, a Fortress Hand Cannon and a powder horn for ranged: they wait for
+  off-hands for magic and ranged (an open call of dual wielding).
+- A pair per tower floor, found on that floor: the bond follows the floor's element (Rime, Storm...).
+
+## 3. Class gear sets (the broader version)
+
+Bonds are rare stories. A broader, quieter idea for everyone: the 12 class gear lines (docs/class-gear-design.md)
+get a small bonus for wearing **2 pieces** and a bigger one for **4 pieces** of one line, in that line's spirit (the
+Rogue line more crits, the Warden line more block). Small on purpose: tuned with a crowd of 30+ mixed characters, as
+always (never for two players). This touches far more players than bonds, so it is worth deciding separately.
+
+## 4. How it would be built
+
+1. **Shared rules** (RavenNest.Combat): `Bond` definitions (the two item keys, the power, its numbers by rank) and a
+   check `Bond.Awake(worn items)`, tests.
+2. **Server**: the new items (and their drop or quest sources), the gear sheet counting bonds, the website showing them.
+3. **Game**: `CombatBond` carrying out the powers, the bond's word and thread of light, the lake spirit quest for the
+   axes.
+4. Hellfire Bastion first (no new items), then Eclipse, then the axes with their quest, then Twin Stars.
+
+## 5. Calls for the owner
+
+- Which bonds, and which first (proposed: Hellfire Bastion, since both pieces exist).
+- The Golden and Silver Axes as a lower "Fabled" tier for more players, or as Legendaries.
+- Whether the class gear sets (section 3) are wanted too, now or later.
+- New item models: the swords and axes can come from the packs we have (Synty, the Dark Fortress pack) recolored, or
+  from concepts first.
