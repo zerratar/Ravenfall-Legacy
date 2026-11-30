@@ -233,6 +233,15 @@ public sealed class TowerFloor : TowerPlace
     /// </summary>
     public static int PackSize(int spot) => spot * 7 % 4 < 2 ? 2 : 3;
 
+    /// <summary>
+    ///     The share of the spots that get a pack (1: all of them): a vault gate holds few monsters
+    ///     (RavenNest.Combat.Gates.VaultMonsters). Spread over the place, never the same few spots in a row.
+    /// </summary>
+    public double FillShare = 1;
+
+    /// <summary>Whether a spot gets a pack under <see cref="FillShare"/>.</summary>
+    public bool Fills(int spot) => FillShare >= 1 || (spot * 37 + 11) % 100 < FillShare * 100;
+
     /// <summary>How far round its spot a pack stands.</summary>
     public const float PackSpread = 2.4f;
 
@@ -279,6 +288,7 @@ public sealed class TowerFloor : TowerPlace
         var made = new Dictionary<string, EnemyDefinition>();
         for (var i = 0; i < Spawns.childCount; ++i)
         {
+            if (!Fills(i)) continue;
             var kind = floor.Enemies[i % floor.Enemies.Length];
             var template = Template(kind.Model);
             if (!template) continue;
@@ -318,6 +328,7 @@ public sealed class TowerFloor : TowerPlace
             if (!zone || !zone.Spawns) continue;
             for (var s = 0; s < zone.Spawns.childCount; s++, i++)
             {
+                if (!Fills(i)) continue;
                 var kind = floor.Enemies[i % floor.Enemies.Length];
                 var template = Template(kind.Model);
                 if (!template) continue;

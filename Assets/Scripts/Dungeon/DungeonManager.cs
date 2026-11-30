@@ -929,7 +929,7 @@ public class DungeonManager : MonoBehaviour, IEvent
         if (gate != null)
         {
             var g = gate.Gate;
-            await RewardGateAsync((int)g.Rank, g.BossStep, g.Red, false, playersToBeRewarded);
+            await RewardGateAsync((int)g.Rank, g.BossStep, g.Red, gate.ExtraRolls, playersToBeRewarded);
             return;
         }
         var config = Dungeon.ActiveDungeonType;
@@ -983,7 +983,7 @@ public class DungeonManager : MonoBehaviour, IEvent
     }
 
     /// <summary>A cleared gate's rewards from the server (api/tower/gate), queued and tried again as the old dungeon's are.</summary>
-    public async Task RewardGateAsync(int rank, int step, bool red, bool bonus, Guid[] playersToBeRewarded, int retryCount = 0)
+    public async Task RewardGateAsync(int rank, int step, bool red, int extra, Guid[] playersToBeRewarded, int retryCount = 0)
     {
         if (playersToBeRewarded == null || playersToBeRewarded.Length == 0) return;
         if (retryCount > 0)
@@ -993,20 +993,20 @@ public class DungeonManager : MonoBehaviour, IEvent
         }
         if (!gameManager.RavenNest.ServerReady)
         {
-            rewardQueue.Enqueue(() => RewardGateAsync(rank, step, red, bonus, playersToBeRewarded, retryCount));
+            rewardQueue.Enqueue(() => RewardGateAsync(rank, step, red, extra, playersToBeRewarded, retryCount));
             return;
         }
         EventItemReward[] rewards = null;
-        try { rewards = await gameManager.RavenNest.Tower.GateClearedAsync(rank, step, red, bonus, playersToBeRewarded); }
+        try { rewards = await gameManager.RavenNest.Tower.GateClearedAsync(rank, step, red, extra, playersToBeRewarded); }
         catch (Exception exc) { Shinobytes.Debug.LogWarning("Gate rewards: " + exc.Message); }
         if (rewards == null)
         {
-            rewardQueue.Enqueue(() => RewardGateAsync(rank, step, red, bonus, playersToBeRewarded, retryCount + 1));
+            rewardQueue.Enqueue(() => RewardGateAsync(rank, step, red, extra, playersToBeRewarded, retryCount + 1));
             if (retryCount == 0 && !gameManager.HasMessageFilter("DungeonResult"))
                 gameManager.RavenBot.Announce(Localization.MSG_DUNGEON_VICTORY_NO_CONNECTION);
             return;
         }
-        Shinobytes.Debug.Log("Gate cleared: " + rewards.Length + " rewards for " + playersToBeRewarded.Length + " players (rank " + rank + ", step " + step + (red ? ", red" : "") + ")");
+        Shinobytes.Debug.Log("Gate cleared: " + rewards.Length + " rewards for " + playersToBeRewarded.Length + " players (rank " + rank + ", step " + step + (red ? ", red" : "") + ", extra " + extra + ")");
         AddItems(rewards);
     }
 
@@ -1351,7 +1351,15 @@ public class DungeonManager : MonoBehaviour, IEvent
         Notifications.ShowDungeonActivated(code);
 
         var g = gate.Gate;
-        var goal = g.Goal == RavenNest.Combat.GateGoal.Waves ? string.Format(Localization.UI_GATE_GOAL_WAVES, gate.Waves) : Localization.UI_GATE_GOAL_BOSS;
+        string goal;
+        switch (g.Goal)
+        {
+            case RavenNest.Combat.GateGoal.Waves: goal = string.Format(Localization.UI_GATE_GOAL_WAVES, gate.Waves); break;
+            case RavenNest.Combat.GateGoal.Race: goal = string.Format(Localization.UI_GATE_GOAL_RACE, GateRun.Clock(RavenNest.Combat.Gates.RaceSeconds(RavenNest.Combat.Gates.HasRooms(g.Layout)))); break;
+            case RavenNest.Combat.GateGoal.Vault: goal = Localization.UI_GATE_GOAL_VAULT; break;
+            case RavenNest.Combat.GateGoal.Escort: goal = Localization.UI_GATE_GOAL_ESCORT; break;
+            default: goal = Localization.UI_GATE_GOAL_BOSS; break;
+        }
         var message = gameManager.RequireCodeForDungeonOrRaid ? Localization.MSG_GATE_AVAILABLE_CODE : Localization.MSG_GATE_AVAILABLE;
         gameManager.RavenBot.Announce(message, gate.Name, g.Floor.ToString(), goal, gate.BossName, gate.BossLevel.ToString());
         if (g.Red) gameManager.RavenBot.Announce(Localization.MSG_GATE_RED, gate.BossName);

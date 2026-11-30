@@ -1517,3 +1517,34 @@ A new server call carries the rank, the floor, the goal and red (the old dungeon
 - **Not tried yet**: real chat (the lines were muted), auto join and scrolls into a gate, a gate while a climb's part
   loads, a crowd, potato mode, the red gate's 15 minute limit, an S gate, the crypt on floor 1, the old basement as the
   fallback.
+
+### Built: step 3, the other goals (2026-11-30)
+
+Every goal but waves walks a layout with rooms when the gate's floor has one reached (`Gates.WantsRooms`); floor 3
+has none, so its gates are open places. A goal's earned extra chest rolls go to the server with the clear (at most
+two, `Gates.MaxExtraRolls`; a red gate's one on top).
+- **Race**: the boss goal against a clock (`Gates.RaceSeconds`: 6 minutes with rooms, 5 without, a guess to tune).
+  The panel counts it down beside the room ("Room 2 of 4, 4:12"); the guardian down in time is one extra roll and a
+  chat line with the time; when it runs out the gate goes on without it.
+- **Vault**: a third of the monsters (`TowerFloor.FillShare`, `Gates.VaultMonsters`), chests (the Mangrove treasure
+  chest) on empty monster spots, one a room and one more (four in an open place). Players walk to the shut chests of
+  the rooms they have reached when no monster is on them and open one by standing at it for two seconds (`GateChest`,
+  DungeonHandler); the guardian waits until they are all open. A small guardian (60% health). Two extra rolls for
+  every chest, one for half.
+- **Escort**: a lost villager of the floor's town (`GateEscort`: a player model with a random look and plain clothes,
+  every script off but its look; a name like Mira or Brann, now and then Luna) follows a few steps behind the group.
+  Monsters within 12 m go for them, idle ones at once and fighting ones now and then (at most two at a time;
+  `EnemyController.SetEscortTarget`, as a pet is targeted), and keep at them until they fall; the group goes for those
+  first, and a player fighting another monster turns to one on the villager. A blow takes 2.5% (3.5% in a red
+  gate); they get 1% a second back after three seconds unhurt (4% blows and slower help: a villager fell in the first
+  room with two strong players). Alive when the guardian
+  falls: two extra rolls and a thank you in chat; if they fall, the gate goes on without it.
+- **Found on the way, an open call for the owner**: enemies whose attack clip is longer than their attack interval
+  never land a blow, because each swing starts over the last before its blow comes (the skeleton model, 1.5 s
+  against 1.0 s: Ravebridge skeletons and the tower's Frozen Skeletons; the tormented soul, 1.5 s against 1.4 s: the
+  tower's Frost Wraiths). So in the live game those never hurt anyone, and floor 2's ice vault was tuned and played
+  that way. Letting the last blow land first was tried: two level 1200+ players synced to 300 then fell in 45 seconds
+  in a C-rank ice vault gate, where they had cleared red ones before. The fix is left out until the owner decides
+  (fix and retune the ice vault, fix at the clip's own pace, or leave them). Only blows at an escort's villager wait
+  for the swing (EnemyController.AttackTarget).
+

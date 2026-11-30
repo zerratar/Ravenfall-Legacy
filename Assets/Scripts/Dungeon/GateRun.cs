@@ -62,6 +62,44 @@ public sealed class GateRun
 
     public float Seconds => Phase == GatePhase.Loading || Phase == GatePhase.Waiting ? 0f : Time.time - started;
 
+    // ---- The goals (section 16, step 3) ---------------------------------------------------------------------------
+
+    /// <summary>The race goal: seconds left on its clock (0 once it ran out, and for any other goal).</summary>
+    public float RaceSecondsLeft => Gate.Goal == GateGoal.Race && started > 0f ? Mathf.Max(0f, raceSeconds - (Time.time - started)) : 0f;
+    private float raceSeconds;
+    private bool raceOver;
+    private bool raceWon;
+
+    /// <summary>The vault goal: its chests, and how many are open.</summary>
+    private readonly List<GateChest> chests = new List<GateChest>();
+    public int ChestCount => chests.Count;
+    public int ChestsOpened { get; private set; }
+
+    /// <summary>The escort goal: the lost villager (null when they could not be made: then it runs as a boss gate).</summary>
+    public GateEscort Escort { get; private set; }
+    private bool escortFell;
+    private float nextEscortLook;
+    private Vector3 groupCentre;
+
+    /// <summary>
+    ///     The extra chest rolls the goal earned (the server allows RavenNest.Combat.Gates.MaxExtraRolls): one for a
+    ///     beaten race clock, two for every chest of a vault (one for half of them), two for the lost villager
+    ///     brought out alive.
+    /// </summary>
+    public int ExtraRolls
+    {
+        get
+        {
+            switch (Gate.Goal)
+            {
+                case GateGoal.Race: return raceWon ? 1 : 0;
+                case GateGoal.Vault: return chests.Count == 0 ? 0 : ChestsOpened >= chests.Count ? 2 : ChestsOpened * 2 >= chests.Count ? 1 : 0;
+                case GateGoal.Escort: return Escort && Escort.Alive ? 2 : 0;
+                default: return 0;
+            }
+        }
+    }
+
     /// <summary>A red gate's time left, in seconds (0 for a plain gate).</summary>
     public float RedSecondsLeft => Gate.Red && started > 0f ? Mathf.Max(0f, RedGateSeconds - (Time.time - started)) : 0f;
 
@@ -117,9 +155,62 @@ public sealed class GateRun
     {
         var floor = Floor;
         if (!floor) return;
+        floor.FillShare = Gate.Goal == GateGoal.Vault ? Gates.VaultMonsters : 1;
         floor.Apply(Gate.Part);
         foreach (var e in floor.Enemies) if (e) e.AutomaticRespawn = false;
         floor.GatePlayers = manager.GetPlayers();
+    }
+
+    // the vault's chests on spots that have no monsters, spread over the place (one a room and one more with rooms)
+    private void PlaceChests()
+    {
+        foreach (var c in chests) if (c) UnityEngine.Object.Destroy(c.gameObject);
+        chests.Clear();
+        ChestsOpened = 0;
+        var floor = Floor;
+        if (!floor || Gate.Goal != GateGoal.Vault) return;
+        var spots = new List<(Vector3 At, int Zone)>();
+        var route = floor.Route && floor.Route.Valid ? floor.Route : null;
+        var i = 0;
+        if (route)
+        {
+            for (var z = 0; z < route.Zones.Length; z++)
+            {
+                var zone = route.Zones[z];
+                if (!zone || !zone.Spawns) continue;
+                for (var k = 0; k < zone.Spawns.childCount; k++, i++)
+                    if (!floor.Fills(i)) spots.Add((zone.Spawns.GetChild(k).position, z));
+            }
+        }
+        else if (floor.Spawns)
+        {
+            for (; i < floor.Spawns.childCount; i++)
+                if (!floor.Fills(i)) spots.Add((floor.Spawns.GetChild(i).position, -1));
+        }
+        var want = Mathf.Min(spots.Count, route ? route.FightingRooms + 1 : 4);
+        if (want <= 0) return;
+        var stride = spots.Count / (float)want;
+        for (var n = 0; n < want; n++)
+        {
+            var (at, zone) = spots[Mathf.Min(spots.Count - 1, Mathf.FloorToInt((n + 0.5f) * stride))];
+            var chest = GateChest.Make(at, zone, floor.transform);
+            if (chest) chests.Add(chest);
+        }
+    }
+
+    // the lost villager, beside the arrival
+    private void PlaceEscort()
+    {
+        if (Escort) UnityEngine.Object.Destroy(Escort.gameObject);
+        Escort = null;
+        escortFell = false;
+        if (Gate.Goal != GateGoal.Escort || !Floor) return;
+        var at = StartingPoint + new Vector3(1.5f, 0f, -1.5f);
+        Escort = GateEscort.Make(GameManager.Instance, at, Floor.transform);
+        if (!Escort) return;
+        Escort.Red = Gate.Red;
+        var town = Tower.TownFor(Gate.BossStep);
+        Announce(Localization.MSG_GATE_ESCORT_START, Escort.PersonName, town != null ? town.Name : "the town");
     }
 
     /// <summary>
@@ -132,6 +223,10 @@ public sealed class GateRun
         Gates.Fit(Gate, GroupLevel(players));
         Fill();
         Floor.SetPressure(TowerPressure.Of(players.Count, 1.0));
+        PlaceChests();
+        PlaceEscort();
+        raceSeconds = Gates.RaceSeconds(Floor.Route && Floor.Route.Valid);
+        raceOver = raceWon = false;
         Wave = Waves > 0 ? 1 : 0;
         Phase = GatePhase.Fighting;
         started = Time.time;
@@ -164,6 +259,13 @@ public sealed class GateRun
         if (!floor || Phase == GatePhase.Over || Phase == GatePhase.Loading || Phase == GatePhase.Waiting) return;
         FollowGroup();
 
+        if (Gate.Goal == GateGoal.Race && !raceOver && RaceSecondsLeft <= 0f)
+        {
+            raceOver = true;
+            Announce(Localization.MSG_GATE_RACE_LOST, BossName);
+        }
+        UpdateEscort();
+
         if (Gate.Red && RedSecondsLeft <= 0f)
         {
             Phase = GatePhase.Over;
@@ -185,6 +287,12 @@ public sealed class GateRun
             {
                 Phase = GatePhase.Over;
                 kit?.End();
+                if (Gate.Goal == GateGoal.Race && !raceOver)
+                {
+                    raceWon = true;
+                    Announce(Localization.MSG_GATE_RACE_WON, Clock(Seconds));
+                }
+                if (Escort && Escort.Alive) Announce(Localization.MSG_GATE_ESCORT_SAVED, Escort.PersonName);
                 manager.EndDungeonSuccess();
                 return;
             }
@@ -220,17 +328,20 @@ public sealed class GateRun
             return;
         }
 
+        // a vault's guardian waits until its chests are open (or nothing has happened for a while)
+        var chestsLeft = ChestsOpened < chests.Count;
+
         if (route)
         {
             // TowerRoute opens the rooms before the hold by itself; past the hold is the guardian's room
             if (route.Active < route.Hold) return;
-            if (alive > 0 && !stalled) return;
+            if ((alive > 0 || chestsLeft) && !stalled) return;
             BeginBoss();
             return;
         }
 
         var all = Mathf.Max(1, floor.Enemies.Count);
-        if (alive > Mathf.FloorToInt(all * BossAtShareLeft) && !stalled) return;
+        if ((alive > Mathf.FloorToInt(all * BossAtShareLeft) || chestsLeft) && !stalled) return;
         BeginBoss();
     }
 
@@ -240,6 +351,14 @@ public sealed class GateRun
         if (floor.Route && floor.Route.Valid) floor.Route.OpenToBoss();
         var pressure = TowerPressure.Of(Mathf.Max(1, manager.GetAlivePlayerCount()), 1.0);
         var boss = floor.SpawnBoss(pressure);
+        // a vault's guardian is a small one: its health cut (the pressure has a floor for small groups, so the cut
+        // goes on the numbers themselves)
+        if (boss && Gate.Goal == GateGoal.Vault)
+        {
+            var small = Tower.Boss(Gate.Part, pressure);
+            small.Health = TowerPressure.Scale(small.Health, Gates.VaultGuardian);
+            boss.ApplyRuntimeDefinition(small, Gate.Part.Boss.Name, 0f);
+        }
         if (!boss)
         {
             Shinobytes.Debug.LogError("Gate: " + Gate.Layout + " has no template for the guardian " + Gate.Part.Boss?.Model);
@@ -250,7 +369,101 @@ public sealed class GateRun
         Phase = GatePhase.Boss;
         kit = new BossKit(boss, Gate.Part, floor, Fighters, (message, args) => Announce(message, args));
         foreach (var p in manager.GetPlayers()) if (p) p.ClearTarget();
+        if (Gate.Goal == GateGoal.Vault && chests.Count > 0 && ChestsOpened >= chests.Count) Announce(Localization.MSG_GATE_VAULT_DONE, BossName);
         Announce(Localization.MSG_GATE_GUARDIAN, BossName, BossLevel);
+    }
+
+    /// <summary>"4:05": a race's time.</summary>
+    public static string Clock(float seconds)
+    {
+        var s = Mathf.Max(0, Mathf.CeilToInt(seconds));
+        return (s / 60) + ":" + (s % 60).ToString("00");
+    }
+
+    // ---- Escort -----------------------------------------------------------------------------------------------------
+
+    /// <summary>The chance, every half second, that a monster fighting a player near the lost villager turns to them.</summary>
+    public const float EscortSwitchChance = 0.25f;
+
+    // the lost villager follows the group; monsters near them go for them (at most a couple at once)
+    private void UpdateEscort()
+    {
+        var escort = Escort;
+        if (!escort) return;
+        if (!escort.Alive)
+        {
+            if (!escortFell)
+            {
+                escortFell = true;
+                Announce(Localization.MSG_GATE_ESCORT_DOWN, escort.PersonName);
+            }
+            return;
+        }
+        escort.Follow(groupCentre);
+        if (Time.time < nextEscortLook) return;
+        nextEscortLook = Time.time + 0.5f;
+
+        var floor = Floor;
+        var route = floor.Route && floor.Route.Valid ? floor.Route : null;
+        var on = 0;
+        foreach (var e in Enemies()) if (e && e.TargetEscort == escort && !e.Stats.IsDead) on++;
+        if (on >= GateEscort.MaxOnThem) return;
+        var at = escort.transform.position;
+        foreach (var e in floor.Enemies)
+        {
+            if (on >= GateEscort.MaxOnThem) break;
+            if (!e || e.Stats == null || e.Stats.IsDead || e.IsUnreachable || e.TargetEscort == escort || !e.gameObject.activeInHierarchy) continue;
+            // an idle one goes for them at once; one already fighting a player now and then turns to them instead (the
+            // group keeps the monsters near it busy, so with only the idle ones nobody ever went for them)
+            if (e.InCombat && UnityEngine.Random.value > EscortSwitchChance) continue;
+            if (route && !route.Open(floor.ZoneOf(e))) continue;
+            var to = e.transform.position - at;
+            if (Mathf.Abs(to.y) > 3f || to.sqrMagnitude > GateEscort.NoticeMeters * GateEscort.NoticeMeters) continue;
+            var guard = NearestPlayer(at);
+            if (!guard) return;
+            e.SetEscortTarget(escort, guard);
+            on++;
+        }
+    }
+
+    private PlayerController NearestPlayer(Vector3 at)
+    {
+        PlayerController best = null;
+        var nearest = float.MaxValue;
+        foreach (var p in Fighters())
+        {
+            var d = (p.Position - at).sqrMagnitude;
+            if (d < nearest) { nearest = d; best = p; }
+        }
+        return best;
+    }
+
+    // ---- Vault --------------------------------------------------------------------------------------------------------
+
+    /// <summary>The nearest chest still shut in the rooms the group has reached, or null.</summary>
+    public GateChest NearestChest(Vector3 from)
+    {
+        if (chests.Count == 0 || Phase != GatePhase.Fighting) return null;
+        var floor = Floor;
+        var route = floor && floor.Route && floor.Route.Valid ? floor.Route : null;
+        GateChest best = null;
+        var nearest = float.MaxValue;
+        foreach (var c in chests)
+        {
+            if (!c || c.Opened) continue;
+            if (route && c.Zone >= 0 && !route.Open(c.Zone)) continue;
+            var d = (c.Position - from).sqrMagnitude;
+            if (d < nearest) { nearest = d; best = c; }
+        }
+        return best;
+    }
+
+    /// <summary>A player stands at a chest for a moment (DungeonHandler).</summary>
+    public void WorkChest(GateChest chest, PlayerController player, float seconds)
+    {
+        if (!chest || !chest.Work(player, seconds)) return;
+        ChestsOpened++;
+        lastProgress = Time.time;
     }
 
     // the players in the gate who stand now
@@ -272,13 +485,33 @@ public sealed class GateRun
         if (!floor || !player) return null;
         if (Phase == GatePhase.Boss)
         {
+            var guard = OnEscort(player.Position);
+            if (guard) return guard;
             var add = floor.NearestAdd(player.Position);
             if (add) return add;
             var boss = Boss;
             return boss && !boss.Stats.IsDead ? boss : null;
         }
         if (Phase != GatePhase.Fighting) return null;
+        var onEscort = OnEscort(player.Position);
+        if (onEscort) return onEscort;
         return floor.NearestEnemy(player.Position);
+    }
+
+    /// <summary>The nearest monster going for the lost villager, or null: the group protects them first.</summary>
+    public EnemyController OnEscort(Vector3 from)
+    {
+        var escort = Escort;
+        if (!escort || !escort.Alive) return null;
+        EnemyController best = null;
+        var nearest = float.MaxValue;
+        foreach (var e in Enemies())
+        {
+            if (!e || e.TargetEscort != escort || e.Stats.IsDead) continue;
+            var d = (e.transform.position - from).sqrMagnitude;
+            if (d < nearest) { nearest = d; best = e; }
+        }
+        return best;
     }
 
     /// <summary>The monsters of the place, the guardian's helpers and the guardian (for the aggro of those near a fight).</summary>
@@ -350,6 +583,7 @@ public sealed class GateRun
             count++;
         }
         var want = count > 0 ? sum / count : StartingPoint;
+        groupCentre = want;
         var boss = Boss;
         if (Phase == GatePhase.Boss && boss && !boss.Stats.IsDead) want = Vector3.Lerp(want, boss.transform.position, 0.4f);
         point.position = Vector3.Lerp(point.position, want, 1f - Mathf.Exp(-3f * Time.deltaTime));
@@ -360,12 +594,28 @@ public sealed class GateRun
     {
         get
         {
-            if (Phase == GatePhase.Boss) return Localization.UI_GATE_GUARDIAN;
-            if (Waves > 0) return string.Format(Localization.UI_GATE_WAVE, Wave, Waves);
-            var floor = Floor;
-            var route = floor && floor.Route && floor.Route.Valid ? floor.Route : null;
-            if (route) return string.Format(Localization.UI_GATE_ROOM, Mathf.Min(route.Active + 1, route.FightingRooms), route.FightingRooms);
-            return Localization.UI_GATE_CLEAR;
+            string where;
+            if (Phase == GatePhase.Boss) where = Localization.UI_GATE_GUARDIAN;
+            else if (Waves > 0) where = string.Format(Localization.UI_GATE_WAVE, Wave, Waves);
+            else
+            {
+                var floor = Floor;
+                var route = floor && floor.Route && floor.Route.Valid ? floor.Route : null;
+                where = route ? string.Format(Localization.UI_GATE_ROOM, Mathf.Min(route.Active + 1, route.FightingRooms), route.FightingRooms) : Localization.UI_GATE_CLEAR;
+            }
+            // what the goal adds: the race's clock, the vault's chests, the lost villager's health
+            switch (Gate.Goal)
+            {
+                case GateGoal.Race:
+                    return where + ", " + (raceOver || raceWon ? Localization.UI_GATE_RACE_OVER : Clock(RaceSecondsLeft));
+                case GateGoal.Vault:
+                    return chests.Count > 0 ? where + ", " + string.Format(Localization.UI_GATE_CHESTS, ChestsOpened, chests.Count) : where;
+                case GateGoal.Escort:
+                    if (!Escort) return where;
+                    return where + ", " + (Escort.Alive ? Escort.PersonName + " " + Mathf.CeilToInt(Escort.Health) + "%" : string.Format(Localization.UI_GATE_ESCORT_FELL, Escort.PersonName));
+                default:
+                    return where;
+            }
         }
     }
 
@@ -377,6 +627,10 @@ public sealed class GateRun
         Phase = GatePhase.Over;
         if (cameraPoint) UnityEngine.Object.Destroy(cameraPoint.gameObject);
         cameraPoint = null;
+        foreach (var c in chests) if (c) UnityEngine.Object.Destroy(c.gameObject);
+        chests.Clear();
+        if (Escort) UnityEngine.Object.Destroy(Escort.gameObject);
+        Escort = null;
         var floor = Floor;
         if (floor)
         {

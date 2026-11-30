@@ -3648,6 +3648,19 @@ public static class Localization
     public static string UI_GATE_CLEAR = "Clear the way";
     public static string UI_GATE_TITLE = "{0}-rank gate";
     public static string UI_GATE_TITLE_RED = "Red {0}-rank gate";
+    public static string UI_GATE_GOAL_RACE = "race the clock to its guardian ({0})";
+    public static string UI_GATE_GOAL_VAULT = "a vault: open its chests, then face a small guardian";
+    public static string UI_GATE_GOAL_ESCORT = "bring a lost villager out alive, then face its guardian";
+    public static string UI_GATE_RACE_OVER = "clock over";
+    public static string UI_GATE_CHESTS = "{0}/{1} chests";
+    public static string UI_GATE_ESCORT_FELL = "{0} fell";
+    public static string UI_GATE_CHEST_OPENED = "Treasure!";
+    public static string MSG_GATE_RACE_WON = Meta("dungeon", "result", "gate") + "Raced through in {time}! The race's extra treasure is yours.";
+    public static string MSG_GATE_RACE_LOST = Meta("dungeon", "info", "gate") + "The race clock ran out. {boss} still waits, but the race's extra treasure is gone.";
+    public static string MSG_GATE_VAULT_DONE = Meta("dungeon", "info", "gate") + "Every chest in the vault is open! {boss} comes out to guard what is left.";
+    public static string MSG_GATE_ESCORT_START = Meta("dungeon", "info", "gate") + "{name}, a villager from {town}, is lost in the gate. Bring them out alive!";
+    public static string MSG_GATE_ESCORT_DOWN = Meta("dungeon", "info", "gate") + "{name} fell! The gate goes on, but the rescue is lost.";
+    public static string MSG_GATE_ESCORT_SAVED = Meta("dungeon", "result", "gate") + "{name} made it out alive and gives the group something extra for the rescue!";
 
     // RaidManager
     public static string MSG_RAID_TIMEOUT = Meta("raid", "result") + "Oh no! The raid boss was not killed in time. No rewards will be given.";

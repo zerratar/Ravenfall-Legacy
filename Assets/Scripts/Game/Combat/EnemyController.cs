@@ -106,6 +106,28 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
     /// <summary>The battle pet it is attacking, or null; <see cref="TargetPlayer"/> is then the pet's owner (whose fight it is).</summary>
     public BattlePetController TargetPet { get; private set; }
 
+    /// <summary>
+    ///     The lost villager of an escort gate it goes for (GateRun), or null; <see cref="TargetPlayer"/> is then the
+    ///     gate's player nearest them (whose fight it is), as with a pet and its owner.
+    /// </summary>
+    public GateEscort TargetEscort { get; private set; }
+
+    /// <summary>It goes for an escort gate's lost villager, who still stands: being hit does not turn it away.</summary>
+    private bool HoldsEscort => TargetEscort && TargetEscort.Alive;
+
+    /// <summary>An escort gate: it goes for the lost villager, with <paramref name="guard"/> as the fight's player.</summary>
+    public void SetEscortTarget(GateEscort escort, PlayerController guard)
+    {
+        if (!escort || !escort.Alive || !guard || Stats == null || Stats.IsDead) return;
+        TargetPet = null;
+        TargetEscort = escort;
+        TargetPlayer = guard;
+        Target = escort.transform;
+        InCombat = true;
+        noDamageDropTargetTimer = 0f;
+        if (wanderSpeed >= 0f) EndWander();
+    }
+
     /// <summary>A pet's blow in progress: its threat goes to the pet, the kill and the rest to its owner.</summary>
     private BattlePetController petBlow;
 
@@ -135,6 +157,8 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
     /// <summary>Whoever has the most threat now (with the switch margin): a player or a battle pet.</summary>
     private void ChooseByThreat()
     {
+        // one that went for an escort gate's lost villager stays on them: the group has to bring it down to save them
+        if (HoldsEscort) return;
         var current = TargetPet ? (UnityEngine.Object)TargetPet : TargetPlayer;
         var next = threat.ChooseTarget(current, RangedStyle, ThreatAlive);
         if (!next || next == current) return;
@@ -144,6 +168,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
 
     private void SetPetTarget(BattlePetController pet)
     {
+        TargetEscort = null;
         TargetPet = pet;
         TargetPlayer = pet.Owner;
         Target = pet.transform;
@@ -675,6 +700,19 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
             }
             //dungeonBossController.UpdateHealthBar();
         }
+        else if (TargetEscort && !TargetEscort.Alive)
+        {
+            // the lost villager fell: the player it stood by, else nobody
+            TargetEscort = null;
+            Target = TargetPlayer ? TargetPlayer.transform : null;
+            if (!HasValidTarget)
+            {
+                ClearTarget();
+                InCombat = false;
+                Lock();
+                return;
+            }
+        }
         else if (TargetPet && !ThreatAlive(TargetPet))
         {
             // the pet it fought went down (or out of sight): the next with the most threat, else its owner
@@ -832,6 +870,22 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
         attackTimer -= GameTime.deltaTime * CombatEffects.AttackSpeedFactor(this); // chilled: slower
         if (attackTimer <= 0f)
         {
+            var escort = TargetEscort && TargetEscort.Alive ? TargetEscort : null;
+            if (escort)
+            {
+                movement.Attack(() =>
+                {
+                    if (this == null || Stats.IsDead || !escort || !escort.Alive) return;
+                    if (Vector3.Distance(Position, escort.transform.position) > attackRange * 1.25f + 0.6f) return;
+                    if (escort.TakeBlow()) ClearTarget();
+                });
+                // the swing lands before the next starts: an attack clip longer than the attack interval (the
+                // skeleton's, the tormented soul's) would start over before its blow came. Only here: against
+                // players those enemies are left as they are (the owner's call, docs/tower-worlds-proposal.md 16)
+                attackTimer = Mathf.Max(attackInterval, movement.attackAnimationLength + 0.05f);
+                return;
+            }
+
             var pet = TargetPet && ThreatAlive(TargetPet) ? TargetPet : null;
             if (pet)
             {
@@ -895,6 +949,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
     public void SetTarget(PlayerController targetPlayer)
     {
         TargetPet = null;
+        TargetEscort = null;
         TargetPlayer = targetPlayer;
         if (targetPlayer)
         {
@@ -906,6 +961,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
     public void ClearTarget()
     {
         TargetPet = null;
+        TargetEscort = null;
         TargetPlayer = null;
         Target = null;
         InCombat = false;
@@ -1006,7 +1062,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
 
         try
         {
-            if (Attackers.Count == 0)
+            if (Attackers.Count == 0 && !HoldsEscort)
             {
                 SetTarget(player);
                 transform.LookAt(player.transform);
@@ -1031,7 +1087,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
 
             attackerAggro[attackerName] = totalAggro;
 
-            if (highestAttackerAggroValue <= totalAggro || Target == null)
+            if ((highestAttackerAggroValue <= totalAggro || Target == null) && !HoldsEscort)
             {
                 highestAttackerAggroValue = totalAggro;
                 SetTarget(attacker as PlayerController);
@@ -1100,7 +1156,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
 
         try
         {
-            if (Attackers.Count == 0)
+            if (Attackers.Count == 0 && !HoldsEscort)
             {
                 SetTarget(player);
                 transform.LookAt(player.transform);
@@ -1158,7 +1214,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
                     else threat.AddDamage(player, damage, aggroMultiplier * CombatRules.ThreatBonus(player));
                     ChooseByThreat();
                 }
-                else if (highestAttackerAggroValue <= totalAggro || Target == null)
+                else if ((highestAttackerAggroValue <= totalAggro || Target == null) && !HoldsEscort)
                 {
                     highestAttackerAggroValue = totalAggro;
                     SetTarget(attacker as PlayerController);

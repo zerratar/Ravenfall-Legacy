@@ -154,6 +154,18 @@ public class DungeonHandler : IAwayHandler
         {
             if (!enemyTarget || gate.Phase == GateRun.GatePhase.Boss && enemyTarget != gate.NextTarget(player) && !enemyTarget.InCombat)
                 enemyTarget = gate.NextTarget(player);
+            // an escort: a monster on the lost villager comes before the one this player fights
+            var threat = gate.OnEscort(player.Position);
+            if (threat && enemyTarget != threat && (!enemyTarget || !enemyTarget.TargetEscort)) enemyTarget = threat;
+
+            // a vault: a shut chest nearer than a monster that is not fighting yet is opened first
+            var chest = gate.NearestChest(player.Position);
+            if (chest && (!enemyTarget || !enemyTarget.InCombat && (chest.Position - player.Position).sqrMagnitude < (enemyTarget.Position - player.Position).sqrMagnitude))
+            {
+                OpenChest(gate, chest);
+                return;
+            }
+
             if (!enemyTarget) return;
             AttackTarget();
             return;
@@ -290,6 +302,20 @@ public class DungeonHandler : IAwayHandler
         }
     }
 
+
+    // to a vault's chest and stand at it until it opens
+    private void OpenChest(GateRun gate, GateChest chest)
+    {
+        var to = chest.Position - player.Position;
+        to.y = 0f;
+        if (to.magnitude <= GateChest.Reach)
+        {
+            player.Movement.Lock();
+            gate.WorkChest(chest, player, GameTime.deltaTime);
+            return;
+        }
+        if (!player.SetDestination(chest.Position)) player.Movement.DisableLocalAvoidance();
+    }
 
     private void HealTarget()
     {
