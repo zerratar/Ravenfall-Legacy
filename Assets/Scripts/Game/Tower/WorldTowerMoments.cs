@@ -634,6 +634,23 @@ public sealed partial class WorldTower
 
     private static Color FloorColor(int floor) => floor >= 1 && floor <= Glows.Length ? Glows[floor - 1] : CutsceneScreen.Gold;
 
+    /// <summary>A floor's glow on the tower (a gate's portal and its beam take it: GatePortal).</summary>
+    public static Color FloorGlow(int floor) => FloorColor(floor);
+
+    /// <summary>
+    ///     A point on the wall of a floor's section, halfway up it, on the side that faces <paramref name="from"/>
+    ///     (where a gate's beam ends: GatePortal). Floors over the built top end at the top.
+    /// </summary>
+    public Vector3 FloorPoint(int floor, Vector3 from)
+    {
+        var foot = transform.position;
+        var height = SectionMiddle(Mathf.Max(1, floor));
+        var toward = from - foot;
+        toward.y = 0f;
+        toward = toward.sqrMagnitude > 1f ? toward.normalized : Vector3.forward;
+        return foot + Vector3.up * height + toward * WallRadius(height);
+    }
+
     /// <summary>The wall's radius at <paramref name="height"/> metres over the sea.</summary>
     private float WallRadius(float height)
     {

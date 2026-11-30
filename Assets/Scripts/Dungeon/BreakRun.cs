@@ -51,6 +51,9 @@ public sealed class BreakRun
         public GateDefinition Gate;
         public GameObject Holder;
 
+        /// <summary>The portal the break comes out of (the gate's own, or one opened for it); closes with the kit.</summary>
+        public GatePortal Portal;
+
         /// <summary>
         ///     The floor's guardian and monsters copied from a loaded gate place. Null when the place has no
         ///     templates for them.
@@ -93,6 +96,8 @@ public sealed class BreakRun
         {
             if (Holder) UnityEngine.Object.Destroy(Holder);
             Holder = null;
+            if (Portal) Portal.Close();
+            Portal = null;
         }
     }
 

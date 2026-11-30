@@ -461,6 +461,13 @@ public class DungeonManager : MonoBehaviour, IEvent
                     nextDungeonTimer = 0f;
                     RequiredCode = gameManager.RequireCodeForDungeonOrRaid ? EventCode.New() : null;
 
+                    // the gate's portal opens on an island, with its beam to the tower (GatePortal)
+                    if (gateOpened && gate != null)
+                    {
+                        try { GatePortal.OpenForGate(gate.Gate); }
+                        catch (Exception exc) { Shinobytes.Debug.LogError("Gate portal could not be opened: " + exc); }
+                    }
+
                     if (onActivated != null)
                     {
                         onActivated(RequiredCode);
@@ -1075,6 +1082,7 @@ public class DungeonManager : MonoBehaviour, IEvent
         try
         {
             RequiredCode = null;
+            GatePortal.CloseGate();
 
             // Frozen rather than cleared, so the meters can show the result after the run.
             CombatMeter.Dungeon.End();
@@ -1351,6 +1359,8 @@ public class DungeonManager : MonoBehaviour, IEvent
                 // raid's event; docs/tower-worlds-proposal.md 17), its monsters taken from its place before it goes
                 var kit = RaidManager.BreaksOn && gate != null && gate.Floor ? BreakRun.Kit.From(gate.Floor, gate.Gate) : null;
                 var name = gate != null ? gate.Name : "";
+                // the break comes out of the gate's portal (GatePortal): the kit keeps it, and closes it if no break comes
+                if (kit != null) kit.Portal = GatePortal.TakeGate();
                 ResetDungeon();
                 if (kit != null && gameManager.Raid && gameManager.Raid.StartBreak(kit) && !gameManager.HasMessageFilter("DungeonResult"))
                     gameManager.RavenBot.Announce(Localization.MSG_BREAK_FROM_GATE, name);
@@ -1361,6 +1371,7 @@ public class DungeonManager : MonoBehaviour, IEvent
             CombatMeter.Dungeon.Begin();
             gate.Begin(joinedPlayers);
             foreach (var player in joinedPlayers) player.dungeonHandler.OnEnter();
+            if (GatePortal.Gate) GatePortal.Gate.Entered();
         }
         gameManager.Ferry.AssignBestCaptain();
         gameManager.dungeonStatsJson.Update();
@@ -1368,6 +1379,7 @@ public class DungeonManager : MonoBehaviour, IEvent
 
     private void AnnounceGate(string code)
     {
+
         Notifications.SetTimeout(dungeonStartTimer);
         Notifications.SetLevel(gate.BossLevel);
         Notifications.ShowDungeonActivated(code);

@@ -112,7 +112,8 @@ rising from the clouds behind the islands.
   the stream's best climbers), and `!tower` goes in.
 - Built in Blender from concepts first (memory: concept then Blender), one model with a section per floor so new
   floors are added on top. It follows the potato mode setting (a lower detail model, no glow animation).
-- **Built 2026-11-24:** docs/world-tower.md (the tower on its islet, the light by progress, the plaza; visiting it and the gates' beams are not done).
+- **Built 2026-11-24:** docs/world-tower.md (the tower on its islet, the light by progress, the plaza; visiting it came
+  later the same week). The gates' beams: section 17, "Built: portals" (2026-11-30).
 
 ## 7. Per stream progress, and a little shared
 
@@ -1638,4 +1639,30 @@ setting; (2) the havoc; (3) the HUD's rank and stage, chat lines.
   knock-outs and felled it in about three minutes; paid 34 rewards. A gate started with nobody broke as the Frozen
   Warden on Eldara. Not tried: the horde going for players who are not raiders on the island, the twenty minute
   timeout, a raid scroll into a break, the setting off.
+
+### Built: portals (2026-11-30)
+
+The last step of the gates' plan (section 16, step 5): `GatePortal` (Dungeon/GatePortal.cs), made in code.
+
+- **A gate opens as a portal on an island**, the moment it activates: a rift standing upright (a dark heart, two
+  swirls turning against each other, a bright rim, dark shards of stone floating round it, motes drawn in, a soft
+  glow on the ground and a light), in its floor's color from the world tower (amber, ice blue, violet, green), red
+  for a red gate, bigger by rank (E 2.1 m to S 3.6 m across the middle). It opens with a little overshoot and folds
+  shut when the gate is over; it flares when the players go in.
+- **Where**: an island a raid could be on (`RaidManager.BreakChunk`), on open ground reachable from the island's
+  spawn (`GatePortal.SpotFor`: room on the navmesh and nothing in the rift's box, so no columns or houses through
+  it), facing the island's spawn.
+- **The beam**: a thin line of light from the rift to the gate's floor's section of the world tower
+  (`WorldTower.FloorPoint`), arcing up into the sky so it is seen against the sky and not lost over the sea, wider
+  toward the tower, with bands of light running up it.
+- **Breaks come out of it**: a gate nobody went into hands its portal to the break (`BreakRun.Kit.Portal`); it turns
+  red with a flare and the guardian and horde stand in front of it. A raid's break with no gate behind it opens a red
+  portal of its own. It closes when the break is over (the kit goes).
+- **Potato mode** keeps the rift, its shards and the beam; no motes, no light, no turning, no moving bands.
+- **Played on the local server**: D-rank floor 1 gates on Ironhill, Atria and Iceheim (the first placement cut a
+  column on Atria's plaza: the clear-ground check came from that), the arc to the tower seen from the side, a gate
+  that auto join started (the flare), a gate started with nobody breaking out of its portal on Ironhill (red, the
+  Crypt's horde and Mortimer Bonewhistle in front of it, closed when the guardian fell), a raid's C-rank break on
+  Small Island opening its own. Not done: players walking into the portal (they are still taken in as before), a
+  look at the portal from the camera when a gate opens.
 

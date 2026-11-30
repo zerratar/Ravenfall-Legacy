@@ -306,19 +306,34 @@ public class RaidManager : MonoBehaviour, IEvent
         }
     }
 
-    // the break's guardian and horde out on an island the raid could be on
-    private bool SpawnBreak(BreakRun.Kit kit)
+    /// <summary>A place on an island a raid (or a gate's portal, where its break would come out) could be.</summary>
+    public Chunk BreakChunk()
     {
-        var chunk = chunkManager
+        return chunkManager
             ? chunkManager.GetChunks()
                 .Where(x => x.Type != TaskType.Alchemy && x.Type != TaskType.Cooking && x.Type != TaskType.Crafting && x.Type != TaskType.Arena)
                 .Where(x => x.Island && !x.Island.EventOnly && !x.Island.Locked)
                 .OrderBy(x => UnityEngine.Random.value)
                 .FirstOrDefault()
             : null;
+    }
+
+    // the break's guardian and horde out on an island the raid could be on: out of the gate's portal, or out of a
+    // portal opened for it (GatePortal), in front of it
+    private bool SpawnBreak(BreakRun.Kit kit)
+    {
+        var portal = kit.Portal;
+        var chunk = portal && portal.Chunk != null && portal.Island && !portal.Island.Locked ? portal.Chunk : BreakChunk();
         if (chunk == null) return false;
+        if (!portal || portal.Chunk != chunk)
+        {
+            if (portal) portal.Close();
+            portal = kit.Portal = GatePortal.OpenForBreak(kit.Gate, chunk, GatePortal.SpotFor(chunk, kit.Gate.Rank));
+        }
+        else portal.Broken();
+        var spot = portal ? portal.Front : BossSpot(chunk);
         var expected = Mathf.Max(5, gameManager.Players.GetPlayerCount(true) / 3);
-        breakRun = BreakRun.Open(this, kit, chunk.Island, BossSpot(chunk), expected);
+        breakRun = BreakRun.Open(this, kit, chunk.Island, spot, expected);
         if (breakRun == null) return false;
         chunk.Island.Statistics.RaidBossesSpawned++;
         timeoutTimer = BreakSeconds;
