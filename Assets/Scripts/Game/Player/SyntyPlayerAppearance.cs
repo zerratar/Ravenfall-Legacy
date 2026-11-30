@@ -242,19 +242,21 @@ public partial class SyntyPlayerAppearance : MonoBehaviour
         }
 
         Transform targetParent;
+        // a weapon held in the off-hand goes where a shield goes, in its place (dual wielding)
+        var slotType = item.OffHand ? ItemType.Shield : item.Type;
         if (item.Type == ItemType.Pet)
         {
             targetParent = transform;
         }
         else
         {
-            if (equippedItems.TryGetValue(item.Type, out var currentItem))
+            if (equippedItems.TryGetValue(slotType, out var currentItem))
             {
                 // the item already in the slot is put on again whenever the appearance is rebuilt, and must not go
                 if (currentItem != null && currentItem && currentItem != item && currentItem.gameObject)
                     Destroy(currentItem.gameObject);
             }
-            else if (equippedObjects.TryGetValue(item.Type, out var currentObject))
+            else if (equippedObjects.TryGetValue(slotType, out var currentObject))
             {
                 if (currentItem != null && currentItem && currentItem.gameObject)
                     Destroy(currentObject);
@@ -262,7 +264,7 @@ public partial class SyntyPlayerAppearance : MonoBehaviour
 
             if (equipmentSlots.Count == 0) UpdateBoneTransforms();
 
-            equipmentSlots.TryGetValue(item.Type, out targetParent);
+            equipmentSlots.TryGetValue(slotType, out targetParent);
 
             //if (!equipmentSlots.TryGetValue(item.Type, out targetParent))
             //{
@@ -281,8 +283,8 @@ public partial class SyntyPlayerAppearance : MonoBehaviour
                 amulet.localScale = new Vector3(0.7563273f, 0.8765048f, 0.8765048f);
             }
 
-            equippedItems[item.Type] = item;
-            equippedObjects[item.Type] = item.gameObject;
+            equippedItems[slotType] = item;
+            equippedObjects[slotType] = item.gameObject;
             item.gameObject.transform.SetParent(targetParent);
         }
     }

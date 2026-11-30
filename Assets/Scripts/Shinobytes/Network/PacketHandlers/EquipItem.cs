@@ -36,6 +36,13 @@ public class EquipItem : ChatBotCommandHandler<string>
             return;
         }
 
+        // "!equip offhand <weapon>": a one-handed weapon in the off-hand (dual wielding)
+        if (TryOffHand(targetItem, out var offHandName))
+        {
+            await EquipOffHand(player, offHandName, gm, client);
+            return;
+        }
+
         // a role or a class gear line ("!equip tank", "!equip rogue"): only as the whole argument, and an item the
         // player owns by exactly that name comes first
         var outfit = GearOutfit.Parse(targetItem);
@@ -80,6 +87,82 @@ public class EquipItem : ChatBotCommandHandler<string>
         else
         {
             player.AnnounceLevelToLowToEquip(queriedItem.InventoryItem);
+        }
+    }
+
+    private static readonly string[] OffHandWords = { "offhand ", "off-hand ", "off hand ", "oh " };
+
+    private static bool TryOffHand(string text, out string itemName)
+    {
+        itemName = null;
+        var t = text.Trim();
+        foreach (var word in OffHandWords)
+        {
+            if (t.Length > word.Length && t.StartsWith(word, System.StringComparison.OrdinalIgnoreCase))
+            {
+                itemName = t.Substring(word.Length).Trim();
+                return itemName.Length > 0;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// "!equip offhand Rune Sword" (dual wielding, docs/dual-wield-design.md): with Twin Blades learned, a one-handed
+    /// melee weapon goes into the off-hand, in place of a shield. The server decides; the game shows what it pushes.
+    /// </summary>
+    private async System.Threading.Tasks.Task EquipOffHand(PlayerController player, string name, GameMessage gm, GameClient client)
+    {
+        if (player.SkillBuild == null || !player.SkillBuild.DualWield)
+        {
+            client.SendReply(gm, Localization.MSG_OFFHAND_NEEDS_TWIN_BLADES);
+            return;
+        }
+
+        var ioc = Game.gameObject.GetComponent<IoCContainer>();
+        var itemResolver = ioc.Resolve<IItemResolver>();
+        var queried = itemResolver.ResolveInventoryItem(player, name, 5, EquippedState.NotEquipped);
+        if (queried.SuggestedItemNames.Length > 0)
+        {
+            client.SendReply(gm, Localization.MSG_ITEM_NOT_FOUND_SUGGEST, name, string.Join(", ", queried.SuggestedItemNames));
+            return;
+        }
+        if (queried.Item == null)
+        {
+            client.SendReply(gm, Localization.MSG_ITEM_NOT_FOUND, name);
+            return;
+        }
+        if (queried.InventoryItem == null)
+        {
+            client.SendReply(gm, Localization.MSG_ITEM_NOT_OWNED, queried.Item.Name);
+            return;
+        }
+
+        var item = queried.InventoryItem;
+        if (!InventoryItemFlags.CanBeOffHand(item.Item.Type))
+        {
+            client.SendReply(gm, Localization.MSG_OFFHAND_ONE_HANDED, item.Name);
+            return;
+        }
+        var main = player.Inventory.GetMeleeWeapon();
+        if (main != null && InventoryItemFlags.IsTwoHanded(main.Item.Type))
+        {
+            client.SendReply(gm, Localization.MSG_OFFHAND_TWO_HANDED, main.Name);
+            return;
+        }
+        if (!player.Inventory.CanEquipItem(item))
+        {
+            player.AnnounceLevelToLowToEquip(item);
+            return;
+        }
+
+        if (await Game.RavenNest.Players.EquipOffHandAsync(player.Id, item.InstanceId))
+        {
+            client.SendReply(gm, Localization.MSG_EQUIPPED_OFFHAND, item.Name);
+        }
+        else
+        {
+            client.SendReply(gm, Localization.MSG_OFFHAND_FAILED, item.Name);
         }
     }
 

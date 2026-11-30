@@ -1797,6 +1797,11 @@ public static class Localization
     public static string MSG_SEND_ERROR = Meta("send", "fail") + "Error sending {count}x {itemName} to {player}. FeelsBadMan Either server is having hiccups or you don't have a character with that number or alias.";
 
     public static string MSG_EQUIPPED = Meta("info", "equipment", "equip") + "You have equipped {itemName}.";
+    public static string MSG_EQUIPPED_OFFHAND = Meta("info", "equipment", "equip") + "You now hold {itemName} in your off-hand.";
+    public static string MSG_OFFHAND_NEEDS_TWIN_BLADES = Meta("equipment", "equip", "fail") + "Dual wielding needs Twin Blades, a node of the Precision tree: !learn twin blades.";
+    public static string MSG_OFFHAND_ONE_HANDED = Meta("equipment", "equip", "fail") + "Only a one-handed sword or axe can be held in the off-hand, and {itemName} is not one.";
+    public static string MSG_OFFHAND_TWO_HANDED = Meta("equipment", "equip", "fail") + "{itemName} takes both hands. Equip a one-handed weapon first.";
+    public static string MSG_OFFHAND_FAILED = Meta("equipment", "equip", "fail") + "{itemName} could not go into your off-hand.";
     public static string MSG_EQUIPPED_ALL = Meta("info", "equipment", "equip") + "You have equipped all of your best items.";
     // "!equip tank", "!equip rogue": an outfit for a role or a class gear line ({lineName} is the line worn, {tierNames} its tiers: "Aegis", "Windrunner and Warden")
     public static string MSG_EQUIPPED_OUTFIT = Meta("info", "equipment", "equip") + "You put on your best {lineName} gear: {tierNames}.";

@@ -555,6 +555,17 @@ namespace RavenNest.SDK.Endpoints
                     ApiRequestType.Get);
         }
 
+        /// <summary>
+        /// A one-handed melee weapon into the off-hand (dual wielding, docs/dual-wield-design.md): the server checks
+        /// Twin Blades is learned, takes a shield or the weapon there off, and pushes the stacks as they are now.
+        /// Only over the v2 connection (servers before v0.9.8 do not know it).
+        /// </summary>
+        public Task<bool> EquipOffHandAsync(Guid characterId, Guid inventoryItem)
+        {
+            if (!client.UseV2) return Task.FromResult(false);
+            return client.V2.Commands.CallAsync<bool>(Commands.EquipOffHand, CommandArgs.Pack(characterId, inventoryItem));
+        }
+
         [Obsolete("Use EquipInventoryItemAsync instead")]
         public Task<bool> EquipItemAsync(Guid characterId, Guid item)
         {

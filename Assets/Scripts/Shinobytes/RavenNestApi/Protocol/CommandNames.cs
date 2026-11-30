@@ -64,6 +64,8 @@ namespace RavenNest.Protocol
 
         /// <summary>(Guid characterId, Guid inventoryItemId) -> bool</summary>
         public const string Equip = "equipment.equip";
+        /// <summary>A one-handed melee weapon into the off-hand (dual wielding): character id, inventory stack or item id.</summary>
+        public const string EquipOffHand = "equipment.equip-offhand";
 
         /// <summary>(Guid characterId, Guid itemId) -> bool</summary>
         public const string EquipItem = "equipment.equip-item";

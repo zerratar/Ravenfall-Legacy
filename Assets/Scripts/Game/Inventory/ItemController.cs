@@ -73,6 +73,13 @@ public class ItemController : MonoBehaviour
 
     public bool UseMalePrefab { get; private set; }
 
+    /// <summary>
+    /// A one-handed weapon held in the off-hand (dual wielding, docs/dual-wield-design.md). It is drawn from the same
+    /// fit as in the main hand, mirrored: the player's left hand bone is the right one with all three axes flipped
+    /// (Player.prefab, checked 2026-11-30), so the fit goes through the origin and the model is drawn mirrored.
+    /// </summary>
+    public bool OffHand { get; private set; }
+
     public GameInventoryItem Definition;
 
     private DropEventManager dropEventManager;
@@ -147,6 +154,7 @@ public class ItemController : MonoBehaviour
 
         Category = item.Item.Category;
         Type = item.Item.Type;
+        OffHand = Inventory.IsOffHand(item);
 
         this.Skin = itemManager.Get(item.TransmogrificationId);
         if (Skin != null)
@@ -221,6 +229,12 @@ public class ItemController : MonoBehaviour
             if (prefab)
             {
                 model = Instantiate(prefab, transform);
+                if (OffHand)
+                {
+                    var t = model.transform;
+                    t.localPosition = -t.localPosition;
+                    t.localScale = -t.localScale;
+                }
             }
             else
             {

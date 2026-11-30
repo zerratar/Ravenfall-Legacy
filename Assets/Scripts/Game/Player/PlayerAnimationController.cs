@@ -253,6 +253,13 @@ public class PlayerAnimationController : MonoBehaviour
     #endregion
 
     #region Combat
+    /// <summary>
+    /// The animator's Weapon for a one-handed weapon in each hand (dual wielding, docs/dual-wield-design.md): the
+    /// Combat state machine's "Dual Wield", the RPG pack's Attack-Dual 1 to 3 as Action 0 to 2.
+    /// </summary>
+    public const int DualWieldWeapon = 9;
+    public const int DualWieldAttacks = 3;
+
     /// <param name="action">The Action parameter as well, when not negative (hero mode holds it at 1 so the staff's
     /// idle does not start the training cast loop).</param>
     public void StartCombat(int weapon, bool hasShield, int action = -1)

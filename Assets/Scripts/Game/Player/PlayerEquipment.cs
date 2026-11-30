@@ -58,7 +58,17 @@ public class PlayerEquipment : MonoBehaviour
     //private bool fishingRodVisible;
 
     public IReadOnlyList<ItemController> EquippedItems => equippedObjects;
-    public bool HasShield => !!shield;
+    /// <summary>A shield is worn (a weapon held in the off-hand takes its place, and is not one).</summary>
+    public bool HasShield => shield && !shield.OffHand;
+
+    /// <summary>The weapon held in the off-hand, when dual wielding (docs/dual-wield-design.md).</summary>
+    public ItemController OffHandWeaponObject => shield && shield.OffHand ? shield : null;
+
+    /// <summary>
+    /// Dual wielding shown: a one-handed weapon in each hand, which swings with the dual attacks (the animator's
+    /// Weapon 9, <see cref="PlayerAnimationController.DualWieldWeapon"/>).
+    /// </summary>
+    public bool DualWielding => OffHandWeaponObject && weapon && IsOneHandedWeapon(weapon);
 
     /// <summary>The worn weapons' objects (null when none), for their element effects (WeaponElementFx).</summary>
     public ItemController MeleeWeaponObject => weapon;
@@ -463,7 +473,10 @@ public class PlayerEquipment : MonoBehaviour
             return;
         }
 
-        var existingItemController = equippedObjects.FirstOrDefault(x => x.ItemId == item.Item.Id);
+        // by the stack first: two of one sword, one in each hand, are two stacks of one item (dual wielding)
+        var offHand = Inventory.IsOffHand(item);
+        var existingItemController = equippedObjects.FirstOrDefault(x => x && x.Id == item.InstanceId)
+            ?? equippedObjects.FirstOrDefault(x => x && x.ItemId == item.Item.Id && x.OffHand == offHand);
         if (existingItemController != null)
         {
             if (existingItemController)
@@ -485,12 +498,12 @@ public class PlayerEquipment : MonoBehaviour
             appearance.Equip(itemController);
         }
 
-        if (itemController.Type == ItemType.Shield)
+        // a shield, or a weapon held in the off-hand in its place
+        if (itemController.Type == ItemType.Shield || itemController.OffHand)
         {
             SetShield(itemController);
         }
-
-        if (itemController.Category == ItemCategory.Weapon)
+        else if (itemController.Category == ItemCategory.Weapon)
         {
             SetWeapon(itemController);
         }

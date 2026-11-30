@@ -567,11 +567,11 @@ public class Inventory : MonoBehaviour
                         if (e.InstanceId == s.Id) { on = e; break; }
                     }
                     if (on == null || on.Item == null) continue;
-                    var slot = GetEquipmentSlot(on.Item.Type);
+                    var slot = SlotOf(on);
                     if (slot == ItemSlot.None) continue;
                     foreach (var other in equipped.ToList())
                     {
-                        if (other == on || other.Item == null || GetEquipmentSlot(other.Item.Type) != slot) continue;
+                        if (other == on || other.Item == null || SlotOf(other) != slot) continue;
                         // (not another piece the server put on in this same update)
                         var alsoOn = false;
                         for (var j = 0; j < stacks.Count; ++j)
@@ -1183,6 +1183,20 @@ public class Inventory : MonoBehaviour
         lock (mutex)
         {
 
+            // a weapon of both hands takes the off-hand weapon off (dual wielding), the spear too
+            if (InventoryItemFlags.IsTwoHanded(item.Item.Type))
+            {
+                var offHand = GetOffHandWeapon();
+                if (offHand != null)
+                {
+                    offHand.InventoryItem.Equipped = false;
+                    offHand.InventoryItem.Flags &= ~InventoryItemFlags.OffHand;
+                    AddToBackpack(offHand);
+                    equipped.Remove(offHand);
+                    equipment.Unequip(offHand);
+                }
+            }
+
             if (item.Item.Type == ItemType.TwoHandedAxe || item.Item.Type == ItemType.TwoHandedSword)
             {
                 var shield = GetEquipmentOfType(ItemCategory.Armor, ItemType.Shield);
@@ -1383,7 +1397,37 @@ public class Inventory : MonoBehaviour
 
     public ItemSlot GetEquipmentSlot(GameInventoryItem item)
     {
-        return GetEquipmentSlot(item.Type);
+        return SlotOf(item);
+    }
+
+    /// <summary>
+    /// A one-handed melee weapon held in the off-hand (dual wielding, docs/dual-wield-design.md): the server marks the
+    /// stack (<see cref="InventoryItemFlags.OffHand"/>) and it takes the shield's slot.
+    /// </summary>
+    public static bool IsOffHand(GameInventoryItem item)
+    {
+        return item != null && item.InventoryItem != null && item.Item != null &&
+            InventoryItemFlags.IsOffHand(item.InventoryItem.Flags) && InventoryItemFlags.CanBeOffHand(item.Item.Type);
+    }
+
+    /// <summary>A worn stack's slot: its type's, or the shield's for a weapon held in the off-hand.</summary>
+    public static ItemSlot SlotOf(GameInventoryItem item)
+    {
+        if (item == null || item.Item == null) return ItemSlot.None;
+        return IsOffHand(item) ? ItemSlot.Shield : GetEquipmentSlot(item.Item.Type);
+    }
+
+    /// <summary>The weapon held in the off-hand, when dual wielding.</summary>
+    public GameInventoryItem GetOffHandWeapon()
+    {
+        lock (mutex)
+        {
+            for (var i = 0; i < equipped.Count; ++i)
+            {
+                if (IsOffHand(equipped[i])) return equipped[i];
+            }
+            return null;
+        }
     }
 
     public static ItemSlot GetEquipmentSlot(ItemType type)
@@ -1419,7 +1463,7 @@ public class Inventory : MonoBehaviour
     {
         lock (mutex)
         {
-            return equipped.FirstOrDefault(x => GetEquipmentSlot(x.Item.Type) == slot);
+            return equipped.FirstOrDefault(x => SlotOf(x) == slot);
         }
     }
 
@@ -1428,7 +1472,7 @@ public class Inventory : MonoBehaviour
         lock (mutex)
         {
             var slot = GetEquipmentSlot(type);
-            return equipped.FirstOrDefault(x => GetEquipmentSlot(x.Item.Type) == slot);
+            return equipped.FirstOrDefault(x => SlotOf(x) == slot);
         }
     }
 
@@ -1447,7 +1491,7 @@ public class Inventory : MonoBehaviour
 
             // maybe its a type mismatch but same slot, example Helmet and Hat
             var slot = GetEquipmentSlot(type);
-            return equipped.FirstOrDefault(x => GetEquipmentSlot(x.Item.Type) == slot);
+            return equipped.FirstOrDefault(x => SlotOf(x) == slot);
         }
     }
 
@@ -1529,7 +1573,7 @@ public class Inventory : MonoBehaviour
             if (!isWorn && !CanEquipItem(item)) return;
             materials.Add(item.Item.Material);
             classics.Add(GetItemValue(item));
-            slots.Add((int)GetEquipmentSlot(item.Item.Type));
+            slots.Add((int)SlotOf(item));
             worn.Add(isWorn);
         }
         lock (mutex)
@@ -1742,6 +1786,9 @@ public class Inventory : MonoBehaviour
             ? equippedItem.GetTotalStats()
             : 0;
 
+        // a weapon held in the off-hand is the dual wielder's pick, never swapped for a shield here
+        if (IsOffHand(equippedItem)) return;
+
         if ((category == ItemCategory.Pet && equippedItem != null) ||
             (player.IsDiaperModeEnabled &&
             category != ItemCategory.Weapon &&
@@ -1751,6 +1798,7 @@ public class Inventory : MonoBehaviour
             return;
         }
 
+        var dualWielding = category == ItemCategory.Weapon && GetOffHandWeapon() != null;
         lock (mutex)
         {
             GameInventoryItem bestItem = null;
@@ -1769,6 +1817,8 @@ public class Inventory : MonoBehaviour
                 var eqSlot = GetEquipmentSlot(item.Item.Type);
                 if (eqSlot == slot || item.Item.Category == category && (type == null || item.Item.Type == type))
                 {
+                    // a dual wielder keeps a weapon in each hand: no weapon of both hands for the main hand
+                    if (dualWielding && InventoryItemFlags.IsTwoHanded(item.Item.Type)) continue;
 
                     var itemValue = GetItemValue(item);
 
@@ -1871,7 +1921,8 @@ public class Inventory : MonoBehaviour
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private bool IsMeleeWeapon(GameInventoryItem item)
     {
-        return item.Item.Category == ItemCategory.Weapon && IsMeleeWeapon(item.Item.Type);
+        // the main hand's: a weapon held in the off-hand is not it
+        return item.Item.Category == ItemCategory.Weapon && IsMeleeWeapon(item.Item.Type) && !IsOffHand(item);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

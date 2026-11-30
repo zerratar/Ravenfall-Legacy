@@ -343,6 +343,7 @@ public sealed class PlayerOutfits
             Plain = (item.Enchantments == null || item.Enchantments.Count == 0) && item.TransmogrificationId == null
                 && (stack == null || (string.IsNullOrEmpty(stack.Sockets) && string.IsNullOrEmpty(stack.Enchantment))),
             Name = item.Item.Name,
+            OffHand = isWorn && Inventory.IsOffHand(item),
         };
     }
 

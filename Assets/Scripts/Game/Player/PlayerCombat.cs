@@ -116,6 +116,12 @@ public class PlayerCombat
         var weapon = owner.Inventory.GetEquipmentOfCategory(ItemCategory.Weapon);
         var weaponAnim = owner.TrainingHealing ? 6 : owner.TrainingMagic ? 4 : owner.TrainingRanged ? 3 : weapon?.GetAnimation() ?? 0;
         var attackAnimation = owner.TrainingHealing || owner.TrainingMagic || owner.TrainingRanged ? 0 : weapon?.GetAnimationCount() ?? 4;
+        // a weapon in each hand swings with both (dual wielding)
+        if (attackType == AttackType.Melee && weaponAnim == 1 && owner.Equipment.DualWielding)
+        {
+            weaponAnim = PlayerAnimationController.DualWieldWeapon;
+            attackAnimation = PlayerAnimationController.DualWieldAttacks;
+        }
 
         if (!owner.playerAnimations.IsAttacking() || !owner.LastTrainedSkill.IsCombatSkill())
         {
@@ -264,10 +270,31 @@ public class PlayerCombat
         if (owner.dungeonHandler != null && owner.dungeonHandler.InDungeon) CombatMeter.Dungeon.AddDamage(owner, damage);
 
         if (enemy == null || !enemy.TakeDamage(owner, damage))
+        {
+            TwinStrike(enemy);
             return true;
+        }
 
         Defeated(enemy);
         return true;
+    }
+
+    /// <summary>
+    /// Twin Strike (dual wielding, docs/dual-wield-design.md): a chance that a swing also lands a blow of the off-hand,
+    /// at the off-hand's share of a blow.
+    /// </summary>
+    private void TwinStrike(IAttackable enemy)
+    {
+        if (enemy == null || !CombatRules.Enabled || owner.TrainingHealing || owner.TrainingMagic || owner.TrainingRanged) return;
+        if (!owner.Equipment.DualWielding || enemy.GetStats().IsDead) return;
+        var chance = owner.EquipmentStats.Gear(RavenNest.Combat.GearStat.TwinStrike);
+        if (!RavenNest.Combat.DualWield.TwinStrikes(chance, UnityEngine.Random.value)) return;
+        var share = RavenNest.Combat.DualWield.Share(owner.EquipmentStats.Gear(RavenNest.Combat.GearStat.OffHandShare));
+        var damage = Mathf.RoundToInt(CalculateDamage(enemy) * (float)share);
+        if (damage <= 0) return;
+        owner.SessionStats.AddDamageDealt(damage);
+        if (owner.dungeonHandler != null && owner.dungeonHandler.InDungeon) CombatMeter.Dungeon.AddDamage(owner, damage);
+        if (enemy.TakeDamage(owner, damage)) Defeated(enemy);
     }
 
     /// <summary>

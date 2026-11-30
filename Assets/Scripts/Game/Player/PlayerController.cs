@@ -3132,6 +3132,14 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
         // outfits per skill: a better piece also goes into the outfits that are not on, where their slot is "best"
         Outfits.Arrived(item);
 
+        // dual wielding: the weapon in the off-hand is the player's pick, a shield does not replace it, and a weapon
+        // of both hands that would take it off is not put on by itself
+        var offHand = Inventory.GetOffHandWeapon();
+        if (offHand != null && (item.Type == ItemType.Shield || InventoryItemFlags.IsTwoHanded(item.Type)))
+        {
+            return false;
+        }
+
         var currentEquipment = Inventory.GetEquipmentOfType(item.Category, item.Type);
         if (currentEquipment == null)
         {
@@ -3312,6 +3320,19 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
             s.MaxLevel = Mathf.FloorToInt(s.Level + s.Bonus);
         }
 
+        // dual wielding (docs/dual-wield-design.md): a weapon in the off-hand counts at a share (more with Off-hand
+        // Mastery), and swings are faster. The share is read from the passives only when there is one.
+        var dualWielding = false;
+        var offHandShare = 1d;
+        foreach (var e in equipped)
+        {
+            if (!Inventory.IsOffHand(e)) continue;
+            dualWielding = true;
+            var mastery = CombatRules.Enabled && SkillBuild != null ? SkillBuild.Passives(false)[RavenNest.Combat.GearStat.OffHandShare] : 0;
+            offHandShare = RavenNest.Combat.DualWield.Share(mastery);
+            break;
+        }
+
         foreach (var e in equipped)
         {
             // Ignore shield when training ranged or magic.
@@ -3319,6 +3340,10 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
 
             if ((TrainingHealing || TrainingMagic || TrainingRanged) && e.Item.Type == ItemType.Shield)
                 continue;
+
+            // the off-hand weapon's share of its aim, power and weapon stats (1 for everything else)
+            var held = Inventory.IsOffHand(e) ? offHandShare : 1d;
+            int Held(int v) => held == 1d ? v : (int)System.Math.Round(v * held);
 
             var stats = e.GetItemStats();
             // a worn Legendary and its rank (its numbers at that rank come from GetItemStats)
@@ -3348,7 +3373,7 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
             if (gearStyle.HasValue)
             {
                 weaponExtras ??= new RavenNest.Combat.GearStats[4];
-                (weaponExtras[(int)gearStyle.Value] ??= new RavenNest.Combat.GearStats()).Add(gear);
+                (weaponExtras[(int)gearStyle.Value] ??= new RavenNest.Combat.GearStats()).Add(gear, held);
             }
             else
             {
@@ -3359,8 +3384,8 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
             // counted every POWER, AIM and ARMOR enchantment twice (combat v2 baseline bug)
             // (a Legendary's are at its rank already: GetItemStats)
             EquipmentStats.BaseArmorPower += stats.ArmorPower.Value;
-            EquipmentStats.BaseWeaponAim += stats.WeaponAim.Value;
-            EquipmentStats.BaseWeaponPower += stats.WeaponPower.Value;
+            EquipmentStats.BaseWeaponAim += Held(stats.WeaponAim.Value);
+            EquipmentStats.BaseWeaponPower += Held(stats.WeaponPower.Value);
 
             EquipmentStats.BaseMagicPower += stats.MagicPower.Value;
             EquipmentStats.BaseMagicAim += stats.MagicAim.Value;
@@ -3369,8 +3394,8 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
             EquipmentStats.BaseRangedAim += stats.RangedAim.Value;
 
             EquipmentStats.ArmorPowerBonus += stats.ArmorPower.Bonus;
-            EquipmentStats.WeaponAimBonus += stats.WeaponAim.Bonus;
-            EquipmentStats.WeaponPowerBonus += stats.WeaponPower.Bonus;
+            EquipmentStats.WeaponAimBonus += Held(stats.WeaponAim.Bonus);
+            EquipmentStats.WeaponPowerBonus += Held(stats.WeaponPower.Bonus);
 
             EquipmentStats.MagicPowerBonus += stats.MagicPower.Bonus;
             EquipmentStats.MagicAimBonus += stats.MagicAim.Bonus;
@@ -3410,6 +3435,7 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
             var petOut = battlePets != null && battlePets.Standing;
             extras.Add(SkillBuild.Passives(petOut));
             if (petOut) extras.Add(SkillBuild.PetElementBonus(battlePets.Controller.Species.Element));
+            if (dualWielding) extras[RavenNest.Combat.GearStat.AttackSpeed] += RavenNest.Combat.DualWield.SpeedBonus;
         }
 
         EquipmentStats.Extras = extras;
