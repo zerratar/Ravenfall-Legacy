@@ -39,6 +39,10 @@ public sealed class MusicLibraryBuilder : AssetPostprocessor, IPreprocessBuildWi
         { 9, MusicContext.Atria }, { 10, MusicContext.Ironhill }, { 11, MusicContext.Village }, { 12, MusicContext.Tavern },
         { 13, MusicContext.Onsen }, { 14, MusicContext.Menu }, { 15, MusicContext.Dungeon }, { 16, MusicContext.DungeonBoss },
         { 17, MusicContext.RaidBoss }, { 18, MusicContext.War }, { 19, MusicContext.Arena },
+        { 20, MusicContext.Mossgate }, { 21, MusicContext.TowerCourtyard }, { 22, MusicContext.Rimeholt },
+        { 23, MusicContext.TowerIce }, { 24, MusicContext.Galewharf }, { 25, MusicContext.TowerSky },
+        { 26, MusicContext.TowerCrypt }, { 27, MusicContext.TowerGuardian }, { 28, MusicContext.TowerFloorBoss },
+        { 29, MusicContext.TowerIslet },
     };
 
     private static readonly Dictionary<string, MusicContext> Aliases = new Dictionary<string, MusicContext>(StringComparer.OrdinalIgnoreCase)

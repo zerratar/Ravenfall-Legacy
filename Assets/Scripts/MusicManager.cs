@@ -177,6 +177,8 @@ public class MusicManager : MonoBehaviour
             case MusicContext.Dungeon:
             case MusicContext.Arena:
             case MusicContext.Menu:
+            case MusicContext.TowerGuardian:
+            case MusicContext.TowerFloorBoss:
                 return true;
             default:
                 return false;
@@ -227,6 +229,24 @@ public class MusicManager : MonoBehaviour
         }
 
         if (game.Arena && game.Arena.Started && game.Camera && game.Camera.State == GameCameraType.Arena) yield return MusicContext.Arena;
+
+        // the tower, where the camera is: a boss fought there, the part's place, or the town
+        var tower = TowerManager.Instance;
+        if (tower && tower.CameraInTower)
+        {
+            var area = tower.CameraArea;
+            if (area != null)
+            {
+                if (tower.FightBoss && tower.FightArea == area)
+                    yield return area.Definition != null && area.Definition.IsFloorBoss ? MusicContext.TowerFloorBoss : MusicContext.TowerGuardian;
+                if (TowerPlaceContext(TowerManager.LayoutFor(area.Definition), out var place)) yield return place;
+            }
+            else
+            {
+                var town = tower.CameraTown;
+                if (town && TowerTownContext(town.Key, out var place)) yield return place;
+            }
+        }
         if (game.Tavern && game.Tavern.IsActivated) yield return MusicContext.Tavern;
         if (VillageBuildMode.Instance && VillageBuildMode.Instance.IsActive) yield return MusicContext.Village;
 
@@ -235,10 +255,46 @@ public class MusicManager : MonoBehaviour
         var atSea = observed ? observed.ferryHandler && observed.ferryHandler.OnFerry : Ambience.HasFocus && string.IsNullOrEmpty(Ambience.Island);
         if (atSea) yield return MusicContext.Sailing;
 
+        // the islet at the world tower's foot (an island of the game's, so Ambience finds it)
+        var worldTower = WorldTower.Instance;
+        if (worldTower && worldTower.Islet && Ambience.Island == worldTower.Islet.Identifier) yield return MusicContext.TowerIslet;
+
         if (Weather.Rain >= RainFrom) yield return MusicContext.Rain;
         if (Ambience.Darkness >= NightFrom) yield return MusicContext.Night;
         if (IslandContext(Ambience.Island, out var island)) yield return island;
         yield return MusicContext.Day;
+    }
+
+    /// <summary>A tower part's music by its layout (RavenNest.Combat.Tower): one song per band's parts, the crypt and marsh their own.</summary>
+    private static bool TowerPlaceContext(string layout, out MusicContext context)
+    {
+        switch (layout)
+        {
+            case RavenNest.Combat.Tower.Overgrown:
+            case "Tower_GreatHall":
+                context = MusicContext.TowerCourtyard; return true;
+            case RavenNest.Combat.Tower.Marsh:
+            case RavenNest.Combat.Tower.Crypt:
+                context = MusicContext.TowerCrypt; return true;
+            case RavenNest.Combat.Tower.Glacier:
+            case RavenNest.Combat.Tower.FrostVault:
+                context = MusicContext.TowerIce; return true;
+            case RavenNest.Combat.Tower.SkyDocks:
+            case RavenNest.Combat.Tower.StormSpire:
+                context = MusicContext.TowerSky; return true;
+            default: context = MusicContext.Day; return false;
+        }
+    }
+
+    private static bool TowerTownContext(string key, out MusicContext context)
+    {
+        switch (key)
+        {
+            case "mossgate": context = MusicContext.Mossgate; return true;
+            case "rimeholt": context = MusicContext.Rimeholt; return true;
+            case "galewharf": context = MusicContext.Galewharf; return true;
+            default: context = MusicContext.Day; return false;
+        }
     }
 
     private static bool IslandContext(string identifier, out MusicContext context)

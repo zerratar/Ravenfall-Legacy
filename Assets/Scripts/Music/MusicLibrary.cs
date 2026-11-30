@@ -25,6 +25,17 @@ public enum MusicContext
     RaidBoss,
     War,
     Arena,
+    // the tower (prompts 20 to 29); new ones go at the end, the library keeps them as numbers
+    Mossgate,
+    Rimeholt,
+    Galewharf,
+    TowerCourtyard,
+    TowerCrypt,
+    TowerIce,
+    TowerSky,
+    TowerGuardian,
+    TowerFloorBoss,
+    TowerIslet,
 }
 
 /// <summary>

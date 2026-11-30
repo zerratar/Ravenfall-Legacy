@@ -41,7 +41,7 @@ Folders can also be named Home and Away for those islands.
 ## How the playlist picks
 
 From the most specific situation down, the first that has tracks: menu, war, raid boss, dungeon boss, dungeon,
-arena, tavern, village build mode, onsen, sailing, rain, night, the island, day. An island with its own tracks
+arena, the tower (boss, place, town), tavern, village build mode, onsen, sailing, the world tower's islet, rain, night, the island, day. An island with its own tracks
 mixes them with the day's (its own twice as often), so two island tracks do not repeat for hours.
 
 Sudden changes (war, raid boss, dungeon, arena, the menu) switch within a second. Gentle ones (night falling, rain,
@@ -64,14 +64,17 @@ they are.
 The music files are not in git (WAV is ignored, the Suno MP3s are not added), and neither is the library, which is
 built from the files. Builds come from the machine that has them.
 
-## Tower prompts (20 to 29), not wired yet
+## Tower music (20 to 29)
 
-The tower has no music of its own yet: its floors play the day's playlist (prompts 1 and 2), which is why it feels like
-the same songs over and over (the owner, 2026-11-29). Prompts for Suno, Instrumental on; both versions of each are
-worth keeping. **Keep the files out of `Assets/Sounds/Music` until the tower situations exist in MusicManager**: a
-number the table does not know plays by day everywhere.
+Wired on 2026-11-30, when the owner added the songs. The tower plays by where the camera is: a boss fought on the part
+the camera shows (a floor boss's own song, every other part's guardian song; both switch at once, like the dungeon's
+boss), the part's place, or the town. The islet at the world tower's foot (island id "Tower") has its own. Each band's
+parts share a song: the courtyard (and the great hall preview) 21, the marsh and the crypt 26, the glacier and the ice
+vault 23, the sky docks and the spire's crown 25. A place with no tracks falls through to the usual night, rain and day.
 
-| # | Situation (planned) | Title | Style prompt |
+The prompts, for new versions:
+
+| # | Situation | Title | Style prompt |
 |---|---|---|---|
 | 20 | Mossgate, floor 1's town | Lanterns of Mossgate | Cozy fantasy village theme, warm acoustic guitar, recorder and soft fiddle, gentle hand percussion, mossy forest hamlet at the foot of a giant tower, friendly and calm, 90 bpm, loopable, instrumental |
 | 21 | The Overgrown Halls, floor 1's parts | Roots in the Stone | Light adventurous orchestral, pizzicato strings, wooden flute, marimba and soft taiko, exploring vine-covered ancient halls, curious and brisk with a heroic lift, 110 bpm, loopable, instrumental |
