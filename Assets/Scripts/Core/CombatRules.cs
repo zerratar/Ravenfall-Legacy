@@ -77,6 +77,9 @@ public static class CombatRules
     /// <summary>A player's blow after it is worked out: what a worn Legendary sets off (Dread, Bat Swarm, Iron Aegis, Thunder Shot).</summary>
     public static System.Action<IAttackable, IAttackable, AttackStyle, AttackResult, bool> LegendaryBlowLanded;
 
+    /// <summary>A blow that was worked out against a player: what its awake bonds answer with (the game's CombatBonds sets it).</summary>
+    public static System.Action<IAttackable, IAttackable, AttackStyle, AttackResult> PlayerStruck;
+
     // a blow worked out by the new rules, with what the attacker's capstone path changes about it before and sets off after
     private static AttackResult Resolve(IAttackable attacker, IAttackable defender, AttackStyle style, CombatSheet attackerSheet, CombatSheet defenderSheet, AttackOptions options, bool basic)
     {
@@ -94,6 +97,7 @@ public static class CombatRules
         BlowLanded?.Invoke(attacker, defender, result, defenderSheet); // burn, chill, shock, poison (CombatEffects)
         if (blow.First || blow.Retorted || blow.Splash > 0 || blow.Second > 0) PathBlowLanded?.Invoke(attacker, defender, style, result, blow);
         if (!attacker.IsEnemy) LegendaryBlowLanded?.Invoke(attacker, defender, style, result, basic);
+        if (!defender.IsEnemy && attacker.IsEnemy) PlayerStruck?.Invoke(attacker, defender, style, result);
         return result;
     }
 

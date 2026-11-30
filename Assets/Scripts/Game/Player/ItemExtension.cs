@@ -181,6 +181,26 @@ public static class ItemExtension
     }
 
     /// <summary>
+    ///     A bond piece's line for tooltips (docs/bonds-design.md): ("Bond with the Spiked Bulwark: Hellfire Bastion",
+    ///     what it does at its rank, and whether it is awake). Null for any other item.
+    /// </summary>
+    public static (string Label, string Value)? GetBondLine(this GameInventoryItem e)
+    {
+        var bond = e?.Item != null ? RavenNest.Combat.Bonds.Of(e.Item.Id) : null;
+        if (bond == null) return null;
+        var rank = 0;
+        var awake = false;
+        var worn = e.Player && e.Player.EquipmentStats != null ? e.Player.EquipmentStats.Bonds : null;
+        if (worn != null && e.InventoryItem != null && e.InventoryItem.Equipped)
+        {
+            foreach (var w in worn) if (w.Info == bond) { awake = true; rank = w.Rank; }
+        }
+        if (!awake) rank = e.GetLegendary(out _, out var kills) ? RavenNest.Combat.Legendary.RankOf(kills) : RavenNest.Combat.Legendary.MaxRank;
+        var title = string.Format(Localization.UI_TIP_BOND, bond.OtherName(e.Item.Id), bond.Name);
+        return (title, Localization.BondPower(bond.Power, rank) + " " + (awake ? Localization.UI_TIP_BOND_AWAKE : Localization.UI_TIP_BOND_ASLEEP));
+    }
+
+    /// <summary>
     ///     The item's Substitution (docs/substitution-escape-idea.md): its magical attribute and the Shadowstones in its
     ///     sockets (armor only), the best of them; empty for most items.
     /// </summary>

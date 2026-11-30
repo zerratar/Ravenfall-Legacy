@@ -3,7 +3,8 @@
 The owner, 2026-11-30: "various new equipment that has certain bonus when used together like set bonuses ... two
 swords with similar names that are 'siblings', legendary ones perhaps, that once both are wielded have bonuses. And
 we could also have like a golden and silver axe like some of the legendary stories that once used together gives
-special bonuses." A draft to pick from; nothing here is built.
+special bonuses." The owner then left the picks to this draft's recommendations ("go with your instinct"); they are
+in section 5, and what is built is in section 6.
 
 ## 1. What a bond is
 
@@ -86,10 +87,33 @@ always (never for two players). This touches far more players than bonds, so it 
    axes.
 4. Hellfire Bastion first (no new items), then Eclipse, then the axes with their quest, then Twin Stars.
 
-## 5. Calls for the owner
+## 5. Decided (2026-11-30, by this draft's recommendations)
 
-- Which bonds, and which first (proposed: Hellfire Bastion, since both pieces exist).
-- The Golden and Silver Axes as a lower "Fabled" tier for more players, or as Legendaries.
-- Whether the class gear sets (section 3) are wanted too, now or later.
-- New item models: the swords and axes can come from the packs we have (Synty, the Dark Fortress pack) recolored, or
-  from concepts first.
+- **Order**: Hellfire Bastion first (both pieces exist), then the Honest Edge (the axes and their quest), then
+  Eclipse, then Twin Stars.
+- **The Golden and Silver Axes are "Fabled"**, a tier under Legendary, at Attack 300: the level Twin Blades opens at,
+  so the pair is something most players can reach. A Legendary-only feature would be seen by almost nobody: Hellfire
+  Bastion asks for Strength, Defense and Attack 950 and both finds (see the progression feedback of the same day,
+  which asks for exactly this kind of reach).
+- **Class gear sets wait** for the progression and balance pass (rings, amulets, skill points, the Legendaries'
+  level): they change the numbers of every geared player, so they are tuned together with it, with a crowd.
+- **Models**: from the packs we have, recolored, unless a pair needs its own look (then concepts first).
+
+## 6. Built
+
+### The bond rules and Hellfire Bastion (2026-11-30)
+
+- **Shared rules** (RavenNest.Combat `Bonds`): the pairs, which are awake among what is worn, a bond's rank (the
+  less awakened piece's), its numbers and its text; tests (`BondsTests`).
+- **Hellfire Bastion** (the Hellhorn Mace and the Spiked Bulwark): the wielder's thorns set the attacker on fire for
+  50% (rank 1) to 100% (rank 5) of the thorns' damage over 4 s, and an enemy whose blow lands has a 6% to 10% chance
+  to freeze in fear for 2 s (bosses shrug it off).
+- **Game**: `EquipmentStats.Bonds` (worked out with the gear), `CombatBonds` (a new hook for a blow that lands on a
+  player, `CombatRules.PlayerStruck`; `CombatEffects.Burn`), the bond's line in the item tooltips ("Bond with the
+  Spiked Bulwark: Hellfire Bastion", what it does, awake or "Wear both pieces at once to wake it"), and its waking
+  moment: "Bond: Hellfire Bastion" over the character, a ring and a thread of light between the two pieces (not in
+  potato mode, not while a character arrives).
+- **Website**: the bond on each piece on the gear page (dimmed asleep, in its color awake) and on the Legends page.
+- **Played on the local server**: the mace alone showed the bond asleep; putting the bulwark on woke it (rank 1, both
+  pieces rank 1); of 300 swings by a level 654 Elven Soldier, 111 landed, all 111 set it burning through the thorns
+  and 5 froze it in fear. The server's website pages compile; they were not opened.

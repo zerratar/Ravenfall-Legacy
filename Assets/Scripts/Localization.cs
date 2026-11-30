@@ -2898,6 +2898,11 @@ public static class Localization
     public static string UI_TIP_SUBSTITUTION_SHADOW = "shadow phase";
     public static string UI_METER_PLAYER_ESCAPED = "PLAYER (ESCAPED)";
     public static string UI_LEGENDARY_SOUL_HARVEST = "Every enemy you struck that falls heals you for {0} of your health.";
+    public static string UI_BOND_HELLFIRE_BASTION = "Your thorns set the attacker on fire for {0} of their damage over {1} s, and an enemy that strikes you has a {2} chance to freeze in fear for {3} s. Bosses shrug the fear off.";
+    public static string UI_TIP_BOND = "Bond with the {0}: {1}";
+    public static string UI_TIP_BOND_AWAKE = "Awake: both pieces are worn.";
+    public static string UI_TIP_BOND_ASLEEP = "Wear both pieces at once to wake it.";
+    public static string UI_FLOAT_BOND = "Bond: {0}";
     public static string UI_LEGENDARY_DREAD = "A hit has a {0} chance to freeze the enemy in fear for {1} s. Bosses shrug it off.";
     public static string UI_LEGENDARY_BAT_SWARM = "Every {0} s a spell sends bats: 3 bites on enemies near the target for {1} of its damage each.";
     public static string UI_LEGENDARY_IRON_AEGIS = "+{0} thorns that answer every blow. Every 10 s you and allies near get a shield of {1} of your health.";
@@ -3491,6 +3496,18 @@ public static class Localization
     public static string SubstitutionNote(RavenNest.Combat.SubstitutionPower power) =>
         string.Format(UI_TIP_SUBSTITUTION_NOTE, UnityEngine.Mathf.RoundToInt((float)power.Chance * 100) + "%", UnityEngine.Mathf.RoundToInt((float)power.Cooldown),
             power.Look == RavenNest.Combat.SubstitutionLook.ShadowPhase ? UI_TIP_SUBSTITUTION_SHADOW : UI_TIP_SUBSTITUTION_SMOKE);
+
+    public static string BondPower(RavenNest.Combat.BondPower power, int rank)
+    {
+        var v = RavenNest.Combat.Bonds.Values(power, rank);
+        string P(double share) => (share * 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
+        string N(double n) => n.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+        switch (power)
+        {
+            case RavenNest.Combat.BondPower.HellfireBastion: return string.Format(UI_BOND_HELLFIRE_BASTION, P(v.BurnShare), N(v.BurnSeconds), P(v.FearChance), N(v.FearSeconds));
+        }
+        return "";
+    }
 
     public static string LegendaryPower(RavenNest.Combat.LegendaryPower power, int rank)
     {

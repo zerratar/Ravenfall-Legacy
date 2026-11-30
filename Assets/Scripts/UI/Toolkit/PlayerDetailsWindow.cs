@@ -1966,7 +1966,9 @@ namespace Shinobytes.UI
             {
                 t.AddRow(legendary[0].Label, legendary[0].Value, "rf-tooltip__value--legendary");
                 t.AddRow(legendary[2].Label, legendary[2].Value, "rf-tooltip__value--legendary");
-                t.SetNote(legendary[1].Label + ". " + legendary[1].Value);
+                // (with its bond after it, when it is a piece of one: docs/bonds-design.md)
+                var bondLine = item.GetBondLine();
+                t.SetNote(legendary[1].Label + ". " + legendary[1].Value + (bondLine.HasValue ? "\n" + bondLine.Value.Label + ". " + bondLine.Value.Value : ""));
             }
 
             // Substitution (docs/substitution-escape-idea.md): the numbers as a row, the sentence as the note (a

@@ -59,6 +59,16 @@ public class EquipmentStats : IComparable
     /// <summary>The worn Legendaries (a weapon and a shield can both be), null or empty for none.</summary>
     [NonSerialized] public System.Collections.Generic.List<WornLegendary> Legendaries;
 
+    /// <summary>A bond that is awake (docs/bonds-design.md): both its pieces are worn. Its rank is the less awakened piece's.</summary>
+    public struct WornBond
+    {
+        public RavenNest.Combat.BondInfo Info;
+        public int Rank;
+    }
+
+    /// <summary>The bonds that are awake, null or empty for none (CombatBonds carries them out).</summary>
+    [NonSerialized] public System.Collections.Generic.List<WornBond> Bonds;
+
     /// <summary>
     ///     Substitution (docs/substitution-escape-idea.md): the best chance and the shortest cooldown of the worn gear's
     ///     attribute and Shadowstones, never added up (RavenNest.Combat.Substitution.Best); empty for most players.

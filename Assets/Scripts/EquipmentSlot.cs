@@ -143,6 +143,14 @@ public class EquipmentSlot : MonoBehaviour
             sb.AppendLine("<color=#ffc247>" + label.PadRight(14, ' ') + "</color> <b>" + value + "</b>");
         }
 
+        // a bond (docs/bonds-design.md): the piece it wakes with, and what the two do together
+        var bondLine = item.GetBondLine();
+        if (bondLine.HasValue)
+        {
+            sb.AppendLine("<color=#ff7a2a>" + bondLine.Value.Label + "</color>");
+            sb.AppendLine("<b>" + bondLine.Value.Value + "</b>");
+        }
+
         // Substitution (docs/substitution-escape-idea.md): its attribute and Shadowstones, the best of them
         foreach (var (label, value) in item.GetSubstitutionLines())
         {

@@ -3451,6 +3451,23 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
         EquipmentStats.Extras = extras;
         EquipmentStats.WeaponExtras = weaponExtras;
         EquipmentStats.Legendaries = legendaries;
+        // bonds (docs/bonds-design.md): pairs of pieces that wake a power when both are worn, as strong as the less
+        // awakened of the two
+        var wornIds = new HashSet<Guid>();
+        foreach (var e in equipped) if (e?.Item != null) wornIds.Add(e.Item.Id);
+        var bonds = new List<EquipmentStats.WornBond>();
+        foreach (var bond in RavenNest.Combat.Bonds.AwakeAmong(wornIds))
+        {
+            int RankOfPiece(Guid id)
+            {
+                foreach (var l in legendaries) if (l.Info.ItemId == id) return l.Rank;
+                return 0;
+            }
+            bonds.Add(new EquipmentStats.WornBond { Info = bond, Rank = RavenNest.Combat.Bonds.Rank(RankOfPiece(bond.First), RankOfPiece(bond.Second)) });
+        }
+        var bondsBefore = EquipmentStats.Bonds;
+        EquipmentStats.Bonds = bonds;
+        CombatBonds.Changed(this, bondsBefore, bonds);
         EquipmentStats.Substitution = substitution;
         if (petGearChanged && battlePets != null) battlePets.GearChanged(); // the pet's numbers follow at once
         if (!CombatRules.Enabled) armorHealth = 0;

@@ -101,6 +101,16 @@ public static class CombatEffects
         entry.Hots.Add(new Hot { Healer = healer, PerSecond = total / seconds, Until = Time.time + seconds });
     }
 
+    /// <summary>Fire set on a target by something other than a blow's own element (Hellfire Bastion's burning thorns): <paramref name="total"/> over <paramref name="seconds"/>.</summary>
+    public static void Burn(IAttackable source, IAttackable target, int total, float seconds)
+    {
+        if (!CombatRules.Enabled || target == null || total <= 0 || seconds <= 0 || !Alive(target)) return;
+        var entry = GetOrAdd(target, source, CombatRules.Sheet(target));
+        var before = Showing(entry.Set);
+        entry.Set.Burn(total / (double)seconds, seconds);
+        ShowStarted(target, before, Showing(entry.Set));
+    }
+
     /// <summary>A stun, freeze or root from a skill; false when it did not land (a boss shrugging it off, Iron Skin).</summary>
     public static bool CrowdControl(IAttackable source, IAttackable target, StatusEffectKind kind, float seconds)
     {
