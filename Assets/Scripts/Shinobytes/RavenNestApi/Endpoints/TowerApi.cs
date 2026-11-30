@@ -52,6 +52,34 @@ namespace RavenNest.SDK.Endpoints
                 .SendAsync<TowerState>(ApiRequestTarget.Tower, ApiRequestType.Post);
         }
 
+        /// <summary>The fastest kills of the bosses the stream has beaten (step 0), or of one boss: the stream's own and the world's.</summary>
+        public Task<TowerRecord[]> RecordsAsync(int floor = 0)
+        {
+            var builder = request.Create().Identifier("records");
+            if (floor > 0) builder = builder.Method(floor.ToString());
+            return builder.Build().SendAsync<TowerRecord[]>(ApiRequestTarget.Tower, ApiRequestType.Get);
+        }
+
+        /// <summary>A Tower Boss Scroll read by a character on a beaten boss's part: the boss is back at once.</summary>
+        public Task<TowerScrollResult> ScrollAsync(int floor, Guid characterId)
+        {
+            return request.Create().Identifier(floor.ToString()).Method("scroll").AddParameter(characterId.ToString()).Build()
+                .SendAsync<TowerScrollResult>(ApiRequestTarget.Tower, ApiRequestType.Post);
+        }
+
+        /// <summary>The session's characters with !auto tower on.</summary>
+        public Task<Guid[]> AutoJoinersAsync()
+        {
+            return request.Create().Identifier("auto").Build().SendAsync<Guid[]>(ApiRequestTarget.Tower, ApiRequestType.Get);
+        }
+
+        /// <summary>!auto tower on or off for a character, kept with it on the server.</summary>
+        public Task<bool> SetAutoJoinAsync(Guid characterId, bool on)
+        {
+            return request.Create().Identifier("auto").Method(characterId.ToString()).AddParameter(on ? "true" : "false").Build()
+                .SendAsync<bool>(ApiRequestTarget.Tower, ApiRequestType.Post);
+        }
+
         /// <summary>The part's guardian fell: who took part, whose blows landed last and how strong the group was.</summary>
         public Task<TowerClearResult> ClearedAsync(int floor, TowerClearReport report)
         {

@@ -99,6 +99,13 @@ public class UseItem : ChatBotCommandHandler<string>
                 new DungeonForce(Game, Server, PlayerManager).Handle(gm, client);
                 return;
             }
+
+            // a Tower Boss Scroll: read on a beaten boss's part, as !tower scroll
+            if (inputQuery.Contains("tower", StringComparison.OrdinalIgnoreCase) || inputQuery.Contains("boss", StringComparison.OrdinalIgnoreCase))
+            {
+                new TowerCommand(Game, Server, PlayerManager).Handle("scroll", gm, client);
+                return;
+            }
         }
 
         var ioc = Game.gameObject.GetComponent<IoCContainer>();

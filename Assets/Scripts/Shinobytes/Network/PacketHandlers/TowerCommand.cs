@@ -126,6 +126,20 @@ public class TowerCommand : ChatBotCommandHandler<string>
                 case "speak":
                     Talk(player, space < 0 ? "" : text.Substring(space + 1).Trim(), gm, client);
                     return;
+                case "auto":
+                case "autojoin":
+                    // !tower auto on|off|status, and !auto tower from the bot
+                    Auto(tower, player, space < 0 ? "" : text.Substring(space + 1).Trim(), gm, client);
+                    return;
+                case "scroll":
+                    Scroll(tower, player, gm, client);
+                    return;
+                case "record":
+                case "records":
+                case "best":
+                case "times":
+                    Records(tower, player, space < 0 ? "" : text.Substring(space + 1).Trim(), gm, client);
+                    return;
                 default:
                     // !tower mossgate, !tower rimeholt: that town
                     var named = RavenNest.Combat.Tower.Town(action);
@@ -366,7 +380,163 @@ public class TowerCommand : ChatBotCommandHandler<string>
             return;
         }
         tower.Leave(player);
-        client.SendReply(gm, Localization.MSG_TOWER_LEFT);
+        tower.LeftByThemselves(player);
+        client.SendReply(gm, tower.AutoJoins(player) ? Localization.MSG_TOWER_LEFT + " " + Localization.MSG_TOWER_LEFT_AUTO : Localization.MSG_TOWER_LEFT);
+    }
+
+    /// <summary>
+    ///     !tower auto on|off|status (and !auto tower): the character goes into the tower by itself whenever anyone in
+    ///     the stream climbs. The server keeps it with the character, for every stream. Free.
+    /// </summary>
+    private static async void Auto(TowerManager tower, PlayerController player, string arg, GameMessage gm, GameClient client)
+    {
+        if (!player)
+        {
+            client.SendReply(gm, Localization.MSG_NOT_PLAYING);
+            return;
+        }
+        var a = (arg ?? "").Trim().ToLowerInvariant();
+        bool? on = a == "" || a == "on" || a == "start" || a == "true" ? true
+            : a == "off" || a == "stop" || a == "cancel" || a == "false" ? false
+            : (bool?)null;
+        if (on == null)
+        {
+            // status, or anything else: where it stands
+            client.SendReply(gm, tower.AutoJoins(player) ? Localization.MSG_TOWER_AUTO_STATUS_ON : Localization.MSG_TOWER_AUTO_STATUS_OFF);
+            return;
+        }
+        try
+        {
+            if (!await tower.SetAutoJoinAsync(player, on.Value))
+            {
+                client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
+                return;
+            }
+            client.SendReply(gm, on.Value ? Localization.MSG_TOWER_AUTO_ON : Localization.MSG_TOWER_AUTO_OFF);
+        }
+        catch (Exception exc)
+        {
+            Shinobytes.Debug.LogError("TowerCommand.Auto: " + exc);
+            client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
+        }
+    }
+
+    /// <summary>!tower scroll: a Tower Boss Scroll calls the beaten boss of the part the player is on back at once.</summary>
+    private static async void Scroll(TowerManager tower, PlayerController player, GameMessage gm, GameClient client)
+    {
+        if (!player)
+        {
+            client.SendReply(gm, Localization.MSG_NOT_PLAYING);
+            return;
+        }
+        if (tower.State == null)
+        {
+            tower.RefreshState();
+            client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
+            return;
+        }
+        try
+        {
+            var (result, step) = await tower.ReadScrollAsync(player);
+            var def = Tower.Get(step);
+            switch (result)
+            {
+                case TowerManager.ScrollResult.Called:
+                    return; // announced to everyone
+                case TowerManager.ScrollResult.NoScroll:
+                    client.SendReply(gm, Localization.MSG_TOWER_SCROLL_NONE);
+                    return;
+                case TowerManager.ScrollResult.AlreadyBack:
+                    client.SendReply(gm, Localization.MSG_TOWER_SCROLL_BACK, def != null ? def.Boss.Name : "");
+                    return;
+                case TowerManager.ScrollResult.NotBeaten:
+                    client.SendReply(gm, Localization.MSG_TOWER_SCROLL_NOT_BEATEN, def != null ? def.Boss.Name : "");
+                    return;
+                case TowerManager.ScrollResult.NotOnPart:
+                    client.SendReply(gm, Localization.MSG_TOWER_SCROLL_WHERE);
+                    return;
+                default:
+                    client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
+                    return;
+            }
+        }
+        catch (Exception exc)
+        {
+            Shinobytes.Debug.LogError("TowerCommand.Scroll: " + exc);
+            client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
+        }
+    }
+
+    /// <summary>
+    ///     !tower records: the stream's fastest kills, a few of its bosses; !tower records 1-10 (or the part the player
+    ///     is on, !tower record here): one boss, the stream's time beside the world's.
+    /// </summary>
+    private async void Records(TowerManager tower, PlayerController player, string arg, GameMessage gm, GameClient client)
+    {
+        if (tower.State == null)
+        {
+            tower.RefreshState();
+            client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
+            return;
+        }
+        var step = 0;
+        if (arg == "here" || arg == "this")
+        {
+            var on = player ? tower.AreaOf(player) : null;
+            step = on != null ? on.Step : tower.StreamFloor;
+        }
+        else if (!string.IsNullOrEmpty(arg) && !TryPlace(tower, player, arg, gm, client, out step)) return;
+        try
+        {
+            var records = await Game.RavenNest.Tower.RecordsAsync(step);
+            if (records == null)
+            {
+                client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
+                return;
+            }
+            if (step > 0)
+            {
+                var def = Tower.Get(step);
+                var r = records.Length > 0 ? records[0] : null;
+                var mine = r != null && r.StreamSeconds > 0
+                    ? string.Format(Localization.MSG_TOWER_RECORD_OURS, TowerRepeat.Time(r.StreamSeconds), r.StreamPlayers)
+                    : Localization.MSG_TOWER_RECORD_OURS_NONE;
+                var world = r != null && r.WorldSeconds > 0
+                    ? string.Format(Localization.MSG_TOWER_RECORD_THEIRS, TowerRepeat.Time(r.WorldSeconds), r.WorldBy ?? "?", r.WorldPlayers)
+                    : Localization.MSG_TOWER_RECORD_THEIRS_NONE;
+                client.SendReply(gm, Localization.MSG_TOWER_RECORD_ONE, def != null ? def.Boss.Name : "", Tower.Short(step), mine, world, r != null ? r.StreamKills : 0);
+                return;
+            }
+            // the floor bosses first, then the fastest of the rest, as many as chat takes
+            var timed = new System.Collections.Generic.List<RavenNest.Models.TowerRecord>();
+            foreach (var r in records) if (r.StreamSeconds > 0) timed.Add(r);
+            if (timed.Count == 0)
+            {
+                client.SendReply(gm, Localization.MSG_TOWER_RECORDS_NONE);
+                return;
+            }
+            timed.Sort((x, y) =>
+            {
+                var bx = Tower.IsFloorBoss(x.Floor) ? 0 : 1;
+                var by = Tower.IsFloorBoss(y.Floor) ? 0 : 1;
+                return bx != by ? bx.CompareTo(by) : y.Floor.CompareTo(x.Floor);
+            });
+            var parts = new System.Collections.Generic.List<string>();
+            foreach (var r in timed)
+            {
+                var def = Tower.Get(r.Floor);
+                if (def == null) continue;
+                parts.Add(string.Format(CultureInfo.InvariantCulture, Localization.UI_TOWER_RECORD_ENTRY, TowerManager.ShortName(def.Boss.Name), Tower.Short(r.Floor), TowerRepeat.Time(r.StreamSeconds),
+                    r.WorldSeconds > 0 && r.WorldSeconds >= r.StreamSeconds ? Localization.UI_TOWER_RECORD_WORLD_MARK : ""));
+                if (parts.Count >= 6) break;
+            }
+            client.SendReply(gm, Localization.MSG_TOWER_RECORDS, string.Join(", ", parts));
+        }
+        catch (Exception exc)
+        {
+            Shinobytes.Debug.LogError("TowerCommand.Records: " + exc);
+            client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
+        }
     }
 
     /// <param name="now">
@@ -386,6 +556,9 @@ public class TowerCommand : ChatBotCommandHandler<string>
         // a viewer's !tower boss now with no countdown yet: their voice for the fight, as !tower boss (it was refused,
         // and what they asked for was lost); only the countdown itself is the streamer's to cut short
         if (now && !canForce) now = false;
+        // the part it is fought on: the caller's when its boss is a beaten one, else the climb's
+        var at = tower.BossArea(player);
+        var bossStep = at != null ? at.Step : tower.StreamFloor;
         switch (tower.CallBoss(player, canForce, out var needed))
         {
             case TowerManager.BossCallResult.Started:
@@ -394,7 +567,13 @@ public class TowerCommand : ChatBotCommandHandler<string>
                 return;
             case TowerManager.BossCallResult.Voted:
                 // the first voice is announced to everyone (the vote opened); a later one gets where it stands
-                if (!tower.VoteJustOpened) client.SendReply(gm, Localization.MSG_TOWER_BOSS_VOTE, TowerWords.BossKind(tower.StreamFloor), TowerWords.Floor(tower.StreamFloor), TowerWords.Part(tower.StreamFloor), needed, tower.VoteSecondsLeft("boss"));
+                if (!tower.VoteJustOpened) client.SendReply(gm, Localization.MSG_TOWER_BOSS_VOTE, TowerWords.BossKind(bossStep), TowerWords.Floor(bossStep), TowerWords.Part(bossStep), needed, tower.VoteSecondsLeft("boss"));
+                return;
+            case TowerManager.BossCallResult.NotBack:
+                var back = tower.BossBackIn(bossStep);
+                var beaten = Tower.Get(bossStep);
+                if (back < 0) client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
+                else client.SendReply(gm, Localization.MSG_TOWER_BOSS_NOT_BACK, beaten != null ? beaten.Boss.Name : "", TowerRepeat.Wait(back));
                 return;
             case TowerManager.BossCallResult.NotOpen:
                 if (tower.AllCleared) client.SendReply(gm, Localization.MSG_TOWER_ALL_CLEARED);
@@ -679,6 +858,18 @@ public class TowerCommand : ChatBotCommandHandler<string>
         var boss = tower.AllCleared ? Localization.MSG_TOWER_INFO_ALL_CLEARED
             : tower.State.BossOpen ? string.Format(Localization.MSG_TOWER_INFO_BOSS_OPEN, kind, floor.Boss.Name)
             : string.Format(Localization.MSG_TOWER_INFO_BOSS_LOCKED, kind, floor.Boss.Name);
+        // the beaten bosses: how many are back to fight again, and the next one to come back
+        var ready = 0;
+        var next = int.MaxValue;
+        var nextStep = 0;
+        for (var s = 1; s <= Tower.TopFloor; s++)
+        {
+            var left = tower.BossBackIn(s);
+            if (left == 0) ready++;
+            else if (left > 0 && left < next) { next = left; nextStep = s; }
+        }
+        if (ready > 0 || nextStep > 0)
+            boss += string.Format(Localization.MSG_TOWER_INFO_AGAIN, ready, nextStep > 0 ? string.Format(Localization.UI_TOWER_NEXT_BACK, Tower.Short(nextStep), TowerRepeat.Wait(next)) : "");
         // the parts players train on beside the climb, with how many are on each
         var open = new System.Collections.Generic.List<string>();
         foreach (var a in tower.Areas)

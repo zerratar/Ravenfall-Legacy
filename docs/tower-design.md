@@ -867,6 +867,46 @@ the tower going from none to some); the regatta, the arena, a raid and Ravebridg
 let go through the same calls as the dungeon and the cutscenes); a cheer's moment on a player; a party split over
 rooms; the free camera flown while the climb starts; potato mode (nothing in the group camera asks about it).
 
+## 24. Beaten bosses come back, records and !auto tower (2026-11-30)
+
+Asked for on Discord after streams finished floor 3 (nothing left to fight, no way into the tower but by hand).
+The owner asked for a cooldown on every boss, a scroll that resets it, the fastest kills kept per stream and in
+the world, and slightly smaller drops on repeats. The numbers live in RavenNest.Combat.TowerRepeat (shared, tested).
+
+- **Respawn**: a beaten boss is back 30 minutes after it last fell, 60 for every fifth part, 120 for a floor boss.
+  The server works it out from the stream's own clears (TowerClear rows; a repeat kill adds one with Repeat set),
+  so nothing new is kept per boss. TowerState.BossBackIn gives the seconds for every beaten step; the game counts down
+  from when it got them.
+- **Where it is fought**: !tower boss on a part whose boss the stream has beaten fights that boss (TowerManager.
+  BossArea); anywhere else it is the climb's, as before. One fight at a time in the whole tower. Everyone stays on the
+  part after a repeat: no town, no world tower look, the climb does not move. With every floor cleared the top part
+  is the climb's part, so its floor boss is the one !tower boss calls.
+- **What a repeat pays**: half the coins, a quarter of the village's, one chest item (and egg roll) for each player
+  at 50%, class gear at 10% (TowerLoot.RepeatClearChance, already there for this), trophies at 5%, and the rare finds
+  (Legendary, Substitution) only one repeat kill in four, since their chances are tuned for each boss falling once.
+  Slayer experience and Legendary awakening count in full. Achievements: "climber" keeps the highest step, so a
+  repeat of a low part never lowers it.
+- **Tower Boss Scroll**: calls one beaten boss back at once (StreamTower.BossCalled lists the steps called back
+  since their last fall). Read with !tower scroll on the boss's part, or !use tower boss scroll. Refused, and kept,
+  when the boss is back already or not beaten. Found at 3% per player after any won boss fight, and in the general
+  drop table at 1% like the Dungeon Scroll. Icon: the dungeon scroll recolored blue (no generated picture).
+- **Records**: the game reports each won fight's time (from the fight's start after any intro to the fall); the
+  server keeps it as TowerClear.Seconds when it is 10 s or more and inside the time limit. A world record (or the
+  first timed kill anywhere) and a stream record get a chat line and a gold notice (TowerHudView.ShowRecord, after
+  the fall's cutscene like the defeat notice); a repeat that is neither says the records to beat. !tower records,
+  !tower records 1-10, !tower records here.
+- **!auto tower** (the bot sends it as !tower auto): kept per character on the server (CharacterState.AutoJoinTower)
+  for every stream, free. Every 10 s while anyone is in the tower, players with it on who can enter go in as with
+  !tower. !tower leave keeps that player out until the tower has emptied; nobody is pulled out of a raid, dungeon,
+  duel or anything else (TowerHandler.CanEnter).
+
+**Played on the local server (2026-11-30)**: auto join took a second character in after the first entered; part
+1-1's mini boss fought again twice from part 2-2's climb (29.1 s, then 17.5 s as a world record with the gold
+notice); the boss came back in 30 min on the panel; the scroll called it back, was used up, and a second read was
+refused and kept; the chat replies for records, info, scroll and auto. **Not seen**: the fall cutscene's "Beaten in"
+title (the cutscene did not play under the group camera in the editor, first clears too); a floor boss fought again;
+the "Every floor is cleared" view with its boss back; the website's icon.
+
 ## Open questions
 
 - ~~Is the tower always open while a stream is live, or does the streamer open it?~~ Open on every stream: any viewer can

@@ -234,10 +234,24 @@ namespace Shinobytes.UI
                 view.notice.style.display = DisplayStyle.None;
                 view.GetComponent<UIDocument>().rootVisualElement.Add(view.notice);
             }
+            view.notice.EnableInClassList("rf-tower-notice--record", false);
             view.noticeTitle.text = title;
             view.noticeLine.text = reason;
             view.noticeLeft.text = left;
+            view.noticeLeft.style.display = DisplayStyle.Flex;
             view.noticePending = true;
+        }
+
+        /// <summary>
+        ///     A boss beaten faster than ever (the stream's or the world's record), in gold where a lost attempt is said
+        ///     in red: after the boss's fall (the notice waits for cutscenes), never over it.
+        /// </summary>
+        public static void ShowRecord(string title, string line)
+        {
+            ShowDefeat(title, line, "");
+            if (!instance || instance.notice == null) return;
+            instance.notice.EnableInClassList("rf-tower-notice--record", true);
+            instance.noticeLeft.style.display = DisplayStyle.None;
         }
 
         private void UpdateNotice()
@@ -554,7 +568,9 @@ namespace Shinobytes.UI
             // (not while its intro plays); on the climb's view only
             SetAction(trip ? 0
                 : countdown ? (tower.PhaseSecondsLeft > 0.5f && !TowerCutscene.Playing ? 2 : 0)
-                : !fighting && tower.State.BossOpen && !tower.AllCleared && tower.RetrySecondsLeft <= 0f && tower.PushArea != null && tower.CountOn(tower.PushArea) > 0 ? 1 : 0);
+                : !fighting && tower.State.BossOpen && !tower.AllCleared && tower.RetrySecondsLeft <= 0f && tower.PushArea != null && tower.CountOn(tower.PushArea) > 0 ? 1
+                // every floor cleared: the top boss again, once it is back
+                : !fighting && tower.AllCleared && tower.CanFightAgain(tower.PushArea) ? 1 : 0);
             // the part's meters: on a part, and not during a boss fight (the fight opens them itself)
             Show(metersButton, watched != null && !fighting);
             metersButton.EnableInClassList("rf-tower__mapbtn--on", DungeonMetersWindow.StretchOpen);
@@ -619,21 +635,32 @@ namespace Shinobytes.UI
                 ShowJoin(true);
                 var route = watched.Floor ? watched.Floor.Route : null;
                 var rooms = route && route.Valid ? route.FightingRooms : 0;
+                // the boss of this part, beaten by the stream: back to fight again, or when it is
+                var backIn = part != null ? tower.BossBackIn(part.Number) : -1;
                 if (countdown)
                 {
-                    SetPhase(string.Format(Localization.UI_TOWER_TRIP_BOSS, TowerWords.Floor(tower.StreamFloor), TowerWords.Part(tower.StreamFloor)));
-                    Set(join, "!tower");
+                    // the attempt the countdown is for: the climb's, or a beaten boss's on another part
+                    var fightStep = tower.FightArea != null ? tower.FightArea.Step : tower.StreamFloor;
+                    SetPhase(string.Format(Localization.UI_TOWER_TRIP_BOSS, TowerWords.Floor(fightStep), TowerWords.Part(fightStep)));
+                    Set(join, fightStep == tower.StreamFloor ? "!tower" : "!tower " + Tower.Short(fightStep));
                 }
                 else if (voteText != null)
                 {
                     SetPhase(voteText);
                     Set(join, voteCommand);
                 }
+                else if (backIn == 0 && !fighting && tower.RetrySecondsLeft <= 0f)
+                {
+                    SetPhase(string.Format(Localization.UI_TOWER_BOSS_BACK, part.Boss.Name));
+                    Set(join, "!tower boss");
+                }
                 else
                 {
-                    // a part of rooms: how far along its route they are, until the last room is reached
+                    // a part of rooms: how far along its route they are, until the last room is reached; then when
+                    // its boss is back
                     SetPhase(rooms > 1 && route.Active < route.Hold
                         ? string.Format(Localization.UI_TOWER_ROOM, Mathf.Min(route.Active + 1, rooms), rooms)
+                        : backIn > 0 ? string.Format(Localization.UI_TOWER_BOSS_BACK_IN, part.Boss.Name, TowerRepeat.Wait(backIn))
                         : string.Format(Localization.UI_TOWER_TRAINING, TowerWords.Floor(tower.StreamFloor), TowerWords.Part(tower.StreamFloor)));
                     // with one part open at a time (potato mode) the way back is everyone's
                     Set(join, tower.AreaLimit <= 1 ? "!tower all" : "!tower");
@@ -702,6 +729,17 @@ namespace Shinobytes.UI
                         : back > 0 ? string.Format(Localization.UI_TOWER_STANDING_RECOVERING_NEXT, standing, went - standing, back)
                         : string.Format(Localization.UI_TOWER_STANDING_RECOVERING, standing, went - standing));
                 }
+                return;
+            }
+
+            // a beaten boss's countdown on its part: who it is, and the way in (the climb's objectives are not this part's)
+            if (countdown && here != null && tower.IsBeaten(here.Number))
+            {
+                Show(quests, false);
+                Show(bar, false);
+                SetPhase(string.Format(Localization.UI_TOWER_BOSS_STARTS, here.Boss != null ? here.Boss.Name : ""));
+                ShowJoin(true);
+                Set(join, here.Number == tower.StreamFloor ? "!tower" : "!tower " + Tower.Short(here.Number));
                 return;
             }
 
@@ -783,8 +821,14 @@ namespace Shinobytes.UI
             }
             else if (tower.AllCleared)
             {
-                SetPhase(Localization.UI_TOWER_ALL_CLEARED);
-                ShowJoin(false);
+                // every floor cleared: the top part's boss, beaten, comes back to be fought again
+                var top = here != null ? tower.BossBackIn(here.Number) : -1;
+                var ready = top == 0 && tower.RetrySecondsLeft <= 0f;
+                SetPhase(ready ? string.Format(Localization.UI_TOWER_BOSS_BACK, here.Boss.Name)
+                    : top > 0 ? string.Format(Localization.UI_TOWER_BOSS_BACK_IN, here.Boss.Name, TowerRepeat.Wait(top))
+                    : Localization.UI_TOWER_ALL_CLEARED);
+                ShowJoin(ready);
+                Set(join, "!tower boss");
             }
             else if (tower.State.BossOpen)
             {

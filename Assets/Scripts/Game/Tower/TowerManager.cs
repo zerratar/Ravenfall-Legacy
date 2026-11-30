@@ -255,10 +255,48 @@ public sealed class TowerManager : MonoBehaviour
     {
         var wasOpen = State != null && State.BossOpen && State.Floor == state.Floor;
         State = state;
+        stateAt = Time.realtimeSinceStartup;
         var push = AreaAt(StreamFloor);
         if (state.BossOpen && !wasOpen && attempt == TowerPhase.Closed && !AllCleared && push != null && !push.Loading && push.Definition != null)
             Announce(Localization.MSG_TOWER_BOSS_OPEN, TowerWords.Floor(push.Step), TowerWords.Part(push.Step), TowerWords.BossKind(push.Step), push.Definition.Boss.Name);
     }
+
+    // when the state came, for the bosses' times counting down since
+    private float stateAt;
+
+    // ---- Beaten bosses, fought again (RavenNest.Combat.TowerRepeat) -------------------------------------------
+
+    /// <summary>The stream has beaten this part's boss: it can be fought again when it is back.</summary>
+    public bool IsBeaten(int step) => State != null && step >= 1 && step < State.Floor && Tower.Get(step) != null;
+
+    /// <summary>
+    ///     The seconds until the beaten boss of this part is back, as the server last said and counted down since; 0
+    ///     when it is back, -1 when the stream has not beaten it (or a server before 0.9.8 did not say).
+    /// </summary>
+    public int BossBackIn(int step)
+    {
+        if (!IsBeaten(step)) return -1;
+        var times = State.BossBackIn;
+        if (times == null || step > times.Length) return times == null ? -1 : 0;
+        var left = times[step - 1] - (Time.realtimeSinceStartup - stateAt);
+        return left <= 0f ? 0 : Mathf.CeilToInt(left);
+    }
+
+    /// <summary>
+    ///     Where !tower boss is fought: the part the player stands on when its boss is a beaten one (fought again),
+    ///     else the part the climb is on. The streamer's button (no player) uses the climb's.
+    /// </summary>
+    public Area BossArea(PlayerController player)
+    {
+        var mine = player ? AreaOf(player) : null;
+        if (mine != null && IsBeaten(mine.Step)) return mine;
+        return State == null ? null : AreaAt(StreamFloor);
+    }
+
+    /// <summary>The beaten boss of the area is back and nothing stops a fight with it.</summary>
+    public bool CanFightAgain(Area area) =>
+        area != null && IsBeaten(area.Step) && BossBackIn(area.Step) == 0 && attempt == TowerPhase.Closed && clearing == null
+        && RetrySecondsLeft <= 0f && area.Floor && !area.Loading && CountOn(area) > 0;
 
     /// <summary>How far one of the stream's part's objectives is, as the server last said.</summary>
     public int Progress(string objective)
@@ -845,6 +883,12 @@ public sealed class TowerManager : MonoBehaviour
     {
         foreach (var a in areas) if (a.Pending.Count > 0) return true;
         return false;
+    }
+
+    /// <summary>!tower leave: auto join (!auto tower) passes the player by until the tower has emptied.</summary>
+    public void LeftByThemselves(PlayerController player)
+    {
+        if (player) leftByThemselves.Add(player.Id);
     }
 
     public void Leave(PlayerController player)
@@ -1899,20 +1943,25 @@ public sealed class TowerManager : MonoBehaviour
 
     // ---- Boss attempts -------------------------------------------------------------------------------------
 
-    public enum BossCallResult { Started, Voted, NotOpen, NotLoaded, UnderWay, Regrouping, NotInTower }
+    public enum BossCallResult { Started, Voted, NotOpen, NotLoaded, UnderWay, Regrouping, NotInTower, NotBack }
 
     /// <summary>
     ///     !tower boss: the streamer or a moderator starts the countdown at once; anyone else in the tower votes (see
     ///     <see cref="AddVote"/>). <paramref name="votesNeeded"/> is what is still missing after a vote for it to start now.
+    ///     On a part whose boss the stream has beaten it is that boss again, once it is back (<see cref="BossArea"/>).
     /// </summary>
     public BossCallResult CallBoss(PlayerController player, bool canForce, out int votesNeeded)
     {
         votesNeeded = 0;
         if (attempt != TowerPhase.Closed) return BossCallResult.UnderWay;
-        // the guardian is fought on the part the climb is on, while it is loaded
-        var area = State == null ? null : AreaAt(StreamFloor);
+        // the guardian is fought on the part the climb is on (or a beaten one's on the caller's part), while it is loaded
+        var area = BossArea(player);
         if (area == null || area.Loading || !area.Floor || clearing != null) return BossCallResult.NotLoaded;
-        if (!State.BossOpen || AllCleared) return BossCallResult.NotOpen;
+        if (IsBeaten(area.Step))
+        {
+            if (BossBackIn(area.Step) != 0) return BossCallResult.NotBack;
+        }
+        else if (!State.BossOpen || AllCleared) return BossCallResult.NotOpen;
         if (RetrySecondsLeft > 0) return BossCallResult.Regrouping;
 
         if (!canForce)
@@ -2365,7 +2414,11 @@ public sealed class TowerManager : MonoBehaviour
         // everyone who fought in it, knocked out or not, for the Slayer reward once the server has the clear
         var fought = participants.Where(p => p && !p.isDestroyed).ToList();
         var bossLevel = boss ? boss.Stats.CombatLevel : 0;
-        var report = new TowerClearReport { Characters = ids, LastHits = LastBlows(), Strength = fightStrength };
+        // a boss the stream had beaten, fought again: the stream stays where it is, and the players on the part
+        var again = IsBeaten(floorNumber);
+        // the fight's time, from its start (after any intro) to the fall: the records
+        var seconds = Mathf.Max(0f, Time.time - fightStarted);
+        var report = new TowerClearReport { Characters = ids, LastHits = LastBlows(), Strength = fightStrength, Seconds = Math.Round(seconds, 1) };
         // the part is wrapped up: nobody new comes onto it, and it stays loaded until everyone is in the town
         clearing = area;
         LastLoss = null;
@@ -2381,13 +2434,15 @@ public sealed class TowerManager : MonoBehaviour
             if (p && !p.isDestroyed && !p.Stats.IsDead && p.towerHandler != null && p.towerHandler.InTower && !p.towerHandler.SatOut) p.towerHandler.MarkWon();
         // the body stays for its fall (slow motion when the cutscene plays), then goes
         EndAttempt((floorBoss ? FloorBossFallSeconds : BossFallSeconds) + 1.5f);
-        if (floorBoss) Announce(Localization.MSG_TOWER_FLOOR_BOSS_DOWN, def.Boss.Name, TowerWords.Floor(floorNumber), TowerWords.FloorName(floorNumber));
+        // fought again: said with the clear's answer below (its time and any record)
+        if (again) { }
+        else if (floorBoss) Announce(Localization.MSG_TOWER_FLOOR_BOSS_DOWN, def.Boss.Name, TowerWords.Floor(floorNumber), TowerWords.FloorName(floorNumber));
         else Announce(Localization.MSG_TOWER_BOSS_DOWN, def.Boss.Name, TowerWords.Floor(floorNumber), TowerWords.Part(floorNumber));
-        PlayBossFall(boss, def, floorNumber);
+        PlayBossFall(boss, def, floorNumber, again ? seconds : -1f);
         foreach (var p in standing) p.towerHandler.Celebrate();
         // a floor boss: the look at the world tower follows its fall at once (WorldTowerMoments), while the players
         // go to the new floor's town behind it; it does not wait for the server's answer
-        if (floorBoss)
+        if (floorBoss && !again)
         {
             MovingToNewTown = true;
             dueArrival = null;
@@ -2410,12 +2465,32 @@ public sealed class TowerManager : MonoBehaviour
             Announce(Localization.MSG_TOWER_CLEAR_FAILED, result?.Message ?? "no answer from the server");
             if (result?.State != null) SetState(result.State);
             if (clearing == area) clearing = null;
-            if (floorBoss) WorldTower.FloorBossRefused();
+            if (floorBoss && !again) WorldTower.FloorBossRefused();
             MovingToNewTown = false;
             return;
         }
 
         PaySlayer(fought, def, bossLevel);
+
+        if (result.Repeat)
+        {
+            // fought again: its time, any record, the smaller reward and when it is back; everyone stays on the part
+            var time = TowerRepeat.Time(result.Seconds > 0 ? result.Seconds : seconds);
+            Announce(Localization.MSG_TOWER_BOSS_AGAIN, def.Boss.Name, TowerWords.Floor(floorNumber), TowerWords.Part(floorNumber), time, players,
+                result.Coins.ToString("N0", CultureInfo.InvariantCulture), result.Rewards?.Length ?? 0, TowerRepeat.Wait(result.BackIn));
+            AnnounceRecord(def, result);
+            // the meters name whose blow felled it (the title is the first clear's to announce)
+            if (result.LastHitBy != null && result.LastHitBy.Length > 0 && !CombatMeter.Tower.Running && MeterArea == area)
+            {
+                CombatMeter.Tower.Marked.Clear();
+                foreach (var id in result.LastHitBy) CombatMeter.Tower.Marked.Add(id);
+            }
+            if (result.Rewards != null && result.Rewards.Length > 0) AnnounceDrops(g, g.AddItems(result.Rewards));
+            if (result.State != null) SetState(result.State);
+            if (clearing == area) clearing = null;
+            MovingToNewTown = false;
+            return;
+        }
 
         // the world first is the floor boss's; a part's first clear in the world is only said with its coins
         if (result.WorldFirst) Announce(Localization.MSG_TOWER_WORLD_FIRST, def.Boss.Name, TowerWords.Floor(floorNumber), TowerWords.FloorName(floorNumber));
@@ -2433,6 +2508,8 @@ public sealed class TowerManager : MonoBehaviour
             }
             if (hitters.Count > 0) Announce(Localization.MSG_TOWER_LAST_HIT, string.Join(", ", hitters), def.Boss.Name, Localization.UI_TITLE_FINISHER_1);
         }
+        // the time of a first clear counts too: the first timed kill anywhere is the world's record
+        AnnounceRecord(def, result);
         if (result.Rewards != null && result.Rewards.Length > 0) AnnounceDrops(g, g.AddItems(result.Rewards));
         if (result.State != null) SetState(result.State);
 
@@ -2459,6 +2536,173 @@ public sealed class TowerManager : MonoBehaviour
         if (floorBoss) Announce(Localization.MSG_TOWER_TO_NEW_TOWN, TowerWords.Floor(next.Number), TowerWords.FloorName(next.Number), (int)ClimbDelay, town.Name, next.Name);
         else Announce(Localization.MSG_TOWER_TO_TOWN, (int)ClimbDelay, town.Name, TowerWords.Floor(next.Number), TowerWords.Part(next.Number), next.Name);
         StartCoroutine(AfterClearRoutine(area, def, next, town));
+    }
+
+    /// <summary>
+    ///     A won fight's record, as the server kept it: the world's fastest kill of the boss (the first timed one
+    ///     anywhere counts), else the stream's own fastest (never for the stream's first kill). Nothing when it is neither.
+    /// </summary>
+    private void AnnounceRecord(TowerFloorDefinition def, TowerClearResult result)
+    {
+        if (result == null || result.Seconds <= 0 || def == null) return;
+        var time = TowerRepeat.Time(result.Seconds);
+        if (result.WorldRecord)
+        {
+            if (result.WorldBest > 0) Announce(Localization.MSG_TOWER_RECORD_WORLD, def.Boss.Name, time, TowerRepeat.Time(result.WorldBest));
+            else Announce(Localization.MSG_TOWER_RECORD_WORLD_FIRST, def.Boss.Name, time);
+            Shinobytes.UI.TowerHudView.ShowRecord(Localization.UI_TOWER_RECORD_WORLD, string.Format(Localization.UI_TOWER_RECORD_LINE, ShortName(def.Boss.Name), time));
+        }
+        else if (result.StreamRecord)
+        {
+            Announce(Localization.MSG_TOWER_RECORD_STREAM, def.Boss.Name, time, TowerRepeat.Time(result.StreamBest));
+            Shinobytes.UI.TowerHudView.ShowRecord(Localization.UI_TOWER_RECORD_STREAM, string.Format(Localization.UI_TOWER_RECORD_LINE, ShortName(def.Boss.Name), time));
+        }
+        else if (result.Repeat && result.StreamBest > 0)
+        {
+            Announce(Localization.MSG_TOWER_RECORD_MISSED, TowerRepeat.Time(result.StreamBest), result.WorldBest > 0 ? TowerRepeat.Time(result.WorldBest) : "-");
+        }
+    }
+
+    // ---- Tower Boss Scrolls and records from chat -------------------------------------------------------------
+
+    public enum ScrollResult { Called, NoScroll, AlreadyBack, NotBeaten, NotOnPart, Failed }
+
+    /// <summary>
+    ///     !tower scroll: a Tower Boss Scroll read on the part the player stands on calls its beaten boss back at once
+    ///     (the server takes the scroll, from the backpack or the stash). The part's boss is then ready for !tower boss.
+    /// </summary>
+    public async System.Threading.Tasks.Task<(ScrollResult Result, int Step)> ReadScrollAsync(PlayerController player)
+    {
+        var area = player ? AreaOf(player) : null;
+        if (area == null || State == null) return (ScrollResult.NotOnPart, 0);
+        var step = area.Step;
+        if (!IsBeaten(step)) return (ScrollResult.NotBeaten, step);
+        if (BossBackIn(step) == 0) return (ScrollResult.AlreadyBack, step);
+        var g = Game;
+        try
+        {
+            var result = await g.RavenNest.Tower.ScrollAsync(step, player.Id);
+            if (result == null) return (ScrollResult.Failed, step);
+            if (result.State != null) SetState(result.State);
+            switch (result.Result)
+            {
+                case 0:
+                    // the scroll is gone from the backpack on the server: the inventory feed brings it here
+                    Announce(Localization.MSG_TOWER_SCROLL_READ, player.PlayerName, Tower.Get(step).Boss.Name, TowerWords.Floor(step), TowerWords.Part(step));
+                    return (ScrollResult.Called, step);
+                case 1: return (ScrollResult.NoScroll, step);
+                case 2: return (ScrollResult.AlreadyBack, step);
+                case 3: return (ScrollResult.NotBeaten, step);
+                default: return (ScrollResult.Failed, step);
+            }
+        }
+        catch (Exception exc)
+        {
+            Shinobytes.Debug.LogError("TowerManager.ReadScroll: " + exc.Message);
+            return (ScrollResult.Failed, step);
+        }
+    }
+
+    // ---- !auto tower ------------------------------------------------------------------------------------------
+
+    // the characters with !auto tower on, as the server last said (it keeps them with each character)
+    private readonly HashSet<Guid> autoJoiners = new HashSet<Guid>();
+    // who left with !tower leave: auto join passes them by until the tower is empty again
+    private readonly HashSet<Guid> leftByThemselves = new HashSet<Guid>();
+    private float nextAutoFetch, nextAutoJoin;
+    private bool autoFetching;
+
+    /// <summary>Seconds between two looks for players with !auto tower who are not in the tower yet.</summary>
+    public const float AutoJoinSeconds = 10f;
+
+    /// <summary>The character has !auto tower on (as this game last heard).</summary>
+    public bool AutoJoins(PlayerController player) => player && autoJoiners.Contains(player.Id);
+
+    /// <summary>!auto tower on or off: kept by the server with the character, for every stream; false when it failed.</summary>
+    public async System.Threading.Tasks.Task<bool> SetAutoJoinAsync(PlayerController player, bool on)
+    {
+        if (!player) return false;
+        try
+        {
+            if (!await Game.RavenNest.Tower.SetAutoJoinAsync(player.Id, on)) return false;
+            if (on) { autoJoiners.Add(player.Id); leftByThemselves.Remove(player.Id); nextAutoJoin = 0f; }
+            else autoJoiners.Remove(player.Id);
+            return true;
+        }
+        catch (Exception exc)
+        {
+            Shinobytes.Debug.LogError("TowerManager.SetAutoJoin: " + exc.Message);
+            return false;
+        }
+    }
+
+    // the server's list now and then (players join the stream all the time)
+    private async void FetchAutoJoiners()
+    {
+        var g = Game;
+        if (autoFetching || !g || g.RavenNest == null || !g.RavenNest.SessionStarted) return;
+        autoFetching = true;
+        try
+        {
+            var ids = await g.RavenNest.Tower.AutoJoinersAsync();
+            if (ids != null)
+            {
+                autoJoiners.Clear();
+                foreach (var id in ids) autoJoiners.Add(id);
+            }
+        }
+        catch (Exception exc)
+        {
+            Shinobytes.Debug.LogError("TowerManager.FetchAutoJoiners: " + exc.Message);
+        }
+        finally
+        {
+            autoFetching = false;
+        }
+    }
+
+    /// <summary>
+    ///     !auto tower: while anyone is in the tower, players with it on who are not go in by themselves (to the
+    ///     climb, as !tower), unless they are busy elsewhere (a raid, a dungeon, the arena, a duel, the ferry, ...).
+    ///     Someone who left with !tower leave stays out until the tower has emptied; nobody is pulled out of anything.
+    /// </summary>
+    private void UpdateAutoJoin()
+    {
+        var g = Game;
+        if (!g || g.RavenNest == null || !g.RavenNest.SessionStarted || State == null || !SettingsApplier.TowerOpen) return;
+        if (Time.time >= nextAutoFetch)
+        {
+            nextAutoFetch = Time.time + 60f;
+            FetchAutoJoiners();
+        }
+        if (Time.time < nextAutoJoin) return;
+        nextAutoJoin = Time.time + AutoJoinSeconds;
+
+        var inside = AllPlayers().Count + pendingTownJoins.Count;
+        foreach (var a in areas) inside += a.Pending.Count;
+        if (inside == 0)
+        {
+            // the tower is empty: whoever left it may be taken in again the next time it climbs
+            leftByThemselves.Clear();
+            return;
+        }
+        if (autoJoiners.Count == 0 || Opening || attempt == TowerPhase.Fight) return;
+
+        var joined = 0;
+        foreach (var p in g.Players.GetAllPlayers())
+        {
+            if (!p || p.isDestroyed || !autoJoiners.Contains(p.Id) || leftByThemselves.Contains(p.Id)) continue;
+            var handler = p.towerHandler;
+            if (handler == null || handler.InTower || !handler.CanEnter) continue;
+            var waiting = pendingTownJoins.Contains(p);
+            foreach (var a in areas) waiting |= a.Pending.Contains(p);
+            if (waiting) continue;
+            var r = Join(p);
+            if (r == JoinResult.Joined || r == JoinResult.Loading || r == JoinResult.ToTown || r == JoinResult.Elsewhere) joined++;
+            // a few at a time: a part loading for one takes the others along when it is up
+            if (joined >= 10) break;
+        }
+        if (joined > 0) Shinobytes.Debug.Log("Tower: " + joined + " player(s) went in with !auto tower.");
     }
 
     /// <summary>A floor boss pays this many times a mini boss's Slayer reward (the owner, 2026-11-27).</summary>
@@ -2996,16 +3240,20 @@ public sealed class TowerManager : MonoBehaviour
     ///     "Part 7 cleared" in silver. The floor boss: the long one, "Floor 1 cleared" in gold with the floor's name.
     ///     Every clear, when cutscenes are on and the camera is free; the players cheer meanwhile.
     /// </summary>
-    private bool PlayBossFall(EnemyController boss, TowerFloorDefinition def, int floorNumber)
+    /// <param name="againSeconds">A beaten boss fought again: the fight's time, which the title says in place of "cleared"; -1 for a first clear.</param>
+    private bool PlayBossFall(EnemyController boss, TowerFloorDefinition def, int floorNumber, float againSeconds = -1f)
     {
         if (!boss || def == null || !SettingsApplier.Cutscenes) return false;
         var (positions, forwards) = BossShot(boss, true);
         var floorBoss = def.IsFloorBoss;
         var seconds = floorBoss ? FloorBossFallSeconds : BossFallSeconds;
-        var title = floorBoss
+        var again = againSeconds >= 0f;
+        var title = again ? string.Format(Localization.UI_TOWER_BEATEN_IN, TowerRepeat.Time(againSeconds))
+            : floorBoss
             ? string.Format(Localization.UI_TOWER_FLOOR_CLEARED, TowerWords.Floor(floorNumber))
             : string.Format(Localization.UI_TOWER_PART_CLEARED, TowerWords.Part(floorNumber));
-        var line = floorBoss
+        var line = again ? string.Format(Localization.UI_TOWER_BOSS_FALLS_AGAIN, def.Boss.Name)
+            : floorBoss
             ? string.Format(Localization.UI_TOWER_FLOOR_BOSS_FALLS, def.Boss.Name, TowerWords.FloorName(floorNumber))
             : string.Format(Localization.UI_TOWER_BOSS_FALLS, def.Boss.Name);
         var played = TowerCutscene.Play(this, positions, forwards, seconds, title, line,
@@ -3241,6 +3489,7 @@ public sealed class TowerManager : MonoBehaviour
         else if (attempt == TowerPhase.Fight) UpdateFight();
         UpdateVotes();
         UpdateFinds();
+        UpdateAutoJoin();
         RefreshPressure();
         // a floor of rooms gathers everyone at the boss only while an attempt is called or fought there
         foreach (var a in areas)

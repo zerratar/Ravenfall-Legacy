@@ -1895,7 +1895,7 @@ public static class Localization
     public static string MSG_TOWER_CLOSED_HERE = Meta("tower", "fail") + "The tower is closed on this stream.";
     public static string MSG_TOWER_CLOSED_INSIDE = Meta("tower", "fail") + "The streamer has closed the tower. !tower leave takes you back to what you were doing.";
     public static string MSG_TOWER_CLOSED_BY_STREAMER = Meta("tower", "info") + "The streamer has closed the tower: everyone inside goes back to what they were doing. The stream's place in the tower is kept.";
-    public static string MSG_TOWER_HELP = Meta("tower", "info") + "!tower joins the climb (or shows where it is). Inside: !tower info, !tower boss (when the part's objectives are done; the streamer or a moderator: !tower boss now skips the countdown), !tower climb (from the town to the next part), !tower town, !tower rest, !tower talk (name), !tower part 3 (you go to a cleared part to train; !tower 1-3 names the floor), !tower all part 3 (the climbing group goes; !tower all: back to the climb), !tower map, !tower leave (only you), !tower close (everyone).";
+    public static string MSG_TOWER_HELP = Meta("tower", "info") + "!tower joins the climb (or shows where it is). Inside: !tower info, !tower boss (when the part's objectives are done; the streamer or a moderator: !tower boss now skips the countdown), !tower climb (from the town to the next part), !tower town, !tower rest, !tower talk (name), !tower part 3 (you go to a cleared part to train; !tower 1-3 names the floor), !tower all part 3 (the climbing group goes; !tower all: back to the climb), !tower map, !tower leave (only you), !tower close (everyone). Beaten bosses come back: !tower boss on their part, !tower scroll (a Tower Boss Scroll calls one back now), !tower records (the fastest kills). !auto tower on: you go in whenever someone climbs.";
     public static string MSG_TOWER_JOINED_TRAINING = Meta("tower", "success") + "You enter floor {floor}, part {part} of the tower, {name}, where the group is training: no place is free for the climb's part now. The climb waits on floor {currentfloor}, part {currentpart}: !tower all takes the group back.";
     public static string MSG_TOWER_TRIP = Meta("tower", "success") + "You go to floor {floor}, part {part} of the tower, {name}, to train there. Everyone fights at combat level {level} at most here. The climb is on floor {currentfloor}, part {currentpart}: !tower takes you there.";
     public static string MSG_TOWER_TRIP_LOADING = Meta("tower", "success") + "Floor {floor}, part {part} of the tower, {name}, opens for you to train there: you will be taken there in a moment. The climb is on floor {currentfloor}, part {currentpart}: !tower takes you there.";
@@ -1908,7 +1908,7 @@ public static class Localization
     public static string MSG_TOWER_MAP_WAIT = Meta("tower", "fail") + "The map was shown a moment ago. Try again in {seconds} seconds.";
     public static string MSG_TOWER_JOIN_WARNING = " Careful: this part is made for combat level {0} and you are {1}. !tower leave takes you back.";
     public static string MSG_TOWER_LEFT_WAITING = Meta("tower", "success") + "You are no longer waiting to enter the tower.";
-    public static string MSG_TOWER_ALL_CLEARED = Meta("tower", "info") + "Every floor is cleared for now. More come with later updates.";
+    public static string MSG_TOWER_ALL_CLEARED = Meta("tower", "info") + "Every floor is cleared for now, and more come with later updates. Beaten bosses come back to be fought again: !tower info says which are back.";
     public static string MSG_TOWER_BOSS_ELSEWHERE = Meta("tower", "fail") + "The climb is on floor {floor}, part {part}, and nobody is there now. !tower takes you there, then !tower boss.";
     public static string MSG_TOWER_BOSS_IN_TOWN = Meta("tower", "fail") + "Everyone is in {town}. !tower climb goes up to floor {floor}, part {part} first, then !tower boss.";
     public static string MSG_TOWER_BOSS_NOW = Meta("tower", "info") + "The countdown is cut short: the fight with {boss} starts now, with the {count} who joined.";
@@ -1945,6 +1945,31 @@ public static class Localization
     public static string MSG_TOWER_LAST_HIT = Meta("tower", "success") + "{players} landed the last blow on {boss}! It counts for the title \"{title}\" (!title).";
     public static string MSG_TOWER_WORLD_FIRST = Meta("tower", "success") + "WORLD FIRST! This stream is the first in the world to beat {boss} and clear floor {floor} of the tower, {name}!";
     public static string MSG_TOWER_TOP = Meta("tower", "success") + "That was the last floor there is for now. Your stream has cleared the whole tower! More floors come with later updates.";
+    // fighting beaten bosses again (RavenNest.Combat.TowerRepeat), their records, the Tower Boss Scroll and !auto tower
+    public static string MSG_TOWER_BOSS_AGAIN = Meta("tower", "success") + "{boss} falls again on floor {floor}, part {part}, in {time} with {players} player(s)! Each got {coins} coins, and the chest held {items} item(s). It is back in {wait}.";
+    public static string MSG_TOWER_BOSS_NOT_BACK = Meta("tower", "fail") + "{boss} was beaten and is back in {wait}. A Tower Boss Scroll calls it back now: !tower scroll.";
+    public static string MSG_TOWER_RECORD_WORLD = Meta("tower", "success") + "WORLD RECORD! {boss} beaten in {time}, the fastest of any stream (it was {old}).";
+    public static string MSG_TOWER_RECORD_WORLD_FIRST = Meta("tower", "success") + "{boss} beaten in {time}: the fastest of any stream so far!";
+    public static string MSG_TOWER_RECORD_STREAM = Meta("tower", "success") + "New stream record! {boss} beaten in {time} (it was {old}).";
+    public static string MSG_TOWER_RECORD_MISSED = Meta("tower", "info") + "The stream's record is {best}, the world's {world}. !tower records shows them all.";
+    public static string MSG_TOWER_RECORDS = Meta("tower", "info") + "The stream's fastest kills: {records}. !tower records 1-10 for one boss.";
+    public static string MSG_TOWER_RECORDS_NONE = Meta("tower", "info") + "No timed kills yet. Every boss fight that is won from now on is timed: !tower records shows the fastest.";
+    public static string MSG_TOWER_RECORD_ONE = Meta("tower", "info") + "{boss} ({place}): {ours} {theirs} The stream has beaten it {kills} time(s).";
+    public static string MSG_TOWER_RECORD_OURS = "The stream's fastest kill: {0} with {1} player(s).";
+    public static string MSG_TOWER_RECORD_OURS_NONE = "The stream has no timed kill of it yet.";
+    public static string MSG_TOWER_RECORD_THEIRS = "The world's: {0} by {1} with {2} player(s).";
+    public static string MSG_TOWER_RECORD_THEIRS_NONE = "Nobody has a timed kill of it yet.";
+    public static string MSG_TOWER_SCROLL_READ = Meta("tower", "success") + "{player} reads a Tower Boss Scroll: {boss} is back on floor {floor}, part {part}! !tower boss to fight it.";
+    public static string MSG_TOWER_SCROLL_NONE = Meta("tower", "fail") + "You have no Tower Boss Scroll. They are found after tower boss fights, and in tower, raid and dungeon chests.";
+    public static string MSG_TOWER_SCROLL_BACK = Meta("tower", "fail") + "{boss} is back already: !tower boss to fight it. Your scroll is kept.";
+    public static string MSG_TOWER_SCROLL_NOT_BEATEN = Meta("tower", "fail") + "The stream has not beaten {boss} yet, so there is nothing to call back. Your scroll is kept.";
+    public static string MSG_TOWER_SCROLL_WHERE = Meta("tower", "fail") + "Read the scroll on the part of the boss you want back: !tower 1-10 takes you there, then !tower scroll.";
+    public static string MSG_TOWER_INFO_AGAIN = " Beaten bosses back to fight again: {0}{1}.";
+    public static string MSG_TOWER_AUTO_ON = Meta("tower", "success") + "Auto tower is on: you go into the tower by yourself whenever someone in the stream climbs. It is free. !tower leave takes you out until it empties; !auto tower off stops it.";
+    public static string MSG_TOWER_AUTO_OFF = Meta("tower", "success") + "Auto tower is off. !tower still takes you in.";
+    public static string MSG_TOWER_AUTO_STATUS_ON = Meta("tower", "info") + "Auto tower is on for you. !auto tower off stops it.";
+    public static string MSG_TOWER_AUTO_STATUS_OFF = Meta("tower", "info") + "Auto tower is off for you. !auto tower on takes you in whenever someone climbs.";
+    public static string MSG_TOWER_LEFT_AUTO = "Auto tower leaves you out until the tower has emptied.";
     // the Legendaries (docs/legendary-design.md): one line, at most once a minute; finds that pile up are joined with "; "
     public static string MSG_LEGENDARY = Meta("legendary", "reward") + "{news}!";
     public static string MSG_LEGENDARY_FOUND_PART = "{0} found a Legendary, the {1}";
@@ -2953,6 +2978,16 @@ public static class Localization
     public static string UI_TOWER_MAP_FLOOR_BOSS = "Floor boss";
     public static string UI_TOWER_ROOM = "Room {0} of {1}";
     public static string UI_TOWER_ALL_CLEARED = "Every floor is cleared";
+    public static string UI_TOWER_BOSS_BACK = "{0} is back";
+    public static string UI_TOWER_BOSS_BACK_IN = "{0} is back in {1}";
+    public static string UI_TOWER_BEATEN_IN = "Beaten in {0}";
+    public static string UI_TOWER_BOSS_FALLS_AGAIN = "{0} falls again";
+    public static string UI_TOWER_RECORD_WORLD = "World record!";
+    public static string UI_TOWER_RECORD_STREAM = "Stream record!";
+    public static string UI_TOWER_RECORD_LINE = "{0} beaten in {1}";
+    public static string UI_TOWER_RECORD_ENTRY = "{0} ({1}) {2}{3}";
+    public static string UI_TOWER_RECORD_WORLD_MARK = " (world record)";
+    public static string UI_TOWER_NEXT_BACK = ", next: {0} in {1}";
     public static string UI_TOWER_VOTE_BOSS = "Boss vote: starts in {0} s";
     public static string UI_TOWER_VOTE_CLIMB = "Climb vote: up in {0} s";
     public static string UI_TOWER_VOTE_FLOOR = "Vote: floor {1}, part {2} in {0} s";

@@ -1515,6 +1515,13 @@
     color: rgb(214, 204, 180);
 }
 
+/* A boss beaten faster than ever (TowerRepeat's records): the same notice in gold. */
+.rf-tower-notice--record .rf-tower-notice__title {
+    font-size: 72px;
+    color: rgb(255, 214, 92);
+    -unity-text-outline-color: rgb(66, 40, 4);
+}
+
 /* ---- The floor map (TowerMapView) ---------------------------------------------------
    A section of the tower panel, open on demand: the town of the floor in the middle, its areas to both sides,
    the parts of each area as numbered tiles. Solid surfaces (the world must not show through a map), bold type,
