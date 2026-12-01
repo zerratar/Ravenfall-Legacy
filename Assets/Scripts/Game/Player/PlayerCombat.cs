@@ -339,7 +339,7 @@ public class PlayerCombat
 
     /// <summary>
     /// Twin Strike (dual wielding, docs/dual-wield-design.md): a chance that a swing also lands a blow of the off-hand,
-    /// at the off-hand's share of a blow.
+    /// half as strong as the swing (DualWield.TwinStrikeBlow).
     /// </summary>
     private void TwinStrike(IAttackable enemy)
     {
@@ -347,8 +347,7 @@ public class PlayerCombat
         if (!owner.Equipment.DualWielding || enemy.GetStats().IsDead) return;
         var chance = owner.EquipmentStats.Gear(RavenNest.Combat.GearStat.TwinStrike);
         if (!RavenNest.Combat.DualWield.TwinStrikes(chance, UnityEngine.Random.value)) return;
-        var share = RavenNest.Combat.DualWield.Share(owner.EquipmentStats.Gear(RavenNest.Combat.GearStat.OffHandShare));
-        var damage = Mathf.RoundToInt(CalculateDamage(enemy) * (float)share);
+        var damage = Mathf.RoundToInt(CalculateDamage(enemy) * (float)RavenNest.Combat.DualWield.TwinStrikeBlow);
         if (damage <= 0) return;
         owner.SessionStats.AddDamageDealt(damage);
         if (owner.dungeonHandler != null && owner.dungeonHandler.InDungeon) CombatMeter.Dungeon.AddDamage(owner, damage);

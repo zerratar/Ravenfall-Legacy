@@ -237,7 +237,7 @@ dotnet run -c Release -- endings 24 levels=999 sync=400
 trees, and every pair for a fighter with both melee trees; `levels=`, `pack=`, `only=<class>`, `sync=<level>` (the
 fight at that level with the build of the real one: a veteran on a tower part) and other numbers for an ending
 (`wildfire=BURN_BONUS:120%;BURN_SPREAD:100%`). The rows with "twin" are dual wielders (section 11);
-`twin.share=0.65`, `twin.speed=0.10` and `twin.strike=0.10` try other dual wield numbers. Limits of the model: one fighter alone, the pack refilled as
+`twin.share=0.3`, `twin.speed=0.2`, `twin.strike=0.1` and `twin.blow=0.4` try other dual wield numbers (section 12). Limits of the model: one fighter alone, the pack refilled as
 enemies fall, health held at 90%; the standard kits, no gems, pets or Legendaries; Leap's jump is not a movement.
 
 ## 9. Built (2026-12-01)
@@ -429,7 +429,7 @@ In the game: the crowd of 35 on tower part 11 again, melee 1.03 of an equal shar
 Thousand Cuts fired (7 times: the crowd's fighters had four skills in their four slots already), so that run says
 the skill works and that nothing moved, not what an Attack-only crowd does.
 
-### Dual wielding is the strongest thing a fighter can learn (open, the owner's call)
+### Dual wielding is the strongest thing a fighter can learn (decided the same day: section 12)
 
 Counting it showed more than the Attack tree's worth. Two one-handed weapons with all of Off-hand Mastery are
 1,044 power where the best two-hander has 854, 15% faster, with Twin Strike on top: **1.3 to 1.5 times a
@@ -447,3 +447,71 @@ a third of each other. Nothing is changed. Two ways down, at level 750 (one enem
 The third is the recommendation if the owner wants it nearer: dual wielding stays the better choice for damage over
 a two-hander (about a sixth), and the Attack tree alone stays level with Might. Or leave it: it is the newest toy,
 and a two-hander could be given an edge of its own instead (it has no node today).
+
+## 12. Dual wielding by the owner's rule (2026-12-01)
+
+The owner on section 11's open call: "dps should be roughly the same as 2h weapon with difference in attack speed so
+dual wielding does damage faster but doesnt do same max output per hit as a 2h (if we take into consideration that
+both are maxed out)", "a different play style on melee". And: whoever picks the best options with the best gear
+should have the upper hand over one who has not; not everything can match on all ends.
+
+So: with everything learned a dual wielder deals about a two-hander's damage over time, in faster and lighter blows,
+and the one who paid for all of it (32 points: Twin Blades 8, six ranks of 4) may come out a little ahead.
+
+### What changed
+
+| | Before | Now |
+|---|---|---|
+| The off-hand weapon's power and aim that count (Twin Blades) | 50% | **10%** |
+| Off-hand Mastery, 3 ranks | +10% each, up to 80% | **+5%** each, up to **25%** |
+| Swings while dual wielding | 15% faster | **25%** faster |
+| Twin Strike, 3 ranks of 5% | an extra blow at the off-hand's share | an extra blow **half as strong as the swing** |
+| Level sync (tower parts, gates, breaks) | everyone's melee power capped at the best two-hander of the level | a dual wielder capped at what two one-handed weapons of that level give |
+
+A blow: the best one-handed weapon with a quarter of a second is 725 power, the best two-hander 854 (the test
+character's pair of Elder Atlarus Swords: 729 against its two-hander's 821). The speed and Twin Strike (15% of
+swings, half a blow: 7.5% more) make it up. Twin Strike had to change with the share: an extra blow at 25% of a blow
+would be nothing.
+
+**The level sync was a second runaway, found by playing it.** Synced down, a veteran's two swords and its two-hander
+were both capped at the same number (the best two-hander of the part's level), so two swords hit as hard and kept
+the speed: on tower part 11 the test character dealt 30,764 and 27,544 in two minutes with two swords and 23,277 and
+23,165 with its two-hander, a quarter more. `Tower.CapGear` now caps a dual wielder (`CombatSheet.OffHandShare`) at
+the row's weapon share times a one-handed weapon's share of a two-hander (0.71 of its power, 0.77 of its aim: the
+upper ends of the item list from level 120, so nobody at a part's own level is trimmed) times one plus the off-hand's
+share. After: 21,421 and 26,805 against 22,066 and 24,337, 4% more, in blows 8% lighter (339 against 370 on average).
+Two runs each, and a run moves by a fifth with nothing changed: it says "level", not more.
+
+### After
+
+Two swords against a two-hander on the same build, each with its best ending (500 / 750 / 999):
+
+| | one enemy | pack of 6 | boss |
+|---|---|---|---|
+| Attack tree alone (before: 1.31 / 1.30 / 1.31, 1.28 / 1.30 / 1.30, 1.51 / 1.54 / 1.54) | 1.08 / 1.05 / 1.05 | 0.98 / 0.96 / 0.98 | 1.10 / 1.10 / 1.11 |
+| Both melee trees, two endings | 1.06 / 1.05 / 1.04 | 1.06 / 1.06 / 1.05 | 1.08 / 1.08 / 1.07 |
+
+Packs are level or a little under: a skill is a multiple of a blow, the blow is lighter, and speed does not shorten
+a cooldown. One enemy and a boss are a twentieth to a tenth over: that is the 32 points.
+
+Against Might's best ending, as in section 11's table:
+
+| | one enemy | pack of 6 | boss |
+|---|---|---|---|
+| Attack tree alone, two-hander or shield | 1.08 / 1.08 / 1.09 | 0.87 / 0.90 / 0.87 | 0.88 / 0.87 / 0.86 |
+| Attack tree alone with Twin Blades (1.42 / 1.46 / 1.42, 1.11 / 1.14 / 1.12, 1.33 / 1.34 / 1.31) | 1.16 / 1.13 / 1.15 | 0.85 / 0.86 / 0.85 | 0.97 / 0.96 / 0.96 |
+| Both melee trees, two endings | 1.42 / 1.41 / 1.42 | 1.28 / 1.29 / 1.29 | 1.50 / 1.49 / 1.52 |
+| Both melee trees, two endings, Twin Blades (1.83 / 1.83 / 1.76, 1.67 / 1.68 / 1.68, 2.18 / 2.25 / 2.26) | 1.51 / 1.48 / 1.49 | 1.35 / 1.37 / 1.36 | 1.62 / 1.61 / 1.63 |
+
+Twin Blades alone, before the six ranks (level 300, no endings): 1.01 of the same build's two-hander against one
+enemy, 0.95 in a pack of four, 1.00 on a boss. So the node is not a loss on the day it is learned, and the ranks
+are what put it ahead.
+
+The fighter with both melee trees and two endings still leads the table by about 1.5 on one enemy and a boss. That
+is 209 points and two skills at 500 against 81 or 89, and by the owner's second line it is meant to: left.
+
+In the game (the local server, the level 999 test character, everything of dual wielding learned): power 729 with
+the pair and +25% attack speed on its sheet; Twin Strike landed 55 of 400 swings for 4,555 on average where a swing
+is 9,356 (half); on the island against enemies that die in one blow a swing was 9,356 on average and 22,883 at most
+with two swords, 10,326 and 24,174 with the two-hander. Not measured with a crowd: no character of the crowd dual
+wields.

@@ -5,9 +5,11 @@ unlocked by a skill tree node, with more nodes that boost it, and slightly more 
 
 ## The rules
 
-- **Measured against the classes 2026-12-01** (docs/balance-review-2026-12.md section 11; the simulator counts dual
-  wielding since then): 1.3 to 1.5 times a two-hander's damage at the same armor, and about 2.2 times a Might
-  fighter on a boss with both melee trees and two endings. Whether to trim it is the owner's call; nothing changed.
+- **The owner's rule, 2026-12-01** (docs/balance-review-2026-12.md sections 11 and 12): "dps should be roughly the
+  same as 2h weapon with difference in attack speed so dual wielding does damage faster but doesnt do same max output
+  per hit as a 2h (if we take into consideration that both are maxed out)". As first built it was 1.3 to 1.5 times a
+  two-hander. The numbers below are the new ones; where "Built" and "Played" further down say 50%, 80% and 15%,
+  those were the first ones.
 - **Unlock**: Twin Blades, a node of the Precision (Attack) tree at tier 2 (level 180 since the balance review of 2026-12-01; 300 before), after Deadly. Precision is
   the tree of attack speed, crits and Flurry, and the Rogue gear line is Attack's. Bulwark (Defense) is built round
   the shield and stays so.
@@ -15,13 +17,19 @@ unlocked by a skill tree node, with more nodes that boost it, and slightly more 
   one-handed types later count by themselves). The off-hand takes the shield's place: an off-hand weapon and a shield
   are never worn together, and a two-handed weapon takes off both.
 - **What it does**:
-  - the off-hand weapon's power and aim count at half (50%), on top of the main hand's;
-  - swings are 15% faster while dual wielding;
-  - no shield: its armor and block are gone (the trade-off).
+  - swings are 25% faster while dual wielding;
+  - a tenth (10%) of the off-hand weapon's power and aim count, on top of the main hand's: a blow stays lighter than
+    a two-hander's (the best pair with all of Off-hand Mastery is 725 power, the best two-hander 854);
+  - no shield: its armor and block are gone (the trade-off);
+  - under level sync (tower parts, gates, breaks) a dual wielder's melee power and aim count up to what two
+    one-handed weapons of that level give, not up to the level's best two-hander (`Tower.CapGear`,
+    `DualWield.SyncedPower`).
 - **Boosting nodes** (Precision):
-  - Off-hand Mastery, tier 3, 3 ranks: the off-hand counts 10 points more each rank (50% to 80%).
+  - Off-hand Mastery, tier 3, 3 ranks: the off-hand counts 5 points more each rank (10% to 25%).
   - Twin Strike, tier 3, 3 ranks: each rank a 5% chance that a swing also lands an off-hand blow (up to 15%),
-    a blow at the off-hand's share.
+    half as strong as the swing (`DualWield.TwinStrikeBlow`).
+  - All of it is 32 points (8, and six ranks of 4). With all of it: about a two-hander's damage in packs, a
+    twentieth to a tenth more on one enemy and a boss.
 - **Points**: combat skill points come a little faster past 1,000 total combat levels: 1 per 35 levels there instead
   of 1 per 40 (1 per 25 since the balance review of 2026-12-01: 379 with all eight at 999). Taming and trade points stay.
 

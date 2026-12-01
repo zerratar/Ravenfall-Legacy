@@ -3458,6 +3458,7 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
         }
 
         EquipmentStats.Extras = extras;
+        EquipmentStats.OffHandShare = dualWielding ? offHandShare : 0;
         EquipmentStats.WeaponExtras = weaponExtras;
         EquipmentStats.Legendaries = legendaries;
         // bonds (docs/bonds-design.md): pairs of pieces that wake a power when both are worn, as strong as the less

@@ -9,6 +9,8 @@ public class EquipmentStats : IComparable
     [NonSerialized] public int FlatGearHealth;
     /// <summary>Health from "more health" shares (Hardy, Titan, gems in armour).</summary>
     [NonSerialized] public int BonusHealth;
+    /// <summary>Dual wielding: the share of the off-hand weapon that counts, 0 with nothing in the off-hand (level sync caps a dual wielder's weapons lower, Tower.CapGear).</summary>
+    [NonSerialized] public double OffHandShare;
 
     public int BaseArmorPower;
     public int BaseWeaponAim;

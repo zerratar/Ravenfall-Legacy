@@ -226,6 +226,8 @@ public static class CombatRules
         sheet.Melee.AimLevel = stats.Attack.MaxLevel;
         sheet.Melee.Power = (int)(eq.WeaponPower * (mods != null ? Mod(mods.AttackPowerMultiplier) : 1f));
         sheet.Melee.Accuracy = (int)(eq.WeaponAim * hitChance);
+        // a dual wielder: level sync caps its weapons at what two one-handed weapons give (Tower.CapGear)
+        sheet.OffHandShare = eq.OffHandShare;
 
         sheet.Ranged.DamageLevel = (int)(stats.Ranged.MaxLevel * strength);
         sheet.Ranged.AimLevel = stats.Ranged.MaxLevel;
