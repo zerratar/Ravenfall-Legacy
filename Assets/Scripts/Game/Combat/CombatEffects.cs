@@ -31,6 +31,7 @@ public static class CombatEffects
 
     private static readonly Dictionary<IAttackable, Entry> entries = new Dictionary<IAttackable, Entry>();
     private static readonly List<IAttackable> gone = new List<IAttackable>();
+    private static readonly List<KeyValuePair<IAttackable, Entry>> ticking = new List<KeyValuePair<IAttackable, Entry>>();
     private static readonly ICombatRandom random = new UnityCombatRandom();
     private static float tickTimer;
 
@@ -344,11 +345,18 @@ public static class CombatEffects
             return;
         }
 
+        // over a copy: dealing an effect's damage changes the list (a fall clears the fallen's entry, burning thorns
+        // add one for whoever struck). Walked directly it threw "Collection was modified" (80 times in one player's
+        // log of v0.9.7), which ended this second's effects for everyone after it and the rest of GameManager.Update
+        // for that frame.
         gone.Clear();
-        foreach (var pair in entries)
+        ticking.Clear();
+        foreach (var pair in entries) ticking.Add(pair);
+        foreach (var pair in ticking)
         {
             var fighter = pair.Key;
             var entry = pair.Value;
+            if (!entries.TryGetValue(fighter, out var current) || current != entry) continue;
             if (!Alive(fighter))
             {
                 gone.Add(fighter);

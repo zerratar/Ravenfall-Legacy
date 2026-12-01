@@ -32,6 +32,14 @@ public class FerryEnter : ChatBotCommandHandler
             return;
         }
 
+        // not from the tower or a dungeon, as !travel: it cleared the task and set them waiting for a ferry that
+        // cannot come there, and they stood still until they left
+        if (player.IsAway)
+        {
+            client.SendReply(gm, player.AwayReply(Localization.MSG_TRAVEL_DUNGEON));
+            return;
+        }
+
         // at anchor on their own boat: weigh anchor and wander on
         if (player.ferryHandler.OnOwnBoat)
         {

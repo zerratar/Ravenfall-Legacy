@@ -884,7 +884,9 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
 
         // helping the streamer's character on Ravebridge (!ravebridge follow, heal) instead of the own task
         if (InRavebridge && RavebridgeManager.Instance && RavebridgeManager.Instance.UpdateHelper(this)) return;
-        if (ferryHandler.OnFerry || ferryHandler.Active) return;
+        // not away from the world (the tower, a dungeon): whatever the ferry's state says there, the place's own
+        // handler runs (a player who entered the tower on the way to the ferry stood at its arrival for good)
+        if ((ferryHandler.OnFerry || ferryHandler.Active) && !IsAway) return;
 
         if (dungeonHandler.InDungeon)
         {

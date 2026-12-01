@@ -70,6 +70,12 @@ public sealed class WorldReturn
         else
         {
             Position = player.Position;
+            // on the way to the ferry (!sail, !travel): the wait ends here and Back takes it up again. Left as it was,
+            // the ferry's state stayed "embarking" for as long as they were away (FerryHandler.Poll does nothing for
+            // a player who is away), and PlayerController.Update does nothing for a player the ferry has: they stood
+            // at the tower's arrival, or a dungeon's, and never did anything (a Discord report on v0.9.7, 2026-12-01;
+            // shown with three players).
+            if (player.ferryHandler.Active) player.ferryHandler.Cancel();
         }
 
         WasResting = player.onsenHandler.InOnsen;

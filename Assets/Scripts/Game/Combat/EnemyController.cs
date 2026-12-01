@@ -1099,7 +1099,10 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
                 SetTarget(attacker as PlayerController);
             }
 
-            UpdateHealthbar();
+            // never between the blow and the fall: a health bar that failed here ("Error handling Damage" in the logs
+            // of v0.9.7) left a monster at no health that never fell and never came back
+            try { UpdateHealthbar(); }
+            catch (Exception exc) { Shinobytes.Debug.LogWarning("EnemyController.TakeDamage: the health bar of " + name + " failed: " + exc.Message); }
 
             if (!Stats.IsDead)
             {
@@ -1230,7 +1233,8 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
 
             if (!Stats.IsDead)
             {
-                UpdateHealthbar();
+                try { UpdateHealthbar(); }
+                catch (Exception exc) { Shinobytes.Debug.LogWarning("EnemyController.TakeDamage: the health bar of " + name + " failed: " + exc.Message); }
 
                 // when an enemy has been ignored for some time, it will lose its interest
                 // to attack its target. this is to avoid having them forever following
@@ -1328,10 +1332,30 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
         RespawnImpl();
     }
 
+    /// <summary>
+    ///     Back now, whatever became of its own return (TowerFloor.Mend: a monster whose return never came). A wait
+    ///     that still runs is stopped first, so it does not come back twice.
+    /// </summary>
+    public void RespawnNow()
+    {
+        try
+        {
+            StopAllCoroutines();
+            if (!gameObject.activeSelf) gameObject.SetActive(true);
+            if (movement) movement.Revive();
+            RespawnImpl();
+        }
+        catch (Exception exc)
+        {
+            Shinobytes.Debug.LogWarning("EnemyController.RespawnNow: " + name + ": " + exc.Message);
+        }
+    }
+
     private void RespawnImpl()
     {
         Lock();
         gameObject.SetActive(true);
+        IsUnreachable = false;
         ClearAttackers();
         attackerAggro.Clear();
         transform.position = spawnPoint;

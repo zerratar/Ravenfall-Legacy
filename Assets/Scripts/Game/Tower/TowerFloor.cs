@@ -418,7 +418,59 @@ public sealed class TowerFloor : TowerPlace
         nextNotice = Time.time + NoticeSeconds;
         FollowKills(NoticeSeconds);
         FollowNeeds();
+        Mend();
         Notice();
+    }
+
+    // ---- Monsters that never came back ----------------------------------------------------------------------------
+
+    /// <summary>A monster that should come back and is still down this long after its time is brought back.</summary>
+    public const float OverdueSeconds = 20f;
+
+    /// <summary>How many monsters were brought back because their return never came (the tests read it).</summary>
+    public int Mended { get; private set; }
+
+    private readonly Dictionary<EnemyController, float> downSince = new Dictionary<EnemyController, float>();
+    private readonly Dictionary<EnemyController, float> dueBack = new Dictionary<EnemyController, float>();
+    private float nextMendLog;
+
+    /// <summary>
+    ///     A monster that comes back by itself (EnemyController.AutomaticRespawn) and is still down long after its time
+    ///     lost its return: its fall was cut short by an error (a missing health bar did that in v0.9.7: "Error handling
+    ///     Damage" in the log), or its wait was stopped. It never came back, and a part lost a monster for good each
+    ///     time, until it was filled again. Brought back here, and the shared mark of "no way" (which nothing in the
+    ///     tower sets any more) is taken off every monster that stands.
+    /// </summary>
+    private void Mend()
+    {
+        var now = Time.time;
+        for (var i = 0; i < enemies.Count; ++i)
+        {
+            var e = enemies[i];
+            if (!e || e.Stats == null) continue;
+            if (!e.Stats.IsDead)
+            {
+                downSince.Remove(e);
+                dueBack.Remove(e);
+                if (e.IsUnreachable && e.TowerMonster && GatePlayers == null) e.IsUnreachable = false;
+                continue;
+            }
+            if (!e.AutomaticRespawn) { downSince.Remove(e); dueBack.Remove(e); continue; }
+            // seen down for the first time (within half a second of its fall): when it is due back, by the time it
+            // was given as it fell (a pace that changes afterwards does not shorten a wait that already runs)
+            if (!downSince.TryGetValue(e, out var since)) { downSince[e] = now; dueBack[e] = now + Mathf.Max(e.RespawnTime, RespawnSeconds); continue; }
+            if (!dueBack.TryGetValue(e, out var due) || now < due + OverdueSeconds) continue;
+            downSince.Remove(e);
+            dueBack.Remove(e);
+            Mended++;
+            if (now >= nextMendLog)
+            {
+                nextMendLog = now + 60f;
+                Shinobytes.Debug.LogWarning("Tower: " + e.name + " on " + (Definition != null ? TowerWords.Floor(Definition.Number) + "-" + TowerWords.Part(Definition.Number) : gameObject.scene.name)
+                    + " was down for " + (now - since).ToString("0") + " s and did not come back by itself; brought back (" + Mended + " so far on this part).");
+            }
+            e.RespawnNow();
+        }
     }
 
     /// <summary>
@@ -608,7 +660,7 @@ public sealed class TowerFloor : TowerPlace
     ///     The enemy still standing a player should go for next from <paramref name="from"/>: the nearest, where one of a
     ///     kind the part does not need now counts as further away (<see cref="UnwantedDistance"/>), or null.
     /// </summary>
-    public EnemyController NearestEnemy(Vector3 from)
+    public EnemyController NearestEnemy(Vector3 from, System.Func<EnemyController, bool> skip = null)
     {
         EnemyController best = null;
         var bestDistance = float.MaxValue;
@@ -616,6 +668,7 @@ public sealed class TowerFloor : TowerPlace
         {
             var e = enemies[i];
             if (!e || e.Stats == null || e.Stats.IsDead || e.IsUnreachable || !e.gameObject.activeInHierarchy) continue;
+            if (skip != null && skip(e)) continue;
             // on a floor of rooms, only the rooms the group has reached: the ones ahead wait behind their gates
             if (Route && zones.TryGetValue(e, out var zone) && !Route.Open(zone)) continue;
             var d = (e.transform.position - from).sqrMagnitude;
@@ -631,6 +684,25 @@ public sealed class TowerFloor : TowerPlace
             }
         }
         return best;
+    }
+
+    /// <summary>
+    ///     How many of the part's monsters stand where a player may go for them (the rooms the group has reached),
+    ///     whatever that player's own way to them: more than none while the player has nothing to go for means the
+    ///     player has no way (TowerHandler puts them back at the arrival).
+    /// </summary>
+    public int StandingFor(Vector3 from, System.Func<EnemyController, bool> skip)
+    {
+        var count = 0;
+        for (var i = 0; i < enemies.Count; ++i)
+        {
+            var e = enemies[i];
+            if (!e || e.Stats == null || e.Stats.IsDead || e.IsUnreachable || !e.gameObject.activeInHierarchy) continue;
+            if (Route && zones.TryGetValue(e, out var zone) && !Route.Open(zone)) continue;
+            if (skip != null && skip(e)) continue;
+            count++;
+        }
+        return count;
     }
 
     public int AliveEnemies()
@@ -695,6 +767,8 @@ public sealed class TowerFloor : TowerPlace
         enemies.Clear();
         scaled.Clear();
         down.Clear();
+        downSince.Clear();
+        dueBack.Clear();
         tally.Clear();
         wanted.Clear();
         killRate = 0f;

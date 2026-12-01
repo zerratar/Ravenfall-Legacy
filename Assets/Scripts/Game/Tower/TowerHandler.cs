@@ -21,13 +21,62 @@ public class TowerHandler : IAwayHandler
     private PlayerController healTarget;
     private EnemyController boss;
 
-    // The guardian's helpers this player found no way to, and until when. This player's alone, and for a while (a
-    // helper walks on): the shared EnemyController.IsUnreachable took a helper from everyone as soon as one player had
-    // no way to it, and everyone nearest to it then went for the part's other monsters, rooms away, and left the
-    // guardian alone for the rest of the attempt (a Discord report on v0.9.7, 2026-12-01; shown with a crowd of 33).
+    // The monsters this player found no way to, and until when. This player's alone, and for a while (a monster walks
+    // on, a gate opens). The shared EnemyController.IsUnreachable was for everyone and for good: in a guardian's fight
+    // it took a helper from everyone as soon as one player had no way to it, and everyone nearest to it then went for
+    // the part's other monsters, rooms away (a Discord report on v0.9.7, 2026-12-01; shown with a crowd of 33); and on
+    // a part with no rooms nothing ever took the mark off again, so one player standing where no path leads marked
+    // every monster of the part within a second or two, and the whole group stood about with nothing to fight until
+    // the part was filled again (the second report, 2026-12-01).
     private readonly System.Collections.Generic.Dictionary<EnemyController, float> noWay = new System.Collections.Generic.Dictionary<EnemyController, float>();
     private const float NoWaySeconds = 6f;
     private bool NoWayTo(EnemyController enemy) => noWay.TryGetValue(enemy, out var until) && Time.time < until;
+
+    // ---- Nothing to do on a part (docs/tower-design.md, "Standing about") ---------------------------------------
+    // A player on a part who has had no monster to go for this long, though some stand, has no way to any of them
+    // (they stand on ground the paths do not reach): back to the arrival, where every way starts.
+    private const float StrandedSeconds = 5f;
+    private const float RescueEvery = 20f;
+    private float targetAt;
+    private float nextRescue;
+    private float nextIdleLog;
+
+    /// <summary>When this player last had a monster to go for on a part (Time.time); the tests read it.</summary>
+    public float TargetAt => targetAt;
+
+    /// <summary>How many times this player was put back at the arrival for having no way to anything (the tests).</summary>
+    public int Rescues { get; private set; }
+
+    // no monster to go for this frame
+    private void NothingToFight()
+    {
+        if (!floor || floor.Definition == null) return;
+        var idle = Time.time - targetAt;
+        if (idle < StrandedSeconds) return;
+        var standing = floor.StandingFor(player.Position, null);
+        if (standing == 0)
+        {
+            // none stand: the part's own matter (TowerFloor.Mend brings back a monster whose return never came)
+            return;
+        }
+        if (Time.time < nextRescue) return;
+        nextRescue = Time.time + RescueEvery;
+        var from = player.Position;
+        noWay.Clear();
+        if (!RespawnSpot(out var spot)) return;
+        player.InterruptAction();
+        player.teleportHandler.Teleport(spot, true);
+        player.Movement.Unlock();
+        Rescues++;
+        targetAt = Time.time;
+        if (Time.time >= nextIdleLog)
+        {
+            nextIdleLog = Time.time + 120f;
+            Shinobytes.Debug.LogWarning("Tower: " + player.Name + " had no way to any of the " + standing + " monsters standing on "
+                + TowerWords.Floor(floor.Definition.Number) + "-" + TowerWords.Part(floor.Definition.Number) + " for " + idle.ToString("0") + " s (stood at "
+                + (from - floor.Spawn).ToString("0") + " from the arrival), and was put back at the arrival.");
+        }
+    }
 
     public bool InTower { get; private set; }
 
@@ -211,6 +260,8 @@ public class TowerHandler : IAwayHandler
         EndWatching();
         enemyTarget = null;
         healTarget = null;
+        noWay.Clear();
+        targetAt = Time.time;
         player.attackTarget = null;
         floor = targetFloor;
         town = targetTown;
@@ -472,6 +523,8 @@ public class TowerHandler : IAwayHandler
         EndWatching();
         floor = target;
         enemyTarget = null;
+        noWay.Clear();
+        targetAt = Time.time;
         player.attackTarget = null;
         player.Stats.Health.Reset();
         // a floor of rooms starts again at its first room, behind shut gates: back to its arrival
@@ -576,10 +629,17 @@ public class TowerHandler : IAwayHandler
         }
         else
         {
-            if (enemyTarget && (enemyTarget.Stats.IsDead || enemyTarget.IsUnreachable)) enemyTarget = null;
-            if (!enemyTarget) enemyTarget = floor.NearestEnemy(player.Position);
+            if (enemyTarget && (enemyTarget.Stats.IsDead || NoWayTo(enemyTarget))) enemyTarget = null;
+            if (!enemyTarget) enemyTarget = floor.NearestEnemy(player.Position, NoWayTo);
         }
-        if (!enemyTarget) return;
+        if (!enemyTarget)
+        {
+            if (!fighting) NothingToFight();
+            return;
+        }
+        // the last time before this frame: a target with no way to it gives the time back (below)
+        var wayAt = targetAt;
+        targetAt = Time.time;
 
         // a big boss is reached at its edge: its hit range grows with its size
         var range = player.GetAttackRange();
@@ -618,9 +678,11 @@ public class TowerHandler : IAwayHandler
         {
             player.Movement.DisableLocalAvoidance();
             if (enemyTarget == boss) return;
-            if (fighting) noWay[enemyTarget] = Time.time + NoWaySeconds;
-            else enemyTarget.IsUnreachable = true;
+            // this player's own matter, and for a while: never the shared mark (see noWay)
+            noWay[enemyTarget] = Time.time + NoWaySeconds;
             enemyTarget = null;
+            // the time without a way counts on: a player with no way to anything is put back at the arrival
+            targetAt = wayAt;
         }
     }
 
