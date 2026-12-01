@@ -21,6 +21,14 @@ public class TowerHandler : IAwayHandler
     private PlayerController healTarget;
     private EnemyController boss;
 
+    // The guardian's helpers this player found no way to, and until when. This player's alone, and for a while (a
+    // helper walks on): the shared EnemyController.IsUnreachable took a helper from everyone as soon as one player had
+    // no way to it, and everyone nearest to it then went for the part's other monsters, rooms away, and left the
+    // guardian alone for the rest of the attempt (a Discord report on v0.9.7, 2026-12-01; shown with a crowd of 33).
+    private readonly System.Collections.Generic.Dictionary<EnemyController, float> noWay = new System.Collections.Generic.Dictionary<EnemyController, float>();
+    private const float NoWaySeconds = 6f;
+    private bool NoWayTo(EnemyController enemy) => noWay.TryGetValue(enemy, out var until) && Time.time < until;
+
     public bool InTower { get; private set; }
 
     public AwayPlace Place => AwayPlace.Tower;
@@ -262,6 +270,7 @@ public class TowerHandler : IAwayHandler
     public void BossFightStarted(EnemyController target)
     {
         boss = target;
+        noWay.Clear();
         enemyTarget = null;
         player.attackTarget = null;
     }
@@ -269,6 +278,7 @@ public class TowerHandler : IAwayHandler
     public void BossFightEnded()
     {
         boss = null;
+        noWay.Clear();
         enemyTarget = null;
         // the attempt ended while they recovered: whole again, like everyone who goes on (not at the sliver of health
         // the recovery had reached, among the part's monsters)
@@ -555,15 +565,20 @@ public class TowerHandler : IAwayHandler
             return;
         }
 
-        // in an attempt the boss's helpers come first, then the boss
-        if (boss && !boss.Stats.IsDead)
+        // in an attempt the boss's helpers come first, then the boss, and nothing else: never the part's other
+        // monsters. A helper this player has no way to is left to the others, and this player goes for the boss
+        var fighting = boss && !boss.Stats.IsDead;
+        if (fighting)
         {
-            var add = floor.NearestAdd(player.Position);
-            if (!enemyTarget || enemyTarget.Stats.IsDead || (enemyTarget != boss && !IsAdd(enemyTarget)) || (enemyTarget == boss && add))
+            var add = floor.NearestAdd(player.Position, NoWayTo);
+            if (!enemyTarget || enemyTarget.Stats.IsDead || (enemyTarget != boss && (!IsAdd(enemyTarget) || NoWayTo(enemyTarget))) || (enemyTarget == boss && add))
                 enemyTarget = add ? add : boss;
         }
-        if (enemyTarget && (enemyTarget.Stats.IsDead || (enemyTarget.IsUnreachable && enemyTarget != boss))) enemyTarget = null;
-        if (!enemyTarget) enemyTarget = floor.NearestEnemy(player.Position);
+        else
+        {
+            if (enemyTarget && (enemyTarget.Stats.IsDead || enemyTarget.IsUnreachable)) enemyTarget = null;
+            if (!enemyTarget) enemyTarget = floor.NearestEnemy(player.Position);
+        }
         if (!enemyTarget) return;
 
         // a big boss is reached at its edge: its hit range grows with its size
@@ -603,7 +618,8 @@ public class TowerHandler : IAwayHandler
         {
             player.Movement.DisableLocalAvoidance();
             if (enemyTarget == boss) return;
-            enemyTarget.IsUnreachable = true;
+            if (fighting) noWay[enemyTarget] = Time.time + NoWaySeconds;
+            else enemyTarget.IsUnreachable = true;
             enemyTarget = null;
         }
     }

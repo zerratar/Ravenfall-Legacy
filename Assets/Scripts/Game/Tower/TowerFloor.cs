@@ -545,6 +545,11 @@ public sealed class TowerFloor : TowerPlace
             var radius = 3f + Boss.transform.localScale.x * 1.2f;
             var spot = Boss.transform.position + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
             if (UnityEngine.AI.NavMesh.SamplePosition(spot, out var hit, 4f, UnityEngine.AI.NavMesh.AllAreas)) spot = hit.position;
+            // on the boss's side of a wall: a place found behind one (the boss stood by a wall or in a doorway) is in
+            // another room, a long way round or no way at all for whoever goes for the helper
+            if (UnityEngine.AI.NavMesh.SamplePosition(Boss.transform.position, out var from, radius + 2f, UnityEngine.AI.NavMesh.AllAreas)
+                && UnityEngine.AI.NavMesh.Raycast(from.position, spot, out var wall, UnityEngine.AI.NavMesh.AllAreas))
+                spot = Vector3.MoveTowards(wall.position, from.position, 0.6f);
             var enemy = Make(template, spot, Quaternion.LookRotation(Boss.transform.position - spot), kind.Scale > 0 ? kind.Scale : 1f);
             enemy.AutomaticRespawn = false;
             enemy.ApplyRuntimeDefinition(definition, kind.Name, 0f);
@@ -562,14 +567,15 @@ public sealed class TowerFloor : TowerPlace
         return count;
     }
 
-    /// <summary>The nearest of the boss's helpers still standing, or null.</summary>
-    public EnemyController NearestAdd(Vector3 from)
+    /// <summary>The nearest of the boss's helpers still standing, or null; not those <paramref name="skip"/> names (the ones a player has no way to).</summary>
+    public EnemyController NearestAdd(Vector3 from, System.Func<EnemyController, bool> skip = null)
     {
         EnemyController best = null;
         var bestDistance = float.MaxValue;
         foreach (var e in adds)
         {
             if (!e || e.Stats == null || e.Stats.IsDead) continue;
+            if (skip != null && skip(e)) continue;
             var d = (e.transform.position - from).sqrMagnitude;
             if (d < bestDistance) { bestDistance = d; best = e; }
         }
