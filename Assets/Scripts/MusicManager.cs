@@ -301,6 +301,22 @@ public class MusicManager : MonoBehaviour
             case RavenNest.Combat.Tower.Glacier:
             case RavenNest.Combat.Tower.FrostVault:
                 context = MusicContext.TowerIce; return true;
+            // floor 5, the Emberforge Deeps: Ironhill's music (the island's own lava and dwarves) until it has its own
+            case RavenNest.Combat.Tower.AshRoad:
+            case RavenNest.Combat.Tower.Mines:
+            case RavenNest.Combat.Tower.Foundry:
+            case RavenNest.Combat.Tower.SlagPits:
+            case RavenNest.Combat.Tower.RuneVault:
+            case RavenNest.Combat.Tower.Crucible:
+                context = MusicContext.Ironhill; return true;
+            // floor 6, the Moonblossom Keep: Kyo's music (the island's own samurai) until it has its own
+            case RavenNest.Combat.Tower.CastleTown:
+            case RavenNest.Combat.Tower.Gardens:
+            case RavenNest.Combat.Tower.Dojo:
+            case RavenNest.Combat.Tower.CastleWalls:
+            case RavenNest.Combat.Tower.Pagoda:
+            case RavenNest.Combat.Tower.Tenshu:
+                context = MusicContext.Kyo; return true;
             case RavenNest.Combat.Tower.SkyDocks:
             case RavenNest.Combat.Tower.StormSpire:
                 context = MusicContext.TowerSky; return true;
@@ -317,6 +333,9 @@ public class MusicManager : MonoBehaviour
             case "galewharf": context = MusicContext.Galewharf; return true;
             // Lingerwick: the night's song until it has its own
             case "lingerwick": context = MusicContext.Night; return true;
+            // Bellowsend (floor 5): the tavern's songs; Mistwillow (floor 6): the night's, until they have their own
+            case "bellowsend": context = MusicContext.Tavern; return true;
+            case "mistwillow": context = MusicContext.Night; return true;
             default: context = MusicContext.Day; return false;
         }
     }
