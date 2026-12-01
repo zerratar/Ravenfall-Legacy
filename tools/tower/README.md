@@ -53,6 +53,13 @@ nobody can reach.
 `%TEMP%/tower-cutscene.txt` or the scene's own (header says how); the town builders place the poses (`Cutscene/Arrival`,
 Mossgate's `Opening`).
 
+`tower-monsters.cs` makes the eight monsters floors 5 and 6 need that the game did not have (forge-imp, forge-golem,
+forge-automaton, forge-rock in `Assets/World/Enemies/Forge`; sam-ashigaru, sam-kunoichi, sam-tengu, sam-oni in
+`Assets/World/Enemies/Samurai`), each from the Ravebridge skeleton enemy with a Synty character's body, the way
+`tools/dark-fortress/dark-fortress-enemies.cs` makes the Dark Fortress ones. Rerun after changing its table, then rebuild
+the places whose templates hold them. `floor56-town-concepts.cs` asks the Image Generator for the two towns' concept
+pictures (Bellowsend, Mistwillow; it skips pictures that exist and never runs while its jobs run).
+
 `tower-boss-taunts.cs` makes `Assets/Resources/Tower/Boss Taunts.asset` (`TowerBossTaunts`): the clip each boss model
 plays in its intro. Resources is not in git, so run it on a new checkout, and again after adding a boss model.
 
