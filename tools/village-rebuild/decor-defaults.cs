@@ -111,6 +111,23 @@ var props = new (string key, string path, string[] extra, float[] fires, float f
     // phase 5: the streamer's story lines
     ("rune_pillar_01", "Assets/PolygonDungeon/Prefabs/Environments/Rocks/SM_Env_Rune_Pillar_01.prefab", null, null, 0, false),
     ("monkey_chief_01", "Assets/Low Poly Animated Animals/- Prefabs/Animals/Gorilla.prefab", null, null, 0, false),
+    // the tower's keepsakes (v0.9.8; VillageDecorManager's "Tower" group): pieces from each floor, the village's once
+    // its stream has beaten that floor's boss. The braziers' fires are still to be measured and set (null: unlit).
+    ("tower_pillar_01", "Assets/PolygonDungeon/Prefabs/Environments/Pillars/SM_Env_Pillar_Broken_01.prefab", null, null, 0, false),
+    ("tower_brazier_01", "Assets/PolygonDungeon/Prefabs/Props/SM_Prop_Brazier_01.prefab", null, null, 0, false),
+    ("tower_runestone_01", "Assets/Synty/PolygonVikingRealm/Prefabs/Props/SM_Prop_RuneStone_01.prefab", null, null, 0, false),
+    ("tower_brazier_02", "Assets/Synty/PolygonVikingRealm/Prefabs/Props/SM_Prop_Brazier_01.prefab", new[] { "Assets/Synty/PolygonVikingRealm/Prefabs/Props/SM_Prop_Brazier_01_Insert_01.prefab" }, null, 0, false),
+    ("tower_anchor_01", "Assets/Synty/PolygonPirateRealm/Prefabs/Props/SM_Prop_Anchor_01.prefab", null, null, 0, false),
+    ("tower_anchor_02", "Assets/Synty/PolygonPirateRealm/Prefabs/Props/SM_Prop_Anchor_02.prefab", null, null, 0, false),
+    ("tower_banner_04", "Assets/Synty/PolygonDarkFortress/Prefabs/Props/SM_Prop_Banner_01.prefab", null, null, 0, false),
+    ("tower_brazier_04", "Assets/Synty/PolygonDarkFortress/Prefabs/Props/SM_Prop_Brazier_03.prefab", null, null, 0, false),
+    ("tower_statue_04", "Assets/Synty/PolygonDarkFortress/Prefabs/Props/SM_Prop_Statue_01.prefab", null, null, 0, false),
+    ("tower_anvil_05", "Assets/PolygonDungeonRealms/Prefabs/Props/SM_Prop_Anvil_01.prefab", null, null, 0, false),
+    ("tower_brazier_05", "Assets/PolygonDungeonRealms/Prefabs/Props/SM_Prop_Dwarf_Brazier_01.prefab", null, null, 0, false),
+    ("tower_statue_05", "Assets/PolygonDungeonRealms/Prefabs/Environments/SM_Env_Statue_01.prefab", null, null, 0, false),
+    ("tower_cherry_06", "Assets/Synty/PolygonSamuraiEmpire/Prefabs/Environment/SM_Env_Tree_Cherry_Blossom_01.prefab", null, null, 0, false),
+    ("tower_torii_06", "Assets/Synty/PolygonSamuraiEmpire/Prefabs/Props/SM_Prop_Torii_Gate_01.prefab", null, null, 0, false),
+    ("tower_lantern_06", "Assets/Synty/PolygonSamuraiEmpire/Prefabs/Props/SM_Prop_Lantern_Stone_01.prefab", null, null, 0, false),
 };
 // models bigger or smaller than their pack made them: the Christmas pack's are table sized, the pillar is 12 m
 var scales = new System.Collections.Generic.Dictionary<string, float>
