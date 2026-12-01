@@ -334,6 +334,8 @@ namespace Shinobytes.UI
                 SettingsApplier.ObserveEmptyIslands, SettingsApplier.Defaults.ObserveEmptyIslands, SettingsApplier.SetObserveEmptyIslands);
             Switch(c, Localization.UI_SETTINGS_RACE_CAMERA, Localization.UI_SETTINGS_RACE_CAMERA_HINT,
                 SettingsApplier.RaceCamera, SettingsApplier.Defaults.RaceCamera, SettingsApplier.SetRaceCamera);
+            Switch(c, Localization.UI_SETTINGS_TOWER_SHARE, Localization.UI_SETTINGS_TOWER_SHARE_HINT,
+                SettingsApplier.TowerCameraShares, SettingsApplier.Defaults.TowerCameraShares, SettingsApplier.SetTowerCameraShares);
             Switch(c, Localization.UI_SETTINGS_SCREEN_SHAKE, Localization.UI_SETTINGS_SCREEN_SHAKE_HINT,
                 SettingsApplier.ScreenShakeSetting, SettingsApplier.Defaults.ScreenShake, SettingsApplier.SetScreenShake);
             Switch(c, Localization.UI_SETTINGS_CUTSCENES, Localization.UI_SETTINGS_CUTSCENES_HINT,

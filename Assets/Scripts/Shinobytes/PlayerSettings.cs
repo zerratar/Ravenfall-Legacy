@@ -22,6 +22,8 @@ public class PlayerSettings
     public bool? CanObserveEmptyIslands;
     /// <summary>The regatta's own camera (RaceCamera) while a race runs.</summary>
     public bool? RegattaCamera;
+    /// <summary>The camera takes turns between the tower and the world while players are in both (WorldTowerCamera).</summary>
+    public bool? TowerCameraShares;
     /// <summary>Ravebridge's goblin uprisings start by themselves now and then (off: only the streamer starts Ravebridge).</summary>
     public bool? RavebridgeUprisings;
     public bool? GateBreaks;
@@ -458,6 +460,7 @@ public class PlayerSettings
             Serialize(sw, "islandObserveSeconds", obj.IslandObserveSeconds);
             Serialize(sw, "canObserveEmptyIslands", obj.CanObserveEmptyIslands);
             Serialize(sw, "regattaCamera", obj.RegattaCamera);
+            Serialize(sw, "towerCameraShares", obj.TowerCameraShares);
             Serialize(sw, "ravebridgeUprisings", obj.RavebridgeUprisings);
             Serialize(sw, "gateBreaks", obj.GateBreaks);
             Serialize(sw, "sillySurprises", obj.SillySurprises);

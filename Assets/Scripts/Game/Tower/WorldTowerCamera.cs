@@ -62,6 +62,102 @@ public static class WorldTowerCamera
     private static IslandController lastIslandSeen;
 
     private static int inside;
+    // the players outside the tower, and those on the climb's own part (counted with the ones inside)
+    private static int outside;
+    private static int climbing;
+
+    // ---- Taking turns with the world (the owner, 2026-12-01) ------------------------------------------------------
+    // A streamer's report: one player sat in a tower town and the camera stayed on that town for hours, while everyone
+    // else played outside (the streamer slept; the key had put it back to the world the day before, and the next
+    // player to walk into the empty tower brought it back). The tower's side was the camera's for as long as anyone
+    // was in the tower. Now, while players are both in the tower and outside it, the camera takes turns: of every
+    // ShareCycle seconds each side gets the share of the players it holds (a player on the climb's own part counts
+    // double, the climb being what the stream came for), never less than ShareLeast. A boss's countdown or fight and
+    // an open vote keep the camera in the tower. The streamer's own choice (the key, the button, a picked player or
+    // island) holds for ManualHold, and the tower chosen by hand during a climb holds for as long as that climb goes
+    // on. Settings > Camera > "Tower camera takes turns" off: the side stays as chosen, as before.
+
+    /// <summary>The length of one round of turns between the tower and the world, in seconds.</summary>
+    public const float ShareCycle = 300f;
+
+    /// <summary>The least either side gets of a round.</summary>
+    public const float ShareLeast = 60f;
+
+    /// <summary>How long the streamer's own choice of a side holds before the turns go on.</summary>
+    public const float ManualHold = 600f;
+
+    private static Side sideWas = Side.World;
+    private static float sideSince = -1000f;
+    private static float manualAt = -1000f;
+    private static bool manualClimb;
+
+    /// <summary>Seconds until the camera changes sides by itself, or -1 while it will not (the tests read it).</summary>
+    public static float ShareSecondsLeft { get; private set; } = -1f;
+
+    /// <summary>The tower's share of a round for these head counts (the tests read it).</summary>
+    public static float TowerShare(int inTower, int onClimb, int outsideTower)
+    {
+        var tower = inTower + Mathf.Max(0, onClimb);
+        var all = tower + outsideTower;
+        if (all <= 0) return ShareCycle * 0.5f;
+        return Mathf.Clamp(ShareCycle * tower / all, ShareLeast, ShareCycle - ShareLeast);
+    }
+
+    // nothing up there the stream should watch through: no boss called or fought, no vote open
+    private static bool Quiet()
+    {
+        var tower = TowerManager.Instance;
+        if (!tower || tower.State == null) return true;
+        if (tower.Phase == TowerManager.TowerPhase.Countdown || tower.Phase == TowerManager.TowerPhase.Fight) return false;
+        return !tower.TryGetOpenVote(out _, out _, out _, out _);
+    }
+
+    // the streamer chose the side the camera is on now
+    private static void Chosen()
+    {
+        manualAt = Time.unscaledTime;
+        manualClimb = Current == Side.Tower && climbing > 0;
+    }
+
+    private static void Share(GameCamera camera, GameManager game, float now, bool held)
+    {
+        if (Current != sideWas) { sideWas = Current; sideSince = now; }
+        ShareSecondsLeft = -1f;
+        if (!SettingsApplier.TowerCameraShares || inside == 0 || outside == 0 || held) return;
+        // nothing changes under the streamer's hands, or under what has the picture for a reason
+        if (HeroController.Active || (VillageBuildMode.Instance && VillageBuildMode.Instance.IsActive)) return;
+        if (TowerCutscene.Playing || RavebridgeReveal.Playing || WorldTower.LookPending || WorldTower.Playing != WorldTower.Moment.None) return;
+        if (camera.IsFreeCameraActive || now - lastInput < 20f) return;
+        // the tower chosen by hand during a climb: for as long as that climb goes on
+        if (manualClimb && (Current != Side.Tower || climbing == 0)) manualClimb = false;
+        if (manualClimb) return;
+        if (now - manualAt < ManualHold) return;
+
+        var quiet = Quiet();
+        var towerTurn = TowerShare(inside - climbing, climbing * 2, outside);
+        if (Current == Side.Tower)
+        {
+            if (!quiet) return;
+            var left = towerTurn - (now - sideSince);
+            ShareSecondsLeft = Mathf.Max(0f, left);
+            if (left > 0f) return;
+            Current = Side.World;
+            wantGroup = false;
+            GoOutside(camera);
+        }
+        else
+        {
+            // the world's turn; cut short when a boss is called or a vote opens up there
+            var left = quiet ? ShareCycle - towerTurn - (now - sideSince) : 0f;
+            ShareSecondsLeft = Mathf.Max(0f, left);
+            if (left > 0f) return;
+            if (!camera.EnableTowerCamera(Aim(game, true))) return;
+            Current = Side.Tower;
+            wantGroup = false;
+        }
+        sideWas = Current;
+        sideSince = now;
+    }
     private static int lastInside;
     private static float nextCount;
     private static bool wantGroup;
@@ -199,10 +295,16 @@ public static class WorldTowerCamera
     {
         nextCount = Time.unscaledTime + 0.25f;
         var n = 0;
-        if (TowerManager.Instance)
-            foreach (var p in game.Players.GetAllPlayers())
-                if (In(p)) n++;
+        var o = 0;
+        var tower = TowerManager.Instance;
+        foreach (var p in game.Players.GetAllPlayers())
+        {
+            if (tower && In(p)) n++;
+            else if (Outside(p)) o++;
+        }
         inside = n;
+        outside = o;
+        climbing = tower && n > 0 && !tower.AllCleared ? tower.Players().Count : 0;
     }
 
     /// <summary>
@@ -256,6 +358,8 @@ public static class WorldTowerCamera
                 wantGroup = false;
         }
 
+        Share(camera, game, now, held);
+
         if (camera.State == GameCameraType.Tower) Drive(camera, game);
     }
 
@@ -273,6 +377,7 @@ public static class WorldTowerCamera
             {
                 Current = In(watched) ? Side.Tower : Side.World;
                 wantGroup = false;
+                Chosen();
             }
         }
         // the followed player changed sides under the camera (walked into the tower, or left it): the camera stays on
@@ -302,6 +407,7 @@ public static class WorldTowerCamera
                 {
                     Current = Side.World;
                     wantGroup = false;
+                    Chosen();
                 }
             }
             lastIsland = island;
@@ -370,6 +476,7 @@ public static class WorldTowerCamera
             wantGroup = false;
             GoOutside(camera);
             LastUsed = Time.unscaledTime;
+            Chosen();
             return Result.ToWorld;
         }
 
@@ -383,6 +490,7 @@ public static class WorldTowerCamera
         Current = Side.Tower;
         wantGroup = false;
         LastUsed = Time.unscaledTime;
+        Chosen();
         return Result.ToTower;
     }
 

@@ -115,6 +115,7 @@ public static class SettingsApplier
         public const float IslandObserveSeconds = 10f;
         public const bool ObserveEmptyIslands = true;
         public const bool RaceCamera = true;
+        public const bool TowerCameraShares = true;
         // off by default (the owner, 2026-11-23): Ravebridge opens when the streamer starts it
         public const bool RavebridgeUprisings = false;
         public const bool GateBreaks = true;
@@ -1106,6 +1107,10 @@ public static class SettingsApplier
     public static void SetIslandObserveSeconds(float value) => PlayerSettings.Instance.IslandObserveSeconds = value;
     public static bool ObserveEmptyIslands => PlayerSettings.Instance.CanObserveEmptyIslands.GetValueOrDefault(Defaults.ObserveEmptyIslands);
     public static void SetObserveEmptyIslands(bool value) => PlayerSettings.Instance.CanObserveEmptyIslands = value;
+
+    /// <summary>While players are in the tower and outside it, the camera takes turns between the two (WorldTowerCamera.Share).</summary>
+    public static bool TowerCameraShares => PlayerSettings.Instance.TowerCameraShares.GetValueOrDefault(Defaults.TowerCameraShares);
+    public static void SetTowerCameraShares(bool value) => PlayerSettings.Instance.TowerCameraShares = value;
 
     /// <summary>The regatta's own camera (RaceCamera): turned off mid race, the camera goes back to the islands or the players.</summary>
     public static bool RaceCamera => PlayerSettings.Instance.RegattaCamera.GetValueOrDefault(Defaults.RaceCamera);

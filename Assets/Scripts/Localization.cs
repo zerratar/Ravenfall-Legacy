@@ -3310,6 +3310,8 @@ public static class Localization
     public static string UI_SETTINGS_OBSERVE_EMPTY = "Visit empty islands";
     public static string UI_SETTINGS_OBSERVE_EMPTY_HINT = "Islands with nobody on them still get a turn in the island camera.";
     public static string UI_SETTINGS_RACE_CAMERA = "Regatta camera";
+    public static string UI_SETTINGS_TOWER_SHARE = "Tower camera takes turns";
+    public static string UI_SETTINGS_TOWER_SHARE_HINT = "While some players are in the tower and others are outside, the camera takes turns between the tower and the world, longer where more players are. A boss fight keeps the camera in the tower, and your own choice with the tower camera key holds for ten minutes. Off: the camera stays on the side you chose.";
     public static string UI_SETTINGS_SCREEN_SHAKE = "Screen shake";
     public static string UI_SETTINGS_SCREEN_SHAKE_HINT = "Hero mode's hits and the Kraken's roar shake the camera. Always off in potato mode.";
     public static string UI_SETTINGS_TOWER_LOOKS = "Looks at the tower";
