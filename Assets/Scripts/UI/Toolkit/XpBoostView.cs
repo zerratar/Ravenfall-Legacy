@@ -51,7 +51,16 @@ namespace Shinobytes.UI
             {
                 TryBind();
             }
+            // the column's panels fold when three or more show at once (TopColumnCrowd)
+            if (bound && crowdColumn != null && Time.unscaledTime >= nextCrowd)
+            {
+                nextCrowd = Time.unscaledTime + 0.25f;
+                TopColumnCrowd.Apply(crowdColumn);
+            }
         }
+
+        private VisualElement crowdColumn;
+        private float nextCrowd;
 
         /// <summary>
         /// Forgets what was last drawn, so a freshly built tree gets every value written. Called on
@@ -80,6 +89,7 @@ namespace Shinobytes.UI
                 return;
             }
 
+            crowdColumn = root.Q<VisualElement>("top-column");
             pill = root.Q<VisualElement>("xp-boost");
             label = root.Q<Label>("xp-boost-label");
             time = root.Q<Label>("xp-boost-time");

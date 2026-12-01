@@ -9402,3 +9402,114 @@
     background-color: var(--rf-accent);
     color: var(--rf-text-on-accent);
 }
+
+/* ---- A crowded top column (TopColumnCrowd) ----------------------------------------------------------------
+   With three or more panels showing, all but the one that matters most carry rf-top--compact and keep one line.
+   Rows the views show and hide by their own inline display are folded by height here, which an inline display
+   does not undo. */
+
+/* a raid or a dungeon that is not the main thing now (the camera is on the tower's side): its name and clock, who
+   joined and how to join; the health bar and the announcement fold */
+.rf-raid.rf-top--compact {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+.rf-raid.rf-top--compact .rf-raid__bar,
+.rf-raid.rf-top--compact .rf-raid__announce {
+    position: absolute;
+    visibility: hidden;
+    height: 0;
+    min-height: 0;
+    max-height: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    opacity: 0;
+    overflow: hidden;
+}
+
+/* the tower's panel: its name row with the buttons; the bar, the objectives and the row under them fold */
+.rf-raid--tower.rf-top--compact {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+.rf-raid--tower.rf-top--compact .rf-raid__bar,
+.rf-raid--tower.rf-top--compact .rf-tower__quests,
+.rf-raid--tower.rf-top--compact .rf-raid__bottom,
+.rf-raid--tower.rf-top--compact .rf-tower__status-row {
+    /* out of the layout altogether: a folded row's long text must not keep the panel wide */
+    position: absolute;
+    visibility: hidden;
+    height: 0;
+    min-height: 0;
+    max-height: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-top-width: 0;
+    border-bottom-width: 0;
+    opacity: 0;
+    overflow: hidden;
+}
+
+/* an event on the banana island: its name, the command to type and its clock, on one line */
+.rf-mbar.rf-top--compact {
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    min-width: 560px;
+}
+.rf-mbar.rf-top--compact .rf-mbar__top {
+    flex-grow: 1;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    padding-right: 8px;
+}
+.rf-mbar.rf-top--compact .rf-mbar__icon {
+    width: 30px;
+    margin-right: 10px;
+    font-size: 24px;
+}
+.rf-mbar.rf-top--compact .rf-mbar__title {
+    font-size: 22px;
+    white-space: nowrap;
+}
+.rf-mbar.rf-top--compact .rf-mbar__line,
+.rf-mbar.rf-top--compact .rf-mbar__track {
+    position: absolute;
+    visibility: hidden;
+    height: 0;
+    min-height: 0;
+    max-height: 0;
+    margin-top: 0;
+    opacity: 0;
+    overflow: hidden;
+}
+.rf-mbar.rf-top--compact .rf-mbar__ring {
+    width: 52px;
+    height: 52px;
+}
+.rf-mbar.rf-top--compact .rf-mbar__timer {
+    font-size: 20px;
+}
+.rf-mbar.rf-top--compact .rf-mbar__cta {
+    flex-shrink: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    padding-right: 10px;
+    background-color: rgba(0, 0, 0, 0);
+    border-top-width: 0;
+}
+.rf-mbar.rf-top--compact .rf-mbar__cta-text {
+    display: none;
+}
+
+/* the stream's quest: its line and bar; the small print under them folds */
+.rf-squest-bar.rf-top--compact {
+    padding-top: 5px;
+    padding-bottom: 5px;
+}
+.rf-squest-bar.rf-top--compact .rf-squest-bar__meta {
+    display: none;
+}

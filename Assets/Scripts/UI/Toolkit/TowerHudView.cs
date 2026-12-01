@@ -152,6 +152,32 @@ namespace Shinobytes.UI
             Show(joinPill, show && !(compact && action != 0));
         }
 
+        // The top row wider than the panel may be (a long part name beside the three buttons with their words, "Floor
+        // 3, part 10 - The Eye of the Storm"): the last button stood outside the panel, over the window beside it (a
+        // capture of v0.9.7, 2026-12-01). The buttons become icons then, as when the room is narrow, until the name
+        // changes or there is clearly more room.
+        private bool tooWide;
+        private float tooWideAt;
+        private string tooWideFor;
+
+        private bool TopRowTooWide(float free)
+        {
+            var name = floorLabel != null ? floorLabel.text : null;
+            if (tooWide && (name != tooWideFor || free > tooWideAt + 120f)) tooWide = false;
+            if (!tooWide && !compact && hud != null && cameraButton != null)
+            {
+                var box = hud.worldBound;
+                var last = cameraButton.worldBound;
+                if (!float.IsNaN(box.width) && box.width > 1f && !float.IsNaN(last.width) && last.width > 1f && last.xMax > box.xMax + 1f)
+                {
+                    tooWide = true;
+                    tooWideAt = free;
+                    tooWideFor = name;
+                }
+            }
+            return tooWide;
+        }
+
         private void SetCompact(bool value, bool clock)
         {
             // the panel's name gives its room to the clock when both do not fit
@@ -598,7 +624,7 @@ namespace Shinobytes.UI
                 hud.style.maxWidth = StyleKeyword.Null;
                 hud.style.minWidth = StyleKeyword.Null;
             }
-            SetCompact(free < CompactWidth, fighting || countdown);
+            SetCompact(free < CompactWidth || TopRowTooWide(free), fighting || countdown);
 
             // a vote that is open: what it is for and when it passes, and the command that adds a voice
             string voteText = null, voteCommand = null;
