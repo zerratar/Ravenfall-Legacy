@@ -2008,7 +2008,7 @@ public static class Localization
     public static string MSG_TOWER_TOP = Meta("tower", "success") + "That was the last floor there is for now. Your stream has cleared the whole tower! More floors come with later updates.";
     // fighting beaten bosses again (RavenNest.Combat.TowerRepeat), their records, the Tower Boss Scroll and !auto tower
     public static string MSG_TOWER_BOSS_AGAIN = Meta("tower", "success") + "{boss} falls again on floor {floor}, part {part}, in {time} with {players} player(s)! Each got {coins} coins, and the chest held {items} item(s). It is back in {wait}.";
-    public static string MSG_TOWER_BOSS_NOT_BACK = Meta("tower", "fail") + "{boss} was beaten and is back in {wait}. A Tower Boss Scroll calls it back now: !tower scroll.";
+    public static string MSG_TOWER_BOSS_NOT_BACK = Meta("tower", "fail") + "{boss} was beaten and is back in {wait}. A Tower Boss Scroll calls every beaten boss back now: !tower scroll.";
     public static string MSG_TOWER_RECORD_WORLD = Meta("tower", "success") + "WORLD RECORD! {boss} beaten in {time}, the fastest of any stream (it was {old}).";
     public static string MSG_TOWER_RECORD_WORLD_FIRST = Meta("tower", "success") + "{boss} beaten in {time}: the fastest of any stream so far!";
     public static string MSG_TOWER_RECORD_STREAM = Meta("tower", "success") + "New stream record! {boss} beaten in {time} (it was {old}).";
@@ -2020,11 +2020,10 @@ public static class Localization
     public static string MSG_TOWER_RECORD_OURS_NONE = "The stream has no timed kill of it yet.";
     public static string MSG_TOWER_RECORD_THEIRS = "The world's: {0} by {1} with {2} player(s).";
     public static string MSG_TOWER_RECORD_THEIRS_NONE = "Nobody has a timed kill of it yet.";
-    public static string MSG_TOWER_SCROLL_READ = Meta("tower", "success") + "{player} reads a Tower Boss Scroll: {boss} is back on floor {floor}, part {part}! !tower boss to fight it.";
+    public static string MSG_TOWER_SCROLL_READ = Meta("tower", "success") + "{player} reads a Tower Boss Scroll: every tower boss the stream has beaten is back ({count} called back)! Go to a boss's part (!tower 1-10) and !tower boss to fight it.";
     public static string MSG_TOWER_SCROLL_NONE = Meta("tower", "fail") + "You have no Tower Boss Scroll. They are found after tower boss fights, and in tower, raid and dungeon chests.";
-    public static string MSG_TOWER_SCROLL_BACK = Meta("tower", "fail") + "{boss} is back already: !tower boss to fight it. Your scroll is kept.";
-    public static string MSG_TOWER_SCROLL_NOT_BEATEN = Meta("tower", "fail") + "The stream has not beaten {boss} yet, so there is nothing to call back. Your scroll is kept.";
-    public static string MSG_TOWER_SCROLL_WHERE = Meta("tower", "fail") + "Read the scroll on the part of the boss you want back: !tower 1-10 takes you there, then !tower scroll.";
+    public static string MSG_TOWER_SCROLL_BACK = Meta("tower", "fail") + "Every tower boss your stream has beaten is back already: go to its part and !tower boss to fight it. Your scroll is kept.";
+    public static string MSG_TOWER_SCROLL_NOT_BEATEN = Meta("tower", "fail") + "The stream has not beaten a tower boss yet, so there is nothing to call back. Your scroll is kept.";
     public static string MSG_TOWER_INFO_AGAIN = " Beaten bosses back to fight again: {0}{1}.";
     public static string MSG_TOWER_AUTO_ON = Meta("tower", "success") + "Auto tower is on: you go into the tower by yourself whenever someone in the stream climbs. It is free. !tower leave takes you out until it empties; !auto tower off stops it.";
     public static string MSG_TOWER_AUTO_OFF = Meta("tower", "success") + "Auto tower is off. !tower still takes you in.";

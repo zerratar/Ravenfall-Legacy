@@ -886,9 +886,11 @@ the world, and slightly smaller drops on repeats. The numbers live in RavenNest.
   (Legendary, Substitution) only one repeat kill in four, since their chances are tuned for each boss falling once.
   Slayer experience and Legendary awakening count in full. Achievements: "climber" keeps the highest step, so a
   repeat of a low part never lowers it.
-- **Tower Boss Scroll**: calls one beaten boss back at once (StreamTower.BossCalled lists the steps called back
-  since their last fall). Read with !tower scroll on the boss's part, or !use tower boss scroll. Refused, and kept,
-  when the boss is back already or not beaten. Found at 3% per player after any won boss fight, and in the general
+- **Tower Boss Scroll**: calls every beaten boss that is still away back at once (StreamTower.BossCalled lists the
+  steps called back since their last fall). Read with !tower scroll from anywhere, in the tower or out of it, or
+  !use tower boss scroll. Refused, and kept, when nothing is away or nothing is beaten. Until 2026-12-01 it called
+  back the one boss of the part the reader stood on; the owner wanted it easy to use, and then all of them is fine
+  (the server still does one boss for a step above 0). Found at 3% per player after any won boss fight, and in the general
   drop table at 1% like the Dungeon Scroll. Icon: the dungeon scroll recolored blue (no generated picture).
 - **Records**: the game reports each won fight's time (from the fight's start after any intro to the fall); the
   server keeps it as TowerClear.Seconds when it is 10 s or more and inside the time limit. A world record (or the

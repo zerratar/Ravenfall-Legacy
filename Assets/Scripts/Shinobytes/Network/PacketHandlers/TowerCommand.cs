@@ -421,7 +421,7 @@ public class TowerCommand : ChatBotCommandHandler<string>
         }
     }
 
-    /// <summary>!tower scroll: a Tower Boss Scroll calls the beaten boss of the part the player is on back at once.</summary>
+    /// <summary>!tower scroll: a Tower Boss Scroll calls every beaten boss that is away back at once, from anywhere.</summary>
     private static async void Scroll(TowerManager tower, PlayerController player, GameMessage gm, GameClient client)
     {
         if (!player)
@@ -437,8 +437,7 @@ public class TowerCommand : ChatBotCommandHandler<string>
         }
         try
         {
-            var (result, step) = await tower.ReadScrollAsync(player);
-            var def = Tower.Get(step);
+            var (result, _) = await tower.ReadScrollAsync(player);
             switch (result)
             {
                 case TowerManager.ScrollResult.Called:
@@ -447,13 +446,10 @@ public class TowerCommand : ChatBotCommandHandler<string>
                     client.SendReply(gm, Localization.MSG_TOWER_SCROLL_NONE);
                     return;
                 case TowerManager.ScrollResult.AlreadyBack:
-                    client.SendReply(gm, Localization.MSG_TOWER_SCROLL_BACK, def != null ? def.Boss.Name : "");
+                    client.SendReply(gm, Localization.MSG_TOWER_SCROLL_BACK);
                     return;
                 case TowerManager.ScrollResult.NotBeaten:
-                    client.SendReply(gm, Localization.MSG_TOWER_SCROLL_NOT_BEATEN, def != null ? def.Boss.Name : "");
-                    return;
-                case TowerManager.ScrollResult.NotOnPart:
-                    client.SendReply(gm, Localization.MSG_TOWER_SCROLL_WHERE);
+                    client.SendReply(gm, Localization.MSG_TOWER_SCROLL_NOT_BEATEN);
                     return;
                 default:
                     client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);

@@ -2566,30 +2566,42 @@ public sealed partial class TowerManager : MonoBehaviour
 
     // ---- Tower Boss Scrolls and records from chat -------------------------------------------------------------
 
-    public enum ScrollResult { Called, NoScroll, AlreadyBack, NotBeaten, NotOnPart, Failed }
+    public enum ScrollResult { Called, NoScroll, AlreadyBack, NotBeaten, Failed }
+
+    /// <summary>The beaten bosses that are still away (the tower panel and !tower info count them too).</summary>
+    public int BossesAway()
+    {
+        if (State == null) return 0;
+        var away = 0;
+        for (var s = 1; s < State.Floor; s++) if (BossBackIn(s) > 0) away++;
+        return away;
+    }
 
     /// <summary>
-    ///     !tower scroll: a Tower Boss Scroll read on the part the player stands on calls its beaten boss back at once
-    ///     (the server takes the scroll, from the backpack or the stash). The part's boss is then ready for !tower boss.
+    ///     !tower scroll: a Tower Boss Scroll calls every beaten boss that is still away back at once, read from
+    ///     anywhere, in the tower or out of it (the owner, 2026-12-01; it was the boss of the part the reader stood
+    ///     on, which meant a walk to the right part first). The server takes the scroll, from the backpack or the
+    ///     stash, and keeps it when nothing is away. The second value is how many came back.
     /// </summary>
     public async System.Threading.Tasks.Task<(ScrollResult Result, int Step)> ReadScrollAsync(PlayerController player)
     {
-        var area = player ? AreaOf(player) : null;
-        if (area == null || State == null) return (ScrollResult.NotOnPart, 0);
-        var step = area.Step;
-        if (!IsBeaten(step)) return (ScrollResult.NotBeaten, step);
-        if (BossBackIn(step) == 0) return (ScrollResult.AlreadyBack, step);
+        if (!player || State == null) return (ScrollResult.Failed, 0);
+        if (State.Floor <= 1) return (ScrollResult.NotBeaten, 0);
+        // by the game's own count nothing is away: not asked for, the scroll stays (the server checks again)
+        if (BossesAway() == 0) return (ScrollResult.AlreadyBack, 0);
+        var step = 0;
         var g = Game;
         try
         {
-            var result = await g.RavenNest.Tower.ScrollAsync(step, player.Id);
+            var result = await g.RavenNest.Tower.ScrollAsync(0, player.Id);
             if (result == null) return (ScrollResult.Failed, step);
             if (result.State != null) SetState(result.State);
             switch (result.Result)
             {
                 case 0:
                     // the scroll is gone from the backpack on the server: the inventory feed brings it here
-                    Announce(Localization.MSG_TOWER_SCROLL_READ, player.PlayerName, Tower.Get(step).Boss.Name, TowerWords.Floor(step), TowerWords.Part(step));
+                    step = result.Floor;
+                    Announce(Localization.MSG_TOWER_SCROLL_READ, player.PlayerName, step);
                     return (ScrollResult.Called, step);
                 case 1: return (ScrollResult.NoScroll, step);
                 case 2: return (ScrollResult.AlreadyBack, step);
