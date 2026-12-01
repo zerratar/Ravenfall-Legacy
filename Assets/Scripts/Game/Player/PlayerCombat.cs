@@ -37,6 +37,64 @@ public class PlayerCombat
         this.owner = owner;
     }
 
+    // ---- Charge and Lunge (the melee gap closers; RavenNest.Combat.SkillTrees.GapCloser...) ----
+
+    private float gapCloserReady;
+
+    /// <summary>How often the gap closers have been used this session (tests).</summary>
+    public static int GapsClosed;
+
+    /// <summary>
+    ///     A fighter with Charge or Lunge whose target is out of its blade's reach (but within 12 m, and at least 4 m
+    ///     off) dashes to it instead of walking, once every 8 seconds (the balance review of 2026-12-01, the owner's
+    ///     idea: enemies fell to bows and staffs before a blade got there). Called where a player would walk to an
+    ///     enemy; true when it dashed (the caller need not walk).
+    /// </summary>
+    /// <param name="target">Where the enemy is.</param>
+    /// <param name="range">The reach it is fought from.</param>
+    /// <param name="standAt">Where to land when the caller has a place for this player (the tower's ring); else just inside reach.</param>
+    public bool CloseGap(Vector3 target, float range, Vector3? standAt = null)
+    {
+        if (!CombatRules.Enabled || !owner || owner.SkillBuild == null || !owner.SkillBuild.GapCloser) return false;
+        if (owner.TrainingRanged || owner.TrainingMagic || owner.TrainingHealing) return false;
+        if (Time.time < gapCloserReady || owner.Stats.IsDead || CombatEffects.CannotAct(owner)) return false;
+
+        var from = owner.Position;
+        var flat = target - from;
+        flat.y = 0f;
+        var distance = flat.magnitude;
+        if (distance < (float)RavenNest.Combat.SkillTrees.GapCloserMinimum || distance > (float)RavenNest.Combat.SkillTrees.GapCloserRange) return false;
+
+        // land just inside reach (or on the place given), on the navmesh, with a straight way there: never through a
+        // wall, over a gap or onto another level
+        var wanted = standAt ?? target - flat / distance * Mathf.Max(0.8f, range * 0.8f);
+        var mask = NavMeshHelper.AreaMaskAt(from);
+        if (!UnityEngine.AI.NavMesh.SamplePosition(wanted, out var landing, 1.5f, mask)) return false;
+        if (!UnityEngine.AI.NavMesh.SamplePosition(from, out var start, 1.5f, mask)) return false;
+        if (UnityEngine.AI.NavMesh.Raycast(start.position, landing.position, out _, mask)) return false;
+        if (Mathf.Abs(landing.position.y - from.y) > 2.5f) return false;
+
+        gapCloserReady = Time.time + (float)RavenNest.Combat.SkillTrees.GapCloserCooldown;
+        GapsClosed++;
+        owner.SetPosition(landing.position);
+        var look = target - landing.position;
+        look.y = 0f;
+        if (look.sqrMagnitude > 0.01f) owner._transform.rotation = Quaternion.LookRotation(look.normalized, Vector3.up);
+
+        // which of the two it has (the one of the skill it trains first), in a word over it, and a streak behind it
+        string name = null;
+        foreach (var rank in owner.SkillBuild.Ranks)
+        {
+            var node = rank.Value > 0 ? RavenNest.Combat.SkillTrees.Get(rank.Key) : null;
+            if (node == null || !node.GapCloser) continue;
+            if (name == null || (node.Tree == RavenNest.Combat.SkillTree.Might) == owner.TrainingStrength) name = node.Name;
+        }
+        var color = new Color(1f, 0.9f, 0.6f);
+        if (name != null) CombatPaths.Word(owner, name, color);
+        GapCloserFx.Streak(from + Vector3.up * 1.0f, landing.position + Vector3.up * 1.0f, color);
+        return true;
+    }
+
     public bool Attack(PlayerController player)
     {
         if (player == owner)

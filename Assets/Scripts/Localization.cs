@@ -1600,7 +1600,7 @@ public static class Localization
     public static string MSG_SKILLS_INFO_ANY_OF = " It works in each of those skills that is at that level.";
     public static string MSG_SKILLS_PATH = " Learn {0} first.";
     // the capstone paths: a combat tree ends in three capstones of which a character learns one
-    public static string MSG_SKILLS_TREE_ENDINGS = " At 999 pick one ending: {0}.";
+    public static string MSG_SKILLS_TREE_ENDINGS = " At 500 pick one ending: {0}. With the skill at 999 you master it (a quarter stronger).";
     public static string MSG_SKILLS_ENDING_CHOSEN = "{0} (chosen)";
     public static string MSG_SKILLS_KIND_ENDING = "the {0}'s ending";
     public static string MSG_SKILLS_KIND_ENDING_PLAIN = "an ending";
@@ -3435,6 +3435,8 @@ public static class Localization
     public static string UI_SETTINGS_BOT_TRAIN_HINT = "When a player trains something their island can't teach them.";
     public static string UI_SETTINGS_BOT_DUNGEON = "Dungeon results";
     public static string UI_SETTINGS_BOT_RAID = "Raid results";
+    public static string UI_SETTINGS_MILESTONE_AURAS = "Milestone auras";
+    public static string UI_SETTINGS_MILESTONE_AURAS_HINT = "A ring of light at the feet of characters with a combat skill at 250 (bronze), 500 (silver), 750 (gold) or 999. Off in potato mode.";
     public static string UI_SETTINGS_BOT_ACHIEVEMENTS = "Achievements";
     public static string UI_SETTINGS_BOT_ACHIEVEMENTS_HINT = "A chat message when a player earns an achievement. Off: they still earn it and its title, and see it with !achievements.";
     public static string UI_SETTINGS_BOT_ITEMS = "Loot announcements";

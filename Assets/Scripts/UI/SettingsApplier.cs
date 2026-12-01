@@ -88,6 +88,7 @@ public static class SettingsApplier
         public const bool BattlePets = true;
         public const bool WeaponEffects = true;
         public const bool LegendaryGlow = true;
+        public const bool MilestoneAuras = true;
         public const bool DungeonLighting = true;
         public const float NightBrightness = 0.75f;
         public const bool AtmosphericHaze = true;
@@ -792,6 +793,10 @@ public static class SettingsApplier
     public static void SetWeaponEffects(bool value) => PlayerSettings.Instance.WeaponEffects = value;
     public static bool LegendaryGlow => PlayerSettings.Instance.LegendaryGlow.GetValueOrDefault(Defaults.LegendaryGlow);
     public static void SetLegendaryGlow(bool value) => PlayerSettings.Instance.LegendaryGlow = value;
+
+    /// <summary>Milestone auras: a ring of light at the feet of characters with a combat skill at 250, 500, 750 or 999 (MilestoneAura).</summary>
+    public static bool MilestoneAuras => PlayerSettings.Instance.MilestoneAuras.GetValueOrDefault(Defaults.MilestoneAuras);
+    public static void SetMilestoneAuras(bool value) => PlayerSettings.Instance.MilestoneAuras = value;
 
     // ---- Dungeon lighting ------------------------------------------------------------------------
     // Dungeons by torchlight. Potato mode leaves them in plain daylight, without changing the setting.

@@ -5,6 +5,11 @@ owner approved the plan on 2026-11-23: "go ahead with the legendary plan, 950 is
 available weapons in the game as it grows. great idea". This page is the design with its numbers; "Built" and
 "Tested" at the end say what exists and what was played.
 
+> **Changed 2026-12-01** (docs/balance-review-2026-12.md): a Legendary is found and worn at **666**, not 950, and
+> an ending (which finding one asks for) opens at 500, not 999. Its numbers follow its wearer's level in its skill:
+> 70% of the item's at 666, whole from 950 (`Legendary.LevelScale`), on top of the awakening ranks. Where this
+> document says 950, read 666.
+
 ## 1. The five
 
 The Dark Fortress uniques (docs/dark-fortress-design.md) that were rare chest finds become the first Legendaries. They

@@ -5,7 +5,8 @@ levels most players will not see for years, and later that mages out-damage ever
 for a look at each point with the real numbers, a sweet spot rather than Luan's exact figures, and class simulations
 (none had been run: every table so far compared a class with itself, or a group with the tower).
 
-**Nothing in this document is changed in the game yet.** Section 7 is the proposal; the owner decides.
+Section 7 was the proposal. The owner took it whole on 2026-12-01 ("go by your recommendations and build all of
+it"); **section 9 is what was built**, where it differs from the proposal, and what it measured.
 
 Who plays (production backup of 2026-11-26, characters used in 14 days, by their highest combat skill): under 100:
 42%, 100 to 249: 20%, 250 to 399: 8%, 400 to 599: 7%, 600 to 799: 8%, 800 to 949: 4%, 950 and up: 11%. So 62% are
@@ -219,6 +220,8 @@ last part wants a second pass on the Elements endings.
 
 ## 8. How to rerun
 
+(Since the build the simulator runs the new rules; the tables of section 6 are the old ones.)
+
 ```
 cd RavenNest/src/tools/RavenNest.CombatSimulator
 dotnet run -c Release -- points
@@ -230,3 +233,57 @@ dotnet run -c Release -- crowd 10
 `classes` takes other numbers for a skill (`<skill>.MaxTargets`, `.Amount`, `.Cooldown`, `.Tier`), `pack=<n>` and
 `brief` (only the tables with the trees and reach). Limits of the model: one fighter alone, the pack refilled as
 enemies fall, health held at 90%; the standard kits, no gems, pets or Legendaries; Leap's jump is not a movement.
+
+## 9. Built (2026-12-01)
+
+**A. The trees.**
+- Tiers open at **1, 60, 180, 350 and 500** (the endings), for every tree, the trade trees and Beastmaster too
+  (`SkillTrees.TierLevels`). The website's tree map and its texts follow.
+- Points after the first 1,000 combat levels: **one per 25**. All eight skills at 999: 379.
+- **Mastery**: with the tree's skill at 999 the chosen ending is a quarter stronger, every number of it
+  (`SkillBuild.Passives` with the levels, `SkillTrees.MasteryBonus`). It is not a node and costs nothing. In the
+  game it counts from the next time the character's gear is worked out (arriving, a change of gear).
+- `SkillTrees.Version` is 2: everyone who had spent points gets a free respec.
+
+**B. Legendaries.** Found and worn at **666**. Not by rank, as proposed, but **by the wearer's level** (simpler, and
+nobody loses anything): the numbers are 70% of the item's at 666 and whole from 950, evenly in between
+(`Legendary.LevelScale`), on top of the awakening ranks as before. At 666 that is about a tenth over the normal gear
+of that level, as it is at the top. The game, the website's gear page and the item rows (their requirement) follow.
+
+**C. Tower rings and amulets**: all six carry melee, ranged and magic power and aim alike, 20, 32 and 44 by floor,
+and from floor 2 a share of power for every style (1%, then 2%).
+
+**D. Milestone auras** (`MilestoneAura`): a ring of light at the feet from the highest combat skill, bronze from 250,
+silver from 500, gold from 750, and at 999 one that slowly runs through the colors. Settings > Graphics >
+"Milestone auras" (on by default), off in potato mode. Small and faint on purpose: every veteran in a crowd has one.
+
+**E. The classes.**
+- The area skills as proposed: Cleave and Multishot five enemies at a whole blow, Whirlwind 1.3 every 10 s, Arrow
+  Rain 4.0 every 18 s, Fireball and Chain Lightning four enemies, Toxic Cloud 1.0.
+- **Sweeping Strike** (Precision, tier 1): five enemies in front at a whole blow, every 8 s. First built at three
+  enemies and 0.9, which left a Precision-only fighter at half of Might in a pack of six.
+- **Charge** (Might) and **Lunge** (Precision), tier 1, 4 points: a fighter whose target is 4 to 12 m off dashes to
+  it instead of walking, once every 8 seconds (`PlayerCombat.CloseGap`: on the navmesh, a straight way, never across
+  a gap). They are not loadout skills: they take no slot and work by themselves, in the tower, in gates, in raids
+  and breaks and on the islands.
+
+**Simulated with the new rules** (reach counted, Charge and Lunge too), against Melee with Might = 1.00:
+
+| Pack of 6 | 50 | 150 | 300 | 500 | 750 | 999 |
+|---|---|---|---|---|---|---|
+| Melee, Precision only | 0.57 | 0.88 | 0.65 | 0.63 | 0.64 | 0.62 |
+| Melee, both trees | 1.06 | 1.10 | 1.11 | 1.01 | 1.01 | 0.98 |
+| Ranged | 0.55 | 0.66 | 1.01 | 1.06 | 1.08 | 1.07 |
+| Magic (1.88 to 2.39 before) | 0.59 | 0.77 | 0.97 | 1.18 | 1.29 | 1.55 |
+
+Against one enemy: Precision 0.83 to 1.05, ranged 0.62 to 1.15, magic 0.64 to 1.21. Against a boss from 500 (the
+endings now open there): ranged 1.27 to 1.43, magic 1.16 to 1.37, a fighter with both trees 1.2.
+
+**Measured with a crowd** (the local server, 35 real characters of level 118 to 1,373 on tower part 11, each given a
+class by turns and that class's tree as far as its levels allow: 22 melee, 7 ranged, 6 magic; three minutes): melee
+1.08 of an equal share of the damage, ranged 0.92, magic 0.82 (0.98 without one mage who stood idle). 243 dashes,
+Sweeping Strike 449 times, Cleave 465, Fireball 139. No class runs away.
+
+**Still open**: the Elements endings at 999 in packs (1.55), the ranged and magic endings against bosses (1.3 to
+1.4), and bows and staffs with no skill points at low levels (0.6 of melee alone). A character's mastery and its
+Legendary's level are worked out with its gear, so a level-up shows at the next change of gear or arrival.

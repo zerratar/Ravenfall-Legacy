@@ -407,6 +407,8 @@ public class DungeonHandler : IAwayHandler
         }
         else
         {
+            // Charge or Lunge: a dash to it when it is out of reach
+            if (player.Combat.CloseGap(targetEnemyPosition, range)) return;
             if (!player.SetDestination(targetEnemyPosition))
             {
                 player.Movement.DisableLocalAvoidance();

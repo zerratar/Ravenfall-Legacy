@@ -155,6 +155,22 @@ public static class ItemExtension
         return legend != null;
     }
 
+    /// <summary>
+    ///     A player's level in a Legendary's skill: what its numbers grow with (Legendary.LevelScale). A stack that is
+    ///     nobody's (a tooltip in a list) counts as at its full strength.
+    /// </summary>
+    public static int LegendaryLevel(PlayerController player, RavenNest.Combat.LegendaryInfo legend)
+    {
+        if (!player || player.Stats == null || legend == null) return RavenNest.Combat.Legendary.FullLevel;
+        switch (legend.Skill)
+        {
+            case RavenNest.Combat.LegendarySkill.Defense: return player.Stats.Defense.Level;
+            case RavenNest.Combat.LegendarySkill.Magic: return player.Stats.Magic.Level;
+            case RavenNest.Combat.LegendarySkill.Ranged: return player.Stats.Ranged.Level;
+            default: return player.Stats.Attack.Level;
+        }
+    }
+
     /// <summary>A stack's sockets: by the item's level, or a Legendary's by its awakening rank.</summary>
     public static int GetSocketCount(this GameInventoryItem e)
     {
@@ -305,8 +321,10 @@ public static class ItemExtension
     public static ItemStatsCollection GetItemStats(this GameInventoryItem i, bool includeSkillEnchantments = false)
     {
         // a Legendary's numbers grow with its awakening rank (the item holds rank 1; docs/legendary-design.md)
+        // and with its wearer's level in its skill, from 666 to whole at 950 (Legendary.LevelScale)
         var legendRank = i.GetLegendary(out var legend, out _) ? RavenNest.Combat.Legendary.RankOf(RavenNest.Combat.Legendary.KillsOf(i.InventoryItem?.Tag)) : 1;
-        int R(int v) => legend != null ? RavenNest.Combat.Legendary.AtRank(v, legendRank) : v;
+        var legendLevel = legend != null ? LegendaryLevel(i.Player, legend) : 0;
+        int R(int v) => legend != null ? RavenNest.Combat.Legendary.AtRank(v, legendRank, legendLevel) : v;
         int aimBonus = 0;
         int armorBonus = 0;
         int powerBonus = 0;

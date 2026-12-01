@@ -5,7 +5,7 @@ unlocked by a skill tree node, with more nodes that boost it, and slightly more 
 
 ## The rules
 
-- **Unlock**: Twin Blades, a node of the Precision (Attack) tree at tier 2 (level 300), after Swift. Precision is
+- **Unlock**: Twin Blades, a node of the Precision (Attack) tree at tier 2 (level 180 since the balance review of 2026-12-01; 300 before), after Deadly. Precision is
   the tree of attack speed, crits and Flurry, and the Rogue gear line is Attack's. Bulwark (Defense) is built round
   the shield and stays so.
 - **What can be held**: any one-handed melee weapon in the off-hand (today OneHandedSword and OneHandedAxe; more
@@ -20,7 +20,7 @@ unlocked by a skill tree node, with more nodes that boost it, and slightly more 
   - Twin Strike, tier 3, 3 ranks: each rank a 5% chance that a swing also lands an off-hand blow (up to 15%),
     a blow at the off-hand's share.
 - **Points**: combat skill points come a little faster past 1,000 total combat levels: 1 per 35 levels there instead
-  of 1 per 40. All eight combat skills at 999 give about 300 points instead of 274. Taming and trade points stay.
+  of 1 per 40 (1 per 25 since the balance review of 2026-12-01: 379 with all eight at 999). Taming and trade points stay.
 
 ## How it is built
 

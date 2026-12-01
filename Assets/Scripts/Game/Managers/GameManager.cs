@@ -1195,6 +1195,7 @@ public class GameManager : MonoBehaviour, IGameManager
         CombatEffects.Update(GameTime.deltaTime);
         WeaponElementFx.Update(GameTime.deltaTime); // embers, frost, sparks and venom on elemental weapons
         LegendaryGlow.Update(GameTime.deltaTime); // awakened Legendaries glow in their color
+        MilestoneAura.Update(GameTime.deltaTime); // a ring at the feet from the highest combat skill (250, 500, 750, 999)
         LegendaryNews.Update(); // a Legendary found or fully awakened: one line in chat, at most once a minute
         Substitutions.Update(); // a Substitution find: one line in chat, at most once a minute
         FreezeChecker.SetCurrentScriptUpdate("GameManager Update");

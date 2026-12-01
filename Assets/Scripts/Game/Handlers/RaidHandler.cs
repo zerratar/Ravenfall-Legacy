@@ -138,6 +138,8 @@ public class RaidHandler : MonoBehaviour
         }
         else
         {
+            // Charge or Lunge: a dash to it when it is out of reach
+            if (!player.TrainingHealing && player.Combat.CloseGap(target.position, range)) return;
             if (!player.SetDestination(target.position))
             {
                 player.Movement.DisableLocalAvoidance();

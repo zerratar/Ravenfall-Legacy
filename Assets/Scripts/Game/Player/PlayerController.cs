@@ -2689,6 +2689,8 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
 
                     if (reason == TaskExecutionStatus.OutOfRange)
                     {
+                        // Charge or Lunge: a dash to an enemy that is out of reach
+                        if (taskTarget is EnemyController && Combat.CloseGap(GetTaskTargetPosition(taskTarget), GetAttackRange())) return;
                         if (!SetDestination(GetTaskTargetPosition(taskTarget)) && Movement.PathStatus == NavMeshPathStatus.PathInvalid)
                         {
                             // path is invalid, this target is therefor invalid.
@@ -2727,7 +2729,11 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
         if (!Chunk.CanExecuteTask(this, taskTarget, out var exeTaskReason))
         {
             if (exeTaskReason == TaskExecutionStatus.OutOfRange)
+            {
+                // Charge or Lunge: a dash to an enemy that is out of reach
+                if (taskTarget is EnemyController && Combat.CloseGap(GetTaskTargetPosition(taskTarget), GetAttackRange())) return;
                 SetDestination(GetTaskTargetPosition(taskTarget));
+            }
 
             return;
         }
@@ -2787,6 +2793,8 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
                     return true;
                 }
 
+                // Charge or Lunge: a dash to an enemy that is out of reach
+                if (taskTarget is EnemyController && Combat.CloseGap(GetTaskTargetPosition(taskTarget), GetAttackRange())) return true;
                 if (!SetDestination(GetTaskTargetPosition(taskTarget)) && Movement.PathStatus == NavMeshPathStatus.PathInvalid)
                 {
                     taskTarget = null;
@@ -3365,7 +3373,7 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
                 legendRank = RavenNest.Combat.Legendary.RankOf(kills);
                 legendaries.Add(new EquipmentStats.WornLegendary { Info = legend, Rank = legendRank, Kills = kills });
             }
-            int AtRank(int v) => legend != null ? RavenNest.Combat.Legendary.AtRank(v, legendRank) : v;
+            int AtRank(int v) => legend != null ? RavenNest.Combat.Legendary.AtRank(v, legendRank, ItemExtension.LegendaryLevel(this, legend)) : v;
 
             // armour pieces' own armour gives health (combat v2: eight a Vitality level, the rest from armour)
             if (RavenNest.Combat.CombatMath.IsArmorPiece((int)e.Item.Type)) armorHealth += RavenNest.Combat.CombatMath.ArmorHealth(AtRank(e.Item.ArmorPower));
@@ -3443,7 +3451,8 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
         {
             // with a battle pet out and on its feet, Kinship counts and Elemental Bond puts its element on the owner's hits
             var petOut = battlePets != null && battlePets.Standing;
-            extras.Add(SkillBuild.Passives(petOut));
+            // (with the levels: an ending whose tree's skill is at 999 is mastered, a quarter stronger)
+            extras.Add(SkillBuild.Passives(petOut, SkillsCommand.LevelsOf(this)));
             if (petOut) extras.Add(SkillBuild.PetElementBonus(battlePets.Controller.Species.Element));
             if (dualWielding) extras[RavenNest.Combat.GearStat.AttackSpeed] += RavenNest.Combat.DualWield.SpeedBonus;
         }

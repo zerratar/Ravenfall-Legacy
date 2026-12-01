@@ -597,6 +597,8 @@ public class TowerHandler : IAwayHandler
         }
 
         // no way to one's own place (a wall, a ledge): straight at it as before, and only then is it out of reach
+        // Charge or Lunge: a dash to it when it is out of reach
+        if (player.Combat.CloseGap(target, range, ringed ? destination : (Vector3?)null)) return;
         if (!player.SetDestination(destination) && (!ringed || !player.SetDestination(target)))
         {
             player.Movement.DisableLocalAvoidance();
