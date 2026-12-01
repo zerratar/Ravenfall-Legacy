@@ -120,6 +120,8 @@ public sealed class BossKit
             if (d.magnitude > radius) continue;
             if (Substitutions.TryEscape(p, slamCentre, radius, group, spitAt >= 0f ? spitSpot : (Vector3?)null, TowerManager.SpitRadius)) continue;
             var damage = Mathf.Max(1, (int)(GameMath.CalculateMeleeDamage(boss, p) * (float)def.Boss.SlamShare));
+            // at most a share of their (synced) health: a player far below the part no longer falls to two of them
+            damage = Mathf.Max(1, (int)RavenNest.Combat.TowerPressure.AreaBlow(damage, p.Stats.Health.MaxValue / p.SyncHealthScale, def.Boss.SlamShare));
             p.TakeDamage(boss, damage);
             if (!p.Stats.IsDead) TowerBossFx.Knock(p, slamCentre, TowerManager.SlamKnockback);
         }
@@ -183,6 +185,8 @@ public sealed class BossKit
             if (d.magnitude > TowerManager.SpitRadius) continue;
             if (Substitutions.TryEscape(p, spitSpot, TowerManager.SpitRadius, group)) continue;
             var damage = Mathf.Max(1, (int)(GameMath.CalculateMeleeDamage(boss, p) * (float)kit.SpitShare));
+            // at most a share of their (synced) health: a player far below the part no longer falls to two of them
+            damage = Mathf.Max(1, (int)RavenNest.Combat.TowerPressure.AreaBlow(damage, p.Stats.Health.MaxValue / p.SyncHealthScale, kit.SpitShare));
             p.TakeDamage(boss, damage);
         }
     }

@@ -2081,6 +2081,12 @@ public static class Localization
     public static string MSG_TOWER_INFO_BOSS_LOCKED = "The {0}, {1}, waits until the objectives are done.";
     public static string MSG_TOWER_INFO_ALL_CLEARED = "Every floor is cleared for now.";
     public static string MSG_TOWER_INFO_OPEN = " Open now: {0}.";
+    // what a floor deals and what its monsters are weak to (RavenNest.Combat.TowerBand.Element, WeakTo): after !tower
+    // info, with the asking player's own resistance, and to everyone when a stream reaches a new floor
+    public static string MSG_TOWER_ADVICE = Meta("tower", "info") + "Floor {floor}, {floorname}, deals {element} damage: {resist} resistance helps there (you have {own}%). Its monsters are weak to {weak}.";
+    public static string MSG_TOWER_ADVICE_PLAIN = Meta("tower", "info") + "Floor {floor}, {floorname}, deals {element} damage: {resist} resistance helps there (you have {own}%).";
+    public static string MSG_TOWER_FLOOR_ADVICE = Meta("tower", "info") + "Good to know about floor {floor}: its monsters deal {element} damage, so {resist} resistance helps, and they are weak to {weak}.";
+    public static string MSG_TOWER_FLOOR_ADVICE_PLAIN = Meta("tower", "info") + "Good to know about floor {floor}: its monsters deal {element} damage, so {resist} resistance helps.";
     public static string MSG_TOWER_QUESTS_CLEARED = "every floor is cleared, more come with later updates";
     public static string MSG_TOWER_BOSS_LOCKED = Meta("tower", "fail") + "The {kind} of floor {floor}, part {part} opens when the part's objectives are done: {quests}.";
     public static string MSG_TOWER_BOSS_VOTE = Meta("tower", "info") + "You vote for the {kind} of floor {floor}, part {part} too. {needed} more !tower boss and the countdown starts now; otherwise it starts in {seconds} seconds.";

@@ -1,7 +1,8 @@
 # Tower guardians against a crowd: floors 4, 5 and 6 (v0.9.8)
 
-2026-12-01. Server side only (RavenNest.Combat, its tests, the simulator). The game still has to copy the combat
-library and add four lines (see "What the game needs"). Nothing here is deployed.
+2026-12-01. The rule is in RavenNest.Combat (its tests, the simulator) and in the game since the same day (the
+library copied, the four lines added), and it was played with the test crowd: see "Played after the change".
+Nothing here is deployed.
 
 ## What was measured in play
 
@@ -56,7 +57,7 @@ One number and one small rule, both in TowerPressure. No guardian's own numbers 
 The first is live as soon as the game has the new library (it computes each player's strength and the fight's
 pressure with these methods). The second needs four lines in the game, because the game deals the slams and spits.
 
-## What the game needs (the main session, when the editor is free)
+## What the game needs (done 2026-12-01)
 
 - Copy the combat library into the game as usual.
 - Four places deal a slam or a spit: `BossKit.cs` (slam near line 122, spit near 185) and `TowerManager.cs` (slam
@@ -259,6 +260,46 @@ effect, not an aim.
 
 Watch the health number at the start of each fight first: it is the quickest check that the game has the rule.
 
+## Played after the change (2026-12-01)
+
+The game with the new library and the cap on slams and spits, the test crowd, each guardian called with the usual
+gathering. "Down" is knocked out or recovering.
+
+| Part | Guardian | Crowd | Health | Minutes before | Minutes now | Down on average | At worst |
+|---|---|---|---|---|---|---|---|
+| 4-1 (31) | Sergeant Ironjaw | 35 | | 3.5 | 3.4 | 8 | 20 |
+| 5-1 (41) | Big Bertha | 35 | | 8.3 | 4.5 | | |
+| 6-3 (53) | Sensei Iwao | 35 | 1.02M | 5.5 | 4.2 | | |
+| 6-3 (53) | Sensei Iwao | 33 | 1.02M | | 6.2 | 14.0 | 21 |
+| 6-9 (59) | The Seventh Samurai | 35 | 1.04M | | 9.2 (edge 1.0) | | |
+| 6-9 (59) | The Seventh Samurai | 33 | 1.04M | | 8.4 and 7.8 (edge 0.75) | 12.9 | 25 |
+| 6-10 (60) | Shogun Kagemori | 35 | | | 7.4 | | |
+
+What that says:
+
+- **Floors 4 and 5 and the floor boss are inside the aim.** Bertha went from 8.3 minutes to 4.5, Kagemori falls in
+  7.4 (the aim for a floor boss is 5 to 8).
+- **Who is in the crowd matters more than the part.** The crowd of 33 is the crowd of 35 without its two strongest
+  characters (they did not join in the last sessions). Those two alone are the difference between 4.2 and 6.2
+  minutes on Sensei Iwao. The other 33 deal about 2,850 damage a second between them on part 53 and on part 59
+  alike (per player the two fights match: the median of each player's part 59 rate over their part 53 rate is 1.00),
+  and nine of them deal nine tenths of it.
+- **Part 59 is slower than part 53 by a quarter with the same players** (7.8 against 6.2 minutes). Players in a
+  guardian's fight only ever go for the guardian or its helpers, and neither guardian calls helpers; on part 59
+  about a fifth of what the crowd deals is area damage landing on the place's other monsters beside the guardian
+  (1.33M dealt against 1.04M of health; on part 53 it is 4%), so what reaches the guardian is about 2,230 a second
+  against 2,750. Why the guardian itself takes less there is not pinned down: it is six parts higher for the same
+  players, and its edge is 0.75 against 0.7.
+- **Recovering near the fight was tried and taken out again.** The Inner Gate's arrival is 315 m from its guardian
+  (170 m in the Dojo), so the knocked out were made to get up 40 m short of the guardian instead: 9.4 minutes with
+  it against 9.2 without. The time down is the recovery, not the walk.
+- **The two late guardians' edges came down** to the floor's others (Akaoni 1.25 to 0.9, the Seventh Samurai 1.0
+  to 0.75; RavenNest c02c3914). Worth about a minute on part 59.
+
+So floor 6's ordinary guardians take this crowd six to eight minutes when its two strongest are away and four to
+five when they are there. Two thirds of the test crowd are 200 to 700 levels under floor 6; a stream that stands on
+part 59 has climbed 58 parts to get there and will be stronger than that. Left as it is; see the owner's call 3.
+
 ## The owner's calls
 
 1. **The cap's size.** Two fifths of health for a whole blow (a slam 24%, a spit 48%). At 0.3 one or two fewer
@@ -271,13 +312,15 @@ Watch the health number at the start of each fight first: it is the quickest che
    them). My advice: judge by the average; they are there for the ride and the exp, and they are back in 40
    seconds.
 3. **Akaoni and the Seventh Samurai (6-8, 6-9).** Both slam more often than the others (every third and fourth
-   blow, with a blow every 3 and 2.2 seconds) and hit hard (power 1.2 and 1.15). If play agrees with the
-   simulator, the smallest change is their slam pace (SlamEvery one higher), then "tower tune" for their edge so
-   five players stay at about 66%.
-4. **Poison on floor 6.** Should five veterans in top gear without poison resistance lose to 6-8 and 6-9 where
-   five players in the floor's own kit win two in three? It fits "a better optimized build should have the upper
-   hand" if the game tells players that floor 6 is about poison resistance. If not, the floor's poison share
-   (35%) is the number.
+   blow, with a blow every 3 and 2.2 seconds) and hit hard (power 1.2 and 1.15). Their edges are down to the
+   floor's others since 2026-12-01 (see "Played after the change"); the Seventh Samurai still takes the test crowd
+   without its two strongest about eight minutes, Sensei Iwao six. If floor 6's guardians should fall faster to a
+   weak crowd, the number is their health (a HealthPool of 0.85 on the floor's mini bosses is about a minute),
+   then "tower tune" so five players stay at about 66%. My advice: leave it until a real stream has stood there.
+4. **Poison on floor 6.** Decided 2026-12-01: the poison stays as it is, and the game says what a floor deals.
+   `!tower info` adds the floor's element, the asking player's own resistance to it and what its monsters are
+   weak to, and chat is told once when a stream reaches a new floor. Still to come on the tower panel's floor map
+   and the website's tower page.
 5. **Crowds of the part's level are quick.** Thirty at-level players take a floor boss in about 3.5 to 4.5 minutes
    of play, under the 5 to 8 aimed for, and Kagemori falls to them faster (2.0 simulator minutes) than Osric and
    Cinderax (2.8 and 2.9). This rule does not touch that; the floor boss's pool (FloorBossPool 1.8) would.

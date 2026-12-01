@@ -875,5 +875,26 @@ public class TowerCommand : ChatBotCommandHandler<string>
         }
         if (open.Count > 0) boss += string.Format(Localization.MSG_TOWER_INFO_OPEN, string.Join(", ", open));
         client.SendReply(gm, Localization.MSG_TOWER_INFO, floor.Floor, Tower.FloorCount, floor.Part, Tower.PartsIn(floor.Floor), floor.Name, floor.Level, Tower.SyncLevel(floor.Number), tower.QuestText(), boss, tower.AllPlayers().Count);
+        Advice(floor.Number, gm, client);
+    }
+
+    /// <summary>
+    ///     What the floor deals and what its monsters are weak to, with the asking player's own resistance to it: a
+    ///     floor can be hard on players without it (floor 6's poison), and nothing said so (the owner, 2026-12-01).
+    /// </summary>
+    private static void Advice(int step, GameMessage gm, GameClient client)
+    {
+        var band = Tower.BandOf(step);
+        if (band == null || band.Element == RavenNest.Combat.Element.Physical) return;
+        var game = GameManager.Instance;
+        var player = game && game.Players != null ? game.Players.GetPlayer(gm.Sender) : null;
+        var sheet = player ? CombatRules.Sheet(player) : null;
+        var own = sheet != null ? (int)System.Math.Round(sheet.Resistance[band.Element] * 100) : 0;
+        var element = band.Element.ToString().ToLowerInvariant();
+        var weak = band.WeakTo;
+        if (weak != RavenNest.Combat.Element.Physical)
+            client.SendReply(gm, Localization.MSG_TOWER_ADVICE, band.Number, band.Name, element, element, own, weak.ToString().ToLowerInvariant());
+        else
+            client.SendReply(gm, Localization.MSG_TOWER_ADVICE_PLAIN, band.Number, band.Name, element, element, own);
     }
 }

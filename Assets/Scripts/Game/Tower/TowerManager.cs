@@ -2158,6 +2158,8 @@ public sealed partial class TowerManager : MonoBehaviour
                     // Substitution (docs/substitution-escape-idea.md): a rare power may have them out of the ring as it lands
                     if (Substitutions.TryEscape(p, slamCentre, radius, group, spitAt >= 0f ? spitSpot : (Vector3?)null, SpitRadius)) continue;
                     var damage = Mathf.Max(1, (int)(GameMath.CalculateMeleeDamage(boss, p) * share));
+                    // at most a share of their (synced) health: a player far below the part no longer falls to two of them
+                    damage = Mathf.Max(1, (int)RavenNest.Combat.TowerPressure.AreaBlow(damage, p.Stats.Health.MaxValue / p.SyncHealthScale, share));
                     p.TakeDamage(boss, damage);
                     if (!p.Stats.IsDead) TowerBossFx.Knock(p, slamCentre, SlamKnockback);
                 }
@@ -2379,6 +2381,8 @@ public sealed partial class TowerManager : MonoBehaviour
                 // Substitution: out of the splash as it lands (the slam's ring is never down at the same time)
                 if (Substitutions.TryEscape(p, spitSpot, SpitRadius, group)) continue;
                 var damage = Mathf.Max(1, (int)(GameMath.CalculateMeleeDamage(boss, p) * (float)kit.SpitShare));
+                // at most a share of their (synced) health: a player far below the part no longer falls to two of them
+                damage = Mathf.Max(1, (int)RavenNest.Combat.TowerPressure.AreaBlow(damage, p.Stats.Health.MaxValue / p.SyncHealthScale, kit.SpitShare));
                 p.TakeDamage(boss, damage);
             }
         }
@@ -2538,7 +2542,19 @@ public sealed partial class TowerManager : MonoBehaviour
             else foreach (var p in PlayersOn(area)) GoTo(p, next.Number, out _);
             return;
         }
-        if (floorBoss) Announce(Localization.MSG_TOWER_TO_NEW_TOWN, TowerWords.Floor(next.Number), TowerWords.FloorName(next.Number), (int)ClimbDelay, town.Name, next.Name);
+        if (floorBoss)
+        {
+            Announce(Localization.MSG_TOWER_TO_NEW_TOWN, TowerWords.Floor(next.Number), TowerWords.FloorName(next.Number), (int)ClimbDelay, town.Name, next.Name);
+            // and what the new floor deals and is weak to, once, as the stream reaches it
+            var band = Tower.BandOf(next.Number);
+            if (band != null && band.Element != RavenNest.Combat.Element.Physical)
+            {
+                var element = band.Element.ToString().ToLowerInvariant();
+                var weak = band.WeakTo;
+                if (weak != RavenNest.Combat.Element.Physical) Announce(Localization.MSG_TOWER_FLOOR_ADVICE, band.Number, element, element, weak.ToString().ToLowerInvariant());
+                else Announce(Localization.MSG_TOWER_FLOOR_ADVICE_PLAIN, band.Number, element, element);
+            }
+        }
         else Announce(Localization.MSG_TOWER_TO_TOWN, (int)ClimbDelay, town.Name, TowerWords.Floor(next.Number), TowerWords.Part(next.Number), next.Name);
         StartCoroutine(AfterClearRoutine(area, def, next, town));
     }
