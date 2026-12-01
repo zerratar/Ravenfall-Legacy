@@ -87,7 +87,7 @@ public static class ReleaseBuild
     // The tower's places are scenes the game loads by name, and the build's scene list is not in git
     // (EditorBuildSettings.asset), so a machine with a plain list would build a game with no tower.
     // Every scene in Assets/Scenes/Tower is added here unless it is a test or a place not released yet.
-    private static readonly string[] TowerScenesLeftOut = { "TowerTest", "Tower_GreatHall" };
+    private static readonly string[] TowerScenesLeftOut = { "TowerTest" };
 
     private static string[] WithTowerScenes(System.Collections.Generic.IEnumerable<string> listed, StringBuilder log)
     {

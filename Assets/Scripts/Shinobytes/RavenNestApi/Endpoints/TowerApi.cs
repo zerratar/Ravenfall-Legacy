@@ -46,6 +46,16 @@ namespace RavenNest.SDK.Endpoints
                 .SendAsync<bool, TowerKillReport>(ApiRequestTarget.Tower, ApiRequestType.Post, report);
         }
 
+        /// <summary>
+        ///     Development only (a local server): the stream's climb put on a step, to test a floor without climbing
+        ///     to it. Any other server answers nothing and changes nothing.
+        /// </summary>
+        public Task<TowerState> DevStepAsync(int step)
+        {
+            return request.Create().Identifier(step.ToString()).Method("dev-step").Build()
+                .SendAsync<TowerState>(ApiRequestTarget.Tower, ApiRequestType.Post);
+        }
+
         public Task<TowerState> BossStartedAsync(int floor)
         {
             return request.Create().Identifier(floor.ToString()).Method("boss").Build()

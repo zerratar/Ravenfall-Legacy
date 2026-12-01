@@ -30,7 +30,7 @@ If a layout ends up with or without a TowerRoute other than above, change `Gates
 
 ## Town people (scene object keys)
 
-morrow (Mayor Morrow, chain "mayor", sigil asker), wick (Wick, chain "lanterns"), dot (Little Dot, chain "whiskers"),
+morrow (Mayor Morrow, chain "mayor", sigil asker), wick (Wick, chain "lanterns"), dot (Little Dot, chain "mittens"),
 barnaby (Barnaby Stillwater, keeper of the Last Rest inn, no chain).
 
 ## Localization.cs (then rerun tools/website/export-quest-texts.py so RavenNest's GameTexts.cs has them)
@@ -60,15 +60,15 @@ lanterns (steps: Woodcutting 70 rounds, answer 3, Ghostfire Wraiths 40, deliver 
 - UI_TITLE_LANTERNS = "the Lamplighter"
 
 whiskers (steps: Dust Bunnies 30, answer 2, deliver 30 Milk, a tower boss clear, talk):
-- UI_CHAIN_WHISKERS = "Here, Whiskers"
-- UI_CHAIN_WHISKERS_1 = "A small ghost girl is calling under a cart. 'Have you seen my cat? Whiskers is not a ghost, so he gets lost. The dust bunnies up in the wall chase him. Shoo them off!'"
-- UI_CHAIN_WHISKERS_2 = "A citadel guard blocks the stair. 'Halt. Riddle. What has nine lives, four paws and no respect for a locked door? 1) The king 2) A cat 3) A very small burglar'"
-- UI_CHAIN_WHISKERS_3 = "Dot says Whiskers will come for milk. Bring a lot. He is a big cat. She thinks. It has been a while."
-- UI_CHAIN_WHISKERS_4 = "People say something warm sleeps on a bed in Lingerwick every night. Surely just a draft. Be there when one of the tower's bosses falls, just to make sure."
-- UI_CHAIN_WHISKERS_5 = "Go and tell Dot what you found. (!tower talk dot in Lingerwick)"
-- UI_CHAIN_WHISKERS_END = "You tell Dot the truth: Whiskers was never lost. He is on his ninth life and has slept on her bed every night for two hundred years. She cannot feel him there. He can feel her. She gives you one of his whiskers, for luck."
-- UI_CHAIN_WHISKERS_THANKS = "Whiskers purrs hello from the end of a bed that looks empty."
-- UI_TITLE_WHISKERS = "the Cat Finder"
+- UI_CHAIN_MITTENS = "Here, Mittens"
+- UI_CHAIN_MITTENS_1 = "A small ghost girl is calling under a cart. 'Have you seen my cat? Mittens is not a ghost, so he gets lost. The dust bunnies up in the wall chase him. Shoo them off!'"
+- UI_CHAIN_MITTENS_2 = "A citadel guard blocks the stair. 'Halt. Riddle. What has nine lives, four paws and no respect for a locked door? 1) The king 2) A cat 3) A very small burglar'"
+- UI_CHAIN_MITTENS_3 = "Dot says Mittens will come for milk. Bring a lot. He is a big cat. She thinks. It has been a while."
+- UI_CHAIN_MITTENS_4 = "People say something warm sleeps on a bed in Lingerwick every night. Surely just a draft. Be there when one of the tower's bosses falls, just to make sure."
+- UI_CHAIN_MITTENS_5 = "Go and tell Dot what you found. (!tower talk dot in Lingerwick)"
+- UI_CHAIN_MITTENS_END = "You tell Dot the truth: Mittens was never lost. He is on his ninth life and has slept on her bed every night for two hundred years. She cannot feel him there. He can feel her. She gives you one of his whiskers, for luck."
+- UI_CHAIN_MITTENS_THANKS = "Mittens purrs hello from the end of a bed that looks empty."
+- UI_TITLE_MITTENS = "the Cat Finder"
 
 Also by the towns' pattern in the game (not visible from RavenNest): the four people's talk and rumor lines, the town's and
 band's entries wherever Mossgate, Rimeholt and Galewharf are listed by name (Localization.cs, MusicLibrary / MusicManager /

@@ -21,6 +21,7 @@ Each writes its log to `%TEMP%/<name>.txt` (the eval call itself times out after
 | tower-rimeholt-build.cs | Tower_Rimeholt (town, its resting place and work places) | 2 |
 | tower-greathall-build.cs | Tower_GreatHall: the first floor of rooms (docs/tower-design.md section 22), not in the climb yet; its wall stubs and rune circle from blender/tower_great_hall.py | 4 (v0.9.8) |
 | tower-citadel-build.cs | The citadel kit: Tower_Dungeons, Tower_Ossuary, Tower_Ramparts, Tower_Bailey and Tower_ThroneRoom (the layout's key in `%TEMP%/tower-citadel-layout.txt`). A layout is a table of rooms in route order (rectangle on a 5 m grid, kind of dressing, monster spots, indoors or open to the sky); walls, cut-away stubs, gates, zones, dressing by room kind and the walkable ground come from it. A new layout is a new table. Also writes `%TEMP%/tower-citadel-shots.txt` for tower-capture2.cs | 4 (v0.9.8) |
+| tower-lingerwick-build.cs | Tower_Lingerwick (floor 4's town, the ghost quarter: flat cobbles inside walls, its walkable ground a slab blocked by boxes as the kit's rooms) | 4 (v0.9.8) |
 | tower-rooms-route.cs | The route of rooms for Tower_Crypt and Tower_FrostVault (the scene's name in `%TEMP%/tower-route-scene.txt`): a gate in every doorway, the rooms as zones, the route on the floor. Changes the saved scene, so run it after that layout's own builder; it can be run again | 1, 2 |
 
 A gate's seal is a curtain of light across the doorway (`TowerWard`) with the place's own barrier in it (thorns,

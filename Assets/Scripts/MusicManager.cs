@@ -287,10 +287,16 @@ public class MusicManager : MonoBehaviour
         switch (layout)
         {
             case RavenNest.Combat.Tower.Overgrown:
-            case "Tower_GreatHall":
                 context = MusicContext.TowerCourtyard; return true;
             case RavenNest.Combat.Tower.Marsh:
             case RavenNest.Combat.Tower.Crypt:
+            // floor 4, the Dread Citadel: the crypt's song until it has its own (the owner's Suno tracks)
+            case RavenNest.Combat.Tower.GreatHall:
+            case RavenNest.Combat.Tower.Bailey:
+            case RavenNest.Combat.Tower.Dungeons:
+            case RavenNest.Combat.Tower.Ramparts:
+            case RavenNest.Combat.Tower.Ossuary:
+            case RavenNest.Combat.Tower.ThroneRoom:
                 context = MusicContext.TowerCrypt; return true;
             case RavenNest.Combat.Tower.Glacier:
             case RavenNest.Combat.Tower.FrostVault:
@@ -309,6 +315,8 @@ public class MusicManager : MonoBehaviour
             case "mossgate": context = MusicContext.Mossgate; return true;
             case "rimeholt": context = MusicContext.Rimeholt; return true;
             case "galewharf": context = MusicContext.Galewharf; return true;
+            // Lingerwick: the night's song until it has its own
+            case "lingerwick": context = MusicContext.Night; return true;
             default: context = MusicContext.Day; return false;
         }
     }
