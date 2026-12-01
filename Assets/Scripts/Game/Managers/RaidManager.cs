@@ -354,7 +354,8 @@ public class RaidManager : MonoBehaviour, IEvent
 
             nextRaidTimer = -1f;
             raidStartedTime = DateTime.Now;
-            camera.EnableRaidCamera();
+            // (not from a boss fight in the tower; there the raid gets a look and the tower keeps the camera)
+            if (WorldTowerCamera.RaidMayLook) camera.EnableRaidCamera();
 
             notifications.ShowRaidBossAppeared(RequiredCode);
 

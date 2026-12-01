@@ -86,6 +86,22 @@ public static class WorldTowerCamera
     /// <summary>How long the streamer's own choice of a side holds before the turns go on.</summary>
     public const float ManualHold = 600f;
 
+    // A raid or a break while players are in the tower. A raid's camera held the picture for as long as the raid
+    // stood, and a break nobody goes to stands for twenty minutes: with all 35 of the crowd in the tower one had the
+    // camera for thirteen minutes, through the floor boss's whole fight and the arrival in the new town (2026-12-02).
+    // A raid's camera is the world's side now. On the tower's side it gets a look when the raid begins and gives
+    // the camera back, and no look at all while a boss is called or fought or a vote is open up there. When the
+    // camera takes turns, the world's turn shows the raid, and going outside by hand does too.
+
+    /// <summary>How long a raid that begins has the camera while the streamer's side is the tower.</summary>
+    public const float RaidLook = 20f;
+
+    private static bool wasRaid;
+    private static float raidSince = -1000f;
+
+    /// <summary>A raid that begins now may take the camera (RaidManager): not from a boss's countdown or fight, or an open vote, in the tower.</summary>
+    public static bool RaidMayLook => inside == 0 || Current != Side.Tower || Quiet();
+
     private static Side sideWas = Side.World;
     private static float sideSince = -1000f;
     private static float manualAt = -1000f;
@@ -123,6 +139,8 @@ public static class WorldTowerCamera
     {
         if (Current != sideWas) { sideWas = Current; sideSince = now; }
         ShareSecondsLeft = -1f;
+        // (a raid's camera on the world's side is the world's picture: the turns go on over it)
+        if (held && camera.State == GameCameraType.Raid && Current == Side.World) held = false;
         if (!SettingsApplier.TowerCameraShares || inside == 0 || outside == 0 || held) return;
         // nothing changes under the streamer's hands, or under what has the picture for a reason
         if (HeroController.Active || (VillageBuildMode.Instance && VillageBuildMode.Instance.IsActive)) return;
@@ -345,6 +363,17 @@ public static class WorldTowerCamera
         }
         lastInside = inside;
 
+        // a raid's camera on the tower's side: its look, then back to the group (RaidLook)
+        var raid = state == GameCameraType.Raid;
+        if (raid && !wasRaid) raidSince = now;
+        wasRaid = raid;
+        if (raid && inside > 0 && Current == Side.Tower && (now - raidSince >= RaidLook || !Quiet()) && camera.EnableTowerCamera(Aim(game, true)))
+        {
+            wantGroup = false;
+            state = camera.State;
+            groupNow = true;
+        }
+
         // something that had the camera has let go of it: back to the group camera on the tower's side
         var held = Held(state);
         if (wasHeld && !held && Current == Side.Tower && inside > 0 && !groupNow) wantGroup = true;
@@ -499,6 +528,12 @@ public static class WorldTowerCamera
     {
         RestoreZoom(camera);
         var game = GameManager.Instance;
+        // a raid is on out there: the world's picture is the raid's, as it is without the tower
+        if (game && game.Raid && game.Raid.Started && game.Raid.BossTransform)
+        {
+            camera.EnableRaidCamera();
+            if (camera.State == GameCameraType.Raid) return;
+        }
         var done = false;
         if (!outsideWasIsland && Outside(lastOutside)) done = camera.Watch(lastOutside);
         if (!done && outsideWasIsland && lastIsland) done = camera.Watch(lastIsland);

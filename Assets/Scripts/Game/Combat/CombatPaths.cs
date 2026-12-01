@@ -97,8 +97,15 @@ public static class CombatPaths
             Count("aftershock");
             var reach = (float)PathRules.AftershockRadius;
             var struck = 0;
-            foreach (var e in Near(player.Position, reach, player, defender as EnemyController))
+            // on a list of its own: the splash can fell an enemy, and one that was burning hands its burn on
+            // (Defeated, Wildfire), which looks for the next enemy with the shared list. Walking that list here threw
+            // "Collection was modified" and the whole blow was lost (seen with the crowd in the Crucible, 2026-12-02)
+            splashed.Clear();
+            splashed.AddRange(Near(player.Position, reach, player, defender as EnemyController));
+            for (var i = 0; i < splashed.Count; i++)
             {
+                var e = splashed[i];
+                if (!Alive(e)) continue;
                 CombatEffects.DealAs(player, e, blow.Splash);
                 player.SessionStats.AddDamageDealt(blow.Splash);
                 struck++;
@@ -129,6 +136,7 @@ public static class CombatPaths
     }
 
     private static readonly List<EnemyController> near = new List<EnemyController>();
+    private static readonly List<EnemyController> splashed = new List<EnemyController>();
 
     private static List<EnemyController> Near(Vector3 center, float radius, PlayerController by, EnemyController not)
     {
