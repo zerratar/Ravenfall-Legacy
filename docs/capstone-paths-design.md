@@ -39,7 +39,7 @@ of them.
 
 | Path | Capstone | What it does | Asks for |
 |---|---|---|---|
-| Duelist | **Perfect Form** (unchanged) | +4% crit chance, +20% crit damage | Disarm or Precision Strikes |
+| Duelist | **Perfect Form** | +5% crit chance, +25% crit damage (4% and 20% until 2026-12-01) | Disarm or Precision Strikes |
 | Assassin, the rogue | **First Blood** | Your first hit on a new target is a critical hit that ignores 25% of its armor, once every 12 s. Your critical hits poison: 4% of the hit a second for 4 s (it does not stack) | Sharp Edge and Precision Strikes |
 | Blade Dancer, the samurai | **Flowing Steel** | +5% attack speed. Every hit in a row on the same target adds 1% more, up to 5%; gone when you switch target or rest 6 s | Swift and Flurry |
 
@@ -71,16 +71,16 @@ of them.
 
 | Path | Capstone | What it does | Asks for |
 |---|---|---|---|
-| Deadeye | **Deadeye** (unchanged) | +12% ranged power, 15% armor penetration | Snare or Rapid Fire |
-| Sniper | **Clean Kill** | +50% damage to enemies above 80% health, +30% crit damage | Eagle Eye and Piercing Shot |
-| Stormbow, the witch hunter | **Volley** | Every third shot also hits a second enemy within 8 m of the target for the shot's full damage. +10% attack speed | Multishot and Hunter's Pace |
+| Deadeye | **Deadeye** | +16% ranged power, 20% armor penetration (12% and 15% until 2026-12-01) | Snare or Rapid Fire |
+| Sniper | **Clean Kill** | +60% damage to enemies above 80% health, +40% crit damage (50% and 30% until 2026-12-01) | Eagle Eye and Piercing Shot |
+| Stormbow, the witch hunter | **Volley** | Every third shot also hits a second enemy within 8 m of the target for 150% of the shot's damage (the shot's damage until 2026-12-01). +10% attack speed | Multishot and Hunter's Pace |
 
 ### Elements (Magic)
 
 | Path | Capstone | What it does | Asks for |
 |---|---|---|---|
 | Archmage | **Archmage** (unchanged) | +12% magic power, +8% cast speed | Meteor |
-| Pyromancer | **Wildfire** | Your burns are 150% stronger, and when a burning enemy dies its burn jumps to an enemy within 6 m, at full strength for another 4 s | Searing and Fireball |
+| Pyromancer | **Wildfire** | Your burns are 100% stronger (150% until 2026-12-01), and when a burning enemy dies its burn jumps to an enemy within 6 m, at full strength for another 4 s | Searing and Fireball |
 | Stormcaller | **Eye of the Storm** | Lightning that jumps hits 30% harder on every jump (Chain Lightning's jumps too), and your cooldowns are 10% shorter | Chain Lightning and Unravel |
 
 ### Vitality (Health)
@@ -159,6 +159,13 @@ times, and damage worth 44% of a melee fighter's with all of Might.
 **Beastmaster** is not simulated (the `pets` command fights one pet). A pet's blows and heals scale with its power:
 Pack Leader is 1.5 times the pet's damage and healing with the pet's own health unchanged; Alpha is 1.4 times both
 its damage and its health; Trailblazer is nothing in a fight.
+
+**Changed 2026-12-01** (docs/balance-review-2026-12.md, section 10: the endings class against class). Wildfire's
+burns 150% to 100% (it ran away in packs at high levels), the bow's three endings up (an archer has one damage tree)
+and Perfect Form a little. The rows of this table for those three trees, now at level 999 with the endings mastered:
+Perfect Form 1.062, 1.060, 1.081; First Blood **1.164**, **1.174**, 1.080; Flowing Steel 1.056, 1.068, **1.116**.
+Deadeye 1.276, 1.170, **1.436**; Clean Kill **1.285**, 1.205, 1.160; Volley 1.072, **1.249**, 1.113. Archmage
+**1.117**, 1.144, **1.201**; Wildfire 1.001, 1.124, 1.037; Eye of the Storm 1.016, **1.196**, 1.058.
 
 ### What was tuned, and why
 

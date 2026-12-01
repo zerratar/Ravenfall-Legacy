@@ -228,10 +228,15 @@ dotnet run -c Release -- points
 dotnet run -c Release -- classes 40
 dotnet run -c Release -- classes 20 brief pack=6 cleave.MaxTargets=5 cleave.Amount=1.0
 dotnet run -c Release -- crowd 10
+dotnet run -c Release -- endings 24
+dotnet run -c Release -- endings 24 levels=999 sync=400
 ```
 
 `classes` takes other numbers for a skill (`<skill>.MaxTargets`, `.Amount`, `.Cooldown`, `.Tier`), `pack=<n>` and
-`brief` (only the tables with the trees and reach). Limits of the model: one fighter alone, the pack refilled as
+`brief` (only the tables with the trees and reach). `endings` is section 10's table: every ending of the four damage
+trees, and every pair for a fighter with both melee trees; `levels=`, `pack=`, `only=<class>`, `sync=<level>` (the
+fight at that level with the build of the real one: a veteran on a tower part) and other numbers for an ending
+(`wildfire=BURN_BONUS:120%;BURN_SPREAD:100%`). Limits of the model: one fighter alone, the pack refilled as
 enemies fall, health held at 90%; the standard kits, no gems, pets or Legendaries; Leap's jump is not a movement.
 
 ## 9. Built (2026-12-01)
@@ -284,6 +289,88 @@ class by turns and that class's tree as far as its levels allow: 22 melee, 7 ran
 1.08 of an equal share of the damage, ranged 0.92, magic 0.82 (0.98 without one mage who stood idle). 243 dashes,
 Sweeping Strike 449 times, Cleave 465, Fireball 139. No class runs away.
 
-**Still open**: the Elements endings at 999 in packs (1.55), the ranged and magic endings against bosses (1.3 to
-1.4), and bows and staffs with no skill points at low levels (0.6 of melee alone). A character's mastery and its
+**Still open** (the first two are section 10's): the Elements endings at 999 in packs (1.55), the ranged and magic
+endings against bosses (1.3 to 1.4), and bows and staffs with no skill points at low levels (0.6 of melee alone). A character's mastery and its
 Legendary's level are worked out with its gear, so a level-up shows at the next change of gear or arrival.
+
+## 10. The endings, second pass (2026-12-01)
+
+Section 9 left two things open: a mage's endings at 999 in packs (1.55 of a Might fighter) and "ranged and magic
+endings on bosses, 1.3 to 1.4". The simulator has a table for it now (`endings`): each ending of the four damage
+trees at 500, 750 and 999, what it adds to its own build and where it stands against Might's best ending in the
+same fight.
+
+### What the table showed first
+
+- **The archer's lead on bosses was the simulator, not the game.** The class table's boss was endless: it never
+  fell under 80% of its health, so Clean Kill's bonus on the healthy counted for the whole fight (+54%, +68%
+  mastered), and nobody's bonus on the low ever counted. With a boss whose pool lasts 90 s (as the `paths` table
+  always had), an archer's best ending on a boss was 0.94 to 1.00 of Might's, a mage's 1.10 to 1.24. `classes` is
+  fixed too.
+- **Wildfire was the one runaway**: +15% in packs at 500, +26% at 999, where Archmage and Eye of the Storm add 12%
+  to 16%. A burn is not slowed by armor at all and jumps on every kill, so it grows with the level.
+- **The mage's lead at 999 is mostly the model's armor, not its endings.** Without any ending it is already 1.23 of
+  Might's best there (1.02 at 500, 1.09 at 750). An element is slowed by half of armor's cut, and the model's
+  level 999 enemies have 1,973 armor. No enemy in the game has that: the most armored island enemy has 1,372 (the
+  Elven Soldier), the others 810 and less, a tower enemy 70 + 2 a level (870 at 400). The 750 column (1,493 armor)
+  is the nearest to the game's top; for the tower it is the synced table below.
+- **An archer has one damage tree, a fighter two.** With both melee trees and an ending of each (209 points; a
+  bow's tree and ending cost 81, a staff's 89) a fighter is at 1.4 against one enemy and a boss and 1.26 in packs.
+  The archer stood at 1.04 to 1.15, 1.06 to 1.08 and 0.94 to 1.00: a tenth under the mage everywhere, and far under
+  that fighter.
+- **Perfect Form was the best of its three nowhere** (+2% to +6% where Colossus gives +6% to +16%).
+
+### What changed
+
+| Ending | Before | Now |
+|---|---|---|
+| Wildfire | burns 150% stronger | burns **100%** stronger (the jump as before) |
+| Deadeye | +12% ranged power, 15% armor ignored | **+16%**, **20%** |
+| Clean Kill | +50% to the healthy, +30% crit damage | **+60%**, **+40%** |
+| Volley | every third shot: a second enemy for the shot's damage | for **150%** of it |
+| Perfect Form | +4% crit chance, +20% crit damage | **+5%**, **+25%** |
+
+Nothing else: Might's three, First Blood, Flowing Steel, Archmage and Eye of the Storm are as they were, and so is
+mastery (a quarter at 999).
+
+### After (reach counted, against Might's best ending in the same fight)
+
+Each class's best ending, at 500 / 750 / 999:
+
+| | one enemy | pack of 6 | boss |
+|---|---|---|---|
+| Melee, Might (85 points) | 1.00 | 1.00 | 1.00 |
+| Melee, Precision (124) | 1.06 / 1.05 / 1.06 | 0.63 / 0.63 / 0.62 | 0.79 / 0.79 / 0.79 |
+| Melee, both trees, two endings (209) | 1.39 / 1.38 / 1.41 | 1.26 / 1.26 / 1.28 | 1.43 / 1.44 / 1.46 |
+| Ranged (81), before 1.04 1.07 1.15, 1.06 1.08 1.07, 0.94 0.96 1.00 | 1.07 / 1.10 / 1.18 | 1.10 / 1.12 / 1.12 | 1.00 / 1.04 / 1.10 |
+| Magic (89), before 1.55 in packs at 999 | 1.12 / 1.14 / 1.21 | 1.18 / 1.27 / **1.44** | 1.10 / 1.13 / 1.25 |
+
+A veteran on a tower part (every skill at 999, the endings mastered, synced to level 400): ranged 1.05, 1.07 and
+0.97; magic 1.04, 1.09 and 0.98; the fighter with both trees 1.42, 1.28 and 1.45. In the tower the mage does not
+lead any more.
+
+Within the trees (the `paths` table, level 999, a pack of four): Deadeye 1.28, 1.17, **1.44**; Clean Kill **1.29**,
+1.21, 1.16; Volley 1.07, **1.25**, 1.11. Archmage **1.12**, 1.14, **1.20**; Wildfire 1.00, 1.12, 1.04; Eye of the
+Storm 1.02, **1.20**, 1.06. Perfect Form 1.06, 1.06, 1.08; First Blood **1.16**, **1.17**, 1.08; Flowing Steel
+1.06, 1.07, **1.12**.
+
+### Measured with the crowd
+
+The same 35 characters on tower part 11, three minutes, the builds of section 9 and an ending for those whose
+skill is at 500 (eight of them: five Aftershock, two Volley, one Wildfire): melee **1.00** of an equal share,
+ranged **1.13**, magic **0.84** (1.01 without the one "idle mage" of section 9, who turned out to be a character
+with Magic 20 and a Black Staff, not a bug). A second run with Volley put back to 100% in the running game: 1.05,
+1.04 and 0.77 (0.92). The two archers with Volley dealt 42,300 and 38,200 with it at 150% and 31,500 and 38,600 at
+100%; the five fighters with Aftershock 34,300 to 37,200 and 36,000 to 44,300. One character's damage moves by a
+fifth from run to run with nothing changed, so the crowd says "no class runs away", not more.
+
+### Still open
+
+- **The fighter with both trees leads against one enemy and a boss by about 1.4.** It pays for it (209 points
+  against 81 or 89, two skills at 500, and it stands in the boss's reach where the model holds everyone's health at
+  90%). Not touched; the owner's rule was no nerf without a plain reason.
+- **Precision alone** is 0.6 of Might in packs and 0.8 on a boss. That is the tree (one area skill, no heavy
+  single blow), not its endings.
+- **Wildfire** is a little behind Eye of the Storm in small packs now (6% in a pack of four) and level with it in
+  a pack of six.
+- **Bows and staffs with no skill points** at low levels, as in section 9.
