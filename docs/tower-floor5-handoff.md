@@ -66,6 +66,9 @@ Boss taunts: rerun `tools/tower/tower-boss-taunts.cs` with forge-automaton, forg
 models its list does not have; the green, white, purple and blue dragons are in it, the red one is not). The other boss
 models of the floor are in its list already.
 
+`TowerBossFx.DustColor` takes the floor's biome, here "forge": it knows "ice" only and gives every other floor its brown
+dust, which is fine for a slam on ash; a darker one would be a small extra.
+
 ## Town people (scene object keys)
 
 borin (Forgemaster Borin, chain "masterwork", sigil asker), dagny (Dagny Cogsworth, chain "recall"), nugget (Nugget,
