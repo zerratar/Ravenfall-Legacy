@@ -9408,6 +9408,12 @@
    Rows the views show and hide by their own inline display are folded by height here, which an inline display
    does not undo. */
 
+/* a folded panel takes a click (it becomes the full one): lit under the pointer, so it reads as something to press */
+.rf-raid.rf-top--compact:hover,
+.rf-mbar.rf-top--compact:hover {
+    background-color: rgb(44, 39, 31);
+}
+
 /* a raid or a dungeon that is not the main thing now (the camera is on the tower's side): its name and clock, who
    joined and how to join; the health bar and the announcement fold */
 .rf-raid.rf-top--compact {
@@ -9505,11 +9511,15 @@
     display: none;
 }
 
-/* the stream's quest: its line and bar; the small print under them folds */
-.rf-squest-bar.rf-top--compact {
-    padding-top: 5px;
-    padding-bottom: 5px;
+/* ---- The stream's quest in the bottom left corner ------------------------------------------------------------
+   On top of the corner's pills (StreamQuestView): narrower than it was in the middle of the picture, and the gap
+   under it instead of over it. */
+.rf-squest-bar--corner {
+    min-width: 420px;
+    max-width: 640px;
+    margin-top: 0;
+    margin-bottom: var(--rf-space-2);
 }
-.rf-squest-bar.rf-top--compact .rf-squest-bar__meta {
-    display: none;
+.rf-squest-bar--corner.rf-squest-bar--idle {
+    min-width: 0;
 }

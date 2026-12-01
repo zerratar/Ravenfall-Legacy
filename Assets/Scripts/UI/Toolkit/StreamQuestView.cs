@@ -159,8 +159,12 @@ namespace Shinobytes.UI
         {
             var doc = GetComponent<UIDocument>();
             var layer = doc != null ? doc.rootVisualElement?.Q<VisualElement>("conn-layer") : null;
-            var column = TopColumn();
-            if (layer == null || column == null) return;
+            // In the bottom left corner, on top of the pills that stand there (the bot's and the server's state, an
+            // update): the top status column in the middle of the picture had it as one more row under the raid's,
+            // the dungeon's and the tower's panels, and together they covered the picture (the owner, 2026-12-01:
+            // "not everything needs to be in the center"). The windows keep clear of that corner (WindowKeepClear).
+            var corner = layer != null ? layer.Q<VisualElement>(className: "rf-conn-stack") : null;
+            if (layer == null || corner == null) return;
 
             // again after a document was rebuilt: the old pieces go first
             bar?.RemoveFromHierarchy();
@@ -190,7 +194,8 @@ namespace Shinobytes.UI
             bar.Add(barIcon);
             bar.Add(barBody);
             bar.RegisterCallback<UnityEngine.UIElements.ClickEvent>(_ => { if (windowOpen) Close(); else Open(); });
-            column.Add(bar);
+            bar.AddToClassList("rf-squest-bar--corner");
+            corner.Insert(0, bar);
 
             window = new VisualElement { name = "squest-window" };
             window.AddToClassList("rf-squest");
