@@ -100,6 +100,51 @@ void TintAll(UnityEngine.GameObject go, UnityEngine.Color tint, string tag)
     if (!go) return;
     foreach (var r in go.GetComponentsInChildren<UnityEngine.MeshRenderer>(true)) { var ms = r.sharedMaterials; for (var i = 0; i < ms.Length; i++) ms[i] = Tint(ms[i], tint, tag); r.sharedMaterials = ms; }
 }
+void TintWhere(UnityEngine.GameObject go, UnityEngine.Color tint, string tag, System.Func<UnityEngine.MeshRenderer, UnityEngine.Material, bool> which)
+{
+    if (!go) return;
+    foreach (var r in go.GetComponentsInChildren<UnityEngine.MeshRenderer>(true))
+    {
+        var ms = r.sharedMaterials; var any = false;
+        for (var i = 0; i < ms.Length; i++) if (ms[i] && which(r, ms[i])) { ms[i] = Tint(ms[i], tint, tag); any = true; }
+        if (any) r.sharedMaterials = ms;
+    }
+}
+// the concept's look (docs/mockups/tower/band4/town-b-ghost-quarter.jpg): purple roofs, violet leaves and flowers
+var roofPurple = new UnityEngine.Color(0.56f, 0.40f, 1.9f);
+// trees, bushes and ivy have the packs' foliage shader, with its own leaf colours: set, not multiplied
+void Violet(UnityEngine.GameObject go)
+{
+    if (!go) return;
+    foreach (var r in go.GetComponentsInChildren<UnityEngine.MeshRenderer>(true))
+    {
+        var ms = r.sharedMaterials; var any = false;
+        for (var i = 0; i < ms.Length; i++)
+        {
+            var m0 = ms[i];
+            if (!m0 || !m0.HasProperty("_Leaf_Base_Color")) continue;
+            var k = m0.name + "Violet";
+            if (!tinted.TryGetValue(k, out var dm))
+            {
+                var path = dataFolder + "/" + m0.name.Replace(" ", "_") + "_Violet.mat";
+                dm = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(path);
+                if (!dm) { dm = new UnityEngine.Material(m0); UnityEditor.AssetDatabase.CreateAsset(dm, path); } else dm.CopyPropertiesFromMaterial(m0);
+                dm.SetColor("_Leaf_Base_Color", new UnityEngine.Color(0.40f, 0.21f, 0.62f));
+                dm.SetColor("_Leaf_Noise_Color", new UnityEngine.Color(0.66f, 0.38f, 0.86f));
+                dm.SetColor("_Leaf_Noise_Large_Color", new UnityEngine.Color(0.50f, 0.27f, 0.74f));
+                if (dm.HasProperty("_Frosting_Color")) dm.SetColor("_Frosting_Color", new UnityEngine.Color(0.80f, 0.60f, 0.95f));
+                UnityEditor.EditorUtility.SetDirty(dm);
+                tinted[k] = dm;
+            }
+            ms[i] = dm; any = true;
+        }
+        if (any) r.sharedMaterials = ms;
+    }
+}
+var leafViolet = new UnityEngine.Color(1.15f, 0.62f, 1.9f);
+var flowerViolet = new UnityEngine.Color(1.05f, 0.70f, 1.7f);
+bool IsRoof(UnityEngine.MeshRenderer r, UnityEngine.Material m) => r.name.Contains("Roof") || m.name.StartsWith("Thatch") || m.name.StartsWith("Roof_Tiles");
+bool IsLeaf(UnityEngine.MeshRenderer r, UnityEngine.Material m) => m.name.StartsWith("Leaves") || m.name.StartsWith("Vines") || m.name.StartsWith("Roses") || m.name.StartsWith("Wildflowers") || r.name.Contains("Vine") || r.name.Contains("Flowers") || r.name.Contains("Leaves");
 var teal = new UnityEngine.Color(0.35f, 1f, 0.86f);
 var warm = new UnityEngine.Color(1f, 0.72f, 0.42f);
 var greenFlames = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>("Assets/Synty/PolygonDarkFortress/Materials/FX/Fire/FireFrames_Green_01.mat");
@@ -150,7 +195,11 @@ for (var x = X0; x < X1 - 0.1f; x += 5f)
         var c = V(x + 2.5f, z + 2.5f);
         var ring = UnityEngine.Mathf.Abs(c.magnitude - 9f) < 3.6f;
         var tg = Put(PD + "Floors/" + (ring ? "SM_Env_Tiles_Ornate_0" + (1 + rng.Next(2)) : plain[rng.Next(plain.Length)]) + ".prefab", c, 90f * rng.Next(4), 1f, ground);
-        TintAll(tg, cobble, "Cobble");
+        // the square and the four ways to it in the cobbles' own colour; the yards between them darker, in three
+        // shades dealt out by chance, so the quarter's ground is not one sheet
+        var street = UnityEngine.Mathf.Abs(c.x) < 5f || UnityEngine.Mathf.Abs(c.z) < 5f || c.magnitude < 19f;
+        var shade = street ? 0 : 1 + rng.Next(3);
+        TintAll(tg, shade == 0 ? cobble : new UnityEngine.Color(cobble.r * (0.74f - shade * 0.06f), cobble.g * (0.78f - shade * 0.05f), cobble.b * (0.80f - shade * 0.05f)), "Cobble" + shade);
         if (tg) { var b = BoundsOf(tg); tg.transform.position += UnityEngine.Vector3.up * (origin.y + 0.02f - b.max.y); }
     }
 {
@@ -213,6 +262,9 @@ var mid = V(0f, 0f);
     var f = Put(FK + "Environments/SM_Env_Fountain_01.prefab", mid, 0f, 1.5f, props); TintAll(f, stone, "Stone");
     Block(mid, 7.4f, 7.4f, 0f, 1.2f);
     var water = Put(DF + "Environment/SM_Env_Spirit_Pool_01.prefab", mid, 0f, 0.78f, props, 0.55f);
+    // the hooded figure of the concept, over the water, with the soul light in its hands
+    var statue = Put(DF + "Props/SM_Prop_Statue_01.prefab", mid, 180f, 1.5f, props, 4.3f); TintAll(statue, stone, "Stone");
+    Lamp(mid + UnityEngine.Vector3.up * 6.2f, teal, 14f, 2.6f, false);
     Lamp(mid + UnityEngine.Vector3.up * 2.2f, teal, 16f, 3.2f);
     for (var i = 0; i < 8; i++)
     {
@@ -230,7 +282,21 @@ UnityEngine.GameObject Building(string name, UnityEngine.Vector3 at, UnityEngine
     var b = BoundsOf(go);
     Block(at, b.size.x + 0.6f, b.size.z + 0.6f, 0f, 3f);
     log.AppendLine(name + " " + b.size.ToString("F1"));
+    TintWhere(go, roofPurple, "Roof", IsRoof);
+    TintWhere(go, leafViolet, "Leaf", (r, m) => !IsRoof(r, m) && IsLeaf(r, m) && !m.HasProperty("_Leaf_Base_Color"));
+    Violet(go);
+    // a lantern's teal at the door side, a candle's warmth beside it
+    var front = (face - at); front.y = 0f; front = front.sqrMagnitude > 0.01f ? front.normalized : UnityEngine.Vector3.forward;
+    var door = at + front * (UnityEngine.Mathf.Min(b.size.x, b.size.z) * 0.5f + 1.2f);
+    Lamp(door + UnityEngine.Vector3.up * 2.6f, teal, 9f, 1.9f);
+    Lamp(door + UnityEngine.Vector3.up * 1.0f, warm, 5f, 1.1f, false);
     return go;
+}
+// a small building in a gap by the walls, when the place is free (the work places come first)
+void Infill(string name, UnityEngine.Vector3 at, UnityEngine.Vector3 face, float need)
+{
+    if (!Free(at, need)) { log.AppendLine("no room for " + name + " at " + at); return; }
+    Building(name, at, face);
 }
 var inn = Building("Bld_Preset_Tavern_01", V(-35f, 34f), V(-35f, 0f));
 Building("Bld_Preset_House_01", V(-41f, 5f), V(0f, 5f));
@@ -238,6 +304,12 @@ Building("Bld_Preset_House_02", V(-40f, -24f), V(0f, -24f));
 Building("Bld_Preset_House_03", V(38f, 36f), V(38f, 0f));
 Building("Bld_Preset_Smithy_01", V(42f, 6f), V(0f, 6f));
 Building("Bld_Preset_House_04", V(38f, -24f), V(0f, -24f));
+// small buildings in the gaps along the walls and two that close the square's corners toward the south
+Infill("Bld_Preset_Shed_01", V(-44f, 19f), V(0f, 19f), 4.5f);
+Infill("Bld_Preset_Warehouse_01", V(43f, 21f), V(0f, 21f), 5.5f);
+Infill("Bld_Preset_Shed_02", V(44.5f, -36f), V(0f, -36f), 4.5f);
+Infill("Bld_Preset_Shed_04", V(-30f, -38f), V(-30f, 0f), 4.5f);
+Infill("Bld_Preset_Shed_03", V(31f, 44f), V(31f, 0f), 4f);
 
 // ---- the market: stalls in an arc south of the fountain, each with its lantern ----
 var stalls = new[] { (V(-13f, -9f), "SM_Prop_Market_Stall_03"), (V(-7f, -15f), "SM_Prop_Market_Stall_01"), (V(7f, -15f), "SM_Prop_Market_Stall_07"), (V(13f, -9f), "SM_Prop_Market_Stall_05") };
@@ -288,7 +360,7 @@ for (var i = 0; i < 22; i++)
     var onX = i % 2 == 0;
     var at = onX ? V(X0 + 4f + R() * (X1 - X0 - 8f), Pick(Z1 - 1.6f, Z1 - 1.6f, Z0 + 1.4f)) : V(Pick(X0 + 1.6f, X1 - 1.6f), Z0 + 4f + R() * (Z1 - Z0 - 8f));
     if (UnityEngine.Mathf.Abs(at.x) < 9f || !Free(at, 0.8f)) continue;
-    Prop(FV + "Props/SM_Prop_Planter_0" + Pick(1, 2, 3) + ".prefab", at, onX ? 0f : 90f, 1.3f, 1.4f, 1.6f);
+    TintWhere(Prop(FV + "Props/SM_Prop_Planter_0" + Pick(1, 2, 3) + ".prefab", at, onX ? 0f : 90f, 1.3f, 1.4f, 1.6f), flowerViolet, "Violet", IsLeaf);
 }
 
 // ---- work places (docs/tower-design.md, section 16): every skill has one; stands face the work ----
@@ -438,17 +510,18 @@ UnityEngine.GameObject WProp(string path, UnityEngine.Vector3 at, float yaw, flo
 log.AppendLine("work stands " + standCount);
 {
     var trees = 0;
-    foreach (var at in new[] { V(-26f, -12f), V(-14f, 28f), V(26f, 30f), (V(12f, -34f)), V(-30f, 18f), V(30f, -6f), V(-10f, -36f), V(14f, 40f), V(-28f, -36f), V(8f, 26f) })
+    foreach (var at in new[] { V(-26f, -12f), V(-14f, 28f), V(26f, 30f), (V(12f, -34f)), V(-30f, 18f), V(30f, -6f), V(-10f, -36f), V(14f, 40f), V(-28f, -36f), V(8f, 26f), V(-34f, -10f), V(34f, -34f), V(-12f, 12f), V(12f, 12f), V(-12f, -22f), V(24f, 36f), V(-24f, 40f), V(36f, 12f), V(-36f, 24f), V(10f, -44f), V(-8f, -24f), V(-20f, -30f) })
     {
         if (!Free(at, 3.2f)) continue;
         var tree = Put(FV + "Environment/SM_Env_Tree_0" + Pick(3, 4, 5) + ".prefab", at, R() * 360f, 0.9f, props);
+        Violet(tree);
         Block(at, 1.3f, 1.3f, 0f);
         for (var k = 0; k < 5; k++) Put(FV + "Environment/SM_Env_Flowers_0" + Pick(1, 2, 3) + ".prefab", at + UnityEngine.Quaternion.Euler(0f, k * 72f + R() * 30f, 0f) * UnityEngine.Vector3.forward * (1.6f + R() * 0.8f), R() * 360f, 0.5f, props);
         trees++;
     }
     var clutter = new[] { (FV + "Props/SM_Prop_Barrel_01.prefab", 1.1f, 0.9f), (FV + "Props/SM_Prop_Crate_01.prefab", 1.3f, 1.2f), (FV + "Props/SM_Prop_Hay_Bale_01.prefab", 1.1f, 1.7f), (FV + "Vehicles/SM_Veh_Cart_01.prefab", 1f, 3.2f), (FK + "Props/SM_Prop_Barrel_Stack_01.prefab", 0.9f, 3.4f), (FV + "Props/SM_Prop_Sack_01.prefab", 1.2f, 0.8f), (FV + "Props/SM_Prop_Well_01.prefab", 1f, 2.6f) };
     var made = 0; var tries = 0;
-    while (made < 26 && tries++ < 600)
+    while (made < 44 && tries++ < 1200)
     {
         var at = V(X0 + 5f + R() * (X1 - X0 - 10f), Z0 + 5f + R() * (Z1 - Z0 - 10f));
         // near something that stands already (a house, a stall, a wall), not out in the open square
@@ -531,6 +604,96 @@ foreach (var (x, z) in new[] { (0f, -36f), (-3f, -22f), (3f, -21f), (-10f, -3f),
     var at = V(x, z);
     if (!Free(at, 0.6f)) { log.AppendLine("stroll moved off " + at); continue; }
     var s = new UnityEngine.GameObject("Stroll"); s.transform.SetParent(strolls, false); s.transform.position = origin + at;
+}
+
+// ---- the look of the concept (the owner, 2026-12-01: the quarter read thin beside it) ----
+{
+
+    // banners down the inside of the tall walls, in the quarter's purple, and ghost light between them
+    var bannerPurple = new UnityEngine.Color(0.80f, 0.45f, 1.5f);
+    var n = 0;
+    void Banner(UnityEngine.Vector3 at, float yaw)
+    {
+        var b = Put(DF + "Props/SM_Prop_Banner_0" + (1 + n % 5) + ".prefab", at, yaw, 1.5f, props, 3.1f);
+        TintAll(b, bannerPurple, "Banner");
+        if (n % 3 == 0) Lamp(at + UnityEngine.Vector3.up * 4.2f + UnityEngine.Quaternion.Euler(0f, yaw, 0f) * UnityEngine.Vector3.forward * 1.2f, teal, 11f, 1.6f, false);
+        n++;
+    }
+    for (var x = X0 + 7.5f; x < X1 - 5f; x += 10f) if (UnityEngine.Mathf.Abs(x) > 9f) Banner(V(x, Z1 - 0.75f), 180f);
+    for (var z = Z0 + 7.5f; z < Z1 - 5f; z += 10f) { Banner(V(X0 + 0.75f, z), 90f); Banner(V(X1 - 0.75f, z), 270f); }
+
+    // the citadel itself over the north wall: dark towers the quarter lies under
+    var keepStone = new UnityEngine.Color(0.42f, 0.38f, 0.58f);
+    foreach (var (x, z, sc, kind) in new[] { (-38f, 17f, 3.6f, 1), (-17f, 13f, 3.0f, 2), (0f, 30f, 5.2f, 3), (17f, 13f, 3.0f, 2), (38f, 17f, 3.6f, 1), (-62f, 4f, 3.2f, 3), (62f, 4f, 3.2f, 3) })
+    {
+        var t = Put(DF + "Buildings/SM_Bld_Corner_Tower_0" + kind + ".prefab", V(x, Z1 + z), 0f, sc, wallsRoot);
+        TintAll(t, keepStone, "Keep");
+    }
+
+    // lanterns round the square with strings of pennants between them
+    var bunting = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(FK + "Props/SM_Prop_Bunting_01.prefab");
+    var ringR = 11.6f;
+    UnityEngine.Vector3 RingAt(int i) => mid + UnityEngine.Quaternion.Euler(0f, i * 45f, 0f) * UnityEngine.Vector3.forward * ringR;
+    for (var i = 0; i < 8; i++)
+    {
+        var at = RingAt(i);
+        // the four ways through stay open: no post on a street's middle (the posts stand on the diagonals' sides)
+        Prop(DF + "Props/SM_Prop_Candle_Stand_02.prefab", at, R() * 360f, 1.9f, 0.6f);
+        Put(FV + "Props/SM_Prop_Lantern_03.prefab", at, 0f, 1f, props, 2.6f);
+        Lamp(at + UnityEngine.Vector3.up * 3.0f, teal, 8f, 1.7f, false);
+    }
+    if (bunting)
+    {
+        for (var i = 0; i < 8; i++)
+        {
+            var a = RingAt(i); var b = RingAt(i + 1);
+            var m = (a + b) * 0.5f;
+            var go = Put(FK + "Props/SM_Prop_Bunting_0" + (1 + i % 4) + ".prefab", m, 0f, 1f, props, 3.0f);
+            if (!go) continue;
+            // along the line between the two posts, as long as that line
+            var size = BoundsOf(go).size; var longX = size.x >= size.z; var len = UnityEngine.Mathf.Max(size.x, size.z);
+            var dir = (b - a); var yaw = UnityEngine.Mathf.Atan2(dir.x, dir.z) * UnityEngine.Mathf.Rad2Deg + (longX ? 90f : 0f);
+            go.transform.rotation = UnityEngine.Quaternion.Euler(0f, yaw, 0f);
+            var k = len > 0.1f ? dir.magnitude / len : 1f;
+            go.transform.localScale = new UnityEngine.Vector3(go.transform.localScale.x * (longX ? k : 1f), go.transform.localScale.y, go.transform.localScale.z * (longX ? 1f : k));
+            var bb = BoundsOf(go); go.transform.position += new UnityEngine.Vector3(origin.x + m.x - bb.center.x, 0f, origin.z + m.z - bb.center.z);
+            TintAll(go, bannerPurple, "Banner");
+        }
+    }
+
+    // hedges down both sides of the ways north and south of the square: an avenue, not a line on a slab
+    foreach (var side in new[] { -1f, 1f })
+        for (var z = 22f; z <= 44f; z += 4.4f)
+            foreach (var zz in new[] { z, -z })
+            {
+                var at = V(side * 7.4f, zz);
+                if (!Free(at, 1.3f)) continue;
+                var h = Put(FV + "Environment/SM_Env_Hedge_0" + Pick(1, 2) + ".prefab", at, 90f, 1f, props);
+                Violet(h);
+                Block(at, 1.2f, 3.6f, 0f, 1.2f);
+            }
+    // tufts and wild flowers in the yards (never on the square or the four ways), in the dusk's violet
+    var tufts = 0; var tries = 0;
+    while (tufts < 90 && tries++ < 1500)
+    {
+        var at = V(X0 + 2f + R() * (X1 - X0 - 4f), Z0 + 2f + R() * (Z1 - Z0 - 4f));
+        if (UnityEngine.Mathf.Abs(at.x) < 6f || UnityEngine.Mathf.Abs(at.z) < 6f || at.magnitude < 21f || !Free(at, 0.9f)) continue;
+        var g = Put(FV + "Environment/" + Pick("SM_Env_Grass_Blob_01", "SM_Env_Grass_Blob_02", "SM_Env_Grass_Blob_03", "SM_Env_Grass_02", "SM_Env_Flowers_01", "SM_Env_Flowers_02", "SM_Env_Bush_01") + ".prefab", at, R() * 360f, 0.8f + R() * 0.6f, props);
+        TintWhere(g, flowerViolet, "Violet", (r, m) => !m.HasProperty("_Leaf_Base_Color"));
+        Violet(g);
+        tufts++;
+    }
+    // candles in clusters at the foot of the walls and by the graves' side of the square
+    for (var i = 0; i < 26; i++)
+    {
+        var onX = i % 2 == 0;
+        var at = onX ? V(X0 + 5f + R() * (X1 - X0 - 10f), Z1 - 1.5f) : V(Pick(X0 + 1.5f, X1 - 1.5f), Z0 + 5f + R() * (Z1 - Z0 - 10f));
+        if (UnityEngine.Mathf.Abs(at.x) < 9f || !Free(at, 0.6f)) continue;
+        for (var k = 0; k < 3; k++) Put(FV + "Props/SM_Prop_Candle_0" + Pick(3, 4, 5) + ".prefab", at + V((R() - 0.5f) * 0.9f, (R() - 0.5f) * 0.9f), R() * 360f, 0.8f + R() * 0.5f, props);
+        taken.Add((at, 0.6f));
+        if (i % 3 == 0) Lamp(at + UnityEngine.Vector3.up * 0.8f, warm, 4f, 1f, false);
+    }
+    log.AppendLine("polish: banners " + n + ", tufts " + tufts + ", lights now " + lightCount);
 }
 
 // ---- navmesh: from the slab, the walls and the blockers ----
