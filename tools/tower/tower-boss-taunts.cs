@@ -45,6 +45,15 @@ var entries = new (string Model, UnityEngine.AnimationClip Clip, float Speed)[]
     ("df-necromancer", cheer2, 0.9f),
     ("df-colossus", cheer3, 0.8f),
     ("df-plague-lord", cheer1, 0.85f),
+    // the Emberforge Deeps (floor 5): the wyrm and its whelp roar fire, the ore and the sentry raise their fists
+    ("ironhill-dragon-red", Clip(unka, "UAttack FireBreath L"), 1f),
+    ("forge-rock", cheer3, 0.8f),
+    ("forge-automaton", cheer1, 0.85f),
+    ("forge-golem", cheer3, 0.75f),
+    // the Moonblossom Keep (floor 6): the tax collector, the crow and the red oni
+    ("sam-ashigaru", cheer1, 1f),
+    ("sam-tengu", cheer2, 0.9f),
+    ("sam-oni", cheer3, 0.8f),
 };
 if (!UnityEditor.AssetDatabase.IsValidFolder("Assets/Resources/Tower")) UnityEditor.AssetDatabase.CreateFolder("Assets/Resources", "Tower");
 var path = "Assets/Resources/Tower/Boss Taunts.asset";
