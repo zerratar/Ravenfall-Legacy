@@ -646,7 +646,12 @@ public partial class HeroController : MonoBehaviour
         if (enemy.TakeDamage(Player, damage))
         {
             Player.Combat.Defeated(enemy);
-            if (Player.InRavebridge) RavebridgeLoot.Killed(Player, enemy);
+            if (Player.InRavebridge)
+            {
+                RavebridgeLoot.Killed(Player, enemy);
+                // and what the island's quests ask from it (a cog, a goblin's armour, a cowbell, milk)
+                RavebridgeQuests.Killed(Player, enemy);
+            }
         }
     }
 

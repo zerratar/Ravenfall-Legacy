@@ -907,6 +907,24 @@ public static class RavebridgeQuests
         }
     }
 
+    /// <summary>
+    ///     A kill by the hero (HeroController, the way Ravebridge is played since hero mode): the quests' collect
+    ///     steps count it. <see cref="Tick"/> sees a kill only through the task's own target, which the hero's blows
+    ///     never set, so nothing a quest asks from the goblins or the cows ever came: no cogs, no goblin armour, no
+    ///     spice, no milk, no cowbells (a player on Discord, 2026-12-01: "don't seem to be dropping").
+    /// </summary>
+    public static void Killed(PlayerController player, EnemyController enemy)
+    {
+        if (enemy) Killed(player, enemy.name);
+    }
+
+    /// <summary>The same by the enemy's name (the tests call this).</summary>
+    public static void Killed(PlayerController player, string enemyName)
+    {
+        if (!player || !player.InRavebridge || string.IsNullOrEmpty(enemyName) || Data == null || Data.quests == null) return;
+        Collect(player, null, enemyName.ToLowerInvariant());
+    }
+
     private static readonly Skill[] CollectSkills = { Skill.Woodcutting, Skill.Mining, Skill.Fishing, Skill.Farming, Skill.Gathering };
 
     private static void Collect(PlayerController player, string skill, string killed)
