@@ -31,8 +31,8 @@ Material:
     m_Floats:
     - _Smoothness: 0
     m_Colors:
-    - _BaseColor: {r: 0.56, g: 0.6, b: 0.62, a: 1}
-    - _Color: {r: 0.56, g: 0.6, b: 0.62, a: 1}
+    - _BaseColor: {r: 0.6, g: 0.64, b: 0.66, a: 1}
+    - _Color: {r: 0.6, g: 0.64, b: 0.66, a: 1}
     - _SpecColor: {r: 0.19999993, g: 0.19999993, b: 0.19999993, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -90,21 +90,22 @@ if (light == "moon")
     floor.SkyAmbient = new UnityEngine.Color(0.48f, 0.47f, 0.72f); floor.EquatorAmbient = new UnityEngine.Color(0.32f, 0.29f, 0.46f); floor.GroundAmbient = new UnityEngine.Color(0.08f, 0.07f, 0.10f);
     floor.FogColor = new UnityEngine.Color(0.08f, 0.07f, 0.12f); floor.FogDensity = 0.008f;
     floor.SunColor = new UnityEngine.Color(0.62f, 0.68f, 0.95f); floor.SunIntensity = 1.1f; floor.SunAngles = new UnityEngine.Vector3(58f, 35f, 0f);
+    floor.EquatorAmbient = new UnityEngine.Color(0.42f, 0.39f, 0.58f); stoneTint = new UnityEngine.Color(0.66f, 0.66f, 0.76f);
 }
 else if (light == "deep")
 {
     // under the keep: almost no moon, the torches and the ghostfire do the work
-    floor.SkyAmbient = new UnityEngine.Color(0.44f, 0.46f, 0.62f); floor.EquatorAmbient = new UnityEngine.Color(0.31f, 0.30f, 0.40f); floor.GroundAmbient = new UnityEngine.Color(0.07f, 0.06f, 0.07f);
+    floor.SkyAmbient = new UnityEngine.Color(0.52f, 0.54f, 0.70f); floor.EquatorAmbient = new UnityEngine.Color(0.44f, 0.44f, 0.56f); floor.GroundAmbient = new UnityEngine.Color(0.07f, 0.06f, 0.07f);
     floor.FogColor = new UnityEngine.Color(0.06f, 0.07f, 0.08f); floor.FogDensity = 0.009f;
     floor.SunColor = new UnityEngine.Color(0.55f, 0.66f, 0.78f); floor.SunIntensity = 0.75f; floor.SunAngles = new UnityEngine.Vector3(70f, -20f, 0f);
-    stoneTint = new UnityEngine.Color(0.50f, 0.54f, 0.56f); floorTint = new UnityEngine.Color(0.56f, 0.60f, 0.62f);
+    stoneTint = new UnityEngine.Color(0.64f, 0.68f, 0.72f); floorTint = new UnityEngine.Color(0.60f, 0.64f, 0.66f);
 }
 else if (light == "violet")
 {
-    floor.SkyAmbient = new UnityEngine.Color(0.52f, 0.42f, 0.74f); floor.EquatorAmbient = new UnityEngine.Color(0.34f, 0.26f, 0.48f); floor.GroundAmbient = new UnityEngine.Color(0.09f, 0.06f, 0.11f);
+    floor.SkyAmbient = new UnityEngine.Color(0.56f, 0.46f, 0.78f); floor.EquatorAmbient = new UnityEngine.Color(0.44f, 0.36f, 0.60f); floor.GroundAmbient = new UnityEngine.Color(0.09f, 0.06f, 0.11f);
     floor.FogColor = new UnityEngine.Color(0.10f, 0.06f, 0.14f); floor.FogDensity = 0.009f;
     floor.SunColor = new UnityEngine.Color(0.74f, 0.62f, 0.98f); floor.SunIntensity = 0.95f; floor.SunAngles = new UnityEngine.Vector3(62f, 140f, 0f);
-    stoneTint = new UnityEngine.Color(0.60f, 0.55f, 0.68f); floorTint = new UnityEngine.Color(0.72f, 0.66f, 0.80f);
+    stoneTint = new UnityEngine.Color(0.70f, 0.64f, 0.78f); floorTint = new UnityEngine.Color(0.72f, 0.66f, 0.80f);
 }
 else if (light == "red")
 {
@@ -119,7 +120,7 @@ else if (light == "red")
 else if (light == "eclipse")
 {
     // the bailey under the eclipse: a sick green-grey day
-    floor.SkyAmbient = new UnityEngine.Color(0.50f, 0.62f, 0.56f); floor.EquatorAmbient = new UnityEngine.Color(0.34f, 0.42f, 0.38f); floor.GroundAmbient = new UnityEngine.Color(0.08f, 0.10f, 0.08f);
+    floor.SkyAmbient = new UnityEngine.Color(0.52f, 0.64f, 0.58f); floor.EquatorAmbient = new UnityEngine.Color(0.42f, 0.50f, 0.46f); floor.GroundAmbient = new UnityEngine.Color(0.08f, 0.10f, 0.08f);
     floor.FogColor = new UnityEngine.Color(0.10f, 0.14f, 0.12f); floor.FogDensity = 0.007f;
     floor.SunColor = new UnityEngine.Color(0.72f, 0.90f, 0.78f); floor.SunIntensity = 1.2f; floor.SunAngles = new UnityEngine.Vector3(48f, -40f, 0f);
     openTint = new UnityEngine.Color(0.58f, 0.62f, 0.56f);
@@ -817,7 +818,7 @@ for (var i = 0; i < rooms.Count; i++)
                 var ra = mid + UnityEngine.Quaternion.Euler(0f, a * 40f + PR() * 14f, 0f) * UnityEngine.Vector3.forward * (2.5f + PR() * 0.5f);
                 Prop(DF + "Environment/SM_Env_Rubble_Brick_0" + (1 + propRng.Next(4)) + ".prefab", ra, PR() * 360f, 0.9f + PR() * 0.4f);
             }
-            foreach (var s in slots) if (propRng.Next(2) == 0) Stand(i, DF + "Props/" + Pick("SM_Prop_Cage_01", "SM_Prop_Cage_03", "SM_Prop_Corpse_Pile_01", "SM_Prop_Bone_Pile_01") + ".prefab", s.at + s.n * 1.6f, s.yaw, 1.2f, 1.4f, 2f, 2f, 1.6f);
+            foreach (var s in slots) if (propRng.Next(2) == 0) Stand(i, DF + "Props/" + Pick("SM_Prop_Cage_01", "SM_Prop_Cage_03", "SM_Prop_Cage_01", "SM_Prop_Bone_Pile_01") + ".prefab", s.at + s.n * 1.6f, s.yaw, 1f, 1.4f, 2f, 2f, 1.6f);
             Scatter(i, 6, () => P(bones), 1.15f, 0.7f);
             Scatter(i, 3, () => P(rubble), 1.1f, 1.1f);
             Scatter(i, 2, () => DF + "Props/SM_Prop_Chain_Pile_0" + (1 + propRng.Next(2)) + ".prefab", 1.3f, 0.7f);

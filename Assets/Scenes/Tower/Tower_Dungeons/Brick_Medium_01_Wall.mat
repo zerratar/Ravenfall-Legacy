@@ -16,12 +16,11 @@ Material:
   - _OVERLAY_UV_CHANNEL_UV0
   m_InvalidKeywords:
   - _NORMALMAP
-  m_LightmapFlags: 2
+  m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
-  m_CustomRenderQueue: 2000
-  stringTagMap:
-    RenderType: TransparentCutout
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
   disabledShaderPasses:
   - MOTIONVECTORS
   m_LockedProperties: 
@@ -137,7 +136,7 @@ Material:
     - _BUILTIN_Blend: 0
     - _BUILTIN_CullMode: 2
     - _BUILTIN_DstBlend: 0
-    - _BUILTIN_QueueControl: 0
+    - _BUILTIN_QueueControl: -1
     - _BUILTIN_QueueOffset: 0
     - _BUILTIN_SrcBlend: 1
     - _BUILTIN_Surface: 0
@@ -154,7 +153,6 @@ Material:
     - _Cutoff: 0.5
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
-    - _DstBlendAlpha: 0
     - _Enable_Ambient_Occlusion: 0
     - _Enable_Base_Texture: 1
     - _Enable_Emission_Texture: 0
@@ -175,11 +173,9 @@ Material:
     - _OcclusionStrength: 1
     - _Overlay_Intensity: 1
     - _Parallax: 0.02
-    - _QueueControl: 1
+    - _QueueControl: -1
     - _QueueOffset: 0
     - _ReceiveShadows: 1
-    - _ScreenSpaceReflections: 1
-    - _ScreenSpaceReflectionsContributeTransparent: 1
     - _Side_Metallic: 0
     - _Side_Smoothness: 0
     - _Smoothness: 0.364
@@ -191,7 +187,6 @@ Material:
     - _Snow_Use_World_Up: 1
     - _SpecularHighlights: 1
     - _SrcBlend: 1
-    - _SrcBlendAlpha: 1
     - _Surface: 0
     - _Top_Metallic: 0
     - _Top_Smoothness: 0
