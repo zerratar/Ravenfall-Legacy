@@ -319,8 +319,8 @@ part 59 has climbed 58 parts to get there and will be stronger than that. Left a
    then "tower tune" so five players stay at about 66%. My advice: leave it until a real stream has stood there.
 4. **Poison on floor 6.** Decided 2026-12-01: the poison stays as it is, and the game says what a floor deals.
    `!tower info` adds the floor's element, the asking player's own resistance to it and what its monsters are
-   weak to, and chat is told once when a stream reaches a new floor. Still to come on the tower panel's floor map
-   and the website's tower page.
+   weak to, chat is told once when a stream reaches a new floor, and the tower panel's floor map says it under
+   the floor's name (the website's tower page did already).
 5. **Crowds of the part's level are quick.** Thirty at-level players take a floor boss in about 3.5 to 4.5 minutes
    of play, under the 5 to 8 aimed for, and Kagemori falls to them faster (2.0 simulator minutes) than Osric and
    Cinderax (2.8 and 2.9). This rule does not touch that; the floor boss's pool (FloorBossPool 1.8) would.

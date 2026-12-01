@@ -26,7 +26,7 @@ namespace Shinobytes.UI
     {
         public readonly VisualElement Root;
 
-        private readonly Label title, bonus, hint;
+        private readonly Label title, bonus, hint, advice;
         private readonly Button previous, next;
         private readonly VisualElement body, left, right, middle, lines;
         private readonly List<(VisualElement Card, bool Reached)> cards = new List<(VisualElement, bool)>();
@@ -56,6 +56,9 @@ namespace Shinobytes.UI
             hint = Text("rf-tmap__hint");
             top.Add(hint);
             Root.Add(top);
+            // what the floor deals and what its monsters are weak to (as !tower info says it), under its name
+            advice = Text("rf-tmap__advice");
+            Root.Add(advice);
 
             body = Box("rf-tmap__body");
             lines = Box("rf-tmap__lines");
@@ -116,6 +119,11 @@ namespace Shinobytes.UI
 
             title.text = string.Format(Localization.UI_TOWER_MAP_TITLE, floor, info.Name);
             bonus.text = string.Format(Localization.UI_TOWER_MAP_EXP, Mathf.RoundToInt((float)(Tower.ExpBonus(floor) * 100)).ToString(CultureInfo.InvariantCulture));
+            var weak = info.WeakTo;
+            if (info.Element == Element.Physical) advice.text = "";
+            else if (weak == Element.Physical) advice.text = string.Format(Localization.UI_TOWER_MAP_ADVICE_PLAIN, Word(info.Element));
+            else advice.text = string.Format(Localization.UI_TOWER_MAP_ADVICE, Word(info.Element), Word(weak));
+            advice.style.display = advice.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             previous.SetEnabled(floor > 1);
             next.SetEnabled(floor < reachedFloors);
             // with one floor reached there is nothing to page through
@@ -191,6 +199,10 @@ namespace Shinobytes.UI
             hint.style.display = example > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             lines.MarkDirtyRepaint();
         }
+
+        // an element's name in its own colour (the colour of a guardian's spit of that element)
+        private static string Word(Element element) =>
+            "<color=#" + ColorUtility.ToHtmlStringRGB(TowerBossFx.ElementColor(element)) + ">" + element.ToString().ToLowerInvariant() + "</color>";
 
         /// <summary>The map is built again on the next <see cref="Refresh"/> (the language changed, the panel was rebuilt).</summary>
         public void Forget() => shown = null;

@@ -1916,6 +1916,18 @@
     text-shadow: 1px 1px 2px var(--rf-text-shadow-strong);
 }
 
+/* What the floor deals and what its monsters are weak to, under the floor's name. */
+.rf-top-layer .rf-tmap__advice {
+    -unity-font-definition: url("project://database/Assets/Fonts/FOT-NewRodin%20Pro%20B.otf?fileID=12800000&guid=ff60cfd97452f864c9a6bf5fc9001f6e&type=3#FOT-NewRodin Pro B");
+    -unity-font-style: normal;
+    font-size: 20px;
+    color: var(--rf-text);
+    margin-left: var(--rf-space-2);
+    margin-bottom: var(--rf-space-2);
+    white-space: normal;
+    text-shadow: 1px 1px 2px var(--rf-text-shadow-strong);
+}
+
 .rf-top-layer .rf-tmap__hint {
     -unity-font-definition: url("project://database/Assets/Fonts/FOT-NewRodin%20Pro%20B.otf?fileID=12800000&guid=ff60cfd97452f864c9a6bf5fc9001f6e&type=3#FOT-NewRodin Pro B");
     -unity-font-style: normal;
