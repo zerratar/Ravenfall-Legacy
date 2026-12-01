@@ -2487,6 +2487,8 @@ public sealed partial class TowerManager : MonoBehaviour
                 foreach (var id in result.LastHitBy) CombatMeter.Tower.Marked.Add(id);
             }
             if (result.Rewards != null && result.Rewards.Length > 0) AnnounceDrops(g, g.AddItems(result.Rewards));
+            // the floor's keepsakes for the village (its boss fell): said once, they are the village's for good
+            if (result.Decor != null && result.Decor.Length > 0) Announce(Localization.MSG_TOWER_KEEPSAKES, string.Join(", ", result.Decor));
             if (result.State != null) SetState(result.State);
             if (clearing == area) clearing = null;
             MovingToNewTown = false;
@@ -2512,6 +2514,8 @@ public sealed partial class TowerManager : MonoBehaviour
         // the time of a first clear counts too: the first timed kill anywhere is the world's record
         AnnounceRecord(def, result);
         if (result.Rewards != null && result.Rewards.Length > 0) AnnounceDrops(g, g.AddItems(result.Rewards));
+            // the floor's keepsakes for the village (its boss fell): said once, they are the village's for good
+            if (result.Decor != null && result.Decor.Length > 0) Announce(Localization.MSG_TOWER_KEEPSAKES, string.Join(", ", result.Decor));
         if (result.State != null) SetState(result.State);
 
         // the next part: after a moment to celebrate, everyone goes down to the town to rest and train until the

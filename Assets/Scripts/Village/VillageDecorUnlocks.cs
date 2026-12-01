@@ -47,7 +47,15 @@ public static class VillageDecorUnlocks
             case "runestone": return string.Format(CultureInfo.InvariantCulture, Localization.UI_DECOR_LOCKED_STORY, Localization.UI_STORY_RUNESTONE);
             case "bananas": return string.Format(CultureInfo.InvariantCulture, Localization.UI_DECOR_LOCKED_STORY, Localization.UI_STORY_BANANAS);
             case "roadwest": return string.Format(CultureInfo.InvariantCulture, Localization.UI_DECOR_LOCKED_STORY, Localization.UI_STORY_ROADWEST);
-            default: return string.Format(CultureInfo.InvariantCulture, Localization.UI_DECOR_LOCKED_QUEST, QuestChat.ChainName(quest), quest);
+            default:
+                // the tower's keepsakes: "tower4b" is a piece of floor 4, the village's once its boss is beaten
+                if (quest != null && quest.StartsWith("tower", System.StringComparison.Ordinal))
+                {
+                    var digits = "";
+                    for (var i = 5; i < quest.Length && char.IsDigit(quest[i]); i++) digits += quest[i];
+                    if (digits.Length > 0) return string.Format(CultureInfo.InvariantCulture, Localization.UI_DECOR_LOCKED_TOWER, digits);
+                }
+                return string.Format(CultureInfo.InvariantCulture, Localization.UI_DECOR_LOCKED_QUEST, QuestChat.ChainName(quest), quest);
         }
     }
 

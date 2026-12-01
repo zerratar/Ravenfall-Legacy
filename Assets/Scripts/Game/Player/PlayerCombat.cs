@@ -95,6 +95,22 @@ public class PlayerCombat
         return true;
     }
 
+    /// <summary>
+    ///     The weapon out and the fighting stance, with no blow: a player getting back up where the fight is
+    ///     (PlayerController.Respawn), so the run to the next monster plays from the first step.
+    /// </summary>
+    public void ReadyStance()
+    {
+        if (!owner || owner.playerAnimations == null) return;
+        var attackType = GetAttackType();
+        owner.Equipment.ShowWeapon(attackType);
+        var weapon = owner.Inventory.GetEquipmentOfCategory(ItemCategory.Weapon);
+        var weaponAnim = owner.TrainingHealing ? 6 : owner.TrainingMagic ? 4 : owner.TrainingRanged ? 3 : weapon?.GetAnimation() ?? 0;
+        if (attackType == AttackType.Melee && weaponAnim == 1 && owner.Equipment.DualWielding) weaponAnim = PlayerAnimationController.DualWieldWeapon;
+        owner.LastTrainedSkill = owner.ActiveSkill.IsCombatSkill() ? owner.ActiveSkill : Skill.Attack;
+        owner.playerAnimations.StartCombat(weaponAnim, owner.Equipment.HasShield);
+    }
+
     public bool Attack(PlayerController player)
     {
         if (player == owner)

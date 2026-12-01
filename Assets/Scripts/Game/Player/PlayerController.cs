@@ -3539,11 +3539,28 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
         transform.rotation = Quaternion.identity;
         playerAnimations.Revive();
 
-        yield return new WaitForSeconds(2f);
+        // A player who got back up and walked off at once slid a second or two before the run began (the owner,
+        // 2026-12-01, watching the tower). Measured there: after the getting up the animator plays "Exit Combat" (the
+        // weapon put away) for nearly two seconds, and the player is free to walk half a second into it; then the
+        // plain Idle and the draw follow before the run. So where they get up into a fight (a tower part, a gate)
+        // the putting away is cut half a second before they are free and the weapon is drawn at once: they stand
+        // ready when the walk begins, and the run plays with the first step. Elsewhere they stand up into the plain
+        // Idle, as arriving in a tower town does (PlayerAnimationController.SnapToIdle).
+        var fightsHere = (towerHandler != null && towerHandler.InTower && towerHandler.Floor && !towerHandler.SatOut)
+            || (dungeonHandler != null && dungeonHandler.InDungeon);
+        if (fightsHere)
+        {
+            yield return new WaitForSeconds(1.5f);
+            playerAnimations.SnapToIdle();
+            if (Combat != null) Combat.ReadyStance();
+            yield return new WaitForSeconds(0.5f);
+        }
+        else yield return new WaitForSeconds(2f);
 
         Stats.Health.Reset();
 
         Movement.Unlock();
+        if (!fightsHere) playerAnimations.SnapToIdle();
 
         // up again in a red gate: in its fight again
         if (dungeonHandler != null && dungeonHandler.InDungeon) dungeonHandler.GotUp();
