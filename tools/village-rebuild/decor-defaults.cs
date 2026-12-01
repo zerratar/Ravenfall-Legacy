@@ -113,13 +113,13 @@ var props = new (string key, string path, string[] extra, float[] fires, float f
     ("monkey_chief_01", "Assets/Low Poly Animated Animals/- Prefabs/Animals/Gorilla.prefab", null, null, 0, false),
     // the tower's keepsakes (v0.9.8; VillageDecorManager's "Tower" group): pieces from each floor, the village's once
     // its stream has beaten that floor's boss. The braziers' fires are still to be measured and set (null: unlit).
-    ("tower_pillar_01", "Assets/PolygonDungeon/Prefabs/Environments/Pillars/SM_Env_Pillar_Broken_01.prefab", null, null, 0, false),
+    ("tower_pillar_01", "Assets/PolygonDungeon/Prefabs/Environments/Pillars/SM_Env_Pillar_Round_01.prefab", null, null, 0, false),
     ("tower_brazier_01", "Assets/PolygonDungeon/Prefabs/Props/SM_Prop_Brazier_01.prefab", null, null, 0, false),
     ("tower_runestone_01", "Assets/Synty/PolygonVikingRealm/Prefabs/Props/SM_Prop_RuneStone_01.prefab", null, null, 0, false),
     ("tower_brazier_02", "Assets/Synty/PolygonVikingRealm/Prefabs/Props/SM_Prop_Brazier_01.prefab", new[] { "Assets/Synty/PolygonVikingRealm/Prefabs/Props/SM_Prop_Brazier_01_Insert_01.prefab" }, null, 0, false),
-    ("tower_anchor_01", "Assets/Synty/PolygonPirateRealm/Prefabs/Props/SM_Prop_Anchor_01.prefab", null, null, 0, false),
-    ("tower_anchor_02", "Assets/Synty/PolygonPirateRealm/Prefabs/Props/SM_Prop_Anchor_02.prefab", null, null, 0, false),
-    ("tower_banner_04", "Assets/Synty/PolygonDarkFortress/Prefabs/Props/SM_Prop_Banner_01.prefab", null, null, 0, false),
+    ("tower_anchor_01", "Assets/Synty/PolygonPirateRealm/Prefabs/Props/SM_Prop_Anchor_01.prefab", null, null, 0, true),
+    ("tower_anchor_02", "Assets/Synty/PolygonPirateRealm/Prefabs/Props/SM_Prop_Anchor_02.prefab", null, null, 0, true),
+    ("tower_banner_04", kingdom + "Banners/SM_Prop_Flag_Pole_02.prefab", new[] { "Assets/Synty/PolygonDarkFortress/Prefabs/Props/SM_Prop_Banner_01.prefab@0,3.5,0.12,0.85" }, null, 0, false),
     ("tower_brazier_04", "Assets/Synty/PolygonDarkFortress/Prefabs/Props/SM_Prop_Brazier_03.prefab", null, null, 0, false),
     ("tower_statue_04", "Assets/Synty/PolygonDarkFortress/Prefabs/Props/SM_Prop_Statue_01.prefab", null, null, 0, false),
     ("tower_anvil_05", "Assets/PolygonDungeonRealms/Prefabs/Props/SM_Prop_Anvil_01.prefab", null, null, 0, false),
