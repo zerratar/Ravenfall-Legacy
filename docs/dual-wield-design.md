@@ -5,6 +5,9 @@ unlocked by a skill tree node, with more nodes that boost it, and slightly more 
 
 ## The rules
 
+- **Measured against the classes 2026-12-01** (docs/balance-review-2026-12.md section 11; the simulator counts dual
+  wielding since then): 1.3 to 1.5 times a two-hander's damage at the same armor, and about 2.2 times a Might
+  fighter on a boss with both melee trees and two endings. Whether to trim it is the owner's call; nothing changed.
 - **Unlock**: Twin Blades, a node of the Precision (Attack) tree at tier 2 (level 180 since the balance review of 2026-12-01; 300 before), after Deadly. Precision is
   the tree of attack speed, crits and Flurry, and the Rogue gear line is Attack's. Bulwark (Defense) is built round
   the shield and stays so.

@@ -236,7 +236,8 @@ dotnet run -c Release -- endings 24 levels=999 sync=400
 `brief` (only the tables with the trees and reach). `endings` is section 10's table: every ending of the four damage
 trees, and every pair for a fighter with both melee trees; `levels=`, `pack=`, `only=<class>`, `sync=<level>` (the
 fight at that level with the build of the real one: a veteran on a tower part) and other numbers for an ending
-(`wildfire=BURN_BONUS:120%;BURN_SPREAD:100%`). Limits of the model: one fighter alone, the pack refilled as
+(`wildfire=BURN_BONUS:120%;BURN_SPREAD:100%`). The rows with "twin" are dual wielders (section 11);
+`twin.share=0.65`, `twin.speed=0.10` and `twin.strike=0.10` try other dual wield numbers. Limits of the model: one fighter alone, the pack refilled as
 enemies fall, health held at 90%; the standard kits, no gems, pets or Legendaries; Leap's jump is not a movement.
 
 ## 9. Built (2026-12-01)
@@ -374,3 +375,75 @@ fifth from run to run with nothing changed, so the crowd says "no class runs awa
 - **Wildfire** is a little behind Eye of the Storm in small packs now (6% in a pack of four) and level with it in
   a pack of six.
 - **Bows and staffs with no skill points** at low levels, as in section 9.
+
+## 11. The Attack tree by itself (2026-12-01)
+
+The owner: "give the attack tree some love too so its not all too weak just by itself", and: not every class has to
+be 1:1 with every other. A class has more than its damage (a tank's armor and health, a bow's and a staff's reach, a
+blade's risk up close), so the aim is "no tree is a trap", not equal columns.
+
+### Where it stood
+
+Precision alone with its best ending, against Might with its best (500 / 750 / 999): **1.06** against one enemy,
+**0.63** in a pack of six, **0.79** on a boss. Why:
+
+- **Packs**: its one area skill (Sweeping Strike) came at tier 1, where every other damage tree opens with one, and
+  it had nothing beside Might's Whirlwind.
+- **Single blows**: Flurry (three hits of 0.6 every 12 s) gave half of what Crushing Blow gives over the plain
+  swings they replace.
+- **Bosses, in the model only**: the model's fighter is alone and spent two swings in fifteen on Expose Weakness
+  and Disarm, which pay for a group (everyone's damage on the target +15% for 6 s; the boss 30% softer for 5 s),
+  not for the one who casts them. That is the tree's other worth, and the table cannot show it.
+- **And the simulator had never counted Twin Blades**, the tree's own node. It does now (rows with "twin": a
+  one-handed weapon in each hand, no shield, the off-hand at its share, 15% faster, Twin Strike). With them the
+  Attack tree alone was already 1.3 against one enemy and 1.1 on a boss, and 0.77 in packs.
+
+### What changed
+
+- **Sweeping Strike is in the first tier** (level 1, 3 points; it was level 60, 5 points).
+- **Thousand Cuts**, new, tier 2 (Attack 180, 8 points, after Deadly or Lunge): a cut for every enemy around you,
+  up to eight, each 0.9 of a blow through half its armor, every 12 s. Lighter than Whirlwind (twelve enemies at 1.3
+  every 10 s) and on fewer, but through armor, as the tree's Precision Strikes are.
+- **Flurry**: three hits of **0.8** (0.6).
+- No passive is changed: a fighter with both melee trees has all of them, and it leads already. Skills share the
+  loadout's slots, so these lift the tree by itself more than they lift that fighter.
+
+### After
+
+Against Might with its best ending, each with its own best (500 / 750 / 999):
+
+| | one enemy | pack of 6 | boss |
+|---|---|---|---|
+| Attack tree alone, two-hander or shield (before 1.06, 0.63, 0.79) | 1.08 / 1.12 / 1.08 | 0.87 / 0.88 / 0.86 | 0.88 / 0.87 / 0.85 |
+| Attack tree alone with Twin Blades | 1.42 / 1.46 / 1.42 | 1.11 / 1.14 / 1.12 | 1.33 / 1.34 / 1.31 |
+| Both melee trees, two endings | 1.42 / 1.46 / 1.40 | 1.27 / 1.29 / 1.30 | 1.49 / 1.52 / 1.51 |
+| **Both melee trees, two endings, Twin Blades** | **1.83 / 1.83 / 1.76** | **1.67 / 1.68 / 1.68** | **2.18 / 2.25 / 2.26** |
+| Ranged | 1.07 / 1.10 / 1.18 | 1.10 / 1.12 / 1.12 | 1.00 / 1.04 / 1.10 |
+| Magic | 1.12 / 1.14 / 1.21 | 1.18 / 1.27 / 1.44 | 1.10 / 1.13 / 1.25 |
+
+Before an ending (no skill at 500): at 50 the tree alone is 0.96, 0.97 (0.57 before) and 0.94; at 300 it is 1.02,
+0.90 (0.65) and 0.91 (0.84). Between 60 and 180 it is still 0.82, 0.87 and 0.77: Might has Crushing Blow there and
+the Attack tree's Flurry comes at 180. Left: moving Flurry down would move the nodes that ask for it.
+
+In the game: the crowd of 35 on tower part 11 again, melee 1.03 of an equal share, ranged 1.07, magic 0.81.
+Thousand Cuts fired (7 times: the crowd's fighters had four skills in their four slots already), so that run says
+the skill works and that nothing moved, not what an Attack-only crowd does.
+
+### Dual wielding is the strongest thing a fighter can learn (open, the owner's call)
+
+Counting it showed more than the Attack tree's worth. Two one-handed weapons with all of Off-hand Mastery are
+1,044 power where the best two-hander has 854, 15% faster, with Twin Strike on top: **1.3 to 1.5 times a
+two-hander's damage at the same armor** (neither wears a shield). A fighter with both melee trees, two endings and
+Twin Blades deals about **2.2 times** a Might fighter on a boss and nearly twice a mage. It costs 215 points and
+Attack 350, and it stands in the boss's reach; it is still far outside what the rest of this review brought within
+a third of each other. Nothing is changed. Two ways down, at level 750 (one enemy / pack / boss):
+
+| | Attack tree with Twin Blades | Both trees, two endings, Twin Blades |
+|---|---|---|
+| As built: off-hand up to 80%, 15% faster, Twin Strike 15% | 1.46 / 1.14 / 1.34 | 1.83 / 1.68 / 2.25 |
+| Off-hand up to 65%, 10% faster | 1.35 / 1.05 / 1.16 | 1.62 / 1.58 / 1.94 |
+| Off-hand up to 60%, 5% faster, Twin Strike 10% | 1.25 / 0.98 / 1.05 | 1.54 / 1.46 / 1.76 |
+
+The third is the recommendation if the owner wants it nearer: dual wielding stays the better choice for damage over
+a two-hander (about a sixth), and the Attack tree alone stays level with Might. Or leave it: it is the newest toy,
+and a two-hander could be given an edge of its own instead (it has no node today).
