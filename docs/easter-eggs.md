@@ -169,6 +169,15 @@ me, not even for gold"): the Golden Axe and the Silver Axe, and the title "the H
 with all three, yours too. The spring bubbles in a way that sounds a lot like laughing", and the chain is gone for a
 day. The spirit is really there in the spring while it asks (Game/Fun/SpringSpirit.cs).
 
+## Battle pet skills (since 2026-12-02)
+
+| Pet | Skill | What it does |
+|---|---|---|
+| Lord Quackers (second evolution) | QUAAACK | Every enemy near is stunned for 2 s and takes 10% more damage for 6 s, "from deep, lasting confusion". The grown-up QUACK. |
+| The goose (Horrible Goose) | HOOONK | Charges at everything near, wings out: they are hit and deal 20% less damage. The grown-up HONK. |
+
+Defined in RavenNest.Combat `BattlePets.cs` (`SecondEvolutionSkill`). Older pet jokes: QUACK, HONK, Moo, Binky, Banana Toss.
+
 ## Hidden achievements and titles
 
 Counted on the server (`AchievementManager`), hidden on the website until earned, announced in chat as a secret
