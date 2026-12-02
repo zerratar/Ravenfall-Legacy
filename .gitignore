@@ -272,3 +272,6 @@ docs/references/ravebridge/web/*
 !Assets/TerrainData_36a039b1-4738-4f83-99e3-862da344ceea.asset.meta
 !Assets/TerrainData_Lumbridge.asset
 !Assets/TerrainData_Lumbridge.asset.meta
+
+# the Fandom wiki dump for the wiki import (docs/wiki-design.md); not ours to commit
+docs/wiki-import/
