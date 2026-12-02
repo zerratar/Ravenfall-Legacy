@@ -50,6 +50,9 @@ namespace Shinobytes.UI
 
         private VisualElement root;
         private VisualElement picture, body, dots, keys;
+        // the thin bar along the picture's top while it turns its own pages: it drains, and the page turns when it is
+        // empty (the owner, 2026-12-02); gone once someone touches the window
+        private VisualElement timer, timerFill;
         private Label counter, title, text;
         private Button back, next;
         private int page;
@@ -138,6 +141,12 @@ namespace Shinobytes.UI
             media.Add(shade);
             media.Add(counter);
             media.Add(close);
+            timer = new VisualElement { pickingMode = PickingMode.Ignore };
+            timer.AddToClassList("rf-intro__timer");
+            timerFill = new VisualElement { pickingMode = PickingMode.Ignore };
+            timerFill.AddToClassList("rf-intro__timer-fill");
+            timer.Add(timerFill);
+            media.Add(timer);
 
             body = new VisualElement();
             body.AddToClassList("rf-intro__body");
@@ -241,7 +250,11 @@ namespace Shinobytes.UI
             body.style.opacity = appear;
             body.style.translate = new Translate(0, (1f - appear) * 12f);
 
-            if (AutoAdvance > 0f && !Touched && t >= AutoAdvance)
+            var turning = AutoAdvance > 0f && !Touched;
+            timer.style.display = turning ? DisplayStyle.Flex : DisplayStyle.None;
+            if (turning) timerFill.style.width = Length.Percent(100f * Mathf.Clamp01(1f - t / AutoAdvance));
+
+            if (turning && t >= AutoAdvance)
             {
                 if (page >= Pages.Length - 1)
                 {

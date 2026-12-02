@@ -1383,7 +1383,7 @@ public static class Localization
     public static string UI_SETTINGS_EFFECT_WORDS = "Effect words";
     public static string UI_SETTINGS_EFFECT_WORDS_HINT = "A word over a fighter when an element's effect starts on it (Burning, Chilled, Frozen, Stunned, Poisoned) or a hit does nothing (Immune), in the element's color.";
     public static string UI_SETTINGS_WHATSNEW = "What's new";
-    public static string UI_SETTINGS_WHATSNEW_HINT = "The pages about this version's new combat: health and armor, elements, combat skills, battle pets, gems and the tower.";
+    public static string UI_SETTINGS_WHATSNEW_HINT = "The pages about what this version brings: gates, breaks, the new tower floors, dual wielding, bonds and more.";
     public static string UI_SETTINGS_WHATSNEW_BUTTON = "Show";
     public static string UI_SETTINGS_INTROS = "Introductions";
     public static string UI_SETTINGS_INTROS_HINT = "Ravebridge's introduction and the cutscenes (Ravebridge rising, the tower opening, its towns) show again the next time.";
@@ -3599,7 +3599,7 @@ public static class Localization
     public static string UI_SETTINGS_SHORTCUTS_HINT = "The row of keyboard shortcuts along the bottom. When it is off, only the menu button stays.";
     public static string UI_SHORTCUT_QUESTS = "Quests";
     public static string UI_SETTINGS_QUEST_BAR = "Stream quest bar";
-    public static string UI_SETTINGS_QUEST_BAR_HINT = "The stream quest at the top of the screen while one runs, or while there is one to start. The quest window is always in the shortcut bar.";
+    public static string UI_SETTINGS_QUEST_BAR_HINT = "The stream quest in the bottom left corner while one runs, or while there is one to start. The quest window is always in the shortcut bar.";
     public static string UI_SETTINGS_RESET_WINDOWS = "Window positions";
     public static string UI_SETTINGS_RESET_WINDOWS_HINT = "Puts every window back where it started.";
     public static string UI_SETTINGS_RESET_WINDOWS_BUTTON = "Reset";

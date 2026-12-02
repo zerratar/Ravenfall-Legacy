@@ -8574,6 +8574,22 @@
     -unity-background-scale-mode: stretch-to-fill;
 }
 
+/* the time left on a page that turns by itself: drains from the right */
+.rf-intro__timer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 5px;
+    background-color: rgba(20, 18, 15, 0.75);
+}
+
+.rf-intro__timer-fill {
+    height: 100%;
+    width: 100%;
+    background-color: rgb(236, 190, 52);
+}
+
 .rf-intro .rf-intro__counter {
     position: absolute;
     left: 24px;
