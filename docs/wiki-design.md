@@ -87,6 +87,18 @@ approves them. New things get new pages. The release pages themselves link to wh
 3. **Live data blocks:** the infobox templates replaced by blocks filled from RavenNest; stale numbers gone.
 4. **The release pass:** v0.9.7 and v0.9.8 written into the wiki as waiting edits; the Discord bot reads the wiki.
 
+## Built
+
+**Step 1, 2026-12-02 (RavenNest 3691f20a).** The owner (an admin there) requested Fandom's full dump; it holds 30
+articles, 37 redirects, 160 templates, 92 files and 1,512 revisions by 12 writers. `tools/wiki-import/convert.py`
+(RavenNest) turns it into `src/RavenNest.Blazor/Wiki/fandom-import.json`: the 30 articles and their 5 categories
+with all 882 revisions in Markdown, templates expanded (the hatnotes, which are Lua on Fandom, written out), tables
+with merged cells flattened, redirects kept as old names that lead to the right section. New tables WikiPage and
+WikiRevision; `WikiImport` fills them once at startup when the wiki is empty. `/wiki` serves the front page,
+pages at Fandom's addresses, history, old versions, search and categories, crediting the writers under CC BY-SA.
+Raw HTML is never rendered. Not yet: the pictures (79 are shown on pages; they show their name until they are
+brought over), the site menu still links to Fandom, nothing deployed.
+
 ## The owner's calls
 
 - Go ahead at all, and when (it is a website project; nothing in it touches the game).
