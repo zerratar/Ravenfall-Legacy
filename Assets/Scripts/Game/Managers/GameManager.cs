@@ -253,8 +253,8 @@ public class GameManager : MonoBehaviour, IGameManager
     {
         ExpMultiplierLimit = 100,
         AutoRestCost = 500,
-        AutoJoinDungeonCost = 5000,
-        AutoJoinRaidCost = 3000,
+        AutoJoinDungeonCost = global::RavenNest.Combat.AutoJoinPrices.DungeonMax,
+        AutoJoinRaidCost = global::RavenNest.Combat.AutoJoinPrices.RaidMax,
 
     };
     public SessionSettings SessionSettings

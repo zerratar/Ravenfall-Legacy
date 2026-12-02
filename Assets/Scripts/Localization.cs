@@ -3821,6 +3821,7 @@ public static class Localization
     public static string MSG_AUTOJOIN_LIMIT_REACHED_NAMES = Meta("auto join", "limit") + "{playerNames}: auto join reached your daily coin limit and is paused until midnight UTC. Change it with !auto limit.";
     public static string MSG_AUTOJOIN_LIMIT_REACHED_COUNT = Meta("auto join", "limit") + "{playerCount} players reached their daily auto join limit. It is paused for them until midnight UTC.";
     public static string MSG_AUTOJOIN_LIMIT_STATUS = Meta("auto join", "limit") + "Auto join today: {paidToday} coins paid, daily limit {limit}. Last 7 days: {paidWeek} coins.";
+    public static string MSG_AUTOJOIN_LIMIT_STATUS_ALLFREE = Meta("auto join", "limit") + "Every raid and dungeon you auto join is free as a patron. Paid today: {paidToday} coins, daily limit {limit}. Last 7 days: {paidWeek} coins.";
     public static string MSG_AUTOJOIN_LIMIT_STATUS_PATRON = Meta("auto join", "limit") + "Auto join today: {paidToday} coins paid, daily limit {limit}. Free left today: {freeRaids} raids, {freeDungeons} dungeons, then {discount}% off. Last 7 days: {paidWeek} coins.";
     public static string MSG_AUTOJOIN_LIMIT_SET = Meta("auto join", "limit") + "Auto join may now spend up to {limit} coins a day, for all your characters together. Paid today: {paidToday}.";
     public static string MSG_AUTOJOIN_LIMIT_REMOVED = Meta("auto join", "limit") + "Your daily auto join limit is removed. Paid today: {paidToday}.";

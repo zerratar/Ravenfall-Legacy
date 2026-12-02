@@ -27,7 +27,8 @@ public class AutoRaid : ChatBotCommandHandler<string>
             //    return;
             //}
 
-            var autoJoinCost = Game.SessionSettings.AutoJoinRaidCost;
+            // the player's own price by combat level (RavenNest.Combat.AutoJoinPrices, v0.9.8), never above the server's cap
+            var autoJoinCost = System.Math.Min(Game.SessionSettings.AutoJoinRaidCost, global::RavenNest.Combat.AutoJoinPrices.Price(player.Stats.CombatLevel, true));
             var l = data.ToLower();
             var before = player.raidHandler.AutoJoinCounter;
             if (int.TryParse(data, out var count))

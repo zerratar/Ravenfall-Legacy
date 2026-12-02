@@ -20,7 +20,8 @@ public class AutoDungeon : ChatBotCommandHandler<string>
 
         try
         {
-            var autoJoinCost = Game.SessionSettings.AutoJoinDungeonCost;
+            // the player's own price by combat level (RavenNest.Combat.AutoJoinPrices, v0.9.8), never above the server's cap
+            var autoJoinCost = System.Math.Min(Game.SessionSettings.AutoJoinDungeonCost, global::RavenNest.Combat.AutoJoinPrices.Price(player.Stats.CombatLevel, false));
             var l = data.ToLower();
             var before = player.dungeonHandler.AutoJoinCounter;
             if (int.TryParse(data, out var count))

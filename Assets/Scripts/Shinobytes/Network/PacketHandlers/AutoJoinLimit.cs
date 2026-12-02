@@ -67,7 +67,12 @@ public class AutoJoinLimit : ChatBotCommandHandler<string>
         }
 
         var patron = status[5] > 0 || status[6] > 0 || status[7] > 0;
-        if (patron)
+        // from Dragon up every auto join is free (v0.9.8): the server says so with 9999 free joins a day
+        if (status[5] >= 9999)
+        {
+            client.SendReply(gm, Localization.MSG_AUTOJOIN_LIMIT_STATUS_ALLFREE, paidToday, limit, N(status[1]));
+        }
+        else if (patron)
         {
             client.SendReply(gm, Localization.MSG_AUTOJOIN_LIMIT_STATUS_PATRON, paidToday, limit, status[3].ToString(), status[4].ToString(), status[7].ToString(), N(status[1]));
         }
