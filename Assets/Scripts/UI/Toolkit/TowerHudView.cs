@@ -865,6 +865,15 @@ namespace Shinobytes.UI
                 ShowJoin(wait <= 0f);
                 Set(join, "!tower boss");
             }
+            else if (total > 1 && done == total - 1 && tower.NeedsSigils() && Tower.BandOf(tower.StreamFloor) is { } band)
+            {
+                // only the sigils left: they come from gates, not from the tower. A streamer on 4-5 with everything else
+                // done did not know where to get them, or whether leaving the tower lost the part (it does not: the
+                // server keeps the part's progress until its guardian falls, and a gate cleared from anywhere counts)
+                SetPhase(string.Format(Localization.UI_TOWER_SIGILS_HINT, band.Sigils));
+                ShowJoin(true);
+                Set(join, "!dungeon");
+            }
             else
             {
                 // a floor of rooms: how far along the route the group is

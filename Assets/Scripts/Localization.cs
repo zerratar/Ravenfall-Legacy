@@ -3176,6 +3176,7 @@ public static class Localization
     public static string UI_TOWER_EXP_BONUS = "+{0}% exp";
     public static string UI_TOWER_MAP_FLOOR_BOSS = "Floor boss";
     public static string UI_TOWER_ROOM = "Room {0} of {1}";
+    public static string UI_TOWER_SIGILS_HINT = "Clear gates to bring the {0}. The climb keeps its progress meanwhile";
     public static string UI_TOWER_ALL_CLEARED = "Every floor is cleared";
     public static string UI_TOWER_BOSS_BACK = "{0} is back";
     public static string UI_TOWER_BOSS_BACK_IN = "{0} is back in {1}";

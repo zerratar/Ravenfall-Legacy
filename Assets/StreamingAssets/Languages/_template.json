@@ -4040,6 +4040,7 @@
     "UI_TOWER_ROOM": "Room {0} of {1}",
     "UI_TOWER_ROW_FLOOR_BOSS": "Floor boss: {0}",
     "UI_TOWER_ROW_MINI_BOSS": "Mini boss: {0}",
+    "UI_TOWER_SIGILS_HINT": "Clear gates to bring the {0}. The climb keeps its progress meanwhile",
     "UI_TOWER_STANDING": "{0} standing",
     "UI_TOWER_STANDING_RECOVERING": "{0} standing, {1} recovering",
     "UI_TOWER_STANDING_RECOVERING_NEXT": "{0} standing, {1} recovering, next back in {2}s",
