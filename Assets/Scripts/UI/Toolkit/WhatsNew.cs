@@ -18,7 +18,13 @@ namespace Shinobytes.UI
     public sealed class WhatsNew : MonoBehaviour
     {
         /// <summary>The version these pages are about: a new version gets new pages and a new key.</summary>
-        public const string Version = "0.9.7";
+        public const string Version = "0.9.8";
+
+        /// <summary>
+        ///     The version before, whose pages follow this version's for a streamer who never opened them (an update
+        ///     straight from v0.9.6 to v0.9.8 would otherwise never explain the new combat).
+        /// </summary>
+        private const string PreviousVersion = "0.9.7";
 
         /// <summary>Seconds after the game has loaded and signed in before it may open.</summary>
         private const float Settle = 8f;
@@ -31,6 +37,17 @@ namespace Shinobytes.UI
         private const int Read = 2;
 
         private static readonly IntroWindow.Page[] Pages =
+        {
+            new IntroWindow.Page { Picture = "whatsnew-098-1", Title = () => Localization.UI_WHATSNEW098_1_TITLE, Text = () => Localization.UI_WHATSNEW098_1_TEXT },
+            new IntroWindow.Page { Picture = "whatsnew-098-2", Title = () => Localization.UI_WHATSNEW098_2_TITLE, Text = () => Localization.UI_WHATSNEW098_2_TEXT },
+            new IntroWindow.Page { Picture = "whatsnew-098-3", Title = () => Localization.UI_WHATSNEW098_3_TITLE, Text = () => Localization.UI_WHATSNEW098_3_TEXT },
+            new IntroWindow.Page { Picture = "whatsnew-098-4", Title = () => Localization.UI_WHATSNEW098_4_TITLE, Text = () => Localization.UI_WHATSNEW098_4_TEXT },
+            new IntroWindow.Page { Picture = "whatsnew-098-5", Title = () => Localization.UI_WHATSNEW098_5_TITLE, Text = () => Localization.UI_WHATSNEW098_5_TEXT },
+            new IntroWindow.Page { Picture = "whatsnew-098-6", Title = () => Localization.UI_WHATSNEW098_6_TITLE, Text = () => Localization.UI_WHATSNEW098_6_TEXT },
+        };
+
+        // v0.9.7's pages: the new combat, for a streamer who never saw them
+        private static readonly IntroWindow.Page[] PreviousPages =
         {
             new IntroWindow.Page { Picture = "whatsnew-1", Title = () => Localization.UI_WHATSNEW_1_TITLE, Text = () => Localization.UI_WHATSNEW_1_TEXT },
             new IntroWindow.Page { Picture = "whatsnew-2", Title = () => Localization.UI_WHATSNEW_2_TITLE, Text = () => Localization.UI_WHATSNEW_2_TEXT },
@@ -61,13 +78,22 @@ namespace Shinobytes.UI
             go.AddComponent<WhatsNew>();
         }
 
-        private static string SeenKey
+        private static string SeenKey => KeyFor(Version);
+
+        private static string KeyFor(string version)
         {
-            get
-            {
-                var game = GameManager.Instance;
-                return "whatsnew." + Version + "." + (game && game.RavenNest != null ? game.RavenNest.UserId.ToString() : "local");
-            }
+            var game = GameManager.Instance;
+            return "whatsnew." + version + "." + (game && game.RavenNest != null ? game.RavenNest.UserId.ToString() : "local");
+        }
+
+        // this version's pages, and the version before's when this streamer never opened them
+        private static IntroWindow.Page[] PagesFor()
+        {
+            if (PlayerPrefs.GetInt(KeyFor(PreviousVersion), 0) != 0) return Pages;
+            var all = new IntroWindow.Page[Pages.Length + PreviousPages.Length];
+            Pages.CopyTo(all, 0);
+            PreviousPages.CopyTo(all, Pages.Length);
+            return all;
         }
 
         /// <summary>Opens the pages for a streamer who asked for them (the settings, the card): they stay until closed.</summary>
@@ -77,18 +103,21 @@ namespace Shinobytes.UI
         {
             if (IsOpen) return;
             var key = SeenKey;
-            window = IntroWindow.Open("whats-new", string.Format(Localization.UI_WHATSNEW_EYEBROW, Version), "WhatsNew/", Pages, () => Closed(key));
+            var pages = PagesFor();
+            var withPrevious = pages.Length > Pages.Length;
+            window = IntroWindow.Open("whats-new", string.Format(Localization.UI_WHATSNEW_EYEBROW, Version), "WhatsNew/", pages, () => Closed(key, withPrevious));
             if (window == null) return;
             if (byItself) window.AutoAdvance = PageSeconds;
             if (PlayerPrefs.GetInt(key, 0) < Shown) Remember(key, Shown);
         }
 
-        private static void Closed(string key)
+        private static void Closed(string key, bool withPrevious)
         {
             var closed = window;
             window = null;
             if (closed == null || closed.ClosedByItself) return; // not read: the card offers it again
             Remember(key, Read);
+            if (withPrevious) Remember(KeyFor(PreviousVersion), Read);
             cardHidden = true;
         }
 
