@@ -8574,14 +8574,14 @@
     -unity-background-scale-mode: stretch-to-fill;
 }
 
-/* the time left on a page that turns by itself: drains from the right */
+/* the time left on a page that turns by itself, between the picture and the text: drains from the right */
 .rf-intro__timer {
     position: absolute;
     left: 0;
     right: 0;
-    top: 0;
-    height: 5px;
-    background-color: rgba(20, 18, 15, 0.75);
+    bottom: 0;
+    height: 6px;
+    background-color: rgba(245, 236, 214, 0.18);
 }
 
 .rf-intro__timer-fill {

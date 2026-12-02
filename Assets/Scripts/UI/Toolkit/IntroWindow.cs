@@ -50,7 +50,7 @@ namespace Shinobytes.UI
 
         private VisualElement root;
         private VisualElement picture, body, dots, keys;
-        // the thin bar along the picture's top while it turns its own pages: it drains, and the page turns when it is
+        // the thin bar under the picture while it turns its own pages: it drains, and the page turns when it is
         // empty (the owner, 2026-12-02); gone once someone touches the window
         private VisualElement timer, timerFill;
         private Label counter, title, text;
