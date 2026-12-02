@@ -23,7 +23,7 @@ public class PutItemOnMarket : ChatBotCommandHandler<string>
 
             var ioc = Game.gameObject.GetComponent<IoCContainer>();
             var itemResolver = ioc.Resolve<IItemResolver>();
-            var item = itemResolver.ResolveTradeQuery(inputQuery, playerToSearch: player);
+            var item = itemResolver.ResolveTradeQuery(inputQuery, playerToSearch: player, includeSkinnedItems: false);
 
             if (item.SuggestedItemNames.Length > 0)
             {

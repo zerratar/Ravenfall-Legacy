@@ -148,7 +148,8 @@ public class SendItem : ChatBotCommandHandler<string>
             parsePrice: false,
             parseUsername: true,
             parseAmount: true,
-            playerToSearch: player);
+            playerToSearch: player,
+            includeSkinnedItems: false);
 
         if (item.PlayerName == (player.CharacterIndex + 1).ToString() || item.PlayerName.Equals(player.Identifier, System.StringComparison.OrdinalIgnoreCase))
         {

@@ -204,7 +204,8 @@ public class GiftItem : ChatBotCommandHandler<string>
             parsePrice: false,
             parseUsername: true,
             parseAmount: true,
-            playerToSearch: player);
+            playerToSearch: player,
+            includeSkinnedItems: false);
 
         if (item.SuggestedItemNames.Length > 0)
         {

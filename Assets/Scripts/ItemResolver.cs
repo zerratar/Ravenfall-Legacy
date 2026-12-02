@@ -210,7 +210,9 @@ public class ItemResolver : IItemResolver
         var items = player.Inventory.GetAllItems();
 
         var matches = items
-            .Where(x => x.Item != null && (!isPetSearch || x.Item.Category == ItemCategory.Pet) && (!includeSkinnedItems || x.TransmogrificationId == null))
+            // (this read "!includeSkinnedItems ||" until v0.9.8.0a: skinned items were left out exactly when they were
+            // asked for, so "!equip offhand" and "!equip" never found a sword with a skin; ZaCarry, 2026-12-02)
+            .Where(x => x.Item != null && (!isPetSearch || x.Item.Category == ItemCategory.Pet) && (includeSkinnedItems || x.TransmogrificationId == null))
             .Select(x => new ItemMatchPair<GameInventoryItem> { Item = x, Match = Match(isPetSearch ? TrimEnd(x.Name, " pet") : x.Name, x.Item.Type, itemQuery) })
             .Where(x => x.Match.IsCloseMatch)
             .OrderBy(x => LevenshteinDistance(isPetSearch ? TrimEnd(x.Item.Name, " pet") : x.Item.Name, itemQuery))
