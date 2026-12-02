@@ -13,6 +13,8 @@ using UnityEngine;
 ///         horde comes out; at the second stage a second horde breaks out on another island;</item>
 ///         <item>the village's bonus is off while it stands (<see cref="VillageBonusLost"/>).</item>
 ///     </list>
+///     While nobody is outside the tower (the whole stream climbing) it does no havoc: it does not grow and the
+///     village keeps its bonus (<see cref="Calm"/>, the owner 2026-12-02). Climbing together is never punished.
 ///     The monsters are copies of the floor's own (a <see cref="Kit"/> taken from the floor's layout scene), at the
 ///     break's level, with the tower's numbers and the guardian's moves (BossKit).
 /// </summary>
@@ -38,7 +40,10 @@ public sealed class BreakRun
     public const double StagePower = 1.15;
 
     /// <summary>A break is open somewhere: the village's bonus is off (VillageManager).</summary>
-    public static bool VillageBonusLost => current != null && current.guardian && !current.guardian.Stats.IsDead;
+    public static bool VillageBonusLost => current != null && current.guardian && !current.guardian.Stats.IsDead && !current.Calm;
+
+    /// <summary>Nobody is outside the tower: the break does no havoc (no growth, the village keeps its bonus).</summary>
+    public bool Calm { get; private set; }
 
     private static BreakRun current;
 
@@ -109,6 +114,9 @@ public sealed class BreakRun
     private BossKit moves;
     private float started;
     private float nextLook;
+    private float nextCalmCheck;
+    // how long it stood with someone outside the tower: what it grows by
+    private float stoodSeconds;
     private double pressure = -1;
 
     public GateDefinition Gate => kit.Gate;
@@ -208,8 +216,15 @@ public sealed class BreakRun
     {
         if (!guardian || guardian.Stats.IsDead) return;
 
-        // a stage every few minutes it stands
-        var stage = Mathf.FloorToInt(Seconds / StageSeconds);
+        if (Time.time >= nextCalmCheck)
+        {
+            nextCalmCheck = Time.time + 1f;
+            Calm = NobodyOutside();
+        }
+        if (!Calm) stoodSeconds += Time.deltaTime;
+
+        // a stage every few minutes it stands with someone outside the tower
+        var stage = Mathf.FloorToInt(stoodSeconds / StageSeconds);
         if (stage > Stage)
         {
             Stage = stage;
@@ -321,6 +336,16 @@ public sealed class BreakRun
         var n = 0;
         foreach (var e in horde) if (e && e.Stats != null && !e.Stats.IsDead) n++;
         return n;
+    }
+
+    // every player (not the dev test bots) is in the tower, or there is nobody at all
+    private static bool NobodyOutside()
+    {
+        var game = GameManager.Instance;
+        if (!game || game.Players == null) return false;
+        foreach (var p in game.Players.GetAllPlayers())
+            if (p && !p.IsBot && !p.Climbing) return false;
+        return true;
     }
 
     /// <summary>The break is over (won, timed out, stopped): everything that came out goes.</summary>
