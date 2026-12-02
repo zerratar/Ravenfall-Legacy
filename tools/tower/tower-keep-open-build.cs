@@ -249,6 +249,14 @@ for (var zi = 0; zi < amRes; zi++)
         w[2] = UnityEngine.Mathf.Clamp01(1f - (ins - 0.5f) / 4.5f) * 1.6f + (ins < 0f ? 2f : 0f);
         w[3] = paved * 2.4f * UnityEngine.Mathf.Clamp01(0.35f + Noise(x, z, 0.35f) * 1.3f);
         w[4] = UnityEngine.Mathf.Clamp01((steep - 30f) / 12f) * 5f;
+        if (key == "Tenshu")
+        {
+            // the Shogun's court: a ring of raked gravel to fight in, a band of fitted stone round it and a second
+            // band inside the wall (it was one cobbled mound from rim to rim, and read as a hill in the fight)
+            var d = UnityEngine.Vector2.Distance(new UnityEngine.Vector2(x, z), new UnityEngine.Vector2(0f, 4f));
+            if (d < 11.2f) { w[0] = 3.2f; w[1] *= 0.3f; w[3] *= 0.12f; }
+            else if (d < 12.8f || (d > 24.4f && d < 25.6f)) { w[4] = 4.5f; w[3] *= 0.15f; w[0] *= 0.2f; w[1] = 0f; }
+        }
         var sum = w.Sum();
         for (var k = 0; k < w.Length; k++) maps[zi, xi, k] = w[k] / sum;
     }
@@ -660,7 +668,34 @@ else
     }
     Lantern(-8f, -88f, false); Lantern(8f, -88f, false);
     // the court: lanterns round its rim, four great fires, the keep's drums at its steps
-    for (var k = 0; k < 12; k++) { var at = V(0f, 4f) + UnityEngine.Quaternion.Euler(0f, k * 30f + 15f, 0f) * UnityEngine.Vector3.forward * 27.6f; if (at.z > -22f) Lantern(at.x, at.z, false, true); }
+    for (var k = 0; k < 12; k++) { var at = V(0f, 4f) + UnityEngine.Quaternion.Euler(0f, k * 30f + 15f, 0f) * UnityEngine.Vector3.forward * 26.2f; if (at.z > -20f) Lantern(at.x, at.z, false, true); }
+    // the court's wall: plaster under tiles round its rim, open at the stair and before the keep, a pillar at each
+    // end; with it the court is a court (seen from the fight's camera it was a mound with the night all round it)
+    for (var k = 0; k < 36; k++)
+    {
+        var a = k * 10f + 5f;
+        if (UnityEngine.Mathf.Abs(UnityEngine.Mathf.DeltaAngle(a, 180f)) < 20f || UnityEngine.Mathf.Abs(UnityEngine.Mathf.DeltaAngle(a, 0f)) < 30f) continue;
+        var at = V(0f, 4f) + UnityEngine.Quaternion.Euler(0f, a, 0f) * UnityEngine.Vector3.forward * 28.6f;
+        Put(SEB + "Fence_Dobei_Double_01.prefab", at.x, at.z, GroundAt(at.x, at.z) - 0.3f, a, One(1f), props);
+        Block(at.x, at.z, 5f, 1.5f, a, 3f);
+    }
+    foreach (var a in new[] { 160f, 200f, 30f, 330f })
+    {
+        var at = V(0f, 4f) + UnityEngine.Quaternion.Euler(0f, a, 0f) * UnityEngine.Vector3.forward * 28.6f;
+        Set(SEB + "Fence_Dobei_Pillar_01.prefab", at.x, at.z, a, 1.15f, 2.6f, 2.2f, 0.3f);
+    }
+    // the Shogun's banners between the lanterns, their cloth to the court
+    foreach (var a in new[] { 60f, 90f, 120f, 150f, 210f, 240f, 270f, 300f })
+    {
+        var at = V(0f, 4f) + UnityEngine.Quaternion.Euler(0f, a, 0f) * UnityEngine.Vector3.forward * 26.6f;
+        Set(P(a % 60f == 0f ? "Banner_03" : "Banner_09"), at.x, at.z, a - 90f, a % 60f == 0f ? 1.35f : 1.5f, 0.6f);
+    }
+    // two tall ones by the keep's steps, and stone guardians where the stair comes up
+    foreach (var sd in new[] { -1f, 1f })
+    {
+        Set(P("Banner_10"), sd * 14.5f, 29.5f, sd < 0 ? 90f : -90f, 1.1f, 0.6f);
+        Set(P("Statue_01"), sd * 7.4f, -19.5f, 180f, 2.6f, 2.2f, 1.6f);
+    }
     foreach (var a in new[] { 50f, 130f, 230f, 310f }) { var at = V(0f, 4f) + UnityEngine.Quaternion.Euler(0f, a, 0f) * UnityEngine.Vector3.forward * 22.5f; Brazier(at.x, at.z, true, true); }
     // the keep itself, the court's north side
     Put(SE + "Buildings/Presets/Building_Castle_01.prefab", 0f, 56f, GroundAt(0f, 46f) - 0.6f, 180f, One(1.2f), far);
