@@ -26,7 +26,18 @@ public sealed class TowerRoute : MonoBehaviour
     public bool Rallying { get; private set; }
 
     /// <summary>The last room with monsters: it refills, and the boss's room comes after it.</summary>
-    public int Hold => Mathf.Max(0, Zones.Length - 2);
+    public int Hold
+    {
+        get
+        {
+            // the last room with monster spots before the boss's: a room without any (a walkway) can never refill, and a
+            // hold that cannot refill stops the part for good (Tower_Ramparts' Gallows Walk in v0.9.8.0a: parts 34 and
+            // 38 stood empty with every player idle, the kill objectives out of reach; Discord, 2026-12-02)
+            for (var z = Zones.Length - 2; z > 0; z--)
+                if (Zones[z] && Zones[z].Spawns && Zones[z].Spawns.childCount > 0) return z;
+            return Mathf.Max(0, Zones.Length - 2);
+        }
+    }
 
     /// <summary>The rooms with monsters (the boss's not counted), for "Room 2 of 4".</summary>
     public int FightingRooms => Zones.Length <= 1 ? Zones.Length : Zones.Length - 1;
