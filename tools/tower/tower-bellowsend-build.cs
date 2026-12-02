@@ -124,44 +124,29 @@ var brass = new UnityEngine.Color(1.35f, 1.0f, 0.42f);
 var bannerRed = new UnityEngine.Color(1.5f, 0.42f, 0.30f);
 var houseStone = new UnityEngine.Color(0.98f, 0.84f, 0.70f);
 
-// the lava: the forge places' own (dark plates, bright cracks), made here so the town needs nothing of theirs
+// the lava: the forge floor's own (Ravenfall/Tower Lava: plates of crust drifting on the melt, drawn from the world
+// position), with small plates for a moat a few metres wide. One material for every stretch of the moat
 UnityEngine.Material lavaMat;
 {
-    var texPath = dataFolder + "/Lava.png";
-    var n = 256; var cells = 7;
-    var px = new UnityEngine.Color[n * n];
-    var crng = new System.Random(11);
-    var pts = new UnityEngine.Vector2[cells * cells];
-    for (var i = 0; i < pts.Length; i++) pts[i] = new UnityEngine.Vector2((float)crng.NextDouble(), (float)crng.NextDouble());
-    float Smooth(float t) { t = UnityEngine.Mathf.Clamp01(t); return t * t * (3f - 2f * t); }
-    for (var y = 0; y < n; y++)
-        for (var x = 0; x < n; x++)
-        {
-            var u = x / (float)n * cells; var v = y / (float)n * cells;
-            float f1 = 9f, f2 = 9f;
-            var cx = UnityEngine.Mathf.FloorToInt(u); var cy = UnityEngine.Mathf.FloorToInt(v);
-            for (var dy = -1; dy <= 1; dy++)
-                for (var dx = -1; dx <= 1; dx++)
-                {
-                    var gx = cx + dx; var gy = cy + dy;
-                    var c = pts[((gy % cells + cells) % cells) * cells + ((gx % cells + cells) % cells)];
-                    var d = new UnityEngine.Vector2(gx + c.x - u, gy + c.y - v).magnitude;
-                    if (d < f1) { f2 = f1; f1 = d; } else if (d < f2) f2 = d;
-                }
-            var crack = 1f - Smooth((f2 - f1) / 0.22f);
-            var heat = UnityEngine.Mathf.PerlinNoise(x / (float)n * 5f + 3f, y / (float)n * 5f + 9f);
-            var plate = UnityEngine.Color.Lerp(new UnityEngine.Color(0.45f, 0.08f, 0.02f), new UnityEngine.Color(0.98f, 0.36f, 0.05f), Smooth((heat - 0.25f) * 1.8f));
-            px[y * n + x] = UnityEngine.Color.Lerp(plate, new UnityEngine.Color(1f, 0.80f, 0.28f), crack);
-        }
-    var tex = new UnityEngine.Texture2D(n, n, UnityEngine.TextureFormat.RGB24, false);
-    tex.SetPixels(px); tex.Apply();
-    System.IO.File.WriteAllBytes(texPath, UnityEngine.ImageConversion.EncodeToPNG(tex));
-    UnityEngine.Object.DestroyImmediate(tex);
-    UnityEditor.AssetDatabase.ImportAsset(texPath);
-    var lavaTex = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(texPath);
     lavaMat = Own("Lava", new UnityEngine.Color(0.55f, 0.55f, 0.55f), new UnityEngine.Color(1.2f, 1.0f, 0.9f), 0.15f);
-    lavaMat.SetTexture("_BaseMap", lavaTex); lavaMat.SetTexture("_EmissionMap", lavaTex);
+    var lavaShader = UnityEngine.Shader.Find("Ravenfall/Tower Lava");
+    if (!lavaShader) log.AppendLine("missing shader Ravenfall/Tower Lava");
+    else
+    {
+        lavaMat.shader = lavaShader;
+        lavaMat.SetFloat("_CellSize", 1.9f); lavaMat.SetFloat("_HeatSize", 13f); lavaMat.SetFloat("_Crust", 0.5f); lavaMat.SetFloat("_Warp", 0.7f);
+        lavaMat.SetVector("_Drift", new UnityEngine.Vector4(0.06f, 0.04f, 0f, 0f));
+        lavaMat.SetColor("_CrustColor", new UnityEngine.Color(0.075f, 0.036f, 0.03f)); lavaMat.SetColor("_CrustWarm", new UnityEngine.Color(0.36f, 0.065f, 0.016f));
+        lavaMat.SetColor("_MeltColor", new UnityEngine.Color(1.0f, 0.33f, 0.045f)); lavaMat.SetColor("_CrackColor", new UnityEngine.Color(1.25f, 0.86f, 0.26f));
+    }
     UnityEditor.EditorUtility.SetDirty(lavaMat);
+    // (the texture and the stretches' own materials of before)
+    UnityEditor.AssetDatabase.DeleteAsset(dataFolder + "/Lava.png");
+    foreach (var guid in UnityEditor.AssetDatabase.FindAssets("Lava_ t:Material", new[] { dataFolder }))
+    {
+        var old = UnityEditor.AssetDatabase.GUIDToAssetPath(guid);
+        if (System.IO.Path.GetFileName(old).StartsWith("Lava_")) UnityEditor.AssetDatabase.DeleteAsset(old);
+    }
 }
 var waterMat = Own("Water", new UnityEngine.Color(0.10f, 0.30f, 0.36f), new UnityEngine.Color(0.02f, 0.10f, 0.13f), 0.9f);
 
@@ -256,12 +241,7 @@ void Strip(UnityEngine.Vector3 a, UnityEngine.Vector3 b)
     s.transform.SetParent(ground, false); s.transform.localPosition = mid + UnityEngine.Vector3.up * 0.035f;
     s.transform.localScale = alongX ? new UnityEngine.Vector3((len + CH) / 10f, 1f, CH / 10f) : new UnityEngine.Vector3(CH / 10f, 1f, (len + CH) / 10f);
     var mr = s.GetComponent<UnityEngine.MeshRenderer>();
-    var m = new UnityEngine.Material(lavaMat); m.name = "Lava " + (alongX ? "X" : "Z") + UnityEngine.Mathf.RoundToInt(len);
-    m.SetTextureScale("_BaseMap", alongX ? new UnityEngine.Vector2((len + CH) / 6f, CH / 6f) : new UnityEngine.Vector2(CH / 6f, (len + CH) / 6f));
-    var stripPath = dataFolder + "/" + m.name.Replace(" ", "_") + "_" + UnityEngine.Mathf.RoundToInt(mid.x + 100) + "_" + UnityEngine.Mathf.RoundToInt(mid.z + 100) + ".mat";
-    UnityEditor.AssetDatabase.DeleteAsset(stripPath);
-    UnityEditor.AssetDatabase.CreateAsset(m, stripPath);
-    mr.sharedMaterial = m; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
+    mr.sharedMaterial = lavaMat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
     // not walkable but at its bridges; the beams along its edges
     var dir = (b - a).normalized; var side = UnityEngine.Vector3.Cross(UnityEngine.Vector3.up, dir);
     for (var t = 0f; t < len; t += 1.2f)
