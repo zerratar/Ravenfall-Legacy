@@ -202,7 +202,9 @@ public class PetCommand : ChatBotCommandHandler<string>
         var slots = (pet.Slots ?? "").Split(',');
         var shown = Enumerable.Range(0, count).Select(i => (i + 1) + ". " + (i < slots.Length ? BattlePets.GetSkill(slots[i])?.Name ?? "empty" : "empty"));
         var learned = species.SkillsAt(pet.Level, pet.Stage).Select(s => s.Name).ToList();
-        var later = species.Skills.Select(BattlePets.GetSkill).Where(s => s != null && (s.LearnLevel > pet.Level || s.Stage > pet.Stage)).Select(s => s.Name + " (" + s.LearnLevel + ")").ToList();
+        // an evolution's skill comes with the evolution: "Rend (as Soul Reaper)", the rest at a level
+        var later = species.Skills.Select(BattlePets.GetSkill).Where(s => s != null && (s.LearnLevel > pet.Level || s.Stage > pet.Stage))
+            .Select(s => s.Name + " (" + (s.Stage > pet.Stage ? "as " + species.NameAt(s.Stage) : s.LearnLevel.ToString()) + ")").ToList();
         client.SendReply(gm, Localization.MSG_PET_SKILLS, pet.Name, string.Join(", ", shown), learned.Count > 0 ? string.Join(", ", learned) : "none", later.Count > 0 ? string.Join(", ", later) : "nothing");
     }
 
