@@ -99,6 +99,16 @@ pages at Fandom's addresses, history, old versions, search and categories, credi
 Raw HTML is never rendered. Not yet: the pictures (79 are shown on pages; they show their name until they are
 brought over), the site menu still links to Fandom, nothing deployed.
 
+**Step 2 and the navigation, 2026-12-02 (RavenNest 56b238a8).** The owner's calls on step 2: access is set per
+person on Admin, Wiki (contributor, editor, wiki moderator, blocked; administrators always all, website moderators
+wiki moderators by default), with the setting "Anyone signed in may suggest edits" (off). Pictures: the website's
+own where it has the same thing, the islands as real in-game captures (never generated art; towers and new content
+get captures too). The layout follows Fandom's so readers and writers are not lost: the wiki's header with Explore
+and the menus imported from MediaWiki:Wiki-navigation (wiki moderators edit them), the title with its categories
+and Edit / History / more, the contents box at the top right, thumbnails with captions, Page tools and Recent wiki
+activity on the right, and Special:AllPages, RecentChanges, Random and WhatLinksHere at Fandom's addresses.
+Still to try: a contributor's edit through the review queue, See the wiki as. The site menu still links to Fandom.
+
 ## The owner's calls
 
 - Go ahead at all, and when (it is a website project; nothing in it touches the game).
