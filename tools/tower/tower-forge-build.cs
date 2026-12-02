@@ -89,9 +89,13 @@ var stoneTint = new UnityEngine.Color(0.66f, 0.58f, 0.56f);
 var floorTint = new UnityEngine.Color(0.72f, 0.64f, 0.60f);
 if (light == "forge")
 {
-    floor.SkyAmbient = new UnityEngine.Color(0.62f, 0.48f, 0.42f); floor.EquatorAmbient = new UnityEngine.Color(0.52f, 0.39f, 0.33f); floor.GroundAmbient = new UnityEngine.Color(0.13f, 0.07f, 0.05f);
-    floor.FogColor = new UnityEngine.Color(0.13f, 0.055f, 0.03f); floor.FogDensity = 0.008f;
-    floor.SunColor = new UnityEngine.Color(1f, 0.66f, 0.42f); floor.SunIntensity = 0.95f; floor.SunAngles = new UnityEngine.Vector3(64f, 25f, 0f);
+    // the foundry: its floor, its walls and everything on them were one orange-brown in play (the pack's stone is
+    // brown, and the ambient and the sun were both orange on top of it). The stone's own light is near grey now,
+    // the floor a cool dark slate and the walls a warmer, lighter stone, so the fires' orange is the fires'
+    floor.SkyAmbient = new UnityEngine.Color(0.50f, 0.47f, 0.52f); floor.EquatorAmbient = new UnityEngine.Color(0.41f, 0.37f, 0.39f); floor.GroundAmbient = new UnityEngine.Color(0.11f, 0.07f, 0.06f);
+    floor.FogColor = new UnityEngine.Color(0.10f, 0.05f, 0.035f); floor.FogDensity = 0.008f;
+    floor.SunColor = new UnityEngine.Color(1f, 0.78f, 0.60f); floor.SunIntensity = 0.9f; floor.SunAngles = new UnityEngine.Vector3(64f, 25f, 0f);
+    stoneTint = new UnityEngine.Color(0.74f, 0.66f, 0.66f); floorTint = new UnityEngine.Color(0.55f, 0.59f, 0.69f);
 }
 else if (light == "mine")
 {
