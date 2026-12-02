@@ -3387,13 +3387,16 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
             substitution = RavenNest.Combat.Substitution.Best(substitution, e.GetSubstitution());
             // gems in its sockets (combat v2, gems): a weapon's go with its style, like its own element
             var gems = e.GetGemStats();
-            if (gems != null) gear.Add(gems);
+            // an off-hand weapon's gems count in full, as a shield's do; only the weapon's own stats are at its share
+            // (the owner, 2026-12-02, after ZaCarry's Onyx gave 0.4% life steal instead of 4%)
+            if (gems != null && held == 1d) gear.Add(gems);
             // a Legendary's power, where it is a gear stat (Iron Aegis's thorns)
             if (legend != null) gear.Add(RavenNest.Combat.Legendary.Stats(legend.Power, legendRank));
             if (gearStyle.HasValue)
             {
                 weaponExtras ??= new RavenNest.Combat.GearStats[4];
                 (weaponExtras[(int)gearStyle.Value] ??= new RavenNest.Combat.GearStats()).Add(gear, held);
+                if (gems != null && held != 1d) weaponExtras[(int)gearStyle.Value].Add(gems);
             }
             else
             {
