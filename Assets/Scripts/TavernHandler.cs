@@ -35,6 +35,9 @@ public class TavernHandler : MonoBehaviour
     public ITavernGame ActiveGame => activeGame;
     public bool IsActivated => insideTavern;
 
+    /// <summary>The inside of the tavern, on only while someone is in it (the world gags put their tavern pieces under it).</summary>
+    public Transform Interior => tavern ? tavern.transform : null;
+
     /// <summary>The Halloween theme is up: the time is frozen at night and the lighting (TavernMood) is dimmer and purple.</summary>
     public bool IsSpookyTheme => activeTheme && activeTheme == halloweenTheme;
     public bool MaintenanceMode => maintenanceMode;

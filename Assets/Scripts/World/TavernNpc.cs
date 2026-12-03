@@ -13,7 +13,8 @@ using UnityEngine;
 /// </remarks>
 public sealed class TavernNpc : MonoBehaviour
 {
-    public enum NpcRole { Guest, Barkeep, QuestGiver, Shopkeeper, GhostBarkeep }
+    /// <summary>Regular: Thpathpa, a patron and one of the arena's judges, at his own table (2026-12-03).</summary>
+    public enum NpcRole { Guest, Barkeep, QuestGiver, Shopkeeper, GhostBarkeep, Regular }
 
     [SerializeField] private NpcRole role;
     [SerializeField] private float headHeight = 2.2f;
@@ -99,6 +100,7 @@ public sealed class TavernNpc : MonoBehaviour
             NpcRole.GhostBarkeep => Localization.UI_TAVERN_GHOST_BARKEEP_LINES,
             NpcRole.QuestGiver => Localization.UI_TAVERN_QUEST_GIVER_LINES,
             NpcRole.Shopkeeper => Localization.UI_TAVERN_SHOPKEEPER_LINES,
+            NpcRole.Regular => Localization.UI_TAVERN_THPATHPA_LINES,
             _ => Localization.UI_TAVERN_GUEST_LINES,
         };
         return string.IsNullOrEmpty(text) ? new string[0] : text.Split('|');

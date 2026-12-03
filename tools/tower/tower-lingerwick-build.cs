@@ -593,6 +593,9 @@ Person("morrow", "SM_Chr_Merchant_01", V(2.5f, 12f), V(0f, -10f), 1.06f);       
 Person("wick", "SM_Chr_Peasant_Male_01", V(-7.5f, -19.5f), V(0f, -10f), 1f);          // by a lantern post he has just relit
 Person("dot", "SM_Chr_Peasant_Female_01", V(5.5f, -5.5f), V(0f, -20f), 0.66f);        // by the fountain, looking for her cat
 Person("barnaby", "SM_Chr_Bartender_01", V(-26f, 14.5f), V(0f, 0f), 1.08f);         // in the Last Rest's yard
+Person("dave", "SM_Chr_Monk_01", V(25.8f, 6.2f), V(0f, 0f), 1f);                // Dusty Dave, the archivist (a tribute, 2026-12-03)
+// the square's clock, which strikes midnight now and then and has lost count (MidnightClock; for 7midnights, a patron)
+{ var clock = Put("Assets/Synty/PolygonHorrorMansion/Prefabs/Props/SM_Prop_Clock_01.prefab", V(-6.5f, -6.5f), 45f, 1f, props); if (clock) { clock.name = "Midnight Clock"; clock.AddComponent<MidnightClock>().Height = 2.9f; taken.Add((V(-6.5f, -6.5f), 1f)); } }
 
 // ---- arrival and strolls ----
 var spawn = new UnityEngine.GameObject("Spawn Point"); spawn.transform.SetParent(root.transform, false);

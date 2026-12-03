@@ -743,6 +743,7 @@ log.AppendLine("work stands " + standCount);
     Person("oolong", "SM_Chr_Nobility_Male_01", V(5.8f, -20f), V(-4f, -20f), 0.95f);       // at his leaning tea house's door
     Person("mochi", "SM_Chr_Generic_Female_01", V(-5.6f, -21.8f), V(4f, -21.8f), 0.72f);   // by her grandmother's counter
     Person("sumire", "SM_Chr_Geisha_01", V(5.9f, 9.2f), V(-4f, 9.2f), 1.02f);              // at the Sleeping Carp's door
+    Person("judge", "SM_Chr_Generic_Male_01", V(-19.8f, 8.1f), V(-7f, 8f), 1f);          // RavenMMO, the Retired Judge (a tribute, 2026-12-03)
 }
 
 // ---- arrival and strolls ----

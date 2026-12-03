@@ -656,6 +656,43 @@ public static class Localization
     public static string UI_CHAIN_LUCKYCAT_5 = "Something is sitting in the shop window again. Go and see Mochi. (!tower talk mochi in Mistwillow)";
     public static string UI_CHAIN_LUCKYCAT_END = "The cat is back in the window, one paw raised, perfectly still. It blinks. Mochi's grandmother has dusted it every morning for thirty years and never once checked that it was porcelain. Mochi takes a small one off the shelf for you. 'This one is porcelain. I think.'";
     public static string UI_CHAIN_LUCKYCAT_THANKS = "The cat in the window waves at you. Slowly. Mochi says it only does that for people it likes.";
+    // the community's own in the tower towns (2026-12-03): tributes to the people who helped build Ravenfall
+    public static string UI_CHAIN_LAMPLIGHT = "The lamps of Mossgate";
+    public static string UI_CHAIN_LAMPLIGHT_1 = "An old man with a lantern on every finger nods at you. 'The lamps of Mossgate have never gone out, not once, not since before the tower. I am not as quick with an axe as I was. Fifty logs for the lamp posts, if you would.'";
+    public static string UI_CHAIN_LAMPLIGHT_2 = "'Wood for the posts, coal for the flame. Twenty Coal, please, and do not tell Bramble. She thinks the lamps run on moonlight.' (!quest deliver)";
+    public static string UI_CHAIN_LAMPLIGHT_3 = "'The tower's dark gets in under the doors. Go up and push it back a little: sixty monsters ought to do it. A lamp is only as good as the dark it keeps out.'";
+    public static string UI_CHAIN_LAMPLIGHT_4 = "Every lamp in Mossgate is burning. Go and tell Old Madgarou. (!tower talk madgarou in Mossgate)";
+    public static string UI_CHAIN_LAMPLIGHT_END = "Old Madgarou unhooks the oldest lantern from his belt and puts it in your hands. 'I have kept this one lit since the day Ravenfall was founded. Somebody has to keep the lights on. Today, somebody did.'";
+    public static string UI_CHAIN_LAMPLIGHT_THANKS = "Old Madgarou lifts a lantern at you. Every lamp in town flickers, as if waving.";
+    public static string UI_CHAIN_WELCOME = "A warm welcome";
+    public static string UI_CHAIN_WELCOME_1 = "A woman with an armful of blankets spots you before you spot her. 'New up here? Everyone is, once. The ledge is cold and the monsters do not knock. Thin them out a little, forty should do, then come back and get warm.'";
+    public static string UI_CHAIN_WELCOME_2 = "'Now, herbs. Forty of them, whatever you can gather. Frostbitten climbers come in every day, and every one of them gets a warm cup.'";
+    public static string UI_CHAIN_WELCOME_3 = "Lenszel hands you a cup and sits you by the fire. 'Tell me honestly. What do you need most up here? 1) A warm fire 2) A friend 3) Snacks'";
+    public static string UI_CHAIN_WELCOME_4 = "Lenszel has something for you. Go and see her. (!tower talk lenszel in Rimeholt)";
+    public static string UI_CHAIN_WELCOME_END = "'Good answer. There is no wrong one, you know. I ask everyone, and I make sure they get it.' Lenszel presses a polished glass lens into your hand. 'For the tower. You will notice the hidden things sooner. And the newcomers standing at the edge. Go and say hello to them.'";
+    public static string UI_CHAIN_WELCOME_THANKS = "Lenszel waves from the doorway, already wrapping a blanket around someone new.";
+    public static string UI_CHAIN_VOYAGE = "A trip with Trip";
+    public static string UI_CHAIN_VOYAGE_1 = "An explorer in a battered hat waves, trips over a rope and lands at your feet. 'Trip the First, explorer! You look like you need a trip. Go and see Kyo. Mind the step.'";
+    public static string UI_CHAIN_VOYAGE_2 = "'Kyo! Lovely. I tripped over a temple there once. Now Heim. Bring a coat. I tripped over a glacier.'";
+    public static string UI_CHAIN_VOYAGE_3 = "'Heim! Now Away, where the pirates are. I tripped over a treasure chest there. They were not happy about it.'";
+    public static string UI_CHAIN_VOYAGE_4 = "You have been everywhere Trip has tripped. Go and tell Trip all about it. (!tower talk trip in Galewharf)";
+    public static string UI_CHAIN_VOYAGE_END = "Trip the First hears every word, nodding, and trips over a pile of maps in the excitement. A dented compass lands in your hand. 'It points to wherever I last tripped. It has never once pointed the same way twice. A true explorer's compass!'";
+    public static string UI_CHAIN_VOYAGE_THANKS = "Trip the First waves at you, and trips. 'Meant to do that!'";
+    public static string UI_CHAIN_ARCHIVE = "The archive of Dusty Dave";
+    public static string UI_CHAIN_ARCHIVE_1 = "A ghostly archivist peers at you over a stack of books taller than any person. 'Dusty Dave, keeper of the archive. If it is not in my books, it did not happen. Prove you know your Ravenfall and I will lend you one. First: who sits in a paper bag by the fountain in Home? 1) Sir Honksworth 2) Sir Clucksworth 3) Rob Boss'";
+    public static string UI_CHAIN_ARCHIVE_2 = "'Correct, and he is still sulking about it. Next: what is there none of by the cow field of Ravebridge? 1) A cow level 2) Cows 3) Grass'";
+    public static string UI_CHAIN_ARCHIVE_3 = "'Quite right. There never was one. Last: what is Pip's bunny called? 1) Snowball 2) Fluffy 3) Nibbles the Vicious'";
+    public static string UI_CHAIN_ARCHIVE_4 = "Dusty Dave is looking for the right book. Go and see Dave. (!tower talk dave in Lingerwick)";
+    public static string UI_CHAIN_ARCHIVE_WRONG = "Dusty Dave flips through three books, frowning. 'Not in my books. So it did not happen. Try again.'";
+    public static string UI_CHAIN_ARCHIVE_END = "'Every answer right. You have been reading.' Dave pulls a tome from the very bottom of the stack, and somehow the stack does not fall. 'Bring it back when you are done. Nobody ever does. That is why there are so many.'";
+    public static string UI_CHAIN_ARCHIVE_THANKS = "Dusty Dave adds a footnote about you to one of the books. It is a good footnote.";
+    public static string UI_CHAIN_NOTACOW = "Not a cow";
+    public static string UI_CHAIN_NOTACOW_1 = "An old judge in a powdered wig squints at you from a bench in the steam. 'RavenMMO, retired. Now, be honest. Do I look like a cow to you? (!quest answer yes or no)'";
+    public static string UI_CHAIN_NOTACOW_2 = "'...Never mind. A judge is above such things. I would like some grass. Forty bundles, freshly farmed. For a friend.'";
+    public static string UI_CHAIN_NOTACOW_3 = "'And twenty-five wheat. For the same friend. The friend is very hungry. The friend is not me.' (!quest deliver)";
+    public static string UI_CHAIN_NOTACOW_4 = "The judge would like a word. Go and see him. (!tower talk judge in Mistwillow)";
+    public static string UI_CHAIN_NOTACOW_END = "The judge clears his throat for the verdict. 'This court finds that I am, in every way, a retired judge, and not a cow. Case closed.' He bangs his gavel. 'Moo.' A long silence. 'That was the gavel.' He hands you his spare wig, slightly chewed, and goes back to grazing. Judging. Judging.";
+    public static string UI_CHAIN_NOTACOW_THANKS = "The judge nods at you solemnly. Somewhere under the bench, a cowbell rings.";
     public static string UI_CHAIN_WHATSNEW = "Strange doors";
     public static string UI_CHAIN_WHATSNEW_1 = "The barkeep polishes the mug he always polishes. 'Been away, have you? There are gates opening all over the islands, and things live in them. Go and close one.' (Join a gate with !dungeon.)";
     public static string UI_CHAIN_WHATSNEW_2 = "'When nobody closes a gate in time, whatever is inside comes out for a walk. They call that a break. Help put one back.' (Join a break with !raid.)";
@@ -719,6 +756,35 @@ public static class Localization
     public static string UI_TOWN_SUMIRE_3 = "Daigo has not sat down in forty years. I keep a stool by the gate anyway. One day.";
     public static string UI_TOWN_SUMIRE_4 = "Master Oolong has been making one cup of tea since I was a girl. I have never seen him drink any.";
     public static string UI_TOWN_SUMIRE_5 = "Mochi thinks the shop cat is made of porcelain. So does her grandmother. I have seen it yawn.";
+    public static string UI_TOWN_MADGAROU_1 = "Lamps first, questions after. That has been the rule here longer than the tower.";
+    public static string UI_TOWN_MADGAROU_2 = "Some nights I count the lamps and there is one more than I lit. I never mind.";
+    public static string UI_TOWN_MADGAROU_3 = "I have seen a thousand climbers go up those stairs. I left a light on for every one of them.";
+    public static string UI_TOWN_MADGAROU_4 = "Mossbeard says I am older than the inn. I am older than the hill the inn is on.";
+    public static string UI_TOWN_LENSZEL_1 = "New here? Sit. Tea first, monsters after.";
+    public static string UI_TOWN_LENSZEL_2 = "Nobody climbs alone in Rimeholt. Not while I am around.";
+    public static string UI_TOWN_LENSZEL_3 = "I knit a scarf for every climber who makes it up the ledge. I am a long way behind.";
+    public static string UI_TOWN_LENSZEL_4 = "If you see someone new standing at the edge, say hello. That is all it takes.";
+    public static string UI_TOWN_TRIP_1 = "Watch out for that... rope. Never mind. I found it.";
+    public static string UI_TOWN_TRIP_2 = "I have tripped on every island in Ravenfall. Some of them twice.";
+    public static string UI_TOWN_TRIP_3 = "They call me Trip the First. There have been many since, but I was the first.";
+    public static string UI_TOWN_TRIP_4 = "The secret of exploring is falling over in interesting places.";
+    public static string UI_TOWN_MENIDALF_1 = "I am not late. Everyone else is early.";
+    public static string UI_TOWN_MENIDALF_2 = "I was only passing through. I have been passing through for three years.";
+    public static string UI_TOWN_MENIDALF_3 = "A wizard? Me? I just like the hat.";
+    public static string UI_TOWN_MENIDALF_4 = "Never trust a sheep that floats. I have seen it happen.";
+    public static string UI_TOWN_DAVE_1 = "If it is not in my books, it did not happen. I have checked.";
+    public static string UI_TOWN_DAVE_2 = "I wrote down everything that ever happened in Ravenfall. Then the wiki moved, so I wrote it all down again.";
+    public static string UI_TOWN_DAVE_3 = "Footnote 4,711: the bunny started it.";
+    public static string UI_TOWN_DAVE_4 = "Quiet in the archive, please. The ghosts are reading.";
+    public static string UI_TOWN_CYBERJOEL_1 = "Half the gears in Bellowsend are mine. The other half owe me money.";
+    public static string UI_TOWN_CYBERJOEL_2 = "Tick. Tock. Sorry, that was me. Old habit.";
+    public static string UI_TOWN_CYBERJOEL_3 = "Dagny's sentries? I fixed three of them. Do not ask about the fourth.";
+    public static string UI_TOWN_CYBERJOEL_4 = "Every clock in town is right, except the one that is right twice a day. That one is mine, and it is art.";
+    public static string UI_TOWN_JUDGE_1 = "Order in the bathhouse! Order! ...Moo. That was the gavel.";
+    public static string UI_TOWN_JUDGE_2 = "I judged the arena for years. The challenger never won once. Not my fault. Not entirely.";
+    public static string UI_TOWN_JUDGE_3 = "Somebody keeps leaving a bell on my bench. I do not know why. I have never worn a bell.";
+    public static string UI_TOWN_JUDGE_4 = "There is no cow level. I made sure of it. Personally.";
+    public static string UI_TOWN_JUDGE_5 = "I retired for the steam and the quiet. And the grass. Mostly the steam.";
     public static string UI_TOWN_RUMOUR = "Climbers who come down from part {0}, {1}, keep talking about {2}. They do not stay long.";
     public static string UI_TOWN_PERSON = "{0} (!tower talk {2})";
     public static string UI_ACHIEVEMENT_WOODCUTTER = "Woodcutter";
@@ -742,6 +808,7 @@ public static class Localization
     public static string UI_ACHIEVEMENT_QUITTER = "Quitter";
     public static string UI_ACHIEVEMENT_CLIMBER = "Climber";
     public static string UI_ACHIEVEMENT_NIBBLED = "Nibbled";
+    public static string UI_ACHIEVEMENT_NOTTHEBELL = "Not the Bell!";
     public static string UI_ACHIEVEMENT_FINISHER = "Last Blow";
     public static string UI_ACHIEVEMENT_TREASURE = "Treasure Hunter";
     public static string UI_ACHIEVEMENT_ODDITIES = "Odd Things";
@@ -805,6 +872,7 @@ public static class Localization
     public static string UI_TITLE_CLIMBER_4 = "the Frostwalker";
     public static string UI_TITLE_CLIMBER_5 = "the Bane of Glacius";
     public static string UI_TITLE_NIBBLED_1 = "the Bunny Snack";
+    public static string UI_TITLE_NOTTHEBELL_1 = "the Cowbell Thief";
     public static string UI_TITLE_FINISHER_1 = "the Finisher";
     public static string UI_TITLE_FINISHER_2 = "the Last Word";
     public static string UI_TITLE_FINISHER_3 = "the Curtain Call";
@@ -839,6 +907,11 @@ public static class Localization
     public static string UI_TITLE_GATEPASS = "the Gate Crasher";
     public static string UI_TITLE_TEATIME = "the Tea Taster";
     public static string UI_TITLE_LUCKYCAT = "the Lucky";
+    public static string UI_TITLE_LAMPLIGHT = "the Keeper of the Light";
+    public static string UI_TITLE_WELCOME = "the Kindhearted";
+    public static string UI_TITLE_VOYAGE = "the Well-Traveled";
+    public static string UI_TITLE_ARCHIVE = "the Well-Read";
+    public static string UI_TITLE_NOTACOW = "Friend of the Court";
     public static string UI_TITLE_WHATSNEW = "the Gatecrasher";
     public static string UI_TITLE_SPECKLED = "the Egg Sitter";
     public static string UI_TITLE_WHISKERS = "the First Mate";
@@ -1600,6 +1673,8 @@ public static class Localization
     public static string UI_TAVERN_BARKEEP_LINES = "What'll it be?|Fresh ale, straight from the cellar.|Mind the race table, those pets bite.|Someone keeps ordering one raven, extra crispy. Not on the menu.|The fire's warm and the ale's cold. Just how it should be.";
     public static string UI_TAVERN_GHOST_BARKEEP_LINES = "Boo! I mean... what'll it be?|Our ale is to die for. Trust me.|Mind the pumpkins, they bite back.|I've been tending this bar for three hundred years. Tips welcome.";
     public static string UI_TAVERN_SHOPKEEPER_LINES = "The shop opens for the festivals.|Festival wares only, I'm afraid.|Come back when the season turns.|Everything on these shelves is for display. For now.";
+    // Thpathpa, a patron and one of the arena's judges, a regular at his own table in the tavern (2026-12-03)
+    public static string UI_TAVERN_THPATHPA_LINES = "Thpathpa's the name. Judging arena fights is the game.|I have judged a hundred fights in that arena. The cow judged better.|Sit anywhere you like. Except this chair.|I was a regular here before there was a tavern.|Yreon will win one day. Not today, but one day.|Another round for the regulars!";
     public static string UI_TAVERN_GUEST_LINES = "Another round!|Has anyone seen my pet? It ran off with the race.|They say the old mine is haunted.|Best stew on the islands, this.";
     public static string UI_SHOP_TITLE = "Tavern shelves";
     public static string UI_SHOP_TAB_SELL = "Put on a shelf";
@@ -4176,6 +4251,8 @@ public static class Localization
     public static string UI_BOTTLE_NOTE_46 = "A title looks great over your head. !title shows the ones you have earned.";
     public static string UI_BOTTLE_NOTE_47 = "A boat of your own takes you out to sea, where the best fish bite. Ask the shipwright: !boat. - a happy sailor";
     public static string UI_BOTTLE_NOTE_48 = "Some achievements are secret. Nobody will tell you how to get them. Not even this bottle.";
+    public static string UI_BOTTLE_NOTE_49 = "Dear finder. I am NOT a cow. Please inform the Cook. Signed, R.";
+    public static string UI_BOTTLE_NOTE_50 = "Dear finder. The Cook did not listen. Signed, R. P.S. Moo. That was a typo.";
     public static string UI_BOTTLE_NOTE_101 = "a drawing of a raven. A very good raven. You feel watched.";
     public static string UI_BOTTLE_NOTE_102 = "Dear {player}, yes, you. I knew this bottle would find you. Keep it up out there. - a friend";
     public static string UI_BOTTLE_NOTE_103 = "THIS IS NOT A TREASURE MAP.";
@@ -4192,6 +4269,8 @@ public static class Localization
     public static string UI_ODD_FOUND_BIRDS_NEST = "A Birds Nest fell out of the tree {player} was chopping. It is empty, apart from a note.";
     public static string UI_ODD_FOUND_LOOKALIKE_POTATO = "{player} dug up a potato that looks a bit like someone famous. Nobody can say who.";
     public static string UI_ODD_FOUND_VERY_GOOD_STICK = "{player} found a Very Good Stick. Not just a good stick. A very good one.";
+    public static string UI_ODD_FOUND_JUDGES_GAVEL = "{player} dug up a judge's gavel in a cow field. Someone has scratched NOT A COW into the handle.";
+    public static string UI_ODD_FOUND_TRIPPING_PEBBLE = "{player} tripped over a pebble. Trip the First tripped over the same one. Everyone does. {player} keeps it.";
     public static string UI_ODD_OLD_BOOT_1 = "{player} tries on the Old Boot. It is a left boot. It fits! It squelches.";
     public static string UI_ODD_OLD_BOOT_2 = "{player} shakes the Old Boot. A small crab falls out, looks around and walks off, offended.";
     public static string UI_ODD_OLD_BOOT_3 = "{player} sniffs the Old Boot. Why would you do that?";
@@ -4215,6 +4294,12 @@ public static class Localization
     public static string UI_ODD_VERY_GOOD_STICK_2 = "{player} throws the Very Good Stick. Somewhere, a dog barks with deep approval.";
     public static string UI_ODD_VERY_GOOD_STICK_3 = "{player} draws a map in the dirt with the Very Good Stick. It is a map of a stick.";
     public static string UI_ODD_VERY_GOOD_STICK_4 = "{player} holds the Very Good Stick like a sword. Stick of Doom: +0 attack, +100 style.";
+    public static string UI_ODD_JUDGES_GAVEL_1 = "{player} bangs the Gavel of RavenMMO. Order in the court! Somewhere, a cow flinches.";
+    public static string UI_ODD_JUDGES_GAVEL_2 = "{player} bangs the gavel. 'Not a cow!' says a voice from nowhere. Nobody asked.";
+    public static string UI_ODD_JUDGES_GAVEL_3 = "{player} sentences a tree to be chopped down. The tree does not appeal.";
+    public static string UI_ODD_TRIPPING_PEBBLE_1 = "{player} puts the Tripping Pebble down, walks away and trips over it.";
+    public static string UI_ODD_TRIPPING_PEBBLE_2 = "{player} skips the Tripping Pebble across the water. It skips back.";
+    public static string UI_ODD_TRIPPING_PEBBLE_3 = "{player} admires the Tripping Pebble. It is a perfectly normal pebble. That is what makes it dangerous.";
     // the tower towns' keepsakes, which did nothing when used
     public static string UI_KEEPSAKE_RUBBER_DUCK_1 = "Squeak. Ylva would be proud of you.";
     public static string UI_KEEPSAKE_RUBBER_DUCK_2 = "{player} squeezes the Rubber Duck. It squeaks bravely.";
@@ -4222,6 +4307,18 @@ public static class Localization
     public static string UI_KEEPSAKE_HOLY_HAND_GRENADE_2 = "{player} lobs the Holy Hand Grenade. It bounces straight back. Pip says you counted to four.";
     public static string UI_KEEPSAKE_WOOLLYS_BELL_1 = "Ding. Somewhere above the clouds, a sheep goes baa.";
     public static string UI_KEEPSAKE_WOOLLYS_BELL_2 = "{player} rings Woolly's Bell. Every sheep on every island looks up at once. Then back down.";
+    public static string UI_KEEPSAKE_MADGAROUS_LANTERN_1 = "{player} raises Madgarou's Lantern. Somewhere in Mossgate, every lamp burns a little brighter.";
+    public static string UI_KEEPSAKE_MADGAROUS_LANTERN_2 = "{player} looks for the oil cap on Madgarou's Lantern. There is none. It burns anyway.";
+    public static string UI_KEEPSAKE_LENSZELS_LENS_1 = "{player} looks through Lenszel's Lens and spots someone new standing alone. {player} goes over to say hello.";
+    public static string UI_KEEPSAKE_LENSZELS_LENS_2 = "{player} polishes Lenszel's Lens. Everything looks a little warmer through it.";
+    public static string UI_KEEPSAKE_TRIPS_COMPASS_1 = "{player} checks Trip's Compass. It points straight down. Trip must have tripped again.";
+    public static string UI_KEEPSAKE_TRIPS_COMPASS_2 = "{player} follows Trip's Compass for three steps and trips. The compass looks pleased.";
+    public static string UI_KEEPSAKE_DUSTY_TOME_1 = "{player} opens the Dusty Tome. Footnote 12: Sir Clucksworth was a good king, for a hen.";
+    public static string UI_KEEPSAKE_DUSTY_TOME_2 = "{player} reads the Dusty Tome. Chapter 1: The Bunny Started It.";
+    public static string UI_KEEPSAKE_DUSTY_TOME_3 = "{player} blows the dust off the Dusty Tome and sneezes for a full minute. Dusty Dave would be proud.";
+    public static string UI_KEEPSAKE_POWDERED_WIG_1 = "{player} puts on the Powdered Wig. Order in the court! Moo. That was the gavel.";
+    public static string UI_KEEPSAKE_POWDERED_WIG_2 = "{player} wears the Powdered Wig and passes judgment on a chicken. The chicken is found not guilty.";
+    public static string UI_SECRET_USE_RAVENMMO = "Somewhere, RavenMMO flinches.";
     // !use with a word that is no item at all
     public static string UI_SECRET_USE_XYZZY = "Nothing happens.";
     public static string UI_SECRET_USE_PLUGH = "A hollow voice says: Fool.";
@@ -4236,6 +4333,17 @@ public static class Localization
     public static string UI_FLOAT_ZZZ = "Zzz";
     public static string UI_FLOAT_BRRR = "Brrr!";
     public static string UI_FLOAT_ARR = "Arr!";
+    // the cow that gets around (SillySurprises, 2026-12-03): it moos, someone knows that judge's wig, it denies all
+    public static string UI_FLOAT_MOO = "Moo.";
+    public static string UI_FLOAT_RAVENMMO = "RavenMMO?";
+    public static string UI_FLOAT_NOT_A_COW = "I am NOT a cow.";
+    // the arena (BattleOfStreamers): Yreon finally beats Jeffrey, and the judge faints
+    public static string UI_FLOAT_YREON_WON = "I WON?!";
+    public static string UI_FLOAT_FAINTS = "*faints*";
+    // Lingerwick's clock (MidnightClock), in the town where it is always midnight
+    public static string UI_FLOAT_BONG = "BONG";
+    public static string UI_FLOAT_MIDNIGHT_AGAIN = "Midnight. Again.";
+    public static string UI_FLOAT_MIDNIGHT_SEVENTH = "Midnight! That makes seven tonight.";
     // words on the silly signs in the world (SillySurprises, WorldGag)
     public static string UI_GAG_SIGN_SEAGULLS = "DO NOT FEED THE SEAGULLS";
     public static string UI_GAG_SIGN_BOOT = "WANTED: ONE LEFT BOOT. REWARD 3 COINS. ASK FOR THE CAPTAIN";
@@ -4244,6 +4352,22 @@ public static class Localization
     public static string UI_GAG_SIGN_ANVIL = "PLEASE DO NOT LEAVE SHEEP ON THE ANVIL";
     public static string UI_GAG_SIGN_FRIDAY = "BAD LUCK TODAY. PET THE CAT ANYWAY";
     public static string UI_GAG_SIGN_KING = "ALL HAIL KING CLUCKSWORTH, KING OF EVERYTHING";
+    // the lighthouse on Home's coast, for Madgarou (2026-12-03), and the crossroads signs (for IronCrossorWoodenCross)
+    public static string UI_GAG_SIGN_LANTERN = "MADGAROU'S LANTERN. FOR MADGAROU, WHO HAS KEPT THE LIGHT ON FOR US SINCE 2020";
+    public static string UI_GAG_SIGN_IRON_CROSS = "IRON CROSS: THIS WAY";
+    public static string UI_GAG_SIGN_WOODEN_CROSS = "WOODEN CROSS: THAT WAY. OR WAS IT THIS WAY?";
+    // the thank-you boards (PatronBoard, PatronThanks): the tavern's board and the Founders' Wall on Home, by the
+    // Twitch names of everyone who supports or has supported Ravenfall on Patreon; never amounts
+    public static string UI_THANKS_BOARD_TITLE = "Thank You, Patrons";
+    public static string UI_THANKS_WALL_TITLE = "Founders' Wall";
+    public static string UI_THANKS_BOARD_EMPTY = "To everyone who keeps Ravenfall going on Patreon, now and before: thank you.";
+    public static string UI_THANKS_SUPPORTERS = "Supporters";
+    public static string UI_THANKS_SINCE = "since {0}";
+    public static string UI_THANKS_PAGE = "{0} of {1}";
+    // the barkeep's toast when a patron's character joins, once a session ({0} is their name)
+    public static string UI_THANKS_TOAST = "A toast to {0}, who helps keep Ravenfall going! Cheers!";
+    public static string UI_THANKS_TOAST_FORMER = "A toast to {0}, who helped keep Ravenfall going! Cheers!";
+    public static string UI_THANKS_CHEERS = "Cheers!";
     // the sign by the elevator at the foot of the tower in the main world (docs/easter-eggs.md, WorldTower)
     public static string UI_GAG_SIGN_ELEVATOR = "OUT OF ORDER. PLEASE TAKE THE STAIRS. ALL OF THEM";
     // the islet at the foot of the tower in the main world (WorldTower): a calm place players sail to

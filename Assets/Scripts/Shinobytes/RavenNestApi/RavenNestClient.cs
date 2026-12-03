@@ -84,6 +84,7 @@ namespace RavenNest.SDK
             Boats = new BoatsApi(request);
             Skills = new SkillsApi(request);
             Tower = new TowerApi(request);
+            Patreon = new PatreonApi(request);
             Mangrove = new MangroveApi(request);
             botPlayerGenerator = new BotPlayerGenerator(gameManager);
 
@@ -137,6 +138,7 @@ namespace RavenNest.SDK
         public BoatsApi Boats { get; }
         public SkillsApi Skills { get; }
         public TowerApi Tower { get; }
+        public PatreonApi Patreon { get; }
         public MangroveApi Mangrove { get; }
         public VillageApi Village { get; }
 

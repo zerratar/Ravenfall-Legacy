@@ -18,6 +18,12 @@ public sealed class WorldGag : MonoBehaviour
     [Tooltip("Optional: the island (RavenNest.Models.Island name) to put it under, so it hides and shows with the island (Ravebridge).")]
     public string Island;
 
+    [Tooltip("Inside the tavern: put under its interior, so it hides and shows with it (the Thank You board, Thpathpa).")]
+    public bool InTavern;
+
+    [Tooltip("A thank-you, not a joke (Madgarou's Lantern, the Founders' Wall, the tavern's board): shown whatever the Silly surprises setting says.")]
+    public bool Always;
+
     [Tooltip("Sign texts, and the Localization field each one shows (UI_GAG_SIGN_...).")]
     public TMPro.TextMeshPro[] Texts;
     public string[] TextKeys;

@@ -935,6 +935,8 @@ void Person(string key, string look, float x, float z, float faceX, float faceZ,
 Person("volt", "SM_Chr_Mage_01", fx0 + 2.6f, fz0 - 1.6f, 0f, 0f, 0.95f);
 Person("brisa", "SM_Chr_Soldier_Female_01", 38.5f, -1.5f, 0f, 0f, 1.08f);
 Person("tessa", "SM_Chr_Peasant_Female_01", 4.5f, -4f, 0f, -20f, 0.68f);
+Person("trip", "SM_Chr_Rider_01", -11f, -16.5f, 0f, -16f, 1f);                    // Trip the First, back from far away (a tribute, 2026-12-03)
+Person("menidalf", "SM_Chr_Hermit_01", -2.5f, 30f, 0f, 0f, 1f);                    // Menidalf the Wandering, by the north gate (a patron)
 { var g = AtDoor(-1.6f, 1.2f); Person("hob", "SM_Chr_Bartender_01", g.x, g.y, 0f, 0f, 1.05f); }
 
 // ---- arrival and strolls ----

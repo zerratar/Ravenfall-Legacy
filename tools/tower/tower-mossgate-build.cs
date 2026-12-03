@@ -716,6 +716,7 @@ void Person(string key, string look, float x, float z, float faceX, float faceZ,
 Person("elm", "SM_Chr_Soldier_Male_01", 3.5f, gateZ - 5f, 0f, 0f, 1f);
 Person("bramble", "SM_Chr_Hermit_01", 9.5f, -20.5f, 0f, -8f, 1f);
 Person("pip", "SM_Chr_Peasant_Male_01", 2.2f, 2.4f, 0f, -6f, 0.68f);
+Person("madgarou", "SM_Chr_Merchant_01", 16.8f, -0.2f, 0f, 0f, 1f);                // Old Madgarou, the lamplighter (a tribute, 2026-12-03)
 { var m = AtInn(1.2f, 1.6f); Person("mossbeard", "SM_Chr_Bartender_01", m.x, m.y, 0f, 0f, 1.05f); }
 
 // ---- arrival and strolls ----

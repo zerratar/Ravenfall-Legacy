@@ -14,7 +14,12 @@
 // - Ravebridge: THERE IS NO COW LEVEL by the cow field gate (under the island, so it hides with it)
 // - Home, Friday the 13th only: a black cat on the town hall square, BAD LUCK TODAY. PET THE CAT ANYWAY
 // - Home, April 1st only: King Clucksworth, a hen in a big crown before the town hall, and ALL HAIL KING CLUCKSWORTH
-// - Templates (hidden): the fish for the fish slap, the party hat and the cone for April 1st
+// - Templates (hidden): the fish for the fish slap, the party hat and the cone for April 1st (2026-12-03: also RavenMMO
+//   the Cow in a judge's wig, for the cow that gets around, and the confetti for the arena's upset)
+// - Thank-yous (2026-12-03), shown whatever the setting says (WorldGag.Always): Madgarou's Lantern on Home's north-east
+//   shore with its plaque, the Iron Cross and Wooden Cross signs at the crossroads, the fishing boat TJ54 by the ferry
+//   dock, the Founders' Wall on the town hall plaza and the tavern's Thank You board (PatronBoard), and Thpathpa at
+//   his own table in the tavern
 var world = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
 if (world.path != "Assets/Scenes/MainWorld.unity") return "open MainWorld first";
 // works in play mode too (for trying placements: the game puts it in the world again with SillySurprises reloaded)
@@ -269,6 +274,169 @@ UnityEngine.GameObject Sign(WorldGag gag, UnityEngine.Vector3 at, float yaw, str
     Sign(gag, Ground(-17.7f, 8f, -119.6f), 200f, "UI_GAG_SIGN_KING", 1.3f);
 }
 
+// ---- Thank-yous (2026-12-03): shown whatever the Silly surprises setting says (WorldGag.Always) ---------------------
+UnityEngine.Material Mat(string name, UnityEngine.Color color, float smooth = 0.15f, bool unlit = false)
+{
+    var path = "Assets/Resources/EasterEggs/" + name + ".mat";
+    var m = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(path);
+    if (!m) { m = new UnityEngine.Material(UnityEngine.Shader.Find(unlit ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit")); UnityEditor.AssetDatabase.CreateAsset(m, path); }
+    m.SetColor("_BaseColor", color);
+    if (!unlit) m.SetFloat("_Smoothness", smooth);
+    UnityEditor.EditorUtility.SetDirty(m);
+    return m;
+}
+UnityEngine.GameObject Slab(UnityEngine.Transform parent, string name, UnityEngine.Vector3 local, UnityEngine.Vector3 size, UnityEngine.Material mat)
+{
+    var c = UnityEngine.GameObject.CreatePrimitive(UnityEngine.PrimitiveType.Cube);
+    c.name = name;
+    UnityEngine.Object.DestroyImmediate(c.GetComponent<UnityEngine.Collider>());
+    c.transform.SetParent(parent, false);
+    c.transform.localPosition = local; c.transform.localScale = size;
+    c.GetComponent<UnityEngine.MeshRenderer>().sharedMaterial = mat;
+    return c;
+}
+// words read from the holder's +z side (the TMP faces back along -z, toward the reader)
+TMPro.TextMeshPro Words(UnityEngine.Transform parent, string name, UnityEngine.Vector3 local, float w, float h, UnityEngine.Color color, float max, string text)
+{
+    var go = new UnityEngine.GameObject(name);
+    go.transform.SetParent(parent, false);
+    go.transform.localPosition = local;
+    go.transform.localRotation = UnityEngine.Quaternion.Euler(0f, 180f, 0f);
+    var t = go.AddComponent<TMPro.TextMeshPro>();
+    if (font) t.font = font;
+    t.rectTransform.sizeDelta = new UnityEngine.Vector2(w, h);
+    t.enableAutoSizing = true; t.fontSizeMin = 0.05f; t.fontSizeMax = max;
+    t.alignment = TMPro.TextAlignmentOptions.Center;
+    t.textWrappingMode = TMPro.TextWrappingModes.Normal;
+    t.color = color; t.text = text;
+    return t;
+}
+var ink = new UnityEngine.Color(0.97f, 0.91f, 0.74f);
+var gold = new UnityEngine.Color(1f, 0.84f, 0.42f);
+
+// Madgarou's Lantern: a lighthouse on Home's north-east shore, lit at dusk, and its plaque
+{
+    var gag = Gag("home-madgarous-lantern"); gag.Always = true;
+    var foot = new UnityEngine.Vector3(110f, -2.93f, 105f);
+    var lh = Put("Assets/Synty/PolygonPirateRealm/Prefabs/Buildings/SM_Bld_Lighthouse_01.prefab", gag.transform, foot, 225f, 1f);
+    if (lh)
+    {
+        var b = BoundsOf(lh);
+        var lamp = new UnityEngine.GameObject("Lamp").AddComponent<LighthouseLamp>();
+        lamp.transform.SetParent(gag.transform, false);
+        lamp.transform.position = new UnityEngine.Vector3(b.center.x, b.max.y - 4.2f, b.center.z);
+        var turner = new UnityEngine.GameObject("Beam").transform; turner.SetParent(lamp.transform, false);
+        var beam = new UnityEngine.GameObject("Beam Light").AddComponent<UnityEngine.Light>(); beam.transform.SetParent(turner, false);
+        beam.type = UnityEngine.LightType.Spot; beam.range = 70f; beam.spotAngle = 16f; beam.intensity = 9f; beam.color = new UnityEngine.Color(1f, 0.88f, 0.62f); beam.shadows = UnityEngine.LightShadows.None;
+        beam.transform.localRotation = UnityEngine.Quaternion.Euler(7f, 0f, 0f);
+        var glow = new UnityEngine.GameObject("Glow").AddComponent<UnityEngine.Light>(); glow.transform.SetParent(lamp.transform, false);
+        glow.type = UnityEngine.LightType.Point; glow.range = 16f; glow.intensity = 3f; glow.color = new UnityEngine.Color(1f, 0.82f, 0.5f); glow.shadows = UnityEngine.LightShadows.None;
+        var bulb = UnityEngine.GameObject.CreatePrimitive(UnityEngine.PrimitiveType.Sphere); bulb.name = "Lamp Glass";
+        UnityEngine.Object.DestroyImmediate(bulb.GetComponent<UnityEngine.Collider>());
+        bulb.transform.SetParent(lamp.transform, false); bulb.transform.localScale = UnityEngine.Vector3.one * 1.1f;
+        bulb.GetComponent<UnityEngine.MeshRenderer>().sharedMaterial = Mat("Lantern Glow", new UnityEngine.Color(1f, 0.86f, 0.5f), 0f, true);
+        lamp.Turner = turner;
+        lamp.Lit = new[] { turner.gameObject, glow.gameObject, bulb };
+        foreach (var go in lamp.Lit) go.SetActive(false);
+        log.AppendLine("lighthouse bounds " + b.center + " size " + b.size);
+    }
+    Sign(gag, Ground(104.2f, -2.3f, 99.2f), 225f, "UI_GAG_SIGN_LANTERN", 1.25f);
+}
+
+// IronCrossorWoodenCross: the crossroads north of the bridge, one sign each way
+{
+    var gag = Gag("home-iron-and-wooden-cross"); gag.Always = true;
+    Sign(gag, Ground(28.6f, -1.8f, 54.8f), 225f, "UI_GAG_SIGN_IRON_CROSS", 1.15f);
+    Sign(gag, Ground(20.2f, -1.8f, 46.2f), 45f, "UI_GAG_SIGN_WOODEN_CROSS", 1.15f);
+}
+
+// tj54: the fishing boat TJ54, moored by the ferry dock
+{
+    var gag = Gag("home-fishing-boat-tj54"); gag.Always = true;
+    var boat = Put("Assets/PolygonVikings/Prefabs/Vehicles/SM_Veh_FishingBoat_01.prefab", gag.transform, new UnityEngine.Vector3(143.5f, SeaLevel - 1.4f, 57.2f), 90f, 1f);
+    if (boat)
+    {
+        var bob = boat.AddComponent<SillyBob>(); bob.Height = 0.07f; bob.Speed = 0.9f; bob.Turn = 0.5f;
+        // the name on both sides of the bow, white on the hull (the boat's own measures, unturned: 2.46 wide, the
+        // hull from 0.66 to 2.98 m up, 9 m long)
+        foreach (var side in new[] { -1f, 1f })
+        {
+            var holder = new UnityEngine.GameObject(side < 0 ? "Name (port)" : "Name (starboard)").transform;
+            holder.SetParent(boat.transform, false);
+            holder.localPosition = new UnityEngine.Vector3(side * 1.16f, 1.75f, 2.4f);
+            holder.localRotation = UnityEngine.Quaternion.Euler(0f, side * 90f, 0f);
+            var t = Words(holder, "TJ54", new UnityEngine.Vector3(0f, 0f, 0.01f), 1.6f, 0.45f, UnityEngine.Color.white, 3f, "TJ54");
+            t.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+        }
+    }
+}
+
+// the Founders' Wall: the thank-you list carved on Home's town hall plaza, following the hall (PatronBoard)
+{
+    var gag = Gag("home-founders-wall"); gag.Always = true;
+    var wall = new UnityEngine.GameObject("Founders' Wall").transform; wall.SetParent(gag.transform, false);
+    var stone = "Assets/Synty/PolygonFantasyVillage/Prefabs/Buildings/SM_Bld_Stonewall_01.prefab";
+    // two by two Stonewall pieces (each 2.9 wide, 1.9 high, its footprint left of its pivot): 5.8 by 3.8 m
+    for (var row = 0; row < 2; row++)
+        for (var col = 0; col < 2; col++)
+        {
+            var piece = Put(stone, wall, UnityEngine.Vector3.zero, 0f, 1f);
+            if (!piece) continue;
+            piece.transform.localPosition = new UnityEngine.Vector3(1.31f + (col == 0 ? -1.45f : 1.45f) - 0.04f, row * 1.86f, 0f);
+            piece.transform.localRotation = UnityEngine.Quaternion.identity;
+        }
+    var plate = Mat("Founders Plate", new UnityEngine.Color(0.16f, 0.15f, 0.17f), 0.3f);
+    Slab(wall, "Plate", new UnityEngine.Vector3(0f, 2.05f, 0.33f), new UnityEngine.Vector3(5.2f, 3.0f, 0.08f), plate);
+    Slab(wall, "Cap", new UnityEngine.Vector3(0f, 3.78f, 0f), new UnityEngine.Vector3(6.0f, 0.18f, 0.8f), Mat("Founders Cap", new UnityEngine.Color(0.55f, 0.53f, 0.5f), 0.1f));
+    var board = wall.gameObject.AddComponent<PatronBoard>();
+    board.Style = PatronBoard.Kind.Wall;
+    board.Title = Words(wall, "Title", new UnityEngine.Vector3(0f, 3.25f, 0.38f), 4.8f, 0.5f, gold, 2.2f, "Founders' Wall");
+    board.Names = Words(wall, "Names", new UnityEngine.Vector3(0f, 1.83f, 0.38f), 4.9f, 2.3f, ink, 1.2f, "");
+    board.Names.lineSpacing = -8f;
+    board.MaxNames = 32;
+    board.FollowTownHall = true;
+    board.HallOffset = new UnityEngine.Vector3(-12.7f, 0f, -15.75f);
+    board.HallYaw = 44f;
+    wall.position = new UnityEngine.Vector3(-36.34f, 8f, -125.47f);
+    wall.rotation = UnityEngine.Quaternion.Euler(0f, 44f, 0f);
+}
+
+// the tavern's Thank You board, standing on its posts in the free north-west corner (the north wall is windows, the
+// west wall has the door), turned to the room; and Thpathpa at his own table
+{
+    var gag = Gag("tavern-thank-you-board"); gag.Always = true; gag.InTavern = true;
+    var holder = new UnityEngine.GameObject("Thank You Board").transform; holder.SetParent(gag.transform, false);
+    holder.position = new UnityEngine.Vector3(-67.8f, -195.4f, 109.6f);
+    holder.rotation = UnityEngine.Quaternion.Euler(0f, 138f, 0f);
+    var wood = Mat("Thanks Board", new UnityEngine.Color(0.2f, 0.13f, 0.08f), 0.1f);
+    var frame = Mat("Thanks Frame", new UnityEngine.Color(0.42f, 0.28f, 0.15f), 0.15f);
+    Slab(holder, "Board", new UnityEngine.Vector3(0f, 0f, -0.03f), new UnityEngine.Vector3(2.6f, 1.9f, 0.06f), wood);
+    Slab(holder, "Frame Top", new UnityEngine.Vector3(0f, 0.98f, 0f), new UnityEngine.Vector3(2.8f, 0.12f, 0.1f), frame);
+    Slab(holder, "Frame Bottom", new UnityEngine.Vector3(0f, -0.98f, 0f), new UnityEngine.Vector3(2.8f, 0.12f, 0.1f), frame);
+    Slab(holder, "Post Left", new UnityEngine.Vector3(-1.34f, -0.3f, -0.02f), new UnityEngine.Vector3(0.14f, 2.8f, 0.14f), frame);
+    Slab(holder, "Post Right", new UnityEngine.Vector3(1.34f, -0.3f, -0.02f), new UnityEngine.Vector3(0.14f, 2.8f, 0.14f), frame);
+    var board = holder.gameObject.AddComponent<PatronBoard>();
+    board.Style = PatronBoard.Kind.Tavern;
+    board.Title = Words(holder, "Title", new UnityEngine.Vector3(0f, 0.7f, 0.02f), 2.4f, 0.32f, gold, 2f, "Thank You, Patrons");
+    board.Names = Words(holder, "Names", new UnityEngine.Vector3(0f, -0.16f, 0.02f), 2.42f, 1.3f, ink, 0.9f, "");
+    board.Names.lineSpacing = -6f;
+    board.MaxNames = 10;
+
+    // Thpathpa, a patron and one of the arena's judges: a regular, seated like the other guests (Sitting.controller)
+    var regular = Put("Assets/PolygonFantasyCharacters/Prefabs/Character_Male_Baird_01.prefab", gag.transform, new UnityEngine.Vector3(-57.4f, -197.1f, 106.4f), 4f, 1f);
+    if (regular)
+    {
+        regular.name = "Thpathpa";
+        var sit = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.RuntimeAnimatorController>("Assets/Animations/Sitting.controller");
+        foreach (var a in regular.GetComponentsInChildren<UnityEngine.Animator>(true)) { a.runtimeAnimatorController = sit; a.applyRootMotion = false; }
+        var npc = regular.AddComponent<TavernNpc>();
+        var so = new UnityEditor.SerializedObject(npc);
+        so.FindProperty("role").enumValueIndex = (int)TavernNpc.NpcRole.Regular;
+        so.FindProperty("headHeight").floatValue = 2.2f;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+}
+
 // ---- Templates: hidden, copied when needed -----------------------------------------------------------------------
 {
     var templates = new UnityEngine.GameObject("Templates");
@@ -279,6 +447,67 @@ UnityEngine.GameObject Sign(WorldGag gag, UnityEngine.Vector3 at, float yaw, str
     if (hat) { hat.name = "Party Hat"; hat.SetActive(false); }
     var cone = Put("Assets/EpiXR_PolygonHats/Prefabs/Lp_TrafficCone01.prefab", templates.transform, UnityEngine.Vector3.zero, 0f, 0.8f);
     if (cone) { cone.name = "Cone"; cone.SetActive(false); }
+    // RavenMMO the Cow, in a powdered judge's wig (a white afro, on the head joint), for the cow that gets around
+    var cow = Animal("Cow", templates.transform, UnityEngine.Vector3.zero, 0f, 0.72f, "Idle");
+    if (cow)
+    {
+        cow.name = "RavenMMO Cow";
+        var cb = BoundsOf(cow);
+        var top = new UnityEngine.Vector3(cb.center.x, cb.max.y - 0.04f, cb.center.z + cb.extents.z * 0.74f);
+        UnityEngine.Transform headJoint = null; var best = float.MaxValue;
+        foreach (var t in cow.GetComponentsInChildren<UnityEngine.Transform>(true))
+        {
+            if (!t.name.StartsWith("joint")) continue;
+            var d = (t.position - top).sqrMagnitude;
+            if (d < best) { best = d; headJoint = t; }
+        }
+        var wig = Put("Assets/PolygonDungeonRealms/Prefabs/Characters/BR_Attachmnets/SM_Chr_Attach_Dwarf_Hair_Afro_01.prefab", templates.transform, top - UnityEngine.Vector3.up * 0.1f, 0f, 0.72f);
+        if (wig)
+        {
+            var white = Mat("Judge Wig", new UnityEngine.Color(0.95f, 0.94f, 0.9f), 0.05f);
+            foreach (var r in wig.GetComponentsInChildren<UnityEngine.Renderer>(true)) { var ms = r.sharedMaterials; for (var i = 0; i < ms.Length; i++) ms[i] = white; r.sharedMaterials = ms; }
+            wig.name = "Judge Wig";
+            if (headJoint) wig.transform.SetParent(headJoint, true); else wig.transform.SetParent(cow.transform, true);
+        }
+        log.AppendLine("cow head joint " + (headJoint ? headJoint.name : "none") + " at " + top);
+        cow.SetActive(false);
+    }
+    // confetti for the arena's upset: a burst of little coloured flakes drifting down
+    {
+        var conf = new UnityEngine.GameObject("Confetti");
+        conf.transform.SetParent(templates.transform, false);
+        var ps = conf.AddComponent<UnityEngine.ParticleSystem>();
+        ps.Stop(true, UnityEngine.ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = ps.main;
+        main.duration = 1f; main.loop = false; main.playOnAwake = true;
+        main.startLifetime = new UnityEngine.ParticleSystem.MinMaxCurve(3.5f, 5.5f);
+        main.startSpeed = new UnityEngine.ParticleSystem.MinMaxCurve(5f, 10f);
+        main.startSize = new UnityEngine.ParticleSystem.MinMaxCurve(0.14f, 0.24f);
+        main.startRotation = new UnityEngine.ParticleSystem.MinMaxCurve(0f, 6.28f);
+        main.gravityModifier = 0.35f;
+        main.maxParticles = 400;
+        main.simulationSpace = UnityEngine.ParticleSystemSimulationSpace.World;
+        var colors = new UnityEngine.Gradient();
+        colors.SetKeys(new[] { new UnityEngine.GradientColorKey(new UnityEngine.Color(1f, 0.3f, 0.3f), 0f), new UnityEngine.GradientColorKey(new UnityEngine.Color(1f, 0.85f, 0.2f), 0.2f), new UnityEngine.GradientColorKey(new UnityEngine.Color(0.3f, 0.9f, 0.4f), 0.4f), new UnityEngine.GradientColorKey(new UnityEngine.Color(0.3f, 0.75f, 1f), 0.6f), new UnityEngine.GradientColorKey(new UnityEngine.Color(0.7f, 0.4f, 1f), 0.8f), new UnityEngine.GradientColorKey(new UnityEngine.Color(1f, 0.5f, 0.85f), 1f) },
+            new[] { new UnityEngine.GradientAlphaKey(1f, 0f), new UnityEngine.GradientAlphaKey(1f, 1f) });
+        var startColor = new UnityEngine.ParticleSystem.MinMaxGradient(colors); startColor.mode = UnityEngine.ParticleSystemGradientMode.RandomColor;
+        main.startColor = startColor;
+        var emission = ps.emission; emission.rateOverTime = 0f;
+        emission.SetBursts(new[] { new UnityEngine.ParticleSystem.Burst(0f, 180), new UnityEngine.ParticleSystem.Burst(0.4f, 140) });
+        var shape = ps.shape; shape.shapeType = UnityEngine.ParticleSystemShapeType.Cone; shape.angle = 38f; shape.radius = 0.6f;
+        shape.rotation = new UnityEngine.Vector3(-90f, 0f, 0f);
+        var spin = ps.rotationOverLifetime; spin.enabled = true; spin.z = new UnityEngine.ParticleSystem.MinMaxCurve(-5f, 5f);
+        var drag = ps.limitVelocityOverLifetime; drag.enabled = true; drag.drag = 1.4f;
+        var fade = ps.colorOverLifetime; fade.enabled = true;
+        var alpha = new UnityEngine.Gradient(); alpha.SetKeys(new[] { new UnityEngine.GradientColorKey(UnityEngine.Color.white, 0f), new UnityEngine.GradientColorKey(UnityEngine.Color.white, 1f) }, new[] { new UnityEngine.GradientAlphaKey(1f, 0f), new UnityEngine.GradientAlphaKey(1f, 0.8f), new UnityEngine.GradientAlphaKey(0f, 1f) });
+        fade.color = alpha;
+        var pr = conf.GetComponent<UnityEngine.ParticleSystemRenderer>();
+        var flake = Mat("Confetti", UnityEngine.Color.white, 0f, true);
+        var unlitParticles = UnityEngine.Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (unlitParticles && flake.shader != unlitParticles) flake.shader = unlitParticles;
+        pr.sharedMaterial = flake;
+        conf.SetActive(false);
+    }
 }
 
 UnityEditor.AssetDatabase.SaveAssetIfDirty(boardFace);

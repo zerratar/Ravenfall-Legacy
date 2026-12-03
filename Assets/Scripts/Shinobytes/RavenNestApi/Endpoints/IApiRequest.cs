@@ -26,5 +26,6 @@ namespace RavenNest.SDK.Endpoints
         Mangrove,
         Skills,
         Tower,
+        Patreon,
     }
 }

@@ -273,6 +273,8 @@ public class PlayerManager : MonoBehaviour
 
         player.PlayerNameHexColor = twitchUser.Color;
         LastAddedPlayer = player;
+        // a patron, now or before, gets a toast from the barkeep (not at a restore after a restart)
+        if (!isBot && !isGameRestore) PatronThanks.Joined(player);
         // receiver:cmd|arg1|arg2|arg3|
 
         return player;

@@ -1451,6 +1451,25 @@ public sealed partial class TowerManager : MonoBehaviour
     ///     roams all over a part (five players were 30 to 60 m from the spot at any look), so in play a thing took 11
     ///     to 16 minutes instead of 4.
     /// </summary>
+    /// <summary>
+    ///     Lenszel's Lens (the welcome chain in Rimeholt, a tribute to Lenszel, 2026-12-03): while someone on the part
+    ///     carries one, its hidden things are found this much sooner. One lens is enough; more do not add up.
+    /// </summary>
+    public const float LensBoost = 1.25f;
+    public const string LensItem = "Lenszels Lens";
+
+    private static bool CarriesLens(List<PlayerController> players)
+    {
+        if (players == null) return false;
+        foreach (var p in players)
+        {
+            if (!p || p.Inventory == null) continue;
+            foreach (var i in p.Inventory.GetAllItems())
+                if (i?.Item != null && string.Equals(i.Item.Name, LensItem, StringComparison.OrdinalIgnoreCase)) return true;
+        }
+        return false;
+    }
+
     private void UpdateFinds()
     {
         if (Time.time < nextSearch) return;
@@ -1468,6 +1487,7 @@ public sealed partial class TowerManager : MonoBehaviour
         PlayerController finder = null;
         var near = false;
         var looked = false;
+        var lens = false;
         foreach (var q in def.Objectives)
         {
             if (q.Kind != TowerObjectiveKind.Find) continue;
@@ -1495,9 +1515,10 @@ public sealed partial class TowerManager : MonoBehaviour
                 players = PlayersOn(area);
                 finder = Searcher(floor, players, out near);
                 SearchingNear = near;
+                lens = CarriesLens(players);
             }
             if (!finder) continue;
-            h.Searched += SearchStep * (near ? 1f : (float)Tower.FindFarShare);
+            h.Searched += SearchStep * (near ? 1f : (float)Tower.FindFarShare) * (lens ? LensBoost : 1f);
             if (h.Searched < Tower.FindSeconds(def.Number)) continue;
 
             h.Reported = true;

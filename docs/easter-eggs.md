@@ -57,6 +57,72 @@ day (60, -700); they move with it.
 | `tower-elevator-out-of-order` | The tower's entrance plaza, in the wall to the right of the great gate (about 30, 3, -598) | A little brass elevator door, 3 m high in the foot of a tower that vanishes into the clouds, its floor dial stuck at the bottom and its call button still glowing from being pressed. The sign beside it: OUT OF ORDER. PLEASE TAKE THE STAIRS. ALL OF THEM (`UI_GAG_SIGN_ELEVATOR`; the words are in the scene, and a translation is picked up when Localization has the field.) |
 | `tower-ferry-timetable` | The stone landing at the head of the tower's pier (about 47, -2, -516), turned to whoever comes up from the boat | A sign board: FERRY TIMETABLE: WHEN SOMEONE ASKS FOR IT. ASK NICELY (`UI_GAG_SIGN_FERRY_TIMES`). It is the truth: the ferry only turns in to the tower's pier when a passenger is bound for it or someone waits there (docs/world-tower.md, "Visiting"). |
 
+## Tributes and thank-yous (since 2026-12-03, v0.9.8.2a)
+
+The owner, 2026-12-03: "a few more references to players that has been really helpful throughout the years", pranks
+on RavenMMO, and "give back to all my patreons one way or another". Credited by Twitch name only; never an amount, and
+never a Patreon name in public (the admin Patreon page is the only place those show).
+
+**The community's own in the tower towns.** People in the town scenes (the build scripts' `Person` lines, added to the
+built scenes by `tools/tower/tower-add-tributes.cs`; `TowerNpc`s in `RavenNest.Combat/Tower.cs`; talk lines
+`UI_TOWN_<KEY>_n`). Five have a quest chain (`QuestChains.cs`, `UI_CHAIN_<KEY>_*`) ending in a keepsake item and a
+title:
+
+| Person | Town | For | Chain | Keepsake | Title |
+|---|---|---|---|---|---|
+| Old Madgarou, keeper of the lamps | Mossgate, east lane | Madgarou | `lamplight`: 50 logs, 20 coal, 60 monsters | Madgarous Lantern | the Keeper of the Light |
+| Lenszel | Rimeholt, facing the road in | Lenszel | `welcome`: 40 monsters, 40 herbs, a question with no wrong answer | Lenszels Lens | the Kindhearted |
+| Trip the First, explorer | Galewharf | TripTheFirst (the early team) | `voyage`: visit Kyo, Heim, Away | Trips Compass | the Well-Traveled |
+| Menidalf the Wandering | Galewharf, north gate | Menidalf (patron) | none: talk lines only | | |
+| Dusty Dave, a ghostly archivist | Lingerwick, among his books | DustyDave961 (DumbDave961), who kept the wiki going | `archive`: three Ravenfall trivia riddles | Dusty Tome | the Well-Read |
+| Cyber Joel, a human tinkerer among dwarves | Bellowsend | cyberjoel (patron) | none: talk lines only | | |
+| RavenMMO, the retired judge (powdered wig) | Mistwillow, a bench in the steam | RavenMMO | `notacow`: "do I look like a cow?", 40 grass, 25 wheat | Powdered Wig | Friend of the Court |
+
+Lenszels Lens is not only a keepsake: while anyone on a tower part carries one, the part's hidden things are found
+25% sooner (`TowerManager.LensBoost`; more lenses do not add up). The keepsakes have `!use` lines (`OddThings`).
+
+**The Midnight Clock** (for 7midnights, a patron): a haunted grandfather clock in Lingerwick's square, by the fountain
+(`MidnightClock`, the Lingerwick build script and `tower-add-tributes.cs`). Every 4 to 8 minutes, while the camera is
+within 70 m: BONG, BONG, BONG, "Midnight. Again." and every seventh time "Midnight! That makes seven tonight." Follows
+the Silly surprises setting.
+
+**Placed on Home** (World Gags prefab, `tools/easter-eggs/world-gags.cs`). These are thank-yous, not jokes, so they
+have `WorldGag.Always` and show whatever the Silly surprises setting says:
+
+| Key | Where | What |
+|---|---|---|
+| `home-madgarous-lantern` | Home's north-east shore (110, -3, 105), plaque at (104, -2, 99) | Madgarou's Lantern, a lighthouse (`LighthouseLamp`): its lamp lights at dusk and goes out in the morning, the beam turning over the sea; no light in potato mode or with graphics off. Plaque: MADGAROU'S LANTERN. FOR MADGAROU, WHO HAS KEPT THE LIGHT ON FOR US SINCE 2020. |
+| `home-iron-and-wooden-cross` | The crossroads north of the bridge (28.6, 54.8) and (20.2, 46.2) | IRON CROSS: THIS WAY and WOODEN CROSS: THAT WAY. OR WAS IT THIS WAY? (for IronCrossorWoodenCross, a patron) |
+| `home-fishing-boat-tj54` | Moored by the ferry dock (143.5, 57.2) | A fishing boat bobbing in the water, TJ54 painted on both sides (for TJ54, a patron) |
+| `home-founders-wall` | The town hall plaza (-36, 8, -125) | The Founders' Wall: everyone on the thank-you list carved in rows under their tier (`PatronBoard`, Wall). It follows the town hall when a streamer moves it. |
+| `tavern-thank-you-board` | Inside the tavern, the north-west corner; `InTavern`, so it hides and shows with the tavern's interior | The Thank You board (`PatronBoard`, Tavern: tier, names, "since YEAR", a heart for a patron today; pages turn every 15 s), and Thpathpa (a patron and an arena judge) sitting at his own table, with his own lines (`TavernNpc` Regular, `UI_TAVERN_THPATHPA_LINES`) |
+
+**The thank-you list** (`PatronThanks`, RavenNest `GET api/patreon/thanks`): everyone who supports or has supported
+Ravenfall on Patreon, by the Twitch name of their Ravenfall account, highest tier first, then the most support within
+it. Never RavenfallOfficial, the global chat bot (`PatreonManager.NeverThanked`). Asked for 20 s into the session
+and every 3 hours; a character that joins before the list comes is toasted when it does. A patron can take their name
+off on the website's Patreon page.
+When a patron's character joins from chat (not a restore, not a raid), once a session, the barkeep raises a toast while
+the tavern is open ("A toast to {0}, who helps keep Ravenfall going! Cheers!", or "helped" for a former patron) and
+"Cheers!" floats over them. The website's `/credits` page has the same list and the people who helped build Ravenfall.
+
+**Pranks on RavenMMO** (he is not a cow):
+
+- A rare moment, `moo` (`SillySurprises.Trigger("moo")`): a cow in a judge's wig turns up beside someone, says
+  "Moo.", is asked "RavenMMO?", says "I am NOT a cow." and walks off.
+- The arena (Battle Of Streamers): when Yreon fights Jeffrey, Yreon only wins 1 time in 50 (`YreonWins`). When he does,
+  confetti, "I WON?!", and the judge (the cow) faints until the next battle. Setting gated.
+- Bottle notes 49 and 50: "Dear finder. I am NOT a cow. Please inform the Cook. Signed, R." and its follow-up.
+- Odd find: the **Gavel of RavenMMO** (half the farmers' odd finds). `!use gavel` or `!use cowbell` with none:
+  "Somewhere, RavenMMO flinches."
+- Hidden achievement `notthebell`, title "the Cowbell Thief": claiming the Ravebridge cows quest, which takes both
+  cows' bells, RavenMMO's too.
+
+**Smaller pieces:** the **Tripping Pebble** (half the gatherers' odd finds; Trip tripped over it first), **Grandmas
+Cookies** (a cooking recipe at level 150 that never burns, for GrandmazC00kies), the Tyger Burning Bright pet's
+description ("Named for Tyger, who kept Ravenfall's fire burning"), and a note on the wiki's front page crediting
+DustyDave961.
+
 ## Rob Boss paints (since 2026-11-23)
 
 `RobBoss` is the painter on the hill on Home (-91, 16, 128), standing at an easel whose canvas

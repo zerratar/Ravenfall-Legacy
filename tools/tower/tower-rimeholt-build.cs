@@ -690,6 +690,7 @@ void Person(string key, string look, float x, float z, float faceX, float faceZ,
 Person("hilda", "SM_Chr_Blacksmith_Female_01", fx0 + 2.6f, fz0 - 1.6f, 0f, 0f, 1.05f);
 Person("tove", "SM_Chr_Hermit_01", pond.x - 4.6f, pond.y + 2.5f, pond.x, pond.y, 1f);
 Person("ylva", "SM_Chr_Peasant_Female_01", 4.5f, -4f, 0f, -20f, 0.68f);
+Person("lenszel", "SM_Chr_FortuneTeller_01", -6.2f, -22.2f, 0f, -32f, 1f);         // Lenszel, welcoming the newcomers (a tribute, 2026-12-03)
 { var g = AtDoor(-1.6f, 1.2f); Person("gunnhild", "SM_Chr_Soldier_Female_01", g.x, g.y, 0f, 0f, 1.14f); }
 
 // ---- arrival and strolls ----

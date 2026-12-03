@@ -29,6 +29,14 @@ public class BattleOfStreamers : MonoBehaviour
 
     private BattleOfStreamersState state;
 
+    /// <summary>
+    /// "Maybe one day you'll win" (RavenMMO, judging, to Yreon; Discord, 2026-12-03): while the arena's own two fight
+    /// (before real players take their places), Yreon the challenger nearly always loses to Jeffrey, and about one fight
+    /// in fifty he wins. Then there is confetti, and the judge faints (with the Silly surprises setting on).
+    /// </summary>
+    public const float YreonWins = 1f / 50f;
+    private bool judgeFainted;
+
     // Start is called before the first frame update
     void Start()
     {
@@ -122,8 +130,42 @@ public class BattleOfStreamers : MonoBehaviour
         }
     }
 
+    /// <summary>Yreon won: confetti over the ring, a word from him, and the judge faints.</summary>
+    private void Upset(AICombatantController yreon)
+    {
+        if (!SettingsApplier.SillySurprises || !GraphicsToggler.GraphicsEnabled) return;
+        var confetti = SillySurprises.Template("Confetti");
+        var center = centerOfRing ? centerOfRing.position : transform.position;
+        if (confetti)
+        {
+            var fx = Instantiate(confetti, center + Vector3.up * 3f, Quaternion.identity);
+            fx.SetActive(true);
+            Destroy(fx, 8f);
+        }
+        SillySurprises.Say(yreon.transform, Localization.UI_FLOAT_YREON_WON, SillySurprises.FindColor, 2f);
+        if (!judge) return;
+        var cow = judge.GetComponentInChildren<Animator>();
+        StartCoroutine(Faint(cow));
+    }
+
+    private System.Collections.IEnumerator Faint(Animator cow)
+    {
+        yield return new WaitForSeconds(1.2f);
+        if (!judge) yield break;
+        SillySurprises.Say(judge.transform, Localization.UI_FLOAT_FAINTS, Color.white, 1.8f);
+        if (cow) cow.SetBool("isDead", true);
+        judgeFainted = true;
+    }
+
     private void NextBattle()
     {
+        if (judgeFainted && judge)
+        {
+            // back on its hooves for the next fight
+            judgeFainted = false;
+            var cow = judge.GetComponentInChildren<Animator>();
+            if (cow) { cow.SetBool("isDead", false); cow.SetTrigger("revive"); }
+        }
         SelectNewCombatants();
         defendersWinUI.SetActive(false);
         challengersWinUI.SetActive(false);
@@ -140,7 +182,19 @@ public class BattleOfStreamers : MonoBehaviour
             combatant.Reset();
         }
 
-        var winner = UnityEngine.Random.Range(0, 2);
+        var yreon = challengers.Find(x => x && x.name == "Yreon");
+        var jeffrey = defenders.Find(x => x && (x.name == "Jeffrey" || x.name == "Jeff"));
+        var upset = false;
+        int winner;
+        if (yreon && jeffrey)
+        {
+            upset = UnityEngine.Random.value < YreonWins;
+            winner = upset ? 1 : 0;
+        }
+        else
+        {
+            winner = UnityEngine.Random.Range(0, 2);
+        }
 
         defendersWinUI.SetActive(winner == 0);
         challengersWinUI.SetActive(winner == 1);
@@ -156,6 +210,8 @@ public class BattleOfStreamers : MonoBehaviour
             defenders.ForEach(x => x.Lose());
             challengers.ForEach(x => x.Win());
         }
+
+        if (upset) Upset(yreon);
 
         this.state = BattleOfStreamersState.Finished;
 

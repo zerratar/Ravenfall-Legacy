@@ -652,6 +652,7 @@ log.AppendLine("work stands " + standCount);
     Person("dagny", "Chr_BR_Dwarf_Miner_01", V(24.6f, -4f), V(0f, -4f), 1f);                // at her workshop's door, among the sentries
     Person("nugget", "Chr_BR_Dwarf_Casual_Male_01", V(4.6f, -11f), V(0f, -20f), 0.72f);     // in the square with his rock
     Person("magda", "Chr_BR_Dwarf_Casual_Female_01", V(-23.6f, -3f), V(0f, -3f), 1f);       // at the Molten Mug's door
+    Person("cyberjoel", "Chr_Nomad_Male_02", V(-14f, -23.5f), V(0f, -10f), 1f);           // Cyber Joel, a human tinkerer among dwarves (a patron)
     // Pebble, Nugget's pet rock, at his feet
     Put(DRE + "Rock_Medium_02.prefab", V(5.5f, -11.3f), 40f, 0.34f, people);
 }

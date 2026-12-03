@@ -7,7 +7,8 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// Silly surprises (docs/easter-eggs.md): the jokes placed in the world (<see cref="WorldGag"/>), the rare silly
 /// moments (a tree says "Ow!" and its woodcutter says sorry, a fish leaps up and slaps a fisher, miners shout "Rock and
-/// stone!", a pet naps, a player on Heim goes "Brrr!"), Rob Boss's paintings (<see cref="RobBossPainter"/>) and the
+/// stone!", a pet naps, a player on Heim goes "Brrr!", a cow in a judge's wig turns up, moos and insists it is not
+/// RavenMMO), Rob Boss's paintings (<see cref="RobBossPainter"/>) and the
 /// special days: Friday the 13th's black cat, "Arr!" on Talk Like a Pirate Day, and April 1st, the biggest: big heads,
 /// party hats and traffic cones on enemies and pets, King Clucksworth, Rob paints only chickens, bottle notes from
 /// pranksters, item names with silly words in front, and one line of fake patch notes in chat.
@@ -65,6 +66,16 @@ public sealed class SillySurprises : MonoBehaviour
     private readonly Dictionary<PlayerController, Transform> heads = new Dictionary<PlayerController, Transform>();
     private readonly System.Random random = new System.Random();
     private GameObject fishTemplate;
+    private GameObject cowTemplate;
+    private Transform worldRoot;
+
+    /// <summary>A hidden template of the World Gags prefab ("Confetti"), for others to copy; null without the prefab.</summary>
+    public static GameObject Template(string name)
+    {
+        if (!Instance || !Instance.worldRoot) return null;
+        var t = Instance.worldRoot.Find("Templates/" + name);
+        return t ? t.gameObject : null;
+    }
     private float nextRefresh;
     private float nextMoment;
     private bool on;
@@ -98,15 +109,24 @@ public sealed class SillySurprises : MonoBehaviour
         if (!prefab) return; // a build made without the local prefab: no scenes, the moments still come
         var root = Instantiate(prefab);
         root.name = "Silly Surprises (world)";
+        worldRoot = root.transform;
         foreach (var gag in root.GetComponentsInChildren<WorldGag>(true))
         {
             gags.Add(gag);
+            if (gag.InTavern)
+            {
+                var tavern = FindAnyObjectByType<TavernHandler>(FindObjectsInactive.Include);
+                if (tavern && tavern.Interior) gag.transform.SetParent(tavern.Interior, true);
+                continue;
+            }
             if (string.IsNullOrEmpty(gag.Island)) continue;
             var island = FindIsland(gag.Island);
             if (island) gag.transform.SetParent(island.transform, true);
         }
         var fish = root.transform.Find("Templates/Fish");
         if (fish) fishTemplate = fish.gameObject;
+        var cow = root.transform.Find("Templates/RavenMMO Cow");
+        if (cow) cowTemplate = cow.gameObject;
         var templates = new List<GameObject>();
         foreach (var name in new[] { "Templates/Party Hat", "Templates/Cone" })
         {
@@ -138,6 +158,7 @@ public sealed class SillySurprises : MonoBehaviour
 
     private void Update()
     {
+        PatronThanks.Tick(); // the thank-you list, for the barkeep's toast even where no board stands
         if (Time.unscaledTime >= nextRefresh)
         {
             nextRefresh = Time.unscaledTime + 2f;
@@ -160,7 +181,7 @@ public sealed class SillySurprises : MonoBehaviour
     {
         on = SettingsApplier.SillySurprises && GraphicsToggler.GraphicsEnabled;
         var day = GagDay;
-        foreach (var gag in gags) if (gag) gag.Show(on && gag.IsDay(day));
+        foreach (var gag in gags) if (gag) gag.Show((on || gag.Always) && gag.IsDay(day));
 
         var april = on && IsAprilFools;
         if (bigHeads && !april) GrowHeads(1f);
@@ -299,7 +320,7 @@ public sealed class SillySurprises : MonoBehaviour
     // ---- The moments -------------------------------------------------------------------------------------------
 
     /// <summary>The kinds of moment, for <see cref="Trigger"/> and the docs.</summary>
-    public static readonly string[] Kinds = { "ow", "rock", "slap", "nap", "brrr", "arr" };
+    public static readonly string[] Kinds = { "ow", "rock", "slap", "nap", "brrr", "moo", "arr" };
 
     /// <summary>Plays a moment now (a kind from <see cref="Kinds"/>, or null for any that can happen). False when none could.</summary>
     public static bool Trigger(string kind) => Instance && Instance.on && Instance.Moment(kind);
@@ -320,6 +341,7 @@ public sealed class SillySurprises : MonoBehaviour
                 case "slap": if (FishSlap()) return true; break;
                 case "nap": if (PetNap()) return true; break;
                 case "brrr": if (Brrr()) return true; break;
+                case "moo": if (Moo()) return true; break;
                 case "arr": if (Arr()) return true; break;
             }
         }
@@ -440,6 +462,74 @@ public sealed class SillySurprises : MonoBehaviour
         if (cold.Count == 0) return false;
         Say(cold[0].transform, Localization.UI_FLOAT_BRRR, ColdColor, 1.8f);
         return true;
+    }
+
+    // ---- The cow that gets around (RavenMMO, the arena's judge, 2026-12-03: "I am NOT a cow") -----------------
+
+    /// <summary>A cow in a judge's wig turns up a few steps from someone, moos, is called RavenMMO, denies it and wanders off.</summary>
+    private bool Moo()
+    {
+        if (!cowTemplate) return false;
+        foreach (var p in Pick(p => !p.InCombat && p.Island && !(p.ferryHandler && p.ferryHandler.Active) && !(p.onsenHandler && p.onsenHandler.InOnsen)))
+        {
+            if (!CowSpot(p.transform.position, out var at, out var off)) continue;
+            StartCoroutine(Cow(p, at, off));
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Walkable ground a few steps from someone, and a clear straight way on from there for the cow to leave by.</summary>
+    private bool CowSpot(Vector3 near, out Vector3 at, out Vector3 off)
+    {
+        at = off = near;
+        var start = (float)random.NextDouble() * 360f;
+        for (var i = 0; i < 10; ++i)
+        {
+            var dir = Quaternion.Euler(0f, start + i * 36f, 0f) * Vector3.forward;
+            if (!UnityEngine.AI.NavMesh.SamplePosition(near + dir * 5.5f, out var hit, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+            if (Mathf.Abs(hit.position.y - near.y) > 1.5f) continue;
+            var side = Quaternion.Euler(0f, random.Next(2) == 0 ? 70f : -70f, 0f) * dir;
+            if (!UnityEngine.AI.NavMesh.SamplePosition(hit.position + side * 9f, out var away, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+            if (UnityEngine.AI.NavMesh.Raycast(hit.position, away.position, out _, UnityEngine.AI.NavMesh.AllAreas)) continue;
+            at = hit.position;
+            off = away.position;
+            return true;
+        }
+        return false;
+    }
+
+    private IEnumerator Cow(PlayerController player, Vector3 at, Vector3 off)
+    {
+        var cow = Instantiate(cowTemplate, at, Quaternion.LookRotation(Flat(player.transform.position - at)));
+        cow.name = "RavenMMO the Cow (not a cow)";
+        cow.SetActive(true);
+        var size = cowTemplate.transform.lossyScale;
+        var animator = cow.GetComponentInChildren<Animator>();
+        if (animator) animator.applyRootMotion = false;
+        // it is just there, then it is not
+        for (var t = 0f; t < 0.4f; t += Time.deltaTime) { cow.transform.localScale = size * Mathf.SmoothStep(0f, 1f, t / 0.4f); yield return null; }
+        cow.transform.localScale = size;
+        yield return new WaitForSeconds(1.2f);
+        Say(cow.transform, Localization.UI_FLOAT_MOO, WordColor, 1.6f);
+        yield return new WaitForSeconds(1.6f);
+        if (player) Say(player.transform, Localization.UI_FLOAT_RAVENMMO, FindColor, 1.6f);
+        yield return new WaitForSeconds(1.8f);
+        if (cow) Say(cow.transform, Localization.UI_FLOAT_NOT_A_COW, WordColor, 1.9f);
+        yield return new WaitForSeconds(1.4f);
+        // and off it goes, with dignity
+        if (animator) animator.SetBool("isWalking", true);
+        var from = cow.transform.position;
+        var way = off - from;
+        if (way.sqrMagnitude > 0.01f) cow.transform.rotation = Quaternion.LookRotation(Flat(way));
+        var walk = Mathf.Max(way.magnitude / 1.1f, 1f);
+        for (var t = 0f; t < walk && cow; t += Time.deltaTime)
+        {
+            cow.transform.position = Vector3.Lerp(from, off, t / walk);
+            if (t > walk - 0.5f) cow.transform.localScale = size * Mathf.Clamp01((walk - t) / 0.5f);
+            yield return null;
+        }
+        if (cow) Destroy(cow);
     }
 
     private bool Arr()

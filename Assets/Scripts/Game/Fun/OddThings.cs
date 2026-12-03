@@ -26,6 +26,8 @@ public static class OddThings
         { "Birds Nest", "BIRDS_NEST" },
         { "Lookalike Potato", "LOOKALIKE_POTATO" },
         { "Very Good Stick", "VERY_GOOD_STICK" },
+        { "Gavel of RavenMMO", "JUDGES_GAVEL" },
+        { "Tripping Pebble", "TRIPPING_PEBBLE" },
     };
 
     /// <summary>The tower towns' keepsakes (quest chain rewards), which said they could not be used before.</summary>
@@ -34,6 +36,12 @@ public static class OddThings
         { "Rubber Duck", "RUBBER_DUCK" },
         { "Holy Hand Grenade", "HOLY_HAND_GRENADE" },
         { "Woollys Bell", "WOOLLYS_BELL" },
+        // the community's own in the tower towns (2026-12-03)
+        { "Madgarous Lantern", "MADGAROUS_LANTERN" },
+        { "Lenszels Lens", "LENSZELS_LENS" },
+        { "Trips Compass", "TRIPS_COMPASS" },
+        { "Dusty Tome", "DUSTY_TOME" },
+        { "Powdered Wig", "POWDERED_WIG" },
     };
 
     /// <summary>Words !use answers that are no item at all.</summary>
@@ -51,6 +59,10 @@ public static class OddThings
         { "cheats", () => Localization.UI_SECRET_USE_CHEATS },
         { "cheat", () => Localization.UI_SECRET_USE_CHEATS },
         { "hacks", () => Localization.UI_SECRET_USE_CHEATS },
+        // RavenMMO, the arena's judge and Ravebridge's cow (2026-12-03): somewhere, he flinches
+        { "gavel", () => Localization.UI_SECRET_USE_RAVENMMO },
+        { "cowbell", () => Localization.UI_SECRET_USE_RAVENMMO },
+        { "cow bell", () => Localization.UI_SECRET_USE_RAVENMMO },
     };
 
     private static readonly Random random = new Random();
