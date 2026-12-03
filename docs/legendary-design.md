@@ -159,6 +159,7 @@ inventory item's tag, `legend:<kills>`), so the game gets them with the inventor
 | Boss kills worn | found | 30 | 90 | 200 | 400 |
 | Stat margin | 10% | 12.5% | 15% | 17.5% | 20% |
 | Gem sockets | 3 | 3 | 4 | 4 | 5 |
+| Two-handed: sockets (each gem) | 6 | 6 | 6 (+17%) | 6 (+17%) | 6 (+33%) |
 | Glow | none | none | faint | bright | full, with motes |
 
 A dedicated player (about 16 bosses a day) fully awakens one in about 25 days. Sockets beyond a normal item's three

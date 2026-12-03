@@ -45,6 +45,11 @@ price, easy to trade.
 
 - How many sockets a piece of gear has depends on its level: none below level 25, 1 from 25, 2 from 150,
   3 from 400. Rings and amulets have at most 1. Sockets are there from the start, empty.
+- v0.9.8.2a (Luan on Discord, the owner, 2026-12-03): a weapon held in both hands (two-handed sword, axe, spear,
+  staff, bow) has twice the sockets, 2, 4 and 6, as many as a one-hander and a shield or an off-hand weapon together.
+  No item has more than 6 (`Legendary.MaxSockets`). Only what is in the hands counts (`Wielding.Counts`): a bow for
+  Ranged, a staff for Magic and Healing, the melee weapons, off-hand and shield for Melee; before, every worn
+  weapon's gems and stats counted for every style.
 - A socketed item becomes unique, the way an enchanted item is unique today (it no longer stacks).
 - Gems stay in the item when it is traded, sold on the marketplace or put in a bank; the listing shows them.
 - Enchantments and gems sit side by side: **enchantments give base stats and skill bonuses, gems give elements,

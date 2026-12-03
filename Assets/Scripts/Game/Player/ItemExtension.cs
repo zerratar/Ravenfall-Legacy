@@ -139,12 +139,12 @@ public static class ItemExtension
         return false;
     }
 
-    /// <summary>How many sockets the item has (none below item level 25).</summary>
+    /// <summary>How many sockets the item has (none below item level 25; a weapon held in both hands twice as many).</summary>
     public static int GetSocketCount(this Item i)
     {
         if (!i.TryGetGemSlot(out var slot)) return 0;
         var level = RavenNest.Combat.Gems.ItemLevel(i.RequiredAttackLevel, i.RequiredDefenseLevel, i.RequiredMagicLevel, i.RequiredRangedLevel, i.RequiredSlayerLevel, i.Level);
-        return RavenNest.Combat.Gems.Sockets(level, slot);
+        return RavenNest.Combat.Gems.Sockets(level, slot, (int)i.Type);
     }
 
     /// <summary>A Legendary (docs/legendary-design.md): which one, and the boss kills worn that awaken it (the server's, on the tag).</summary>
@@ -175,9 +175,13 @@ public static class ItemExtension
     public static int GetSocketCount(this GameInventoryItem e)
     {
         if (e?.Item == null) return 0;
-        if (e.GetLegendary(out _, out var kills)) return RavenNest.Combat.Legendary.Sockets(RavenNest.Combat.Legendary.RankOf(kills));
+        if (e.GetLegendary(out _, out var kills)) return RavenNest.Combat.Legendary.Sockets(RavenNest.Combat.Legendary.RankOf(kills), (int)e.Item.Type);
         return e.Item.GetSocketCount();
     }
+
+    /// <summary>How much each gem in the stack gives: more in a two-handed Legendary from rank 3 (every socket the same), else 1.</summary>
+    public static double GetSocketScale(this GameInventoryItem e) =>
+        e.GetLegendary(out _, out var kills) ? RavenNest.Combat.Legendary.SocketScale(RavenNest.Combat.Legendary.RankOf(kills), (int)e.Item.Type) : 1.0;
 
     /// <summary>
     ///     A Legendary's lines for tooltips: ("Legendary", "Rank 2 of 5"), (its power's name, what it does at this
@@ -245,7 +249,7 @@ public static class ItemExtension
     {
         var text = e?.InventoryItem?.Sockets;
         if (string.IsNullOrEmpty(text) || !e.Item.TryGetGemSlot(out var slot)) return null;
-        return RavenNest.Combat.Gems.SocketBonus(text, slot);
+        return RavenNest.Combat.Gems.SocketBonus(text, slot, e.GetSocketScale());
     }
 
     /// <summary>
@@ -257,15 +261,17 @@ public static class ItemExtension
         var lines = new List<(string, string)>();
         if (e?.Item == null || !e.Item.TryGetGemSlot(out var slot)) return lines;
         var count = e.GetSocketCount();
+        var scale = e.GetSocketScale();
         var sockets = RavenNest.Combat.Gems.ParseSockets(e.InventoryItem?.Sockets, count);
         for (var s = 0; s < sockets.Length; ++s)
         {
-            var label = string.Format(Localization.UI_GEM_SOCKET, s + 1);
+            var label = scale > 1 ? string.Format(Localization.UI_GEM_SOCKET_BOOSTED, s + 1, (int)System.Math.Round((scale - 1) * 100))
+                : string.Format(Localization.UI_GEM_SOCKET, s + 1);
             // a Shadowstone's power is long: its socket says the gem and the power's name, the item's Substitution line the numbers
             if (sockets[s].HasValue && RavenNest.Combat.Gems.TryGetGem(sockets[s].Value, out var kind, out var tier))
                 lines.Add((label, RavenNest.Combat.Gems.Name(kind, tier) + ": " + (kind == RavenNest.Combat.GemKind.Shadowstone && slot == RavenNest.Combat.GemSlot.Armor
                     ? Localization.UI_TIP_SUBSTITUTION
-                    : RavenNest.Combat.Gems.Describe(kind, tier, slot))));
+                    : RavenNest.Combat.Gems.Describe(kind, tier, slot, scale))));
             else
                 lines.Add((label, Localization.UI_GEM_SOCKET_EMPTY));
         }

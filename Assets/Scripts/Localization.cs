@@ -2212,7 +2212,7 @@ public static class Localization
     public static string MSG_GEM_NOT_ENOUGH = Meta("gems", "fail") + "Combining takes three {gem} and you have fewer. !gems lists yours.";
     public static string MSG_GEM_NO_COINS = Meta("gems", "fail") + "Combining these costs {coins} coins.";
     public static string MSG_GEM_HIGHEST = Meta("gems", "fail") + "Perfect gems are as good as gems get.";
-    public static string MSG_GEM_NO_SOCKETS = Meta("gems", "fail") + "{itemName} has no sockets. Weapons, armor (not hats or masks), rings and amulets from item level 25 have them (2 from 150, 3 from 400; rings and amulets 1).";
+    public static string MSG_GEM_NO_SOCKETS = Meta("gems", "fail") + "{itemName} has no sockets. Weapons, armor (not hats or masks), rings and amulets from item level 25 have them (2 from 150, 3 from 400; twice as many for two-handed weapons, staves and bows; rings and amulets 1).";
     public static string MSG_GEM_FULL = Meta("gems", "fail") + "Every socket of {itemName} is filled ({count}). Add a socket number to replace a gem: the old one crumbles unless you are lucky, and you are told the chance first.";
     public static string MSG_GEM_NO_SUCH_SOCKET = Meta("gems", "fail") + "{itemName} has {count} socket(s).";
     public static string MSG_GEM_EMPTY_SOCKET = Meta("gems", "fail") + "Socket {socket} of {itemName} is empty.";
@@ -2301,6 +2301,8 @@ public static class Localization
     public static string MSG_TAME_NO_TREAT = "Carry {0} and it is 50% more likely: it loves them.";
     public static string MSG_TAME_CANNOT = Meta("pets", "fail") + "{reason}";
     public static string UI_GEM_SOCKET = "Socket {0}";
+    /// <summary>A socket of a two-handed Legendary from rank 3: {1} is how much more its gem gives ("17").</summary>
+    public static string UI_GEM_SOCKET_BOOSTED = "Socket {0} (+{1}%)";
     public static string UI_GEM_SOCKET_EMPTY = "empty";
 
     public static string MSG_TOWER_REST_FULL = Meta("tower", "fail") + "Every spot by the campfire is taken. You keep training here as on your island.";

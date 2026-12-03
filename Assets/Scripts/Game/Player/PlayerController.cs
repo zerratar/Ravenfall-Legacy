@@ -3341,13 +3341,23 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
             s.MaxLevel = Mathf.FloorToInt(s.Level + s.Bonus);
         }
 
+        // only what is in the hands counts (v0.9.8.2a): a bow for Ranged, a staff for Magic and Healing, the melee weapons,
+        // the off-hand weapon and the shield (not beside a two-handed melee weapon) for Melee. Every worn weapon's gems and
+        // stats counted for every style before: Diamonds in a bow and a staff gave a melee fighter crits (Luan, Discord)
+        var style = TrainingRanged ? RavenNest.Combat.AttackStyle.Ranged
+            : TrainingMagic ? RavenNest.Combat.AttackStyle.Magic
+            : TrainingHealing ? RavenNest.Combat.AttackStyle.Healing
+            : RavenNest.Combat.AttackStyle.Melee;
+        var holdsTwoHanded = Inventory.HoldsTwoHanded();
+
         // dual wielding (docs/dual-wield-design.md): a weapon in the off-hand counts at a share (more with Off-hand
-        // Mastery), and swings are faster. The share is read from the passives only when there is one.
+        // Mastery), and swings are faster. The share is read from the passives only when there is one. Only in melee:
+        // the off-hand weapon is not in the hands for a bow or a staff
         var dualWielding = false;
         var offHandShare = 1d;
         foreach (var e in equipped)
         {
-            if (!Inventory.IsOffHand(e)) continue;
+            if (style != RavenNest.Combat.AttackStyle.Melee || !Inventory.IsOffHand(e)) continue;
             dualWielding = true;
             var mastery = CombatRules.Enabled && SkillBuild != null ? SkillBuild.Passives(false)[RavenNest.Combat.GearStat.OffHandShare] : 0;
             offHandShare = RavenNest.Combat.DualWield.Share(mastery);
@@ -3356,14 +3366,7 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
 
         foreach (var e in equipped)
         {
-            // Ignore shield when training ranged or magic.
-            // potentially, allow shields for mages. see whats the best option here...
-
-            if ((TrainingHealing || TrainingMagic || TrainingRanged) && e.Item.Type == ItemType.Shield)
-                continue;
-
-            // a shield worn with a weapon of both hands (the server let both on before v0.9.8) does not count
-            if (e.Item.Type == ItemType.Shield && Inventory.HoldsTwoHanded())
+            if (!RavenNest.Combat.Wielding.Counts((int)e.Item.Type, Inventory.IsOffHand(e), style, holdsTwoHanded))
                 continue;
 
             // the off-hand weapon's share of its aim, power and weapon stats (1 for everything else)
