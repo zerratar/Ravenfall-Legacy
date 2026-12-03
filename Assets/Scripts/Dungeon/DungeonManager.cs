@@ -998,7 +998,8 @@ public class DungeonManager : MonoBehaviour, IEvent
     }
 
     /// <summary>A cleared gate's rewards from the server (api/tower/gate), queued and tried again as the old dungeon's are.</summary>
-    public async Task RewardGateAsync(int rank, int step, bool red, int extra, Guid[] playersToBeRewarded, int retryCount = 0)
+    /// <param name="isBreak">A won break (paid as a gate, counted as a won raid).</param>
+    public async Task RewardGateAsync(int rank, int step, bool red, int extra, Guid[] playersToBeRewarded, int retryCount = 0, bool isBreak = false)
     {
         if (playersToBeRewarded == null || playersToBeRewarded.Length == 0) return;
         if (retryCount > 0)
@@ -1008,15 +1009,20 @@ public class DungeonManager : MonoBehaviour, IEvent
         }
         if (!gameManager.RavenNest.ServerReady)
         {
-            rewardQueue.Enqueue(() => RewardGateAsync(rank, step, red, extra, playersToBeRewarded, retryCount));
+            rewardQueue.Enqueue(() => RewardGateAsync(rank, step, red, extra, playersToBeRewarded, retryCount, isBreak));
             return;
         }
         EventItemReward[] rewards = null;
-        try { rewards = await gameManager.RavenNest.Tower.GateClearedAsync(rank, step, red, extra, playersToBeRewarded); }
+        try
+        {
+            rewards = isBreak
+                ? await gameManager.RavenNest.Tower.BreakWonAsync(rank, step, red, playersToBeRewarded)
+                : await gameManager.RavenNest.Tower.GateClearedAsync(rank, step, red, extra, playersToBeRewarded);
+        }
         catch (Exception exc) { Shinobytes.Debug.LogWarning("Gate rewards: " + exc.Message); }
         if (rewards == null)
         {
-            rewardQueue.Enqueue(() => RewardGateAsync(rank, step, red, extra, playersToBeRewarded, retryCount + 1));
+            rewardQueue.Enqueue(() => RewardGateAsync(rank, step, red, extra, playersToBeRewarded, retryCount + 1, isBreak));
             if (retryCount == 0 && !gameManager.HasMessageFilter("DungeonResult"))
                 gameManager.RavenBot.Announce(Localization.MSG_DUNGEON_VICTORY_NO_CONNECTION);
             return;

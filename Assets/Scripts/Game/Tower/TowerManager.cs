@@ -538,13 +538,19 @@ public sealed partial class TowerManager : MonoBehaviour
         }
     }
 
-    /// <summary>The game's camera is at a place of the tower (a part or the town).</summary>
+    /// <summary>
+    ///     The game's camera is at a place of the tower (a part or the town). A gate's place is a tower layout too, but
+    ///     its fight is the gate's: the meters, the quest list and the top column took it for the tower (the damage
+    ///     meter in gates, a Discord report 2026-12-03).
+    /// </summary>
     public bool CameraInTower
     {
         get
         {
             var camera = Camera.main;
-            return camera && PlaceNear(camera.transform.position, LookMargin);
+            if (!camera) return false;
+            var place = PlaceNear(camera.transform.position, LookMargin);
+            return place && !IsGateFloor(place as TowerFloor);
         }
     }
 

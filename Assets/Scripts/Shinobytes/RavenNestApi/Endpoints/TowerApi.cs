@@ -104,6 +104,20 @@ namespace RavenNest.SDK.Endpoints
                 .SendAsync<EventItemReward[]>(ApiRequestTarget.Tower, ApiRequestType.Post);
         }
 
+        /// <summary>
+        ///     A break was won: paid as a cleared gate of its rank, but it counts as a won raid for quests and
+        ///     achievements, not as a cleared dungeon ("Win a break" never moved, 2026-12-03). The server needs the
+        ///     v0.9.8.2a deploy for this route.
+        /// </summary>
+        public Task<EventItemReward[]> BreakWonAsync(int rank, int step, bool red, Guid[] ids)
+        {
+            return request.Create().Identifier("break").Method(rank.ToString())
+                .AddParameter(step.ToString()).AddParameter(red ? "true" : "false")
+                .AddParameter("values", ids)
+                .Build()
+                .SendAsync<EventItemReward[]>(ApiRequestTarget.Tower, ApiRequestType.Post);
+        }
+
         public Task<TowerClearResult> ClearedAsync(int floor, TowerClearReport report)
         {
             return request.Create().Identifier(floor.ToString()).Method("cleared").Build()

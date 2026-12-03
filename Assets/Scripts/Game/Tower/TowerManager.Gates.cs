@@ -36,6 +36,14 @@ public sealed partial class TowerManager
 
     private readonly List<GatePlace> gatePlaces = new List<GatePlace>();
 
+    /// <summary>The floor is a gate's place, not one of the tower's parts.</summary>
+    public bool IsGateFloor(TowerFloor floor)
+    {
+        if (!floor) return false;
+        for (var i = 0; i < gatePlaces.Count; i++) if (gatePlaces[i].Floor == floor) return true;
+        return false;
+    }
+
     // ---- Sigils (step 4): what gates bring back for the climb ---------------------------------------------------
 
     /// <summary>The climb's part asks for its floor's sigils and has not got them all: gates matter now.</summary>

@@ -607,11 +607,11 @@ public class RaidManager : MonoBehaviour, IEvent
 
         var playersToBeRewarded = playersInRaid.OrderByDescending(x => x.raidHandler.GetParticipationPercentage()).Select(x => x.Id).ToArray();
 
-        // a break pays as a cleared gate of its rank, and its sigils count for the climb
+        // a break pays as a cleared gate of its rank, and its sigils count for the climb; for quests it is a won raid
         if (breakRun != null)
         {
             var gate = breakRun.Gate;
-            await gameManager.Dungeons.RewardGateAsync((int)gate.Rank, gate.BossStep, gate.Red, 0, playersToBeRewarded);
+            await gameManager.Dungeons.RewardGateAsync((int)gate.Rank, gate.BossStep, gate.Red, 0, playersToBeRewarded, isBreak: true);
             return;
         }
 

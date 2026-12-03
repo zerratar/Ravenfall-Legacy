@@ -1280,6 +1280,11 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
 
     public void GotoClosest(TaskType type, bool silent = false)
     {
+        // a newer walk replaces one saved for later: leaving the tower saved one while the island was still empty, it
+        // waited out the onsen and ran after !train farming, sending a farmer to the monsters with no exp (2026-12-03)
+        lateGotoClosestType = null;
+        lateGotoClosestSilent = false;
+
         if (raidHandler.InRaid || IsAway)
         {
             return;
