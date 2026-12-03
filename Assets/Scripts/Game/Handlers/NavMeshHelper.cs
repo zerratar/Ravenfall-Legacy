@@ -5,8 +5,6 @@ using System.Collections.Generic;
 
 public class NavMeshHelper
 {
-    private static readonly Dictionary<string, Vector3> samplePositions = new Dictionary<string, Vector3>();
-
     // islands with a navmesh of their own (the mangrove island): its own area, which agents there keep to and every
     // other agent stays off. The world's navmesh still has old scraps on such an island, walkable but joined to
     // nothing; an agent placed on one would be stuck.
@@ -18,7 +16,6 @@ public class NavMeshHelper
         ownAreas.RemoveAll(x => x.area == area); // statics outlive play sessions without a domain reload
         ownAreas.Add((new Vector2(centre.x, centre.z), radius, area));
         ownAreasMask |= 1 << area;
-        samplePositions.Clear();
     }
 
     /// <summary>The navmesh areas an agent at a position walks on.</summary>
@@ -43,25 +40,23 @@ public class NavMeshHelper
     }
 
     public static bool SamplePosition(Vector3 position, float maxDistance, out Vector3 sample)
-    {
-        var x = Math.Round(position.x, 4);
-        var y = Math.Round(position.y, 4);
-        var z = Math.Round(position.z, 4);
-        var key = $"{x}_{y}_{z}";
-        if (samplePositions.TryGetValue(key, out sample))
-        {
-            return true;
-        }
+        => SamplePosition(position, maxDistance, AreaMaskAt(position), out sample);
 
-        if (NavMesh.SamplePosition(position, out var hit, maxDistance, AreaMaskAt(position)))
+    /// <summary>
+    /// The nearest navmesh point of the given areas. Never cached: the answer depends on the distance and areas asked
+    /// for, and the navmesh itself changes while the game runs (tower floors and gate places add theirs and take it
+    /// away again). The old cache, keyed by position alone, could hand back a point from an earlier search that the
+    /// agent then refused, and grew by one entry for every spot a player ever stood on.
+    /// </summary>
+    public static bool SamplePosition(Vector3 position, float maxDistance, int areaMask, out Vector3 sample)
+    {
+        if (NavMesh.SamplePosition(position, out var hit, maxDistance, areaMask))
         {
             sample = hit.position;
-
-            samplePositions[key] = sample;
-
             return true;
         }
 
+        sample = position;
         return false;
     }
 
@@ -72,8 +67,11 @@ public class NavMeshHelper
     /// or down, rings of probes around the position look for navmesh at the right height.
     /// </summary>
     public static bool SampleNearHeight(Vector3 position, float maxDistance, float maxHeightDifference, out Vector3 sample)
+        => SampleNearHeight(position, maxDistance, maxHeightDifference, AreaMaskAt(position), out sample);
+
+    /// <inheritdoc cref="SampleNearHeight(Vector3, float, float, out Vector3)"/>
+    public static bool SampleNearHeight(Vector3 position, float maxDistance, float maxHeightDifference, int areas, out Vector3 sample)
     {
-        var areas = AreaMaskAt(position);
         if (NavMesh.SamplePosition(position, out var hit, maxDistance, areas)
             && Mathf.Abs(hit.position.y - position.y) <= maxHeightDifference)
         {

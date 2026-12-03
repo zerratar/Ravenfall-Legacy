@@ -250,30 +250,39 @@ public class PlayerMovementController : MonoBehaviour
     {
         // Warp snaps to the nearest navmesh, which can be the seabed far below a dock or pier.
         // Pick navmesh close to the requested height first so teleports land where they were aimed.
-        if (navMeshAgent.enabled && NavMeshHelper.SampleNearHeight(position, 1f, 3f, out var onNavMesh))
+        var areas = NavMeshHelper.AreaMaskAt(position);
+        if (navMeshAgent.enabled && NavMeshHelper.SampleNearHeight(position, 1f, 3f, areas, out var onNavMesh))
         {
             position = onNavMesh;
         }
 
-        SetPositionImpl(position);
+        SetPositionImpl(position, areas);
         AdjustPlayerPositionToNavmesh(0.5f);
     }
 
-    private bool SetPositionImpl(Vector3 position)
+    /// <summary>
+    /// Puts the player at a point, the agent walking the given areas. The areas are always those the point was searched
+    /// with: an agent only takes a spot on a polygon of its own areas, so a point found with one mask and an agent given
+    /// another (the areas of where the point lies, across the edge of an island with a navmesh of its own) was refused
+    /// on every try.
+    /// </summary>
+    private bool SetPositionImpl(Vector3 position, int areaMask)
     {
         var success = true;
         var agent = navMeshAgent;
-        agent.areaMask = NavMeshHelper.AreaMaskAt(position);
-        if (agent.enabled)
+        agent.areaMask = areaMask;
+        if (agent.isActiveAndEnabled)
         {
             success = agent.Warp(position);
         }
         else
         {
+            // switched off, or switched on in an object that is not active: no agent to warp yet, it is made where
+            // the transform stands when it comes on (Warp on such an agent always fails)
             transform.position = position;
         }
 
-        Position = position;
+        Position = success ? position : transform.position;
         return success;
     }
 
@@ -318,29 +327,43 @@ public class PlayerMovementController : MonoBehaviour
 
     public void AdjustPlayerPositionToNavmesh(float maxDistance = 20f)
     {
-        if (navMeshAgent.isOnNavMesh) return;
+        var agent = navMeshAgent;
+        if (agent.isOnNavMesh) return;
         var currentPosition = gameObject.transform.position;
+
+        // one set of areas for the search and the agent both: those of where the player stands
+        var areas = NavMeshHelper.AreaMaskAt(currentPosition);
 
         // the navmesh's polygons are coarser than the ground: on a slope (Away's beach) the walkable surface can sit
         // half a metre above the terrain a player stands on, and a search from the feet misses it. Look from a
         // little higher too, then rings around at the same height.
-        if (!NavMeshHelper.SamplePosition(currentPosition, maxDistance, out var pos)
-            && !NavMeshHelper.SampleNearHeight(currentPosition + Vector3.up * 0.5f, Mathf.Max(1f, maxDistance), 3f, out pos))
+        if (!NavMeshHelper.SamplePosition(currentPosition, maxDistance, areas, out var pos)
+            && !NavMeshHelper.SampleNearHeight(currentPosition + Vector3.up * 0.5f, Mathf.Max(1f, maxDistance), 3f, areas, out pos))
         {
             NavmeshError("Could not find a valid position on the navmesh for " + name + " at " + currentPosition);
             return;
         }
 
-        if (SetPositionImpl(pos)) return;
+        if (SetPositionImpl(pos, areas)) return;
 
-        // the agent only takes a spot within its small reach of the polygon's own height, which a point on the
-        // detailed surface can be outside of: lifted a little it is inside
-        if (SetPositionImpl(pos + Vector3.up * 0.3f) || SetPositionImpl(pos + Vector3.up * 0.6f) || SetPositionImpl(pos - Vector3.up * 0.3f)) return;
+        // the agent only takes a spot within its small reach of the polygon's own height (measured: from about 0.3 m
+        // below to 0.4 m above it), which a point on the detailed surface can be outside of: lifted a little it is inside
+        if (SetPositionImpl(pos + Vector3.up * 0.3f, areas) || SetPositionImpl(pos + Vector3.up * 0.6f, areas) || SetPositionImpl(pos - Vector3.up * 0.3f, areas)) return;
 
-        NavmeshError(name + " could not be placed on the navmesh at " + pos + ". Perhaps try nudging the player slightly.");
-        var nudge = UnityEngine.Random.insideUnitSphere * 1f;
-        nudge.y = 0;
-        SetPositionImpl(currentPosition + nudge);
+        // a fresh agent at the spot: switched off, moved there and switched on, it finds its polygon itself
+        if (agent.isActiveAndEnabled)
+        {
+            agent.enabled = false;
+            transform.position = pos;
+            agent.enabled = true;
+            Position = transform.position;
+            if (agent.isOnNavMesh) return;
+        }
+
+        // No random nudge any more: warped to a point nobody searched for, the agent refused it and a failed warp
+        // also takes an agent off the navmesh it stood on. It stays where it is and is placed again next time.
+        NavmeshError(name + " could not be placed on the navmesh at " + pos + " (areas " + areas + ", agent "
+            + (agent.isActiveAndEnabled ? "on" : agent.enabled ? "on in an inactive object" : "off") + ").");
     }
 
     /// <summary>A placement failure, at most every few seconds: a player stuck off the navmesh tries every frame.</summary>
