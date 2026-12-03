@@ -2123,6 +2123,8 @@ public static class Localization
     public static string MSG_TOWER_BOSS_NOT_BACK = Meta("tower", "fail") + "{boss} was beaten and is back in {wait}. A Tower Boss Scroll calls every beaten boss back now: !tower scroll.";
     public static string MSG_TOWER_RECORD_WORLD = Meta("tower", "success") + "WORLD RECORD! {boss} beaten in {time}, the fastest of any stream (it was {old}).";
     public static string MSG_TOWER_RECORD_WORLD_FIRST = Meta("tower", "success") + "{boss} beaten in {time}: the fastest of any stream so far!";
+    public static string MSG_TOWER_RECORD_DPS = Meta("tower", "success") + "DAMAGE WORLD RECORD! {player} hit {boss} for {dps} damage per second, the most anyone has (it was {old}).";
+    public static string MSG_TOWER_RECORD_DPS_FIRST = Meta("tower", "success") + "{player} hit {boss} for {dps} damage per second, the most of anyone so far!";
     public static string MSG_TOWER_RECORD_STREAM = Meta("tower", "success") + "New stream record! {boss} beaten in {time} (it was {old}).";
     public static string MSG_TOWER_RECORD_MISSED = Meta("tower", "info") + "The stream's record is {best}, the world's {world}. !tower records shows them all.";
     public static string MSG_TOWER_RECORDS = Meta("tower", "info") + "The stream's fastest kills: {records}. !tower records 1-10 for one boss.";
@@ -3186,6 +3188,8 @@ public static class Localization
     public static string UI_TOWER_BOSS_FALLS_AGAIN = "{0} falls again";
     public static string UI_TOWER_RECORD_WORLD = "World record!";
     public static string UI_TOWER_RECORD_STREAM = "Stream record!";
+    public static string UI_TOWER_RECORD_DPS = "Damage world record!";
+    public static string UI_TOWER_RECORD_DPS_LINE = "{0}: {1} damage per second";
     public static string UI_TOWER_RECORD_LINE = "{0} beaten in {1}";
     public static string UI_TOWER_RECORD_ENTRY = "{0} ({1}) {2}{3}";
     public static string UI_TOWER_RECORD_WORLD_MARK = " (world record)";

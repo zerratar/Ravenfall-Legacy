@@ -2429,7 +2429,12 @@ public sealed partial class TowerManager : MonoBehaviour
         var again = IsBeaten(floorNumber);
         // the fight's time, from its start (after any intro) to the fall: the records
         var seconds = Mathf.Max(0f, Time.time - fightStarted);
-        var report = new TowerClearReport { Characters = ids, LastHits = LastBlows(), Strength = fightStrength, Seconds = Math.Round(seconds, 1) };
+        // each fighter's numbers from the boss meter, for the website's records and the damage record (v0.9.8.2a)
+        var fighters = CombatMeter.Tower.Entries
+            .Where(e => e != null && ids.Contains(e.PlayerId))
+            .Select(e => new TowerFighterReport { CharacterId = e.PlayerId, Damage = e.Damage, Healing = e.Healing, Taken = e.Taken })
+            .ToArray();
+        var report = new TowerClearReport { Characters = ids, LastHits = LastBlows(), Strength = fightStrength, Seconds = Math.Round(seconds, 1), Fighters = fighters };
         // the part is wrapped up: nobody new comes onto it, and it stays loaded until everyone is in the town
         clearing = area;
         LastLoss = null;
@@ -2568,10 +2573,23 @@ public sealed partial class TowerManager : MonoBehaviour
     /// <summary>
     ///     A won fight's record, as the server kept it: the world's fastest kill of the boss (the first timed one
     ///     anywhere counts), else the stream's own fastest (never for the stream's first kill). Nothing when it is neither.
+    ///     Then the world's damage record on the boss, when one of the fighters set it (v0.9.8.2a): in chat always, on
+    ///     the screen only when no time record is shown already (one banner at a time).
     /// </summary>
     private void AnnounceRecord(TowerFloorDefinition def, TowerClearResult result)
     {
         if (result == null || result.Seconds <= 0 || def == null) return;
+        AnnounceTimeRecord(def, result);
+        if (!result.DpsRecord || string.IsNullOrEmpty(result.DpsRecordName)) return;
+        var dps = Utility.FormatAmount(result.DpsRecordValue);
+        if (result.DpsRecordBest > 0) Announce(Localization.MSG_TOWER_RECORD_DPS, result.DpsRecordName, def.Boss.Name, dps, Utility.FormatAmount(result.DpsRecordBest));
+        else Announce(Localization.MSG_TOWER_RECORD_DPS_FIRST, result.DpsRecordName, def.Boss.Name, dps);
+        if (!result.WorldRecord && !result.StreamRecord)
+            Shinobytes.UI.TowerHudView.ShowRecord(Localization.UI_TOWER_RECORD_DPS, string.Format(Localization.UI_TOWER_RECORD_DPS_LINE, result.DpsRecordName, dps));
+    }
+
+    private void AnnounceTimeRecord(TowerFloorDefinition def, TowerClearResult result)
+    {
         var time = TowerRepeat.Time(result.Seconds);
         if (result.WorldRecord)
         {
