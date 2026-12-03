@@ -7,7 +7,6 @@ public class TeleportHandler : MonoBehaviour
     [SerializeField] public IslandManager islandManager;
 
     public PlayerController player;
-    public Transform parent;
 
     [NonSerialized] public float LastTeleport;
 
@@ -29,7 +28,6 @@ public class TeleportHandler : MonoBehaviour
             return;
 
         LastTeleport = GameTime.time;
-        parent = null;
         player.transform.parent = null;
         player.transform.localPosition = Vector3.zero;
         player.SetPosition(position);
@@ -74,9 +72,13 @@ public class TeleportHandler : MonoBehaviour
             player.onsenHandler.Exit();
         }
 
+        // A teleport always ends unparented at the position asked for. The parent used to be kept in a field and given
+        // back on the next teleport that started without one, with the local position zeroed: a way back onto the
+        // ferry after a raid (2020). The ferry, own boats, boat guests and the onsen now let go of the player before
+        // this point and put them back themselves, so the field only ever held a seat that slipped through, and any
+        // later teleport put the player back on that old seat instead of where they were sent.
         if (hasParent)
         {
-            parent = player.Transform.parent;
             player.transform.SetParent(null);
         }
 
@@ -84,16 +86,6 @@ public class TeleportHandler : MonoBehaviour
 
         player.Movement.Lock();
         player.SetPosition(position);
-
-        if (!hasParent && parent)
-        {
-            player.transform.SetParent(parent, true);
-            transform.localPosition = Vector3.zero;
-        }
-        //else
-        //{
-        //    transform.position = position;
-        //}
 
         player.InCombat = false;
         player.ClearAttackers();
