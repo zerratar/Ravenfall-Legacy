@@ -83,3 +83,19 @@ With this, a break counts as a raid only, not as a dungeon too. I think that is 
 
 #### Confidence
 High. The path is direct and I followed it end to end in the code: break win → `RewardGateAsync` → `/tower/gate` → `GetDungeonRewardsAsync` → `DungeonCleared`. Nothing on that path calls `RaidWon`. Two things would raise it further: the reporter's dungeon quest moving after their breaks, or their stream's session log showing "Gate cleared" lines at the times they won the breaks.
+
+## Follow-up: auto join (2026-12-03, evening)
+
+A player (Antol) wrote later that day that the problem might be auto join: a break they joined by hand gave 1 progress
+on the quest. Checked in the code; auto join is not the cause:
+
+- `RaidManager.AutoJoinPlayers` puts each auto joiner in with the same `Join(player)` as `!raid`, at the start, so
+  they have the full participation time; the reward list (`RewardItemDrops`, 20% participation or more) treats both
+  the same.
+- On the server, `QuestTracker.RaidWon` / `ReportGroup` credit every character the game sends; nothing there knows
+  how a character joined.
+- On live v0.9.8.1a no won break reaches `RaidWon` at all (the cause above). A "Win a break" step on live can only
+  come from a classic raid: the boss when breaks are off on that stream, or when no break could come out ("Break: no
+  monsters could come out, a classic raid instead."). That raid is the likely source of the progress they saw.
+
+The v0.9.8.2a fix counts a won break for auto joiners and hand joiners alike.
