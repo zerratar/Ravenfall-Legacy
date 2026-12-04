@@ -117,6 +117,13 @@ namespace RavenfallDataPipe
                                             break;
                                         }
 
+                                        // a group of columns: "select boss from dungeon" gives boss.name, boss.health and the rest
+                                        if (!string.IsNullOrEmpty(s.Prefix))
+                                        {
+                                            foreach (var v in values) if (v.Key.StartsWith(s.Prefix + ".")) inSelection.Add(v.Key);
+                                            continue;
+                                        }
+
                                         var n = s.Alias;
                                         if (string.IsNullOrEmpty(n)) n = s.FunctionName;
                                         if (string.IsNullOrEmpty(n)) n = s.Column.Name;
@@ -124,7 +131,7 @@ namespace RavenfallDataPipe
 
                                         // convert to alias column
                                         lastCodeBlock = "get table, " + table.Name + " row data (row: " + i + "), fetching alias";
-                                        if (!string.IsNullOrEmpty(s.Alias) && !string.IsNullOrEmpty(s.Column.Name))
+                                        if (!string.IsNullOrEmpty(s.Alias) && s.Column != null && !string.IsNullOrEmpty(s.Column.Name))
                                         {
                                             var k = s.Column.Name.ToLower();
                                             if (values.ContainsKey(k))
@@ -170,6 +177,26 @@ namespace RavenfallDataPipe
                                 lastCodeBlock = "applying order by";
                                 rowValues = OrderBy(rowValues, orderBy);
                             }
+
+                            // only count(*) selected: one row with the number of rows that passed the filter
+                            if (tableSelections.All(ts => ts.Selection.Count > 0 && ts.Selection.All(x => x.IsFunctionCall)))
+                            {
+                                lastCodeBlock = "counting";
+                                var counted = new Dictionary<string, object>();
+                                foreach (var f in tableSelections[0].Selection)
+                                {
+                                    var key = (string.IsNullOrEmpty(f.Alias) ? "count" : f.Alias).ToLower();
+                                    counted[key] = rowValues.Count;
+                                    inSelection.Add(key);
+                                }
+                                rowValues = new List<Dictionary<string, object>> { counted };
+                            }
+
+                            lastCodeBlock = "applying offset and limit";
+                            var skip = offset != null ? RowNumber(offset.Value, "offset") : 0;
+                            var take = limit != null ? RowNumber(limit, "limit") : int.MaxValue;
+                            if (skip > 0 || take < int.MaxValue)
+                                rowValues = rowValues.Skip(skip).Take(take).ToList();
 
                             lastCodeBlock = "remove entries not part of selection";
                             // remove all keys not in selection
@@ -237,7 +264,7 @@ namespace RavenfallDataPipe
                     }
                     else
                     {
-                        return Error(lastCodeBlock + "\r\n" + error.ToString());
+                        return Error(error is KeyNotFoundException || error is TableNotFoundException ? error.Message : lastCodeBlock + "\r\n" + error.ToString());
                     }
                 }
             }
@@ -304,7 +331,7 @@ namespace RavenfallDataPipe
                 var val = literalValue.Value;
                 if (val is Value.Number num)
                 {
-                    return Expression.Constant(double.Parse(num.Value.Replace('.', ','), NumberStyles.Any, CultureInfo.InvariantCulture));
+                    return Expression.Constant(double.Parse(num.Value, NumberStyles.Float, CultureInfo.InvariantCulture));
                 }
                 else if (val is Value.StringBasedValue str)
                 {
@@ -499,6 +526,31 @@ namespace RavenfallDataPipe
             return rowValues;
         }
 
+        /// <summary>The whole number of a limit or an offset.</summary>
+        private static int RowNumber(SqlExpression expression, string what)
+        {
+            if (expression is SqlExpression.LiteralValue literal && literal.Value is Value.Number number &&
+                int.TryParse(number.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) && value >= 0)
+                return value;
+            throw new NotSupportedException("The " + what + " must be a whole number, such as " + what + " 10.");
+        }
+
+        private static string GetClosestColumn(string target, SqlPipeDataContextTable table)
+        {
+            var score = int.MaxValue;
+            var selection = "";
+            foreach (var name in table.ColumnNames)
+            {
+                var s = StringDistance.Levenshtein(name.ToLower(), target);
+                if (s < score)
+                {
+                    selection = name;
+                    score = s;
+                }
+            }
+            return selection;
+        }
+
         private string GetClosestTable(string target, IReadOnlyList<SqlPipeDataContextTable> tables)
         {
             var score = 999999;
@@ -650,10 +702,19 @@ namespace RavenfallDataPipe
                 ident = selectExpression.AsIdentifier().Ident.Value.ToLower();
             }
 
+            var column = table.GetColumn(ident);
+            if (column == null)
+            {
+                // a group of columns, such as boss for boss.name, boss.health ...
+                if (table.ColumnNames.Any(x => x.StartsWith(ident + ".", StringComparison.OrdinalIgnoreCase)))
+                    return new ColumnSelection { Alias = a ?? ident, Prefix = ident };
+                throw new KeyNotFoundException("No column '" + ident + "' in " + table.Name + ". Did you mean '" + GetClosestColumn(ident, table) + "'? (select * from tables lists every column)");
+            }
+
             return new ColumnSelection
             {
                 Alias = a ?? ident,
-                Column = table.GetColumn(ident)
+                Column = column
             };
         }
 
@@ -685,6 +746,9 @@ namespace RavenfallDataPipe
             public bool IsWildcard { get; set; }
             public bool IsFunctionCall { get; set; }
             public string FunctionName { get; set; }
+
+            /// <summary>A group of columns, such as "boss" for boss.name, boss.health and the rest.</summary>
+            public string Prefix { get; set; }
 
             public override string ToString()
             {

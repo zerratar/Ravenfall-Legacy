@@ -16,18 +16,44 @@ namespace RavenfallDataPipe
         private readonly HttpListener listener;
         private readonly QueryEngine engine;
         private readonly Func<bool> alwaysReturnArray;
+        private readonly SynchronizationContext mainThread;
         private bool disposed;
+
+        /// <summary>How long a query may wait for the game's main thread before it gives up.</summary>
+        private static readonly TimeSpan MainThreadTimeout = TimeSpan.FromSeconds(5);
 
         /// <param name="alwaysReturnArray">
         /// Supplied by the game so this assembly does not depend on PlayerSettings. Invoked per
         /// request rather than cached, so changing the setting still takes effect immediately.
         /// Defaults to false when not provided.
         /// </param>
-        public QueryEngineWebAPIServer(QueryEngineContext context, Func<bool> alwaysReturnArray = null)
+        /// <param name="mainThread">
+        /// The game's main thread. Queries run there: the tables read game objects and timers that may only be
+        /// read on the main thread, and lists the game changes while it runs. Null runs them on the listener's thread.
+        /// </param>
+        public QueryEngineWebAPIServer(QueryEngineContext context, Func<bool> alwaysReturnArray = null, SynchronizationContext mainThread = null)
         {
             this.listener = new HttpListener();
             this.engine = new QueryEngine(context);
             this.alwaysReturnArray = alwaysReturnArray ?? (() => false);
+            this.mainThread = mainThread;
+        }
+
+        private async Task<System.Collections.Generic.List<System.Collections.Generic.Dictionary<string, object>>> RunAsync(string query)
+        {
+            if (mainThread == null || SynchronizationContext.Current == mainThread)
+                return await engine.ProcessAsync(query);
+
+            var done = new TaskCompletionSource<System.Collections.Generic.List<System.Collections.Generic.Dictionary<string, object>>>(TaskCreationOptions.RunContinuationsAsynchronously);
+            mainThread.Post(async _ =>
+            {
+                try { done.TrySetResult(await engine.ProcessAsync(query)); }
+                catch (Exception exc) { done.TrySetException(exc); }
+            }, null);
+
+            if (await Task.WhenAny(done.Task, Task.Delay(MainThreadTimeout)) != done.Task)
+                throw new TimeoutException("The game did not answer the query in time.");
+            return await done.Task;
         }
 
         public void Start(string prefix)//string host, string apiRoute, int apiPort)
@@ -92,7 +118,7 @@ namespace RavenfallDataPipe
                         //Shinobytes.Debug.Log("Query Engine - Processing Query: " + query);
                         try
                         {
-                            var result = await engine.ProcessAsync(query);
+                            var result = await RunAsync(query);
 
                             if (!alwaysReturnArray())
                             {
