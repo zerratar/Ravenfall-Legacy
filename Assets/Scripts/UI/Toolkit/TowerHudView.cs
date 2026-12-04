@@ -90,6 +90,9 @@ namespace Shinobytes.UI
         /// <summary>Seconds until chat can ask for the map again, 0 when it can.</summary>
         public static int MapWaitSeconds => Mathf.Max(0, Mathf.CeilToInt(mapChatNext - Time.unscaledTime));
 
+        /// <summary>Why the panel is not up, for !tower map: a raid's or a dungeon's own camera has the screen.</summary>
+        public static bool UnderEvent => instance && instance.underEvent;
+
         /// <summary>!tower map: the map of a floor on screen for a while. False when the panel is not up.</summary>
         public static bool ShowMapFor(int floor, float seconds)
         {

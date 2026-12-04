@@ -2148,6 +2148,9 @@ public static class Localization
     public static string MSG_TOWER_MOVE_OWN_WAY = Meta("tower", "fail") + "You went to floor {floor}, part {part} by yourself, so the group's moves pass you by. !tower takes you back to the climb; then you can vote on where the group goes.";
     public static string MSG_TOWER_MAP_SHOWN = Meta("tower", "info") + "The map of floor {floor}, {name}, is on screen for {seconds} seconds.";
     public static string MSG_TOWER_MAP_WAIT = Meta("tower", "fail") + "The map was shown a moment ago. Try again in {seconds} seconds.";
+    // the tower panel (and its map) is only up while someone is in the tower (Discord, 2026-12-03: "!tower map" said "not ready")
+    public static string MSG_TOWER_MAP_EMPTY = Meta("tower", "fail") + "Nobody is in the tower right now, so there is no map to show. The tower panel and its map come up when someone climbs: !tower join.";
+    public static string MSG_TOWER_MAP_EVENT = Meta("tower", "fail") + "The tower map cannot be shown while a raid or a dungeon is on screen. Try again when it is over.";
     public static string MSG_TOWER_JOIN_WARNING = " Careful: this part is made for combat level {0} and you are {1}. !tower leave takes you back.";
     public static string MSG_TOWER_LEFT_WAITING = Meta("tower", "success") + "You are no longer waiting to enter the tower.";
     public static string MSG_TOWER_ALL_CLEARED = Meta("tower", "info") + "Every floor is cleared for now, and more come with later updates. Beaten bosses come back to be fought again: !tower info says which are back.";

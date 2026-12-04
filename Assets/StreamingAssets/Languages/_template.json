@@ -1263,6 +1263,8 @@
     "MSG_TOWER_LEFT_AUTO": "Auto tower leaves you out until the tower has emptied.",
     "MSG_TOWER_LEFT_WAITING": "You are no longer waiting to enter the tower.",
     "MSG_TOWER_LOADING": "The tower opens. You will be taken to floor {floor}, part {part}, {name}, in a moment.",
+    "MSG_TOWER_MAP_EMPTY": "Nobody is in the tower right now, so there is no map to show. The tower panel and its map come up when someone climbs: !tower join.",
+    "MSG_TOWER_MAP_EVENT": "The tower map cannot be shown while a raid or a dungeon is on screen. Try again when it is over.",
     "MSG_TOWER_MAP_SHOWN": "The map of floor {floor}, {name}, is on screen for {seconds} seconds.",
     "MSG_TOWER_MAP_WAIT": "The map was shown a moment ago. Try again in {seconds} seconds.",
     "MSG_TOWER_MOVE_NOBODY": "Nobody is with the climb to take along (players who went to a part by themselves stay there). !tower {place} takes you there.",

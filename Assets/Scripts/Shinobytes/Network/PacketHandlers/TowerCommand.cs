@@ -829,7 +829,10 @@ public class TowerCommand : ChatBotCommandHandler<string>
         var floor = on != null ? TowerWords.Floor(on.Step) : TowerWords.Floor(tower.StreamFloor);
         if (!Shinobytes.UI.TowerHudView.ShowMapFor(floor, Shinobytes.UI.TowerHudView.MapChatSeconds))
         {
-            client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
+            // the panel is only up while someone is in the tower, and not under a raid's or a dungeon's camera
+            if (Shinobytes.UI.TowerHudView.UnderEvent) client.SendReply(gm, Localization.MSG_TOWER_MAP_EVENT);
+            else if (tower.FightingPlayers().Count + tower.TownPlayers().Count == 0) client.SendReply(gm, Localization.MSG_TOWER_MAP_EMPTY);
+            else client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
             return;
         }
         var info = Tower.FloorInfo(floor);

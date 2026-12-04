@@ -83,7 +83,7 @@ public class PlayerStats : ChatBotCommandHandler<string>
             client.SendReply(gm, Localization.MSG_STATS_ITEM_MISSING, inventoryItem.Name);
             return;
         }
-        client.SendReply(gm, Localization.MSG_STATS_ITEM, inventoryItem.Name, statsString);
+        client.SendReply(gm, Localization.MSG_STATS_ITEM, inventoryItem.Name, Tidy(statsString));
     }
 
     private void SendItemStats(Item item, GameMessage gm, GameClient client)
@@ -95,8 +95,15 @@ public class PlayerStats : ChatBotCommandHandler<string>
             client.SendReply(gm, Localization.MSG_STATS_ITEM_MISSING, item.Name);
             return;
         }
-        client.SendReply(gm, Localization.MSG_STATS_ITEM, item.Name, statsString);
+        client.SendReply(gm, Localization.MSG_STATS_ITEM, item.Name, Tidy(statsString));
     }
+
+    // a number with more than two decimals (ZaCarry on Discord, 2026-12-04: "+234.9000045%"): at most two, trailing zeros off
+    private static readonly System.Text.RegularExpressions.Regex LongDecimal = new System.Text.RegularExpressions.Regex(@"\d+\.\d{3,}");
+
+    private static string Tidy(string text) => LongDecimal.Replace(text, m =>
+        double.TryParse(m.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var v)
+            ? Math.Round(v, 2).ToString("0.##", CultureInfo.InvariantCulture) : m.Value);
 
     private string FormatStat(ItemStat stat)
     {
@@ -121,7 +128,7 @@ public class PlayerStats : ChatBotCommandHandler<string>
             var num = v[^1].Split('%')[0];
             if (float.TryParse(num.Replace(",", "."), NumberStyles.Any, CultureInfo.InvariantCulture, out var value))
             {
-                return stat.Name.Replace(num, Math.Round(value, 2).ToString());
+                return stat.Name.Replace(num, Math.Round(value, 2).ToString("0.##", CultureInfo.InvariantCulture));
             }
         }
 
