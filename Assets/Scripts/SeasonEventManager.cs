@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -11,6 +12,13 @@ public class SeasonEventManager : MonoBehaviour
 
     private float nextUpdate;
 
+    // the shared seasons' looks (Resources/Seasons/<season>, made by tools/festival/festival-look.cs): shown while the
+    // server's calendar says the season runs, whatever the scene's own events pick (a short "New Year" event must not
+    // take the Christmas tree away on December 31)
+    private readonly Dictionary<string, GameObject> seasonLooks = new Dictionary<string, GameObject>();
+    private readonly HashSet<string> seasonLooksLoaded = new HashSet<string>();
+    private float nextSeasonLook;
+
     private void Awake()
     {
         this.orderedEvents = Events.OrderBy(x => x.DateRange.Days).ToArray();
@@ -19,6 +27,12 @@ public class SeasonEventManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (Time.time > nextSeasonLook)
+        {
+            nextSeasonLook = Time.time + 30;
+            UpdateSeasonLooks(DateTime.UtcNow);
+        }
+
         if (Events == null || Events.Length == 0)
         {
             return;
@@ -51,6 +65,21 @@ public class SeasonEventManager : MonoBehaviour
             Activate(targetEvent);
 
             nextUpdate = t + 30;
+        }
+    }
+
+    private void UpdateSeasonLooks(DateTime utc)
+    {
+        foreach (var season in RavenNest.Combat.Seasons.Events)
+        {
+            var running = RavenNest.Combat.Seasons.IsRunning(season.Key, utc);
+            seasonLooks.TryGetValue(season.Key, out var look);
+            if (running && !look && seasonLooksLoaded.Add(season.Key))
+            {
+                var prefab = Resources.Load<GameObject>("Seasons/" + season.Key);
+                if (prefab) seasonLooks[season.Key] = look = Instantiate(prefab, Vector3.zero, Quaternion.identity, transform);
+            }
+            if (look && look.activeSelf != running) look.SetActive(running);
         }
     }
 
