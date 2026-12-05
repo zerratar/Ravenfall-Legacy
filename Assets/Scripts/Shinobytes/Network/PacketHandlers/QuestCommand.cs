@@ -645,7 +645,7 @@ public static class QuestChat
         if (list?.Chains == null) { client.SendReply(gm, Localization.MSG_QUEST_FAILED); return; }
 
         var entries = new List<string>();
-        int done = 0, town = 0, locked = 0;
+        int done = 0, town = 0, locked = 0, front = 0;
         foreach (var c in list.Chains)
         {
             if (c.State == 2) { done++; continue; }
@@ -653,12 +653,16 @@ public static class QuestChat
             {
                 var step = string.Format(CultureInfo.InvariantCulture, Localization.UI_QUEST_CHAIN_ACTIVE, c.Step + 1, c.Steps);
                 entries.Insert(0, string.Format(CultureInfo.InvariantCulture, Localization.UI_QUEST_CHAIN_ENTRY, c.Key, ChainName(c.Key), step));
+                front++;
                 continue;
             }
             if (c.State == 6) { locked++; continue; }
             if (c.State == 5) continue;
             if (!string.IsNullOrEmpty(c.Town)) { town++; continue; }
-            entries.Add(string.Format(CultureInfo.InvariantCulture, Localization.UI_QUEST_CHAIN_ENTRY_SHORT, c.Key, ChainName(c.Key)));
+            var entry = string.Format(CultureInfo.InvariantCulture, Localization.UI_QUEST_CHAIN_ENTRY_SHORT, c.Key, ChainName(c.Key));
+            // a festival's chain (only listed while its festival runs) comes first, after the one under way
+            if (!string.IsNullOrEmpty(c.Event)) entries.Insert(front++, entry);
+            else entries.Add(entry);
         }
 
         var pages = Math.Max(1, (entries.Count + ChainsPerPage - 1) / ChainsPerPage);
@@ -765,6 +769,8 @@ public static class QuestChat
         {
             case "wrong":
                 client.SendReply(gm, Localization.MSG_QUEST_WRONG, Lookup("UI_CHAIN_" + q.Key + "_WRONG", Localization.UI_QUEST_WRONG_DEFAULT));
+                // the snowman means it (docs/easter-eggs.md)
+                if (q.Key == "sleigh") SnowballFlight.FromAside(player);
                 break;
             // a wrong answer that ended the chain (the spirit of the spring takes a lie badly): it can be begun again tomorrow
             case "failed":

@@ -134,6 +134,32 @@ public sealed class SnowballFlight : MonoBehaviour
         ball.transform.position = flight.start;
     }
 
+    /// <summary>
+    ///     A snowball from someone out of sight (the sleigh chain's snowman, when the riddle's answer is wrong): a lob
+    ///     from a few meters to one side, into the player's face.
+    /// </summary>
+    public static void FromAside(PlayerController target)
+    {
+        if (!target) return;
+        var side = UnityEngine.Random.insideUnitCircle.normalized * 9f;
+        var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        ball.name = "Snowball";
+        var collider = ball.GetComponent<Collider>();
+        if (collider) Destroy(collider);
+        ball.transform.localScale = Vector3.one * 0.2f;
+        var renderer = ball.GetComponent<MeshRenderer>();
+        renderer.sharedMaterial = SnowMaterial();
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var flight = ball.AddComponent<SnowballFlight>();
+        flight.to = target.transform;
+        flight.born = Time.time;
+        flight.start = target.transform.position + new Vector3(side.x, 1.4f, side.y);
+        flight.end = target.transform.position + Vector3.up * 1.65f;
+        flight.seconds = 0.8f;
+        flight.arc = 2f;
+        ball.transform.position = flight.start;
+    }
+
     /// <summary>The snow's material (the ball and the puff share it).</summary>
     public static Material SnowMaterial()
     {

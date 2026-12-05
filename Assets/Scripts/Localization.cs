@@ -347,7 +347,7 @@ public static class Localization
     public static string UI_CHAIN_SLEIGH_5 = "The snowman points a twig at the woods. The presents were not lost, they were taken, by thieves in tiny hats. Get them back.";
     public static string UI_CHAIN_SLEIGH_6 = "Presents back, gingerbread ready. Bring it all home to the village.";
     public static string UI_CHAIN_SLEIGH_END = "The calf was asleep in the tavern all along, by the fire, full of somebody's pie. It follows you now, its nose glowing, and the mended sleigh is your village's to keep.";
-    public static string UI_CHAIN_SLEIGH_WRONG = "Wrong. The snowman hits you with a snowball. Try again.";
+    public static string UI_CHAIN_SLEIGH_WRONG = "Wrong. The snowman hits you with a snowball.";
     public static string UI_CHAIN_SPECKLED = "The speckled egg";
     public static string UI_CHAIN_SPECKLED_1 = "The barkeep found a speckled egg in the pantry, warm as fresh bread. It is not a hen's. 'It looks lonely,' she says. Bring a dozen hen's eggs to keep it company.";
     public static string UI_CHAIN_SPECKLED_2 = "The hen's eggs are fine. The speckled one rolled out of the door and into the fields. Search them, and bring the harvest in while you are at it.";
@@ -905,6 +905,13 @@ public static class Localization
     public static string UI_TITLE_DUCK = "the Duck Whisperer";
     public static string UI_TITLE_CLIMBER_6 = "the Stormrider";
     public static string UI_TITLE_CLIMBER_7 = "the Bane of Fulmina";
+    // floors 4 to 6: halfway up each, and its floor boss
+    public static string UI_TITLE_CLIMBER_8 = "the Gravewalker";
+    public static string UI_TITLE_CLIMBER_9 = "the Bane of Osric";
+    public static string UI_TITLE_CLIMBER_10 = "the Cinderwalker";
+    public static string UI_TITLE_CLIMBER_11 = "the Bane of Cinderax";
+    public static string UI_TITLE_CLIMBER_12 = "the Moonwalker";
+    public static string UI_TITLE_CLIMBER_13 = "the Bane of Kagemori";
     public static string UI_TITLE_WINDLASS = "the Sky Sailor";
     public static string UI_TITLE_BOTTLED = "the Lightning Catcher";
     public static string UI_TITLE_WOOLLY = "the Cloud Shepherd";
