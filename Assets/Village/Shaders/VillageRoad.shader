@@ -15,6 +15,9 @@
 // Each road draws twice: once whole, fringe and all, and once more a queue later with only its
 // solid middle (_Core). Every road's middle then lies over every other road's fringe, so where roads
 // meet or cross the fading shoulder of one never smudges the surface of the other.
+//
+// _Patch draws a whole surface with no edge or fade: the town halls' yards and plazas
+// (tools/village-rebuild/hall_common.cs), so they get the festival's snow the way the roads do.
 Shader "Ravenfall/Village Road"
 {
     Properties
@@ -37,6 +40,8 @@ Shader "Ravenfall/Village Road"
         _HeightBlend("Stones push out", Range(0, 1)) = 0.35
         _Smoothness("Smoothness", Range(0, 1)) = 0.08
         [Toggle] _Core("Middle only", Float) = 0
+        [Toggle] _Patch("Whole patch (town hall yards and plazas): no edge, no fade", Float) = 0
+        _PatchSnow("Snow on a patch (the roads have 0.55)", Range(0, 1)) = 0.7
     }
 
     SubShader
@@ -77,6 +82,8 @@ Shader "Ravenfall/Village Road"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceData.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DistanceFog.hlsl"
+            // the winter festival's snow lying on the islands (Weather)
+            #include "Assets/Shaders/Include/RavenfallSnow.hlsl"
 
             TEXTURE2D(_BaseMap);        SAMPLER(sampler_BaseMap);
             TEXTURE2D(_BumpMap);        SAMPLER(sampler_BumpMap);
@@ -100,6 +107,8 @@ Shader "Ravenfall/Village Road"
                 half _HeightBlend;
                 half _Smoothness;
                 half _Core;
+                half _Patch;
+                half _PatchSnow;
             CBUFFER_END
 
             struct Attributes
@@ -188,8 +197,8 @@ Shader "Ravenfall/Village Road"
                 half3 surfaceNormal = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, surfaceUV), _BumpScale);
                 half3 shoulderNormal = UnpackNormalScale(SAMPLE_TEXTURE2D(_EdgeBumpMap, sampler_EdgeBumpMap, edgeUV), _BumpScale);
 
-                // 0 in the middle, 1 at the edge
-                float edge = saturate(input.uv.x);
+                // 0 in the middle, 1 at the edge (a patch is all middle)
+                float edge = _Patch > 0.5 ? 0.0 : saturate(input.uv.x);
                 float noise = EdgeNoise(world * _NoiseScale);
                 float fine = EdgeNoise(world * _NoiseScale * 4.0 + 31.7);
 
@@ -206,12 +215,23 @@ Shader "Ravenfall/Village Road"
 
                 half3 albedo = lerp(surface.rgb, shoulder.rgb, shoulderMask);
                 half3 normalTS = normalize(lerp(surfaceNormal, shoulderNormal, shoulderMask));
-                if (_Core > 0.5)
+                if (_Patch > 0.5)
+                {
+                    albedo = surface.rgb;
+                    normalTS = surfaceNormal;
+                    alpha = 1.0;
+                }
+                else if (_Core > 0.5)
                 {
                     albedo = surface.rgb;
                     normalTS = surfaceNormal;
                     alpha *= 1.0 - shoulderMask;
                 }
+
+                // the festival's snow, as on the terrain's footpaths: a road is trodden, so it stays a little darker
+                // than the ground beside it (the terrain's snow colour, so the two meet without a seam)
+                half fresh = RavenfallSnowAmount(input.positionWS, normalize(input.normalWS), 0.55, 0.85) * (_Patch > 0.5 ? _PatchSnow : 0.55);
+                albedo = lerp(albedo, half3(0.867, 0.98, 1.0), fresh);
 
                 // world space mapping: tangent along x, bitangent along z
                 half3 normalWS = normalize(input.normalWS);

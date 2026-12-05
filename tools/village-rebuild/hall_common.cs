@@ -79,7 +79,7 @@ System.Func<UnityEngine.Mesh, float, string, UnityEngine.Mesh> TrimAbove = (src,
 };
 
 // Ground materials for patches under the halls, made once from the terrain's own textures.
-System.Func<string, string, UnityEngine.Color, UnityEngine.Material> groundMat = (name, layerName, tint) =>
+System.Func<string, string, UnityEngine.Color, float, UnityEngine.Material> groundMat = (name, layerName, tint, tile) =>
 {
     var path = "Assets/Materials/Village/" + name + ".mat";
     var m = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(path);
@@ -89,13 +89,19 @@ System.Func<string, string, UnityEngine.Color, UnityEngine.Material> groundMat =
         m = new UnityEngine.Material(UnityEngine.Shader.Find("Universal Render Pipeline/Lit"));
         UnityEditor.AssetDatabase.CreateAsset(m, path);
     }
+    // drawn as a whole road patch (Ravenfall/Village Road, _Patch): textures in world space at the patch's tile size, and
+    // the festival's snow lies on it as on the roads and the ground around it; under the roads (they draw at +10)
+    var ground = UnityEngine.Shader.Find("Ravenfall/Village Road");
+    if (ground && m.shader != ground) m.shader = ground;
+    m.SetFloat("_Patch", 1f); m.SetFloat("_Tile", tile);
+    m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Geometry + 5;
     foreach (var l in terrain.terrainData.terrainLayers) if (l && l.name == layerName) m.SetTexture("_BaseMap", l.diffuseTexture);
     m.SetColor("_BaseColor", tint); m.SetFloat("_Smoothness", 0f);
     UnityEditor.EditorUtility.SetDirty(m);
     return m;
 };
-var dirtMat = groundMat("Village_Dirt", "Terrain_Meadow_Dirt_01", new UnityEngine.Color(0.85f, 0.78f, 0.66f));
-var cobbleMat = groundMat("Village_Cobble", "Terrain_Meadow_Footpath_Tile_01", new UnityEngine.Color(0.95f, 0.93f, 0.9f));
+var dirtMat = groundMat("Village_Dirt", "Terrain_Meadow_Dirt_01", new UnityEngine.Color(0.85f, 0.78f, 0.66f), 4f);
+var cobbleMat = groundMat("Village_Cobble", "Terrain_Meadow_Footpath_Tile_01", new UnityEngine.Color(0.95f, 0.93f, 0.9f), 3f);
 
 // A flat, ragged disc (or rounded rectangle when sx != sz) lying just above the ground, saved inside the scene.
 System.Func<UnityEngine.Transform, string, UnityEngine.Vector3, float, float, float, UnityEngine.Material, float, UnityEngine.GameObject> Patch = (parent, name, center, sx, sz, jag, mat, tile) =>

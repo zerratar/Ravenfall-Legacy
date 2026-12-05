@@ -134,7 +134,11 @@ public sealed class Ambience : MonoBehaviour
     {
         var main = system.main;
         lastGale = 0f; // Blow starts from these calm values
+        lastFlake = 1f;
         main.maxParticles = 9000;
+        // always simulated: culled, a fall starting from nothing never began (its bounds are only the box 22 m over the
+        // focus, out of a low camera's view, so it was paused before a flake could fall into view)
+        main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
         main.startLifetime = new ParticleSystem.MinMaxCurve(14f, 18f);
         main.startSpeed = 0f;
         main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.16f);
@@ -357,6 +361,7 @@ public sealed class Ambience : MonoBehaviour
         if (Place is { } place)
         {
             Emit(snow, place.Snow);
+            Blow(snow, 0f); // a place's own calm snow, not the island's blizzard
             Emit(petals, 0f);
             Emit(fireflies, place.Fireflies);
             Emit(butterflies, place.Butterflies);
@@ -368,11 +373,12 @@ public sealed class Ambience : MonoBehaviour
         // on Iceheim the weather's rain falls as a snowstorm; in the winter festival snow falls on every island but the
         // mangrove one (tropical), and a blizzard blows it sideways
         var festive = island != "Mangrove" ? Weather.Snowfall : 0f;
-        Emit(snow, snowy ? 260f * (1f + 3f * Mathf.Max(Weather.Rain, festive)) : festive > 0f ? 120f + 900f * festive : 0f);
-        Blow(snow, Mathf.Clamp01((Weather.Snowfall - 0.55f) / 0.45f));
+        var gale = Mathf.Clamp01((Weather.Snowfall - 0.55f) / 0.45f);
+        Emit(snow, snowy ? 260f * (1f + 3f * Mathf.Max(Weather.Rain, festive)) : festive > 0f ? 120f + 900f * festive + 1000f * gale : 0f);
+        Blow(snow, gale, 1f + festive);
         Emit(petals, island == "Kyo" ? 22f : 0f);
-        // nothing flies in the rain
-        var dry = 1f - Weather.Rain;
+        // nothing flies in the rain, or in the festival's snow (no butterflies in a blizzard)
+        var dry = 1f - Mathf.Max(Weather.Rain, Mathf.Clamp01(festive * 2f));
         Emit(fireflies, island != null && !snowy ? 45f * night * dry : 0f);
         KeepOverLand(fireflies);
         // butterflies over the meadows and gulls over the shore by day
@@ -446,14 +452,19 @@ public sealed class Ambience : MonoBehaviour
         if (changed) system.SetParticles(particles, count);
     }
 
-    private static float lastGale;
+    private static float lastGale, lastFlake = 1f;
 
-    /// <summary>How hard the wind drives the flakes, 0 (they drift down) to 1 (a blizzard, nearly sideways).</summary>
-    private static void Blow(ParticleSystem system, float gale)
+    /// <summary>
+    /// How hard the wind drives the flakes, 0 (they drift down) to 1 (a blizzard, nearly sideways), and how big they are
+    /// (1 is the calm snow's; the festival's heavier falls have bigger flakes, or from a stream's camera ten or thirty
+    /// metres off they are under a pixel and a blizzard reads as a light fall).
+    /// </summary>
+    private static void Blow(ParticleSystem system, float gale, float flake = 1f)
     {
         if (!system) return;
-        if (Mathf.Abs(gale - lastGale) < 0.01f) return;
+        if (Mathf.Abs(gale - lastGale) < 0.01f && Mathf.Abs(flake - lastFlake) < 0.01f) return;
         lastGale = gale;
+        lastFlake = flake;
         // the calm values are SetUpSnow's
         var velocity = system.velocityOverLifetime;
         velocity.x = new ParticleSystem.MinMaxCurve(0.3f * (1f + 6f * gale), 0.9f * (1f + 6f * gale));
@@ -461,6 +472,14 @@ public sealed class Ambience : MonoBehaviour
         velocity.z = new ParticleSystem.MinMaxCurve(0.1f * (1f + 3f * gale), 0.5f * (1f + 3f * gale));
         var noise = system.noise;
         noise.strength = 0.6f + 1.2f * gale;
+        // a blizzard is thick: more flakes in a smaller box round the focus (seen from a stream's camera the calm
+        // snow's 9,000 over 90 m read as a light fall, even in a blizzard). Ambience is off in potato mode.
+        var main = system.main;
+        main.maxParticles = Mathf.RoundToInt(9000f + 11000f * gale);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.07f * flake, 0.16f * flake);
+        var box = system.shape;
+        var side = Mathf.Lerp(90f, 64f, gale);
+        box.scale = new Vector3(side, 1f, side);
     }
 
     private static void Emit(ParticleSystem system, float rate)
