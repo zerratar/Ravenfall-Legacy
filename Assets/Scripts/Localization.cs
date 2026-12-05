@@ -4297,6 +4297,17 @@ public static class Localization
     // Odd finds (docs/easter-eggs.md): the server finds them while gathering, the game words them
     public static string MSG_ODD_FIND = Meta("item", "odd find") + "{line}";
     public static string MSG_ODD_USE = Meta("item", "odd find", "use") + "{line}";
+    // the winter festival's snowball fight (docs/winter-festival-design.md): !snowball <name>, or !use snowball <name>
+    public static string MSG_SNOWBALL_USAGE = Meta("item", "snowball", "fail") + "Throw it at someone: !snowball and their name.";
+    public static string MSG_SNOWBALL_NONE = Meta("item", "snowball", "fail") + "You have no snowballs. They come ten for a Christmas Token: !redeem snowball";
+    public static string MSG_SNOWBALL_NOT_HERE = Meta("item", "snowball", "fail") + "{name} is not playing right now. Save it for later.";
+    public static string MSG_SNOWBALL_TOO_FAR = Meta("item", "snowball", "fail") + "{name} is on another island. Even you can't throw that far.";
+    public static string MSG_SNOWBALL_HIT_1 = Meta("item", "snowball") + "{target} got a snowball in the face from {thrower}!";
+    public static string MSG_SNOWBALL_HIT_2 = Meta("item", "snowball") + "Splat! {target} takes {thrower}'s snowball right on the ear.";
+    public static string MSG_SNOWBALL_HIT_3 = Meta("item", "snowball") + "{target} turns around just in time to catch {thrower}'s snowball. With the face.";
+    public static string MSG_SNOWBALL_HIT_4 = Meta("item", "snowball") + "{target} gets a snowball square in the back from {thrower}. Some of it went down the collar.";
+    public static string MSG_SNOWBALL_MISS = Meta("item", "snowball") + "{thrower} throws a snowball at {target} and hits a passing seagull instead. The seagull will remember this.";
+    public static string MSG_SNOWBALL_SELF = Meta("item", "snowball") + "{thrower} throws a snowball straight up. It comes straight back down.";
     public static string UI_FLOAT_ODD_FIND = "Found: {0}!";
     public static string UI_ODD_FOUND_OLD_BOOT = "{player} reeled in an Old Boot. A left one. The Pirates of Away will want to hear about this.";
     public static string UI_ODD_FOUND_QUACKERS = "{player} fished up Quackers the rubber duck! Whoever sent that bottle can stop worrying now.";

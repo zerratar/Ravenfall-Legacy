@@ -251,6 +251,8 @@ Defined in RavenNest.Combat `BattlePets.cs` (`SecondEvolutionSkill`). Older pet 
 - **The thieves in tiny hats** took the presents, and the reindeer calf was asleep in the tavern all along, full of
   somebody's pie. Its nose glows (the Reindeer Calf pet).
 - **The giant gingerbread man** decor piece, and snow that never falls on the mangrove island (it is tropical).
+- **Snowballs** (`!snowball <name>`): now and then one hits a passing seagull instead, which is not pleased about
+  it. Throw one at yourself and it goes straight up and comes down on your own head.
 
 ## Hidden achievements and titles
 

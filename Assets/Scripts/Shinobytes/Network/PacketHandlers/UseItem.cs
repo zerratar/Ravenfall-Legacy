@@ -33,6 +33,13 @@ public class UseItem : ChatBotCommandHandler<string>
             return;
         }
 
+        // a Snowball (the winter festival): "!use snowball tove", what the bot sends for "!snowball tove"
+        if (SnowballFight.IsQuery(inputQuery))
+        {
+            SnowballFight.Throw(Game, player, inputQuery, gm, client);
+            return;
+        }
+
         // a word that is no item at all ("!use xyzzy"): a line from OddThings, nothing else (docs/easter-eggs.md)
         var secret = OddThings.SecretUse(inputQuery, player.PlayerName);
         if (secret != null)

@@ -1,2 +1,4 @@
 # icon slug | prefab | yaw (degrees the camera turns round the model)
 reindeer-calf|Assets/Resources/Pets/Christmas/Reindeer Calf.prefab|-35
+# the Snowball, from tools/festival/snowball-model.cs (run that first)
+snowball|Assets/Resources/Items/Models/Snowball.prefab|-35
