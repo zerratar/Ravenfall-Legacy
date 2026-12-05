@@ -244,6 +244,14 @@ day. The spirit is really there in the spring while it asks (Game/Fun/SpringSpir
 
 Defined in RavenNest.Combat `BattlePets.cs` (`SecondEvolutionSkill`). Older pet jokes: QUACK, HONK, Moo, Binky, Banana Toss.
 
+## The winter festival (since 2026-12-05)
+
+- **The snowman's riddle** in "The sleigh that fell": what do snowmen eat for breakfast? Frosted flakes. A wrong answer
+  gets you a snowball in the face, and you may try again.
+- **The thieves in tiny hats** took the presents, and the reindeer calf was asleep in the tavern all along, full of
+  somebody's pie. Its nose glows (the Reindeer Calf pet).
+- **The giant gingerbread man** decor piece, and snow that never falls on the mangrove island (it is tropical).
+
 ## Hidden achievements and titles
 
 Counted on the server (`AchievementManager`), hidden on the website until earned, announced in chat as a secret

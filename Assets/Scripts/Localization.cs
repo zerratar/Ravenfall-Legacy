@@ -339,6 +339,15 @@ public static class Localization
     public static string UI_CHAIN_PUMPKIN_5 = "He says the old runestone in Ironhill glows tonight. Go there.";
     public static string UI_CHAIN_PUMPKIN_END = "The Pumpkin King bows and gives your village a lantern that never goes out.";
     public static string UI_CHAIN_PUMPKIN_WRONG = "The whole patch laughs at you.";
+    public static string UI_CHAIN_SLEIGH = "The sleigh that fell";
+    public static string UI_CHAIN_SLEIGH_1 = "A storm knocked a sleigh clean out of the sky. It came down by the village with its runners snapped and presents everywhere. Chop wood for new runners.";
+    public static string UI_CHAIN_SLEIGH_2 = "The sleigh had a reindeer calf, and the calf is gone. Someone saw small hoofprints in the snow on Heim. Go and look.";
+    public static string UI_CHAIN_SLEIGH_3 = "No calf on Heim, only hoofprints going nowhere and a nibbled fence. Reindeer calves cannot resist gingerbread: cook some to tempt it out.";
+    public static string UI_CHAIN_SLEIGH_4 = "A snowman on the beach clears its throat: 'What do snowmen eat for breakfast? 1) Ice cubes 2) Frosted flakes 3) Snowballs'";
+    public static string UI_CHAIN_SLEIGH_5 = "The snowman points a twig at the woods. The presents were not lost, they were taken, by thieves in tiny hats. Get them back.";
+    public static string UI_CHAIN_SLEIGH_6 = "Presents back, gingerbread ready. Bring it all home to the village.";
+    public static string UI_CHAIN_SLEIGH_END = "The calf was asleep in the tavern all along, by the fire, full of somebody's pie. It follows you now, its nose glowing, and the mended sleigh is your village's to keep.";
+    public static string UI_CHAIN_SLEIGH_WRONG = "Wrong. The snowman hits you with a snowball. Try again.";
     public static string UI_CHAIN_SPECKLED = "The speckled egg";
     public static string UI_CHAIN_SPECKLED_1 = "The barkeep found a speckled egg in the pantry, warm as fresh bread. It is not a hen's. 'It looks lonely,' she says. Bring a dozen hen's eggs to keep it company.";
     public static string UI_CHAIN_SPECKLED_2 = "The hen's eggs are fine. The speckled one rolled out of the door and into the fields. Search them, and bring the harvest in while you are at it.";
@@ -887,6 +896,7 @@ public static class Localization
     public static string UI_TITLE_FOUNDER = "the Founder";
     public static string UI_TITLE_SHIPWRIGHT = "the Shipwright";
     public static string UI_TITLE_PUMPKIN = "the Haunted";
+    public static string UI_TITLE_SLEIGH = "the Sleigh Mender";
     public static string UI_TITLE_WARDEN = "the Gatewarden";
     public static string UI_TITLE_BRAMBLE = "the Herbwise";
     public static string UI_TITLE_NIBBLES = "the Bunny Finder";
@@ -2760,6 +2770,12 @@ public static class Localization
     public static string UI_DECOR_PIECE_CANDY_CANE_01 = "Giant candy cane";
     public static string UI_DECOR_PIECE_GINGERBREAD_HUT_01 = "Gingerbread hut";
     public static string UI_DECOR_PIECE_SNOW_GLOBE_01 = "Giant snow globe";
+    public static string UI_DECOR_PIECE_LIGHTS_WHITE_01 = "Festive lights (white)";
+    public static string UI_DECOR_PIECE_LIGHTS_COLORED_01 = "Festive lights (colored)";
+    public static string UI_DECOR_PIECE_ADVENT_WREATH_01 = "Giant advent wreath";
+    public static string UI_DECOR_PIECE_TOY_TRAIN_01 = "Toy train";
+    public static string UI_DECOR_PIECE_STOCKINGS_01 = "Stocking line";
+    public static string UI_DECOR_PIECE_GINGERBREAD_MAN_01 = "Giant gingerbread man";
     public static string UI_DECOR_PIECE_PUMPKIN_01 = "Pumpkin";
     public static string UI_DECOR_PIECE_PUMPKIN_02 = "Big pumpkin";
     public static string UI_DECOR_PIECE_GRAVESTONE_01 = "Gravestone";
@@ -2780,6 +2796,7 @@ public static class Localization
     public static string UI_DECOR_PIECE_STATUE_FOUNDER_01 = "Founder's statue";
     public static string UI_DECOR_PIECE_BOAT_BUILD_01 = "Boat in the making";
     public static string UI_DECOR_PIECE_JACK_O_LANTERN_01 = "Jack-o'-lantern";
+    public static string UI_DECOR_PIECE_SLEIGH_MENDED_01 = "Mended sleigh";
     public static string UI_DECOR_PIECE_RUNE_PILLAR_01 = "Awakened runestone";
     public static string UI_DECOR_PIECE_MONKEY_CHIEF_01 = "The monkey chief";
     public static string UI_DECOR_PIECE_SIGNPOST_RAVEBRIDGE_01 = "The road west";

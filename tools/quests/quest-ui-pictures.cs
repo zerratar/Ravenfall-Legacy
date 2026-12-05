@@ -118,6 +118,8 @@ var pictures = new System.Collections.Generic.List<(string Name, bool Transparen
     ("chain-notacow", true, "A curly white powdered judge's wig with one corner nibbled resting on a wooden gavel, a tuft of hay beside it."),
     ("chain-speckled", true, "A large egg with orange and red speckles glowing warm and smoking slightly, nestled in a straw nest among a few ordinary white hen's eggs."),
     ("chain-whatsnew", true, "A glowing swirling blue portal in a stone arch, a rolled scroll with a red wax seal and two crossed swords in front of it, on a small rocky base."),
+    // the winter festival chain (v0.9.8.3, docs/winter-festival-design.md)
+    ("chain-sleigh", true, "A small wooden sleigh with a mended runner, a sack of wrapped presents on it, and a little reindeer calf with a bright glowing red nose peeking round it, on a small snowy base."),
     ("chain-honest-wide", false, "A steaming hot spring in a misty pine forest at dawn, a glowing friendly water spirit rising from the pool holding up a golden axe and a silver axe, a tree stump and chopped logs on the bank."),
     ("chain-embers-wide", false, "A snowed-in mountain village forge glowing warm orange at dusk, a sturdy woman blacksmith hammering at the anvil, icicles on the roof, cold blue mountains and a frozen tower behind."),
     ("chain-tove-wide", false, "A frozen lake under a pale winter sky, an old man with icicles in his long white beard sitting on a stool by a hole in the ice with a fishing line, snowy pines and a mountain village behind."),
@@ -141,6 +143,7 @@ var pictures = new System.Collections.Generic.List<(string Name, bool Transparen
     ("chain-notacow-wide", false, "A steaming hot spring in a Japanese style mountain town, an old fellow in a long judge's robe and a curly powdered wig sitting on a stone bench in the steam, a cow's tail poking out from under his robe, a gavel and a tuft of hay beside him."),
     ("chain-speckled-wide", false, "A cozy tavern pantry with shelves of jars and sacks, a basket of hen's eggs and in the middle one big speckled egg glowing warm like an ember, a curious barkeep peeking round the door."),
     ("chain-whatsnew-wide", false, "A green island at dusk with a glowing swirling blue portal in a ring of standing stones, adventurers with a sword in each hand walking towards it, a beam of light rising from a distant tower."),
+    ("chain-sleigh-wide", false, "A snowy village at dusk with warm lit windows, a wooden sleigh with presents by a big decorated tree, a little reindeer calf with a glowing red nose, snowflakes falling."),
     // achievements with no picture of their own elsewhere (the others reuse the quest and item pictures)
     ("ach-alchemist", true, "A round glass potion flask of bubbling glowing green liquid with a cork, beside a small stone mortar and pestle and a sprig of herbs."),
     ("ach-allround", true, "A sturdy leather adventurer's backpack with a rolled bedroll, a small pickaxe, a fishing rod and a sword hilt poking out of it."),

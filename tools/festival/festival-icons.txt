@@ -1,0 +1,2 @@
+# icon slug | prefab | yaw (degrees the camera turns round the model)
+reindeer-calf|Assets/Resources/Pets/Christmas/Reindeer Calf.prefab|-35
