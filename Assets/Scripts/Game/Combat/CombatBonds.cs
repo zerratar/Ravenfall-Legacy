@@ -8,6 +8,7 @@ using UnityEngine;
 ///     says which are awake, in EquipmentStats.Bonds). Hellfire Bastion (the Hellhorn Mace and the Spiked Bulwark): the
 ///     wielder's thorns set the attacker on fire, and an enemy whose blow lands may freeze in fear. A bond waking shows
 ///     its name over the character and a thread of light between the two pieces (with Weapon effects, off in potato mode).
+///     Eclipse (Dawnbrand and Duskbrand) is carried out in CombatLegendary, with the swords' own powers.
 /// </summary>
 public static class CombatBonds
 {
@@ -20,11 +21,28 @@ public static class CombatBonds
     private static readonly Dictionary<PlayerController, float> firstSeen = new Dictionary<PlayerController, float>();
     private const float ArrivalSeconds = 8f;
 
+    // the Eclipse bond's count of blows, per fighter (CombatLegendary carries the blows out)
+    private static readonly Dictionary<PlayerController, EclipseState> eclipses = new Dictionary<PlayerController, EclipseState>();
+
+    /// <summary>The Eclipse bond's state for a player (its blows since the last eclipse and the afterglow).</summary>
+    public static EclipseState EclipseStateOf(PlayerController player)
+    {
+        if (eclipses.TryGetValue(player, out var s)) return s;
+        if (eclipses.Count > 256)
+        {
+            var gone = new List<PlayerController>();
+            foreach (var p in eclipses.Keys) if (!p || p.isDestroyed || p.Removed) gone.Add(p);
+            foreach (var p in gone) eclipses.Remove(p);
+        }
+        return eclipses[player] = new EclipseState();
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Hook()
     {
         Counts.Clear();
         firstSeen.Clear();
+        eclipses.Clear();
         CombatRules.PlayerStruck = OnStruck;
     }
 

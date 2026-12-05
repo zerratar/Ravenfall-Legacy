@@ -1,3 +1,6 @@
 # icon slug | prefab | framing (weapon, axe, shield, bow, head)
 golden-axe|Assets/Resources/Character/Weapons/Fabled/Golden Axe.prefab|axe
 silver-axe|Assets/Resources/Character/Weapons/Fabled/Silver Axe.prefab|axe
+# the Eclipse Legendaries (docs/winter-festival-design.md), rendered the same way
+dawnbrand|Assets/Resources/Character/Weapons/Legendary/Dawnbrand.prefab|weapon
+duskbrand|Assets/Resources/Character/Weapons/Legendary/Duskbrand.prefab|weapon

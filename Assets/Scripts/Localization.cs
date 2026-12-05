@@ -1457,6 +1457,7 @@ public static class Localization
     public static string UI_FLOAT_BAT_SWARM = "Bat Swarm";
     public static string UI_FLOAT_IRON_AEGIS = "Iron Aegis";
     public static string UI_FLOAT_THUNDER_SHOT = "Thunder Shot";
+    public static string UI_FLOAT_ECLIPSE = "Eclipse!";
     public static string UI_FLOAT_LEGENDARY = "Legendary!";
     public static string UI_FLOAT_LEGENDARY_RANK = "Awakened: rank {0}";
     public static string UI_FLOAT_LEGENDS_ECHO = "Legend's Echo";
@@ -3198,6 +3199,9 @@ public static class Localization
     public static string UI_LEGENDARY_BAT_SWARM = "Every {0} s a spell sends bats: 3 bites on enemies near the target for {1} of its damage each.";
     public static string UI_LEGENDARY_IRON_AEGIS = "+{0} thorns that answer every blow. Every 10 s you and allies near get a shield of {1} of your health.";
     public static string UI_LEGENDARY_THUNDER_SHOT = "Every third shot is a blast: {0} more damage, {1} of it to two enemies around, and a knockback.";
+    public static string UI_LEGENDARY_DAWNLIGHT = "Every hit heals you for {0} of the damage it deals.";
+    public static string UI_LEGENDARY_DUSKFALL = "Every hit lowers the target's armor by {0} for {1} s, up to {2} times at once. Bosses take it at half strength.";
+    public static string UI_BOND_ECLIPSE = "Held one in each hand: your blows alternate between Dawnlight and Duskfall, and every {0}th hit is an eclipse: both blades strike at once for {1} of the blow's damage on every enemy within {2} m of the target, and for {3} s both powers work on every blow.";
     public static string UI_SETTINGS_LEGENDARY_GLOW = "Legendary glow";
     public static string UI_SETTINGS_LEGENDARY_GLOW_HINT = "An awakened Legendary glows in its own color from rank 3, brightest at rank 5. Off in potato mode.";
     public static string UI_BADGE_BROADCASTER = "Streamer";
@@ -3811,6 +3815,7 @@ public static class Localization
         {
             case RavenNest.Combat.BondPower.HellfireBastion: return string.Format(UI_BOND_HELLFIRE_BASTION, P(v.BurnShare), N(v.BurnSeconds), P(v.FearChance), N(v.FearSeconds));
             case RavenNest.Combat.BondPower.HonestEdge: return string.Format(UI_BOND_HONEST_EDGE, P(v.LootLuck), P(v.WoodcuttingExp));
+            case RavenNest.Combat.BondPower.Eclipse: return string.Format(UI_BOND_ECLIPSE, v.EclipseEvery, P(v.BurstShare), N(v.BurstRadius), N(v.BothSeconds));
         }
         return "";
     }
@@ -3827,6 +3832,8 @@ public static class Localization
             case RavenNest.Combat.LegendaryPower.BatSwarm: return string.Format(UI_LEGENDARY_BAT_SWARM, N(v.SwarmEvery), P(v.SwarmShare));
             case RavenNest.Combat.LegendaryPower.IronAegis: return string.Format(UI_LEGENDARY_IRON_AEGIS, P(v.Thorns), P(v.ShieldShare));
             case RavenNest.Combat.LegendaryPower.ThunderShot: return string.Format(UI_LEGENDARY_THUNDER_SHOT, P(v.BlastBonus), P(v.BlastSplash));
+            case RavenNest.Combat.LegendaryPower.Dawnlight: return string.Format(UI_LEGENDARY_DAWNLIGHT, P(v.HitHeal));
+            case RavenNest.Combat.LegendaryPower.Duskfall: return string.Format(UI_LEGENDARY_DUSKFALL, P(v.ArmorDrain), N(v.DrainSeconds), v.DrainStacks);
         }
         return "";
     }

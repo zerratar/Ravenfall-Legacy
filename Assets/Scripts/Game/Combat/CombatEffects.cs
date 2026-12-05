@@ -23,7 +23,7 @@ public static class CombatEffects
     }
 
     /// <summary>A skill's timed change to a fighter (Shield Wall, Expose Weakness, Disarm, Rally, Rapid Fire).</summary>
-    public enum ModifierKind { DamageTaken, DamageDealt, AttackSpeed }
+    public enum ModifierKind { DamageTaken, DamageDealt, AttackSpeed, Armor }
 
     private sealed class Modifier { public ModifierKind Kind; public double Amount; public float Until; }
 
@@ -65,6 +65,7 @@ public static class CombatEffects
                 case ModifierKind.DamageTaken: sheet.DamageTakenMultiplier *= System.Math.Max(0.05, 1 + m.Amount); break;
                 case ModifierKind.DamageDealt: sheet.DamageMultiplier *= System.Math.Max(0.05, 1 + m.Amount); break;
                 case ModifierKind.AttackSpeed: sheet.AttackSpeed *= 1 + m.Amount; break;
+                case ModifierKind.Armor: sheet.Armor = (int)System.Math.Round(sheet.Armor * System.Math.Max(0.05, 1 + m.Amount)); break;
             }
         }
     }
@@ -78,6 +79,28 @@ public static class CombatEffects
         var same = entry.Modifiers.Find(m => m.Kind == kind && System.Math.Abs(m.Amount - amount) < 1e-6);
         if (same != null) same.Until = Mathf.Max(same.Until, until);
         else entry.Modifiers.Add(new Modifier { Kind = kind, Amount = amount, Until = until });
+    }
+
+    /// <summary>
+    ///     A timed change that stacks (Duskfall's armor drain): up to <paramref name="maxStacks"/> of it at once, each
+    ///     with its own timer; one more when full refreshes the one closest to running out.
+    /// </summary>
+    public static void AddStackingModifier(IAttackable fighter, ModifierKind kind, double amount, float seconds, int maxStacks)
+    {
+        if (!CombatRules.Enabled || fighter == null || maxStacks <= 0) return;
+        var entry = GetOrAdd(fighter, null, null);
+        var now = Time.time;
+        entry.Modifiers.RemoveAll(m => m.Until < now);
+        Modifier oldest = null;
+        var stacks = 0;
+        foreach (var m in entry.Modifiers)
+        {
+            if (m.Kind != kind || System.Math.Abs(m.Amount - amount) > 1e-6) continue;
+            stacks++;
+            if (oldest == null || m.Until < oldest.Until) oldest = m;
+        }
+        if (stacks >= maxStacks && oldest != null) oldest.Until = now + seconds;
+        else entry.Modifiers.Add(new Modifier { Kind = kind, Amount = amount, Until = now + seconds });
     }
 
     /// <summary>Damage over time from a skill (Arrow Rain, Toxic Cloud): fire burns, poison stacks, the rest bleeds.</summary>

@@ -8,7 +8,8 @@ using UnityEngine.AI;
 ///     a Legendary and its rank (the inventory item's tag); the numbers and rules are the shared library's
 ///     (RavenNest.Combat.Legendary, LegendaryRules), the same the simulator uses. This carries them out where the fight
 ///     runs: Soul Harvest's heal on a kill, Dread's fear, Bat Swarm's bites, Iron Aegis's shields (its thorns are in
-///     CombatMath) and Thunder Shot's blast. What is drawn reuses the capstone paths' little effects and follows the
+///     CombatMath), Thunder Shot's blast, Dawnlight's heal and Duskfall's armor drain (and with both swords, the Eclipse
+///     bond's alternation and burst: docs/winter-festival-design.md section 6). What is drawn reuses the capstone paths' little effects and follows the
 ///     Weapon effects setting and potato mode; the words follow Effect words. Only with <see cref="CombatRules.Enabled"/>.
 /// </summary>
 public static class CombatLegendary
@@ -137,7 +138,64 @@ public static class CombatLegendary
             CombatPaths.Ring(enemy.Position, (float)LegendaryRules.BlastRadius, new Color(1f, 0.78f, 0.3f), 0.45f);
             CombatPaths.Word(enemy, Localization.UI_FLOAT_THUNDER_SHOT, new Color(1f, 0.8f, 0.35f));
         }
+
+        // Dawnbrand and Duskbrand: alone each works on every hit; held together (the Eclipse bond) blows alternate
+        // between them, and every eighth basic blow is an eclipse
+        var dawn = style == AttackStyle.Melee ? Rank(player, LegendaryPower.Dawnlight) : 0;
+        var dusk = style == AttackStyle.Melee ? Rank(player, LegendaryPower.Duskfall) : 0;
+        if (dawn > 0 || dusk > 0)
+        {
+            bool light = dawn > 0, dark = dusk > 0;
+            var eclipse = CombatBonds.Rank(player, BondPower.Eclipse);
+            if (eclipse > 0 && basic)
+            {
+                var bv = Bonds.Values(BondPower.Eclipse, eclipse);
+                var blow = Bonds.EclipseHit(CombatBonds.EclipseStateOf(player), bv, now);
+                light = blow != EclipseBlow.Dusk;
+                dark = blow != EclipseBlow.Dawn;
+                if (blow == EclipseBlow.Eclipse) Eclipse(player, enemy, bv, result.Total);
+            }
+            if (light && dawn > 0 && player.Stats != null && !player.Stats.IsDead)
+            {
+                var heal = LegendaryRules.HitHeal(Legendary.Values(LegendaryPower.Dawnlight, dawn), result.Total);
+                if (heal > 0)
+                {
+                    Count("dawnlight");
+                    player.Heal(heal);
+                }
+            }
+            if (dark && dusk > 0 && enemy.Stats != null && !enemy.Stats.IsDead)
+            {
+                var v = Legendary.Values(LegendaryPower.Duskfall, dusk);
+                var drain = LegendaryRules.Drain(v, IsBoss(enemy));
+                if (drain > 0)
+                {
+                    Count("duskfall");
+                    CombatEffects.AddStackingModifier(enemy, CombatEffects.ModifierKind.Armor, -drain, (float)v.DrainSeconds, v.DrainStacks);
+                }
+            }
+        }
     }
+
+    /// <summary>The eclipse: both blades strike at once, a burst on every enemy near the target (the target too), a gold and violet ring.</summary>
+    private static void Eclipse(PlayerController player, EnemyController target, BondValues v, int damage)
+    {
+        var burst = Bonds.Burst(v, damage);
+        if (burst <= 0) return;
+        Count("eclipse");
+        foreach (var e in Nearest(target.Position, (float)v.BurstRadius, player, null, EclipseTargets))
+        {
+            CombatEffects.DealAs(player, e, burst);
+            player.SessionStats.AddDamageDealt(burst);
+        }
+        var radius = (float)v.BurstRadius;
+        CombatPaths.Ring(target.Position, radius, new Color(1f, 0.9f, 0.6f), 0.5f);
+        CombatPaths.Ring(target.Position, radius * 0.7f, new Color(0.55f, 0.35f, 1f), 0.6f);
+        CombatPaths.Word(target, Localization.UI_FLOAT_ECLIPSE, new Color(0.85f, 0.72f, 1f));
+    }
+
+    /// <summary>The eclipse's burst reaches this many enemies at most (a crowded gate must not turn it into a wipe).</summary>
+    private const int EclipseTargets = 8;
 
     private static void Aegis(PlayerController wielder, int rank)
     {
