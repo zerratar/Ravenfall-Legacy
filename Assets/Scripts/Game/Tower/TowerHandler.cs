@@ -276,6 +276,8 @@ public class TowerHandler : IAwayHandler
         player.Stats.Health.Reset();
         player.Island = null;
         player.taskTarget = null;
+        // !tower skill, as !dungeon skill on the way into a dungeon (what was trained before is kept in the way back)
+        if (!moving && player.TowerSkill.HasValue) player.SetTaskBySkillSilently(player.TowerSkill.Value);
         if (restAfter) StartResting();
         return true;
     }

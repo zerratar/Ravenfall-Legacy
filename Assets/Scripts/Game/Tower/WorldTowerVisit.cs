@@ -136,6 +136,8 @@ public sealed partial class WorldTower
             case "leave": case "exit": case "boss": case "challenge": case "climb": case "up": case "continue": case "next":
             case "close": case "quit": case "end": case "stop": case "info": case "status": case "help": case "commands": case "?":
             case "map": case "talk": case "speak": case "all": case "everyone": case "group":
+            // settings and looks that do not take the player in
+            case "skill": case "style": case "auto": case "autojoin": case "scroll": case "record": case "records": case "best": case "times":
                 return false;
         }
         if (tower.inside.TryGetValue(player, out var until) && Time.time < until) return false;

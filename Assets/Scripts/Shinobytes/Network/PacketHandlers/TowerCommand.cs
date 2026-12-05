@@ -46,7 +46,8 @@ public class TowerCommand : ChatBotCommandHandler<string>
         // the streamer closed the tower (settings): nobody goes in; those inside can still leave and look
         // (the streamer and moderators can still close it, which sends out anyone left inside)
         var closing = canForce && (action == "close" || action == "quit" || action == "end" || action == "stop");
-        if (!SettingsApplier.TowerOpen && !closing && action != "leave" && action != "exit" && action != "info" && action != "status")
+        if (!SettingsApplier.TowerOpen && !closing && action != "leave" && action != "exit" && action != "info" && action != "status"
+            && action != "skill" && action != "style")
         {
             var inside = player && player.towerHandler != null && player.towerHandler.InTower;
             client.SendReply(gm, inside ? Localization.MSG_TOWER_CLOSED_INSIDE : Localization.MSG_TOWER_CLOSED_HERE);
@@ -133,6 +134,11 @@ public class TowerCommand : ChatBotCommandHandler<string>
                     return;
                 case "scroll":
                     Scroll(tower, player, gm, client);
+                    return;
+                case "skill":
+                case "style":
+                    // !tower skill magic, !tower skill (what it is), !tower skill clear: as !dungeon skill and !raid skill
+                    TowerSkill(tower, player, space < 0 ? "" : text.Substring(space + 1).Trim(), gm, client);
                     return;
                 case "record":
                 case "records":
@@ -420,6 +426,49 @@ public class TowerCommand : ChatBotCommandHandler<string>
             client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
         }
     }
+
+    /// <summary>!tower skill: the combat skill trained in the tower, shown, set or cleared (kept by the server).</summary>
+    private static async void TowerSkill(TowerManager tower, PlayerController player, string arg, GameMessage gm, GameClient client)
+    {
+        if (!player)
+        {
+            client.SendReply(gm, Localization.MSG_NOT_PLAYING);
+            return;
+        }
+        var a = (arg ?? "").Trim().ToLowerInvariant();
+        if (a == "")
+        {
+            if (player.TowerSkill.HasValue) client.SendReply(gm, Localization.MSG_TOWER_SKILL_CURRENT, SkillWord(player.TowerSkill.Value));
+            else client.SendReply(gm, Localization.MSG_TOWER_SKILL_NOT_SET);
+            return;
+        }
+        var clear = a == "clear" || a == "reset" || a == "none" || a == "off" || a == "remove";
+        var skill = clear ? RavenNest.Models.Skill.None : SkillUtilities.ParseSkill(a);
+        if (!clear && !skill.IsCombatSkill())
+        {
+            client.SendReply(gm, Localization.MSG_TOWER_SKILL_NOT_FOUND, arg);
+            return;
+        }
+        try
+        {
+            if (!await tower.SetTowerSkillAsync(player, clear ? (RavenNest.Models.Skill?)null : skill))
+            {
+                client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
+                return;
+            }
+            if (clear) client.SendReply(gm, Localization.MSG_TOWER_SKILL_RESET);
+            else client.SendReply(gm, Localization.MSG_TOWER_SKILL_SET, SkillWord(skill));
+        }
+        catch (Exception exc)
+        {
+            Shinobytes.Debug.LogError("TowerCommand.TowerSkill: " + exc);
+            client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
+        }
+    }
+
+    // Health and Melee are "all" (attack, defense and strength), as !dungeon skill says them
+    private static string SkillWord(RavenNest.Models.Skill skill) =>
+        skill == RavenNest.Models.Skill.Health || skill == RavenNest.Models.Skill.Melee ? Localization.UI_SKILL_ALL : Localization.SkillName(skill);
 
     /// <summary>!tower scroll: a Tower Boss Scroll calls every beaten boss that is away back at once, from anywhere.</summary>
     private static async void Scroll(TowerManager tower, PlayerController player, GameMessage gm, GameClient client)

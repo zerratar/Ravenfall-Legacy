@@ -417,6 +417,8 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
     public PlayerSkinObject ActiveFullBodySkin { get; private set; }
     public Skill? RaidSkill { get; set; }
     public Skill? DungeonSkill { get; set; }
+    /// <summary>!tower skill: the combat skill trained in the tower (the server keeps it; TowerManager fetches it).</summary>
+    public Skill? TowerSkill { get; set; }
     public int AutoTrainTargetLevel { get; set; }
     public bool IsStuck { get; set; }
 

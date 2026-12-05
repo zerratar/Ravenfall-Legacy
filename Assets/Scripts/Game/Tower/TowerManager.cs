@@ -2728,6 +2728,7 @@ public sealed partial class TowerManager : MonoBehaviour
                 autoJoiners.Clear();
                 foreach (var id in ids) autoJoiners.Add(id);
             }
+            ApplyTowerSkills(await g.RavenNest.Tower.CombatStylesAsync());
         }
         catch (Exception exc)
         {
@@ -2736,6 +2737,48 @@ public sealed partial class TowerManager : MonoBehaviour
         finally
         {
             autoFetching = false;
+        }
+    }
+
+    // ---- !tower skill ------------------------------------------------------------------------------------------
+
+    /// <summary>
+    ///     !tower skill: the combat skill a character trains in the tower, as !dungeon skill and !raid skill do (null
+    ///     clears it). Kept by the server with the character; one already inside starts on it at once. What it trained
+    ///     before it went in comes back when it leaves (WorldReturn). False when the server did not take it.
+    /// </summary>
+    public async System.Threading.Tasks.Task<bool> SetTowerSkillAsync(PlayerController player, Skill? skill)
+    {
+        if (!player) return false;
+        try
+        {
+            if (!await Game.RavenNest.Tower.SetCombatStyleAsync(player.Id, skill.HasValue ? (int)skill.Value : -1)) return false;
+            player.TowerSkill = skill;
+            if (skill.HasValue && player.towerHandler != null && player.towerHandler.InTower) player.SetTaskBySkillSilently(skill.Value);
+            return true;
+        }
+        catch (Exception exc)
+        {
+            Shinobytes.Debug.LogError("TowerManager.SetTowerSkill: " + exc.Message);
+            return false;
+        }
+    }
+
+    // the server's !tower skills (fetched with the auto joiners): a player who is inside already and whose skill was
+    // not known yet (they came into the stream and went straight in) starts on it now; a !train inside is left alone
+    private void ApplyTowerSkills(System.Collections.Generic.Dictionary<Guid, int> styles)
+    {
+        if (styles == null) return; // a server before 0.9.8.3
+        var g = Game;
+        if (!g || g.Players == null) return;
+        foreach (var p in g.Players.GetAllPlayers())
+        {
+            if (!p || p.isDestroyed) continue;
+            Skill? skill = styles.TryGetValue(p.Id, out var value) && ((Skill)value).IsCombatSkill() ? (Skill)value : (Skill?)null;
+            if (p.TowerSkill == skill) continue;
+            var wasUnknown = p.TowerSkill == null;
+            p.TowerSkill = skill;
+            if (wasUnknown && skill.HasValue && p.towerHandler != null && p.towerHandler.InTower) p.SetTaskBySkillSilently(skill.Value);
         }
     }
 

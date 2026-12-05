@@ -90,6 +90,19 @@ namespace RavenNest.SDK.Endpoints
                 .SendAsync<bool>(ApiRequestTarget.Tower, ApiRequestType.Post);
         }
 
+        /// <summary>The session's characters with a !tower skill, and the skill of each (Skill as a number). Null from a server before 0.9.8.3.</summary>
+        public Task<System.Collections.Generic.Dictionary<Guid, int>> CombatStylesAsync()
+        {
+            return request.Create().Identifier("skill").Build().SendAsync<System.Collections.Generic.Dictionary<Guid, int>>(ApiRequestTarget.Tower, ApiRequestType.Get);
+        }
+
+        /// <summary>!tower skill for a character, kept with it on the server; -1 clears it.</summary>
+        public Task<bool> SetCombatStyleAsync(Guid characterId, int skill)
+        {
+            return request.Create().Identifier("skill").Method(characterId.ToString()).AddParameter(skill.ToString()).Build()
+                .SendAsync<bool>(ApiRequestTarget.Tower, ApiRequestType.Post);
+        }
+
         /// <summary>The part's guardian fell: who took part, whose blows landed last and how strong the group was.</summary>
         /// <summary>
         ///     A gate was cleared (dungeons from v0.9.8): its rank (E = 0 to S = 5), the part whose guardian guarded it,
