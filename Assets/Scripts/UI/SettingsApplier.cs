@@ -93,6 +93,7 @@ public static class SettingsApplier
         public const float NightBrightness = 0.75f;
         public const bool AtmosphericHaze = true;
         public const bool ChangingWeather = true;
+        public const bool SnowCover = true;
         public const bool LightningFlashes = true;
         public const bool Bloom = true;
         public const float ResolutionScale = 1f;
@@ -189,6 +190,7 @@ public static class SettingsApplier
         ApplyNightBrightness();
         ApplyHaze();
         ApplyWeather();
+        ApplySnowCover();
         ApplyLightning();
         ApplyBloom();
         ApplyEventVolume(game, settings.RaidHornVolume.GetValueOrDefault(game.Raid.Notifications.volume));
@@ -851,6 +853,20 @@ public static class SettingsApplier
     }
 
     private static void ApplyWeather() => Weather.Enabled = ChangingWeather;
+
+    // ---- Snow cover ------------------------------------------------------------------------------
+    // In the winter festival the snow lies on the islands while it snows and melts after (Weather.SnowCover). Off: the
+    // snow still falls but the ground stays as it is. Potato mode has no changing weather, so no snow at all.
+
+    public static bool SnowCover => PlayerSettings.Instance.SnowCover.GetValueOrDefault(Defaults.SnowCover);
+
+    public static void SetSnowCover(bool value)
+    {
+        PlayerSettings.Instance.SnowCover = value;
+        ApplySnowCover();
+    }
+
+    private static void ApplySnowCover() => Weather.SnowCoverEnabled = SnowCover;
 
     // ---- Lightning flashes -----------------------------------------------------------------------
     // A thunderstorm's lightning (WeatherEffects), off for those who would rather not see flashing light.

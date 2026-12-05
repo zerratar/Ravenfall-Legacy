@@ -33,6 +33,8 @@ Shader "Ravenfall/Grass"
 
     HLSLINCLUDE
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+    // the winter festival's snow lying on the islands (Weather)
+    #include "Assets/Shaders/Include/RavenfallSnow.hlsl"
 
     TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
 
@@ -172,6 +174,8 @@ Shader "Ravenfall/Grass"
                 albedo *= lerp(1 - _RootShade, 1 + _TipLight, input.height) * (1 + _WindLight * input.bend);
                 // far away it becomes the ground, so the end of the grass is not a line
                 albedo = lerp(albedo, ground, input.far * input.far * 0.8);
+                // under the festival's snow the blades are white, the tips most (the ground round them is white too)
+                albedo = lerp(albedo, RAVENFALL_SNOW_WHITE, RavenfallSnowAmount(input.positionWS, half3(0, 1, 0), 0.5, 0.8) * lerp(0.75, 1.0, input.height));
 
                 float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 // with the position and shadow mask, so the sun's cookie (the cloud shadows) falls on the grass too

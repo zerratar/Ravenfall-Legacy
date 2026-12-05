@@ -5,7 +5,9 @@ using UnityEngine;
 /// overcast skies, rain, heavy rain and thunderstorms, each lasting a while and drifting into the next over a few
 /// minutes. It sets how much of the sky the volumetric clouds cover (<see cref="SkyClouds.Coverage"/>) and how dark
 /// they are, how much sunlight gets through, how hard the shadows are, how hazy the air is, how hard it rains and how
-/// wet the ground is; <see cref="WeatherEffects"/> draws the rain and the lightning. With the changing weather
+/// wet the ground is; <see cref="WeatherEffects"/> draws the rain and the lightning. During the winter festival
+/// (RavenNest.Combat.Seasons) most rain falls as snow, which lies on the islands for a while (<see cref="SnowCover"/>,
+/// the shaders' _RavenfallSnow) and melts after; <see cref="Ambience"/> draws the flakes. With the changing weather
 /// setting; held at fair weather while that is off, in potato mode (<see cref="Suppressed"/>) and while the
 /// volumetric clouds are off, as there would be no clouds to see.
 /// </summary>
@@ -17,21 +19,23 @@ using UnityEngine;
 /// </remarks>
 public static class Weather
 {
-    public enum Kind { Clear, Fair, Cloudy, Overcast, Rain, HeavyRain, Thunderstorm }
+    public enum Kind { Clear, Fair, Cloudy, Overcast, Rain, HeavyRain, Thunderstorm, Snow, Blizzard }
 
     private static readonly int OvercastId = Shader.PropertyToID("_RavenfallOvercast");
     private static readonly int WetnessId = Shader.PropertyToID("_RavenfallWetness");
+    private static readonly int SnowId = Shader.PropertyToID("_RavenfallSnow");
+    private static readonly int SnowClearId = Shader.PropertyToID("_RavenfallSnowClear");
 
     private readonly struct Look
     {
-        public readonly float Coverage, Sunlight, Shadows, Haze, Grey, Dark, Rain, Storm;
+        public readonly float Coverage, Sunlight, Shadows, Haze, Grey, Dark, Rain, Storm, Snow;
         public readonly float MinMinutes, MaxMinutes, ComeInSeconds;
 
         public Look(float coverage, float sunlight, float shadows, float haze, float grey, float dark, float rain, float storm,
-            float minMinutes, float maxMinutes, float comeInSeconds)
+            float minMinutes, float maxMinutes, float comeInSeconds, float snow = 0f)
         {
             Coverage = coverage; Sunlight = sunlight; Shadows = shadows; Haze = haze; Grey = grey; Dark = dark; Rain = rain; Storm = storm;
-            MinMinutes = minMinutes; MaxMinutes = maxMinutes; ComeInSeconds = comeInSeconds;
+            MinMinutes = minMinutes; MaxMinutes = maxMinutes; ComeInSeconds = comeInSeconds; Snow = snow;
         }
     }
 
@@ -47,9 +51,13 @@ public static class Weather
         new Look(0.88f, 0.45f, 0.4f, 1.5f, 0.65f, 0.35f, 0.45f, 0.1f, 4f, 10f, 120f), // rain
         new Look(0.93f, 0.34f, 0.3f, 1.8f, 0.72f, 0.55f, 1f, 0.35f, 3f, 7f, 120f), // heavy rain
         new Look(0.95f, 0.26f, 0.25f, 1.7f, 0.78f, 0.8f, 0.85f, 1f, 3f, 7f, 300f), // thunderstorm
+        // the festival's snow: a soft grey-white sky, no rain, no lightning; a blizzard is thick and dark
+        new Look(0.9f, 0.6f, 0.45f, 1.7f, 0.5f, 0.12f, 0f, 0f, 5f, 12f, 150f, 0.55f), // snow
+        new Look(0.96f, 0.4f, 0.3f, 2.3f, 0.68f, 0.35f, 0f, 0f, 3f, 7f, 180f, 1f), // blizzard
     };
 
-    // what tends to follow what: a row for each kind, the chances of each kind after it, in the order of Kind
+    // what tends to follow what: a row for each kind, the chances of each kind after it, in the order of Kind (snow
+    // follows the rows of rain and heavy rain, and takes their place in the festival: Pick)
     private static readonly float[,] Follows =
     {
         { 0f, 0.75f, 0.25f, 0f, 0f, 0f, 0f },
@@ -103,7 +111,30 @@ public static class Weather
     /// <summary>The light of a lightning flash on the land just now, 0 for none (set by <see cref="WeatherEffects"/>).</summary>
     public static float Flash { get; set; }
 
+    /// <summary>How hard it snows, 0 to 1 (a blizzard): only in the winter festival.</summary>
+    public static float Snowfall { get; private set; }
+
+    /// <summary>
+    /// How much snow lies on the islands, 0 to 1: it settles over a few minutes of snow (faster in a blizzard) and melts
+    /// over a few after.
+    /// </summary>
+    public static float SnowCover { get; private set; }
+
+    /// <summary>The setting: the snow lies on the islands (it still falls without it).</summary>
+    public static bool SnowCoverEnabled { get; set; } = true;
+
+    /// <summary>For trying it out: snow as in the festival, whatever the date.</summary>
+    public static bool FestivalOverride { get; set; }
+
+    /// <summary>The winter festival runs: rain turns to snow.</summary>
+    public static bool Festival => FestivalOverride || RavenNest.Combat.Seasons.IsRunning(RavenNest.Combat.Seasons.Christmas);
+
+    /// <summary>Snow kinds, which only come in the festival.</summary>
+    public static bool IsSnow(Kind kind) => kind == Kind.Snow || kind == Kind.Blizzard;
+
     private static float holdLeft = -1f;
+    private static float shownSnow;
+    private static IslandController snowless;
     private static float change;
     private static float comeIn = -1f; // seconds for the change under way, when it was asked for (Bring); -1 for its own
     private static System.Random random;
@@ -117,7 +148,9 @@ public static class Weather
         comeIn = -1f;
         random = null;
         Sunlight = Shadows = HazeAmount = 1f;
-        Grey = Dark = Rain = Storm = Wetness = Flash = 0f;
+        Grey = Dark = Rain = Storm = Wetness = Flash = Snowfall = SnowCover = 0f;
+        shownSnow = 0f;
+        FestivalOverride = false;
         SkyClouds.Coverage = Looks[(int)Kind.Fair].Coverage;
     }
 
@@ -129,6 +162,7 @@ public static class Weather
         {
             Shader.SetGlobalFloat(OvercastId, 0f);
             Shader.SetGlobalFloat(WetnessId, 0f);
+            Shader.SetGlobalFloat(SnowId, 0f);
         };
     }
 
@@ -193,13 +227,32 @@ public static class Weather
 
     private static Kind Pick(Kind after)
     {
+        var row = after == Kind.Snow ? Kind.Rain : after == Kind.Blizzard ? Kind.HeavyRain : after;
+        var next = Kind.Fair;
         var roll = (float)random.NextDouble();
-        for (var i = 0; i < Looks.Length; ++i)
+        for (var i = 0; i < Follows.GetLength(1); ++i)
         {
-            roll -= Follows[(int)after, i];
-            if (roll <= 0f) return (Kind)i;
+            roll -= Follows[(int)row, i];
+            if (roll <= 0f) { next = (Kind)i; break; }
         }
-        return Kind.Fair;
+        return Festive(next);
+    }
+
+    /// <summary>
+    /// In the winter festival most rain falls as snow: light rain as snow, heavy rain mostly as a blizzard, and now
+    /// and then a storm's clouds bring a blizzard instead of thunder.
+    /// </summary>
+    private static Kind Festive(Kind kind)
+    {
+        if (!Festival) return kind;
+        var roll = random.NextDouble();
+        switch (kind)
+        {
+            case Kind.Rain: return roll < 0.8 ? Kind.Snow : kind;
+            case Kind.HeavyRain: return roll < 0.6 ? Kind.Blizzard : roll < 0.9 ? Kind.Snow : kind;
+            case Kind.Thunderstorm: return roll < 0.5 ? Kind.Blizzard : kind;
+            default: return kind;
+        }
     }
 
     /// <summary>
@@ -208,6 +261,29 @@ public static class Weather
     /// far downwind by the end, past where the clouds are drawn. The light, the rain and the haze change as the front
     /// goes over; the lightning comes before it, far off.
     /// </summary>
+    /// <summary>
+    /// Gives the shaders the snow on the ground: only on the islands (not in the tower's places, Ravebridge's own
+    /// weather or underground), never on the mangrove island (tropical), and not with the setting off.
+    /// </summary>
+    private static void ShowSnow(float deltaTime)
+    {
+        var camera = Camera.main;
+        var onIslands = SnowCoverEnabled && Ambience.HasFocus && Ambience.Place == null && camera && camera.transform.position.y > -30f;
+        // a cut into the tower and back should not show the snow growing again from nothing
+        shownSnow = onIslands ? SnowCover : Mathf.MoveTowards(shownSnow, 0f, deltaTime);
+        Shader.SetGlobalFloat(SnowId, shownSnow);
+
+        if (shownSnow <= 0f) return;
+        if (!snowless)
+        {
+            var game = GameManager.Instance;
+            if (game && game.Islands) snowless = game.Islands.Find("Mangrove");
+        }
+        Shader.SetGlobalVector(SnowClearId, snowless
+            ? new Vector4(snowless.Centre.x, snowless.Centre.z, 0f, snowless.Radius)
+            : Vector4.zero);
+    }
+
     private static void Put(Look from, Look to, float change, float deltaTime)
     {
         // how far upwind the front is: fast far off, slow overhead, about 5.7 km at either end
@@ -237,10 +313,18 @@ public static class Weather
         var early = change * change * (3f - 2f * change);
         Storm = Mathf.Lerp(from.Storm, to.Storm, early);
 
+        // the snow, as the rain: it starts late in the change and stops early
+        Snowfall = Mathf.Lerp(from.Snow, to.Snow, to.Snow > from.Snow ? t * t : 1f - (1f - t) * (1f - t));
+
         var wet = Mathf.Min(1f, Rain * 1.5f);
         Wetness = Mathf.MoveTowards(Wetness, wet, deltaTime / (wet > Wetness ? 60f : 240f));
 
+        // the snow settles in about four minutes of snow (two in a blizzard) and melts in about six
+        if (Snowfall > 0.05f) SnowCover = Mathf.MoveTowards(SnowCover, 1f, deltaTime * Snowfall / 220f);
+        else SnowCover = Mathf.MoveTowards(SnowCover, 0f, deltaTime / 360f);
+
         Shader.SetGlobalFloat(OvercastId, Mathf.Clamp01(Grey / Looks[(int)Kind.Overcast].Grey));
         Shader.SetGlobalFloat(WetnessId, Wetness);
+        ShowSnow(deltaTime);
     }
 }

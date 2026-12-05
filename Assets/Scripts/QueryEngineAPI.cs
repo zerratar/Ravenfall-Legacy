@@ -329,7 +329,10 @@ public class QueryEngineAPI
             QueryEngineContext.Column<GameManager, bool>("Enabled", x => Weather.Enabled && !Weather.Suppressed),
             QueryEngineContext.Column<GameManager, float>("Rain", x => Weather.Rain),
             QueryEngineContext.Column<GameManager, float>("Storm", x => Weather.Storm),
-            QueryEngineContext.Column<GameManager, float>("Wetness", x => Weather.Wetness)
+            QueryEngineContext.Column<GameManager, float>("Wetness", x => Weather.Wetness),
+            // v0.9.8.3: the winter festival's snow
+            QueryEngineContext.Column<GameManager, float>("Snowfall", x => Weather.Snowfall),
+            QueryEngineContext.Column<GameManager, float>("SnowCover", x => Weather.SnowCover)
         ).HasOnlyOneRow();
 
         context.Register("settings", () => new[] { PlayerSettings.Instance },

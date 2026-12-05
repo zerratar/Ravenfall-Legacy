@@ -515,6 +515,8 @@ namespace Shinobytes.UI
                 SettingsApplier.SetVolumetricClouds);
             Switch(c, Localization.UI_SETTINGS_WEATHER, Localization.UI_SETTINGS_WEATHER_HINT, SettingsApplier.ChangingWeather, SettingsApplier.Defaults.ChangingWeather,
                 SettingsApplier.SetChangingWeather);
+            Switch(c, Localization.UI_SETTINGS_SNOW_COVER, Localization.UI_SETTINGS_SNOW_COVER_HINT, SettingsApplier.SnowCover, SettingsApplier.Defaults.SnowCover,
+                SettingsApplier.SetSnowCover);
             Switch(c, Localization.UI_SETTINGS_LIGHTNING, Localization.UI_SETTINGS_LIGHTNING_HINT, SettingsApplier.LightningFlashes, SettingsApplier.Defaults.LightningFlashes,
                 SettingsApplier.SetLightningFlashes);
             VisualElement aoStrengthRow = null;

@@ -122,6 +122,8 @@ Shader "Ravenfall/Terrain"
     CBUFFER_END
     // how wet the rain has made the ground, 0 to 1 (Weather)
     float _RavenfallWetness;
+    // the winter festival's snow lying on the islands (Weather)
+    #include "Assets/Shaders/Include/RavenfallSnow.hlsl"
 
     struct Attributes
     {
@@ -272,9 +274,13 @@ Shader "Ravenfall/Terrain"
                 albedo = lerp(albedo, max(albedo, _SnowColor.rgb * snow), snow);
                 half path = splat0.g;
                 half3 road = SAMPLE_TEXTURE2D(_Road, sampler_Road, uv).rgb;
-                albedo = lerp(albedo, min(albedo, road * path), smoothstep(_Road_Edge_1, _Road_Edge_2, path));
+                half trodden = smoothstep(_Road_Edge_1, _Road_Edge_2, path);
+                albedo = lerp(albedo, min(albedo, road * path), trodden);
+                // the festival's snow settles where the ground faces up; the footpaths stay a little trodden
+                half fresh = RavenfallSnowAmount(positionWS, geometricNormal, 0.55, 0.85) * (1.0 - 0.45 * trodden);
+                albedo = lerp(albedo, _SnowColor.rgb, fresh);
                 // after rain the ground is darker and has a sheen, the bare paths and sand most, snow not at all
-                half soaked = _RavenfallWetness * (1.0 - snow);
+                half soaked = _RavenfallWetness * (1.0 - max(snow, fresh));
                 albedo *= 1.0 - soaked * lerp(0.32, 0.2, onGrass);
 
                 SurfaceData surfaceData = (SurfaceData)0;

@@ -90,6 +90,8 @@ public class PlayerSettings
     public float? NightBrightness;
     public bool? AtmosphericHaze;
     public bool? ChangingWeather;
+    /// <summary>The winter festival's snow lies on the islands while it snows (Weather.SnowCover).</summary>
+    public bool? SnowCover;
     public bool? LightningFlashes;
     public float? WeatherVolume;
     public float? SoundEffectsVolume;
@@ -514,6 +516,7 @@ public class PlayerSettings
             Serialize(sw, "nightBrightness", obj.NightBrightness);
             Serialize(sw, "atmosphericHaze", obj.AtmosphericHaze);
             Serialize(sw, "changingWeather", obj.ChangingWeather);
+            Serialize(sw, "snowCover", obj.SnowCover);
             Serialize(sw, "lightningFlashes", obj.LightningFlashes);
             Serialize(sw, "weatherVolume", obj.WeatherVolume);
             Serialize(sw, "soundEffectsVolume", obj.SoundEffectsVolume);

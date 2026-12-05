@@ -257,9 +257,11 @@ public sealed class GameSounds : MonoBehaviour
         var night = Ambience.Darkness;
         var day = 1f - night;
         var rain = Weather.Rain;
-        var dry = 1f - rain;
+        // falling snow hushes the birds and insects as rain does, and a blizzard howls
+        var snowfall = island != "Mangrove" ? Weather.Snowfall : 0f;
+        var dry = 1f - Mathf.Max(rain, snowfall);
 
-        wind.Target = outside ? 0.12f + 0.35f * Weather.Storm + 0.2f * rain + (snowy ? 0.25f : 0f) : 0f;
+        wind.Target = outside ? 0.12f + 0.35f * Weather.Storm + 0.2f * rain + 0.4f * snowfall * snowfall + (snowy ? 0.25f : 0f) : 0f;
         birds.Target = land && !snowy ? 0.3f * day * dry * dry : 0f;
         crickets.Target = land && !snowy ? 0.26f * night * dry : 0f;
         insects.Target = land && !snowy ? 0.1f * day * dry : 0f;

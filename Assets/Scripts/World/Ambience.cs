@@ -133,7 +133,8 @@ public sealed class Ambience : MonoBehaviour
     private static void SetUpSnow(ParticleSystem system)
     {
         var main = system.main;
-        main.maxParticles = 4000;
+        lastGale = 0f; // Blow starts from these calm values
+        main.maxParticles = 9000;
         main.startLifetime = new ParticleSystem.MinMaxCurve(14f, 18f);
         main.startSpeed = 0f;
         main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.16f);
@@ -364,8 +365,11 @@ public sealed class Ambience : MonoBehaviour
         }
         var island = Island;
         var snowy = island == "Heim";
-        // on Iceheim the weather's rain falls as a snowstorm
-        Emit(snow, snowy ? 260f * (1f + 3f * Weather.Rain) : 0f);
+        // on Iceheim the weather's rain falls as a snowstorm; in the winter festival snow falls on every island but the
+        // mangrove one (tropical), and a blizzard blows it sideways
+        var festive = island != "Mangrove" ? Weather.Snowfall : 0f;
+        Emit(snow, snowy ? 260f * (1f + 3f * Mathf.Max(Weather.Rain, festive)) : festive > 0f ? 120f + 900f * festive : 0f);
+        Blow(snow, Mathf.Clamp01((Weather.Snowfall - 0.55f) / 0.45f));
         Emit(petals, island == "Kyo" ? 22f : 0f);
         // nothing flies in the rain
         var dry = 1f - Weather.Rain;
@@ -440,6 +444,23 @@ public sealed class Ambience : MonoBehaviour
             changed = true;
         }
         if (changed) system.SetParticles(particles, count);
+    }
+
+    private static float lastGale;
+
+    /// <summary>How hard the wind drives the flakes, 0 (they drift down) to 1 (a blizzard, nearly sideways).</summary>
+    private static void Blow(ParticleSystem system, float gale)
+    {
+        if (!system) return;
+        if (Mathf.Abs(gale - lastGale) < 0.01f) return;
+        lastGale = gale;
+        // the calm values are SetUpSnow's
+        var velocity = system.velocityOverLifetime;
+        velocity.x = new ParticleSystem.MinMaxCurve(0.3f * (1f + 6f * gale), 0.9f * (1f + 6f * gale));
+        velocity.y = new ParticleSystem.MinMaxCurve(-1.8f * (1f + 0.8f * gale), -1.2f * (1f + 0.8f * gale));
+        velocity.z = new ParticleSystem.MinMaxCurve(0.1f * (1f + 3f * gale), 0.5f * (1f + 3f * gale));
+        var noise = system.noise;
+        noise.strength = 0.6f + 1.2f * gale;
     }
 
     private static void Emit(ParticleSystem system, float rate)

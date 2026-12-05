@@ -3651,7 +3651,9 @@ public static class Localization
     public static string UI_SETTINGS_HAZE = "Atmospheric haze";
     public static string UI_SETTINGS_HAZE_HINT = "Far islands fade softly into the air, for a sense of distance.";
     public static string UI_SETTINGS_WEATHER = "Changing weather";
-    public static string UI_SETTINGS_WEATHER_HINT = "The sky clears and clouds over as the days go by: clear spells, fair weather, cloudy and overcast skies, rain, heavy rain and thunderstorms. With the volumetric clouds.";
+    public static string UI_SETTINGS_WEATHER_HINT = "The sky clears and clouds over as the days go by: clear spells, fair weather, cloudy and overcast skies, rain, heavy rain and thunderstorms, and snow during the winter festival. With the volumetric clouds.";
+    public static string UI_SETTINGS_SNOW_COVER = "Snow cover";
+    public static string UI_SETTINGS_SNOW_COVER_HINT = "During the winter festival (December 1 to January 6) the snow settles on the islands while it snows and melts after. Off: the snow still falls, the ground stays green.";
     public static string UI_SETTINGS_LIGHTNING = "Lightning flashes";
     public static string UI_SETTINGS_LIGHTNING_HINT = "The lightning of a thunderstorm: flashes in the clouds and bolts that light up the land. Turn it off if flashing light bothers you or your viewers.";
     public static string UI_SETTINGS_WEATHER_SOUNDS = "Weather sounds";
@@ -4690,10 +4692,11 @@ public static class Localization
     public static string MSG_WEATHER_NOW = Meta("weather", "info") + "The weather right now: {weather}.";
     public static string MSG_WEATHER_TURNING = Meta("weather", "info") + "The weather right now: {weather}, turning to {coming}.";
     public static string MSG_WEATHER_CHANGING = Meta("weather", "info") + "The weather is changing to {weather}.";
-    public static string MSG_WEATHER_UNKNOWN = Meta("weather", "fail") + "{name} is not a kind of weather. Try clear, fair, cloudy, overcast, rain, heavy rain or storm.";
+    public static string MSG_WEATHER_UNKNOWN = Meta("weather", "fail") + "{name} is not a kind of weather. Try clear, fair, cloudy, overcast, rain, heavy rain or storm (and snow or blizzard in the winter festival).";
     public static string MSG_WEATHER_ONLY_MODERATORS = Meta("weather", "fail") + "Only the broadcaster and moderators can change the weather.";
     public static string MSG_WEATHER_OFF = Meta("weather", "fail") + "The weather does not change in this game: changing weather or the volumetric clouds are off in its settings.";
-    public static string[] MSG_WEATHER_NAMES = { "clear skies", "fair weather", "cloud", "an overcast sky", "rain", "heavy rain", "a thunderstorm" };
+    public static string[] MSG_WEATHER_NAMES = { "clear skies", "fair weather", "cloud", "an overcast sky", "rain", "heavy rain", "a thunderstorm", "snow", "a blizzard" };
+    public static string MSG_WEATHER_SNOW_FESTIVAL = Meta("weather", "fail") + "Snow only falls during the winter festival, from December 1 to January 6.";
 
     // PlayerLogUpload, GameStateUpload
     public static string MSG_UPLOAD_BROADCASTER_MODERATOR_ONLY = Meta("system", "fail") + "Only the Broadcaster and Moderators can use this command.";

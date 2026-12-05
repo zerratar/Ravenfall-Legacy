@@ -44,6 +44,12 @@ public class SetWeather : ChatBotCommandHandler<string>
             return;
         }
 
+        if (Weather.IsSnow(kind) && !Weather.Festival)
+        {
+            client.SendReply(gm, Localization.MSG_WEATHER_SNOW_FESTIVAL);
+            return;
+        }
+
         Weather.Bring(kind, kind == Weather.Kind.Thunderstorm ? StormComeInSeconds : ComeInSeconds);
         client.SendReply(gm, Localization.MSG_WEATHER_CHANGING, Name(kind));
     }
@@ -83,6 +89,10 @@ public class SetWeather : ChatBotCommandHandler<string>
                 kind = Weather.Kind.HeavyRain; return true;
             case "storm": case "stormy": case "storms": case "thunder": case "thunderstorm": case "thunderstorms": case "lightning":
                 kind = Weather.Kind.Thunderstorm; return true;
+            case "snow": case "snowy": case "snowing": case "snowfall": case "flurries": case "flurry":
+                kind = Weather.Kind.Snow; return true;
+            case "blizzard": case "blizzards": case "snowstorm": case "heavysnow": case "whiteout":
+                kind = Weather.Kind.Blizzard; return true;
         }
         kind = Weather.Kind.Fair;
         return false;

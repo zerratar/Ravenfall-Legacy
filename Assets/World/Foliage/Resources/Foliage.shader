@@ -19,6 +19,8 @@ Shader "Ravenfall/Foliage"
 
     HLSLINCLUDE
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+    // the winter festival's snow lying on the islands (Weather)
+    #include "Assets/Shaders/Include/RavenfallSnow.hlsl"
 
     TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
 
@@ -125,7 +127,9 @@ Shader "Ravenfall/Foliage"
                 half4 texel = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
 
                 SurfaceData surfaceData = (SurfaceData)0;
-                surfaceData.albedo = texel.rgb * _Color.rgb;
+                // the festival's snow on the tops of the leaves
+                surfaceData.albedo = lerp(texel.rgb * _Color.rgb, RAVENFALL_SNOW_WHITE,
+                    RavenfallSnowAmount(input.positionWS, normalize(input.normalWS), 0.1, 0.7) * 0.85);
                 surfaceData.specular = _SpecColor.rgb;
                 surfaceData.metallic = 0;
                 surfaceData.smoothness = _Smoothness;
