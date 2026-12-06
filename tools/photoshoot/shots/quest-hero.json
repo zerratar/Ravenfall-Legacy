@@ -1,0 +1,102 @@
+{
+    "name": "quest-hero",
+    "place": "Ravebridge",
+    "cameraPosition": {
+        "x": -1655.800048828125,
+        "y": 3.700000047683716,
+        "z": 1573.5999755859375
+    },
+    "cameraRotation": {
+        "x": 357.6708068847656,
+        "y": 257.4712829589844,
+        "z": -2.136198986590898e-07
+    },
+    "look": {
+        "width": 512,
+        "height": 512,
+        "output": "tools/photoshoot/out/quest-hero.png",
+        "timeOfDay": 0.30000001192092896,
+        "holdTime": true,
+        "weather": "Clear",
+        "pauseWorld": false,
+        "hideGameCharacters": true,
+        "fov": 30.0,
+        "depthOfField": true,
+        "aperture": 5.599999904632568,
+        "focalLength": 60.0,
+        "focusOn": 0,
+        "vignette": 0.20000000298023224,
+        "exposure": 0.0,
+        "contrast": 0.0,
+        "saturation": 8.0,
+        "bloom": -1.0,
+        "tiltShift": false,
+        "regrow": true
+    },
+    "cast": [
+        {
+            "kind": "player",
+            "source": "zerratar",
+            "position": {
+                "x": -1663.0,
+                "y": 2.720745086669922,
+                "z": 1572.300048828125
+            },
+            "yaw": 122.13898468017578,
+            "clip": "Sword-Attack-R2",
+            "time": 0.3499999940395355,
+            "held": "",
+            "hidePet": true,
+            "hideAura": true,
+            "levelUp": false
+        },
+        {
+            "kind": "enemy",
+            "source": "Goblin",
+            "position": {
+                "x": -1664.8599853515625,
+                "y": 2.7215652465820312,
+                "z": 1572.9200439453125
+            },
+            "yaw": 108.43494415283203,
+            "clip": "Unarmed-Attack-R2",
+            "time": 0.30000001192092896,
+            "held": "",
+            "hidePet": false,
+            "hideAura": false,
+            "levelUp": false
+        },
+        {
+            "kind": "enemy",
+            "source": "Goblin",
+            "position": {
+                "x": -1661.43994140625,
+                "y": 2.720745086669922,
+                "z": 1571.3199462890625
+            },
+            "yaw": 302.13897705078125,
+            "clip": "Unarmed-Attack-R2",
+            "time": 0.44999998807907104,
+            "held": "",
+            "hidePet": false,
+            "hideAura": false,
+            "levelUp": false
+        },
+        {
+            "kind": "enemy",
+            "source": "Goblin (female)",
+            "position": {
+                "x": -1664.77001953125,
+                "y": 2.720745086669922,
+                "z": 1570.1700439453125
+            },
+            "yaw": 39.726356506347656,
+            "clip": "Unarmed-Run-Forward",
+            "time": 0.6000000238418579,
+            "held": "",
+            "hidePet": false,
+            "hideAura": false,
+            "levelUp": false
+        }
+    ]
+}

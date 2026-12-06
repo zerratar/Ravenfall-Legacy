@@ -1,0 +1,54 @@
+{
+    "name": "quest-make",
+    "place": "Home",
+    "cameraPosition": {
+        "x": 21.219093322753906,
+        "y": -1.101464867591858,
+        "z": 37.70697021484375
+    },
+    "cameraRotation": {
+        "x": 354.8034362792969,
+        "y": 206.1205291748047,
+        "z": 0.0
+    },
+    "look": {
+        "width": 512,
+        "height": 512,
+        "output": "tools/photoshoot/out/quest-make.png",
+        "timeOfDay": 0.30000001192092896,
+        "holdTime": true,
+        "weather": "Clear",
+        "pauseWorld": false,
+        "hideGameCharacters": true,
+        "fov": 60.0,
+        "depthOfField": true,
+        "aperture": 5.599999904632568,
+        "focalLength": 60.0,
+        "focusOn": 0,
+        "vignette": 0.2199999988079071,
+        "exposure": 0.0,
+        "contrast": 6.0,
+        "saturation": 8.0,
+        "bloom": -1.0,
+        "tiltShift": false,
+        "regrow": true
+    },
+    "cast": [
+        {
+            "kind": "player",
+            "source": "virral_",
+            "position": {
+                "x": 20.20319938659668,
+                "y": -2.00146484375,
+                "z": 34.77815628051758
+            },
+            "yaw": 337.1297302246094,
+            "clip": "Item-Hammer-Table",
+            "time": 0.6399999856948853,
+            "held": "hammer",
+            "hidePet": true,
+            "hideAura": true,
+            "levelUp": false
+        }
+    ]
+}

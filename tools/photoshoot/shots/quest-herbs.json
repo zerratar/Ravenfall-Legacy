@@ -1,0 +1,54 @@
+{
+    "name": "quest-herbs",
+    "place": "Ironhill",
+    "cameraPosition": {
+        "x": -6.977569580078125,
+        "y": -0.9466865658760071,
+        "z": 384.3995056152344
+    },
+    "cameraRotation": {
+        "x": 9.668244361877441,
+        "y": 208.49974060058594,
+        "z": -2.165186998581703e-07
+    },
+    "look": {
+        "width": 512,
+        "height": 512,
+        "output": "tools/photoshoot/out/quest-herbs.png",
+        "timeOfDay": 0.30000001192092896,
+        "holdTime": true,
+        "weather": "Clear",
+        "pauseWorld": false,
+        "hideGameCharacters": true,
+        "fov": 60.0,
+        "depthOfField": true,
+        "aperture": 5.599999904632568,
+        "focalLength": 60.0,
+        "focusOn": 0,
+        "vignette": 0.2199999988079071,
+        "exposure": 0.0,
+        "contrast": 6.0,
+        "saturation": 8.0,
+        "bloom": -1.0,
+        "tiltShift": false,
+        "regrow": true
+    },
+    "cast": [
+        {
+            "kind": "player",
+            "source": "whackygirl",
+            "position": {
+                "x": -7.6500244140625,
+                "y": -1.8966865539550781,
+                "z": 382.20001220703125
+            },
+            "yaw": 322.0,
+            "clip": "Gather-Kneeling",
+            "time": 0.5,
+            "held": "",
+            "hidePet": true,
+            "hideAura": true,
+            "levelUp": false
+        }
+    ]
+}

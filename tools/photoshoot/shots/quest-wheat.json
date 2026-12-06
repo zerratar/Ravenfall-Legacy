@@ -1,0 +1,54 @@
+{
+    "name": "quest-wheat",
+    "place": "Home",
+    "cameraPosition": {
+        "x": 88.24668884277344,
+        "y": -1.0691826343536377,
+        "z": 58.414955139160156
+    },
+    "cameraRotation": {
+        "x": 355.7770080566406,
+        "y": 352.72686767578125,
+        "z": 2.6753058435247112e-08
+    },
+    "look": {
+        "width": 512,
+        "height": 512,
+        "output": "tools/photoshoot/out/quest-wheat.png",
+        "timeOfDay": 0.30000001192092896,
+        "holdTime": true,
+        "weather": "Clear",
+        "pauseWorld": false,
+        "hideGameCharacters": true,
+        "fov": 60.0,
+        "depthOfField": true,
+        "aperture": 5.599999904632568,
+        "focalLength": 60.0,
+        "focusOn": 0,
+        "vignette": 0.2199999988079071,
+        "exposure": 0.0,
+        "contrast": 6.0,
+        "saturation": 8.0,
+        "bloom": -1.0,
+        "tiltShift": false,
+        "regrow": true
+    },
+    "cast": [
+        {
+            "kind": "player",
+            "source": "reliablebattles",
+            "position": {
+                "x": 86.92266082763672,
+                "y": -1.8691825866699219,
+                "z": 61.328189849853516
+            },
+            "yaw": 63.55876922607422,
+            "clip": "Item-Rake-Use",
+            "time": 0.8100000023841858,
+            "held": "",
+            "hidePet": true,
+            "hideAura": true,
+            "levelUp": false
+        }
+    ]
+}

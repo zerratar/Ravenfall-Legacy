@@ -30,7 +30,8 @@
         "contrast": 6.0,
         "saturation": 8.0,
         "bloom": -1.0,
-        "tiltShift": false
+        "tiltShift": false,
+        "regrow": true
     },
     "cast": [
         {
@@ -44,7 +45,10 @@
             "yaw": 26.100000381469727,
             "clip": "Katana Idle",
             "time": 0.30000001192092896,
-            "hideHeld": false
+            "held": "",
+            "hidePet": false,
+            "hideAura": false,
+            "levelUp": false
         },
         {
             "kind": "player",
@@ -57,7 +61,10 @@
             "yaw": 14.100000381469727,
             "clip": "2Hand-Bow-Idle",
             "time": 0.30000001192092896,
-            "hideHeld": false
+            "held": "",
+            "hidePet": false,
+            "hideAura": false,
+            "levelUp": false
         },
         {
             "kind": "player",
@@ -70,7 +77,10 @@
             "yaw": 2.0999999046325684,
             "clip": "Staff-Cast-Attack1",
             "time": 0.25,
-            "hideHeld": false
+            "held": "",
+            "hidePet": false,
+            "hideAura": false,
+            "levelUp": false
         },
         {
             "kind": "player",
@@ -83,7 +93,10 @@
             "yaw": 350.1000061035156,
             "clip": "Staff-Idle",
             "time": 0.30000001192092896,
-            "hideHeld": false
+            "held": "",
+            "hidePet": false,
+            "hideAura": false,
+            "levelUp": false
         }
     ]
 }

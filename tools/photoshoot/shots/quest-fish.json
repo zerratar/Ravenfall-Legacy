@@ -1,0 +1,54 @@
+{
+    "name": "quest-fish",
+    "place": "Heim",
+    "cameraPosition": {
+        "x": -285.03851318359375,
+        "y": -0.48000001907348633,
+        "z": -392.28857421875
+    },
+    "cameraRotation": {
+        "x": 6.445703983306885,
+        "y": 9.831411361694336,
+        "z": 5.370030820017746e-08
+    },
+    "look": {
+        "width": 512,
+        "height": 512,
+        "output": "tools/photoshoot/out/quest-fish.png",
+        "timeOfDay": 0.30000001192092896,
+        "holdTime": true,
+        "weather": "Clear",
+        "pauseWorld": false,
+        "hideGameCharacters": true,
+        "fov": 60.0,
+        "depthOfField": true,
+        "aperture": 5.599999904632568,
+        "focalLength": 60.0,
+        "focusOn": 0,
+        "vignette": 0.2199999988079071,
+        "exposure": 0.0,
+        "contrast": 6.0,
+        "saturation": 8.0,
+        "bloom": -1.0,
+        "tiltShift": false,
+        "regrow": true
+    },
+    "cast": [
+        {
+            "kind": "player",
+            "source": "sationalwarr",
+            "position": {
+                "x": -285.29998779296875,
+                "y": -1.9800000190734863,
+                "z": -389.29998779296875
+            },
+            "yaw": 60.000003814697266,
+            "clip": "Fishing-Idle",
+            "time": 0.30000001192092896,
+            "held": "rod",
+            "hidePet": true,
+            "hideAura": true,
+            "levelUp": false
+        }
+    ]
+}

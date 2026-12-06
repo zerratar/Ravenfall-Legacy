@@ -51,6 +51,8 @@ public static class Photoshoot
         public float saturation = 8f;
         public float bloom = -1f;
         public bool tiltShift;
+        /// <summary>Used-up trees, rocks and plants near the cast stand again when the shot is set up.</summary>
+        public bool regrow = true;
     }
 
     [Serializable]
@@ -62,7 +64,12 @@ public static class Photoshoot
         public float yaw;
         public string clip;
         public float time;
-        public bool hideHeld;
+        /// <summary>What a player holds when copied: empty for as it is, or pickaxe, rod, hammer, hatchet, rake, shovel.</summary>
+        public string held = "";
+        public bool hidePet;
+        public bool hideAura;
+        /// <summary>The game's level-up glow around them, held on.</summary>
+        public bool levelUp;
     }
 
     [Serializable]
@@ -82,6 +89,9 @@ public static class Photoshoot
         public GameObject Root;
         public Animator Animator;
         public AnimationClip[] Clips = new AnimationClip[0];
+        public List<GameObject> Pets = new List<GameObject>();
+        public List<GameObject> Auras = new List<GameObject>();
+        public GameObject Glow;
         public string Label => Data.source + (Data.kind == "player" ? "" : " (" + Data.kind + ")");
     }
 
@@ -104,6 +114,7 @@ public static class Photoshoot
     private static RectTransform[] bars = new RectTransform[4];
     private static readonly List<UnityEngine.Object> copies = new List<UnityEngine.Object>();
     private static readonly List<Renderer> hidden = new List<Renderer>();
+    private static readonly List<Light> hiddenLights = new List<Light>();
     private static readonly List<Canvas> hiddenCanvases = new List<Canvas>();
     private static readonly List<UnityEngine.UIElements.UIDocument> hiddenDocs = new List<UnityEngine.UIElements.UIDocument>();
     private static GameCamera gameCamera;
@@ -386,6 +397,9 @@ public static class Photoshoot
                 if (!r.forceRenderingOff) { r.forceRenderingOff = true; hidden.Add(r); }
             foreach (var c in g.GetComponentsInChildren<Canvas>(true))
                 if (c.enabled) { c.enabled = false; hiddenCanvases.Add(c); }
+            // their lights too (a glowing pet, a torch): a hidden character must not light the shot
+            foreach (var l in g.GetComponentsInChildren<Light>(true))
+                if (l.enabled) { l.enabled = false; hiddenLights.Add(l); }
         }
     }
 
@@ -393,6 +407,8 @@ public static class Photoshoot
     {
         foreach (var r in hidden) if (r) r.forceRenderingOff = false;
         hidden.Clear();
+        foreach (var l in hiddenLights) if (l) l.enabled = true;
+        hiddenLights.Clear();
     }
 
     // ---------------------------------------------------------------- the cast
@@ -440,19 +456,31 @@ public static class Photoshoot
     }
 
     /// <summary>Copies a character into the shot; null and the reason when it cannot.</summary>
-    public static Actor Add(string kind, string source, Vector3? at = null, GameObject from = null)
+    public static Actor Add(string kind, string source, Vector3? at = null, GameObject from = null, bool whereTheyStand = false, string held = null)
     {
         if (!Active) return null;
         if (!from) from = Find(kind, source, at);
         if (!from) { Debug.LogWarning("Photoshoot: no " + kind + " called " + source + " in the game now."); return null; }
-        var a = new Actor { Data = { kind = kind, source = source } };
+        var a = new Actor { Data = { kind = kind, source = source, held = held ?? "" } };
+        // the tool goes into the character's hand before the copy is made (the game swaps it back on its next task)
+        if (!string.IsNullOrEmpty(held) && from.GetComponent<PlayerController>() is PlayerController holder) Hold(holder, held);
         var pos = at ?? Ground(Mark() + CameraRotation * Vector3.right * (Cast.Count % 2 == 0 ? 1f : -1f) * 1.2f * ((Cast.Count + 1) / 2));
-        a.Root = StandIn(from, pos);
+        a.Root = StandIn(from, pos, a);
         a.Data.position = pos;
         a.Data.yaw = YawFacing(pos, CameraPosition);
+        if (whereTheyStand)
+        {
+            // in the character's own spot and facing, so a woodcutter stays at its tree, a fisher at the water
+            a.Data.position = pos = from.transform.position;
+            a.Data.yaw = from.transform.eulerAngles.y;
+            a.Root.transform.position = pos;
+        }
         a.Root.transform.rotation = Quaternion.Euler(0f, a.Data.yaw, 0f);
         a.Animator = a.Root.GetComponentInChildren<Animator>(true);
         if (a.Animator) a.Animator.enabled = false;
+        // a model under the root that drifted while its character ran (root motion) goes back onto the root
+        if (a.Animator && a.Animator.transform != a.Root.transform)
+            a.Animator.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
         a.Clips = a.Animator && a.Animator.runtimeAnimatorController
             ? a.Animator.runtimeAnimatorController.animationClips.Where(c => c).GroupBy(c => c.name).Select(g => g.First()).OrderBy(c => c.name).ToArray()
             : new AnimationClip[0];
@@ -468,6 +496,101 @@ public static class Photoshoot
         Pose(a);
         Raise();
         return a;
+    }
+
+    /// <summary>The tools a player can be given for a shot, as the window lists them ("" is as it is).</summary>
+    public static readonly string[] Tools = { "", "pickaxe", "rod", "hammer", "hatchet", "rake", "shovel" };
+
+    private static void Hold(PlayerController p, string tool)
+    {
+        var e = p ? p.Equipment : null;
+        if (!e) return;
+        switch (tool)
+        {
+            case "pickaxe": e.ShowPickAxe(); break;
+            case "rod": e.ShowFishingRod(); break;
+            case "hammer": e.ShowHammer(); break;
+            case "hatchet": e.ShowHatchet(); break;
+            case "rake": e.ShowRake(); break;
+            case "shovel": e.ShowShovel(); break;
+        }
+    }
+
+    /// <summary>Copies the character again (a new tool in hand), keeping its spot, pose and dressing.</summary>
+    public static Actor Recopy(Actor a)
+    {
+        var index = Cast.IndexOf(a);
+        if (index < 0) return a;
+        var data = JsonUtility.FromJson<ActorData>(JsonUtility.ToJson(a.Data));
+        Remove(a);
+        var n = Add(data.kind, data.source, data.position, null, false, data.held);
+        if (n == null) return null;
+        n.Data = data;
+        Cast.Remove(n);
+        Cast.Insert(Mathf.Min(index, Cast.Count), n);
+        Dress(n);
+        Pose(n);
+        Raise();
+        return n;
+    }
+
+    /// <summary>Pet, aura and level-up glow as the actor's data says.</summary>
+    public static void Dress(Actor a)
+    {
+        if (a == null || !a.Root) return;
+        foreach (var p in a.Pets) if (p) p.SetActive(!a.Data.hidePet);
+        foreach (var r in a.Auras) if (r) r.SetActive(!a.Data.hideAura);
+        if (a.Data.levelUp && !a.Glow) a.Glow = Glow(a);
+        if (!a.Data.levelUp && a.Glow) { UnityEngine.Object.Destroy(a.Glow); a.Glow = null; }
+    }
+
+    // the game's level-up effect, made to loop and with its bright middle toned down so the one leveling shows through
+    private static GameObject Glow(Actor a)
+    {
+        var handler = UnityEngine.Object.FindObjectsByType<EffectHandler>(FindObjectsSortMode.None).FirstOrDefault(h => h.gameObject.scene != scene);
+        var field = typeof(EffectHandler).GetField("LevelUpPrefab", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        var prefab = handler && field != null ? field.GetValue(handler) as GameObject : null;
+        if (!prefab) { Debug.LogWarning("Photoshoot: the level-up effect was not found."); return null; }
+        var fx = UnityEngine.Object.Instantiate(prefab, a.Root.transform);
+        fx.name = "Level-up glow";
+        fx.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+        fx.SetActive(true);
+        foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>(true))
+        {
+            var main = ps.main;
+            main.loop = true;
+            main.prewarm = true;
+            if (ps.name == "Central_blur")
+            {
+                var colour = main.startColor;
+                Color Soft(Color c) { c.a = 0.42f; return c; }
+                colour.color = Soft(colour.color); colour.colorMin = Soft(colour.colorMin); colour.colorMax = Soft(colour.colorMax);
+                main.startColor = colour;
+            }
+            ps.Clear();
+            ps.Play();
+        }
+        return fx;
+    }
+
+    /// <summary>Used-up trees, rocks and plants within <paramref name="radius"/> of the cast stand again. Their
+    /// renderer can also be behind (a stump drawn for one that stands), so each is switched off and on.</summary>
+    public static int Regrow(float radius = 6f)
+    {
+        if (Cast.Count == 0) return 0;
+        var spots = Cast.Select(c => new Vector2(c.Data.position.x, c.Data.position.z)).ToList();
+        var n = 0;
+        foreach (var field in UnityEngine.Object.FindObjectsByType<ResourceField>(FindObjectsSortMode.None))
+            for (var k = 0; k < field.Count; k++)
+            {
+                var p = field.Instances[k].position;
+                var at = new Vector2(p.x, p.z);
+                if (!spots.Any(s => Vector2.Distance(s, at) < radius)) continue;
+                field.SetDepleted(k, true);
+                field.SetDepleted(k, false);
+                n++;
+            }
+        return n;
     }
 
     /// <summary>The clip the character's animator is playing most of now, and how far through it (0..1).</summary>
@@ -513,7 +636,7 @@ public static class Photoshoot
     ///     switched on. Meshes and materials the game made at runtime are copied too, so the original changing its gear
     ///     cannot take them away.
     /// </summary>
-    private static GameObject StandIn(GameObject source, Vector3 position)
+    private static GameObject StandIn(GameObject source, Vector3 position, Actor into)
     {
         var holder = new GameObject("(making)");
         holder.SetActive(false);
@@ -524,6 +647,11 @@ public static class Photoshoot
         foreach (var t in copy.GetComponentsInChildren<Transform>(true))
             GameObjectUtility.RemoveMonoBehavioursWithMissingScript(t.gameObject);
         foreach (var c in copy.GetComponentsInChildren<Canvas>(true)) c.gameObject.SetActive(false);
+        // pets and the milestone aura are known by their scripts and name, before the scripts go
+        into.Pets = copy.GetComponentsInChildren<PetController>(true).Select(p => p.gameObject)
+            .Concat(copy.GetComponentsInChildren<BattlePetController>(true).Select(p => p.gameObject))
+            .Where(g => g != copy).Distinct().ToList();
+        into.Auras = copy.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Milestone Aura").Select(t => t.gameObject).ToList();
         Strip(copy);
         foreach (var r in copy.GetComponentsInChildren<Renderer>(true))
         {
@@ -794,11 +922,13 @@ public static class Photoshoot
         var missing = new List<string>();
         foreach (var d in shot.cast)
         {
-            var a = Add(d.kind, d.source, d.position);
+            var a = Add(d.kind, d.source, d.position, null, false, d.held);
             if (a == null) { missing.Add(d.source); continue; }
-            a.Data.yaw = d.yaw; a.Data.clip = d.clip; a.Data.time = d.time; a.Data.hideHeld = d.hideHeld;
+            a.Data = d;
+            Dress(a);
             Pose(a);
         }
+        if (Now.regrow) Regrow();
         Apply();
         BringWeather();
         Raise();

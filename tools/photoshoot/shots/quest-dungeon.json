@@ -1,0 +1,150 @@
+{
+    "name": "quest-dungeon",
+    "place": "Tower",
+    "cameraPosition": {
+        "x": 1500.4000244140625,
+        "y": 1.75,
+        "z": -6094.60009765625
+    },
+    "cameraRotation": {
+        "x": 6.27075719833374,
+        "y": 20.923500061035156,
+        "z": 0.0
+    },
+    "look": {
+        "width": 512,
+        "height": 512,
+        "output": "tools/photoshoot/out/quest-dungeon.png",
+        "timeOfDay": 0.30000001192092896,
+        "holdTime": true,
+        "weather": "Clear",
+        "pauseWorld": true,
+        "hideGameCharacters": true,
+        "fov": 60.0,
+        "depthOfField": true,
+        "aperture": 5.599999904632568,
+        "focalLength": 60.0,
+        "focusOn": 0,
+        "vignette": 0.3499999940395355,
+        "exposure": -0.20000000298023224,
+        "contrast": 15.0,
+        "saturation": 8.0,
+        "bloom": -1.0,
+        "tiltShift": false,
+        "regrow": true
+    },
+    "cast": [
+        {
+            "kind": "enemy",
+            "source": "df-undead-soldier",
+            "position": {
+                "x": 1502.0999755859375,
+                "y": 0.0,
+                "z": -6087.39990234375
+            },
+            "yaw": 170.8379364013672,
+            "clip": "Unarmed-Attack-R2",
+            "time": 0.3499999940395355,
+            "held": "",
+            "hidePet": false,
+            "hideAura": false,
+            "levelUp": false
+        },
+        {
+            "kind": "enemy",
+            "source": "df-undead-soldier",
+            "position": {
+                "x": 1504.5999755859375,
+                "y": 0.0,
+                "z": -6087.7001953125
+            },
+            "yaw": 167.61778259277344,
+            "clip": "Unarmed-Attack-L1",
+            "time": 0.4000000059604645,
+            "held": "",
+            "hidePet": false,
+            "hideAura": false,
+            "levelUp": false
+        },
+        {
+            "kind": "enemy",
+            "source": "df-barbarian",
+            "position": {
+                "x": 1500.199951171875,
+                "y": 0.0,
+                "z": -6087.89990234375
+            },
+            "yaw": 187.35037231445312,
+            "clip": "Unarmed-Attack-R1",
+            "time": 0.30000001192092896,
+            "held": "",
+            "hidePet": false,
+            "hideAura": false,
+            "levelUp": false
+        },
+        {
+            "kind": "enemy",
+            "source": "df-barbarian",
+            "position": {
+                "x": 1502.699951171875,
+                "y": 0.0,
+                "z": -6085.89990234375
+            },
+            "yaw": 181.24502563476562,
+            "clip": "Unarmed-Run-Forward",
+            "time": 0.5,
+            "held": "",
+            "hidePet": false,
+            "hideAura": false,
+            "levelUp": false
+        },
+        {
+            "kind": "player",
+            "source": "reliablebattles",
+            "position": {
+                "x": 1502.5999755859375,
+                "y": 0.0,
+                "z": -6090.5
+            },
+            "yaw": 350.83795166015625,
+            "clip": "Shield-Attack1",
+            "time": 0.3499999940395355,
+            "held": "",
+            "hidePet": true,
+            "hideAura": true,
+            "levelUp": false
+        },
+        {
+            "kind": "player",
+            "source": "kslazarus",
+            "position": {
+                "x": 1499.800048828125,
+                "y": 0.0,
+                "z": -6091.0
+            },
+            "yaw": 7.350374698638916,
+            "clip": "2Hand-Sword-Attack2",
+            "time": 0.3499999940395355,
+            "held": "",
+            "hidePet": true,
+            "hideAura": true,
+            "levelUp": false
+        },
+        {
+            "kind": "player",
+            "source": "arty021",
+            "position": {
+                "x": 1505.5,
+                "y": 0.0,
+                "z": -6091.7998046875
+            },
+            "yaw": 347.61773681640625,
+            "clip": "Staff-Cast-Attack1",
+            "time": 0.5,
+            "held": "",
+            "hidePet": true,
+            "hideAura": true,
+            "levelUp": false
+        }
+    ]
+}

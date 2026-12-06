@@ -1,0 +1,54 @@
+{
+    "name": "quest-wood",
+    "place": "Home",
+    "cameraPosition": {
+        "x": 30.566869735717773,
+        "y": -0.8488674163818359,
+        "z": 90.51405334472656
+    },
+    "cameraRotation": {
+        "x": 351.2401428222656,
+        "y": 107.47370147705078,
+        "z": -8.638501753921446e-07
+    },
+    "look": {
+        "width": 512,
+        "height": 512,
+        "output": "C:/Users/kaaru/AppData/Local/Temp/claude/14b7f57136ccf764/86b0e615-81c6-408c-acb9-282e465846ce/scratchpad/shots/w2.png",
+        "timeOfDay": 0.30000001192092896,
+        "holdTime": true,
+        "weather": "Clear",
+        "pauseWorld": false,
+        "hideGameCharacters": true,
+        "fov": 60.0,
+        "depthOfField": true,
+        "aperture": 5.599999904632568,
+        "focalLength": 60.0,
+        "focusOn": 0,
+        "vignette": 0.2199999988079071,
+        "exposure": 0.0,
+        "contrast": 6.0,
+        "saturation": 8.0,
+        "bloom": -1.0,
+        "tiltShift": false,
+        "regrow": true
+    },
+    "cast": [
+        {
+            "kind": "player",
+            "source": "animaru88",
+            "position": {
+                "x": 34.9000244140625,
+                "y": -1.848867416381836,
+                "z": 89.75
+            },
+            "yaw": 180.0,
+            "clip": "2Hand-Axe-Attack5",
+            "time": 0.41999998688697815,
+            "held": "",
+            "hidePet": false,
+            "hideAura": false,
+            "levelUp": false
+        }
+    ]
+}

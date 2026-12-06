@@ -1,0 +1,118 @@
+{
+    "name": "quest-raid",
+    "place": "Heim",
+    "cameraPosition": {
+        "x": -280.1199951171875,
+        "y": -0.699999988079071,
+        "z": -397.4700012207031
+    },
+    "cameraRotation": {
+        "x": 351.80816650390625,
+        "y": 215.66355895996094,
+        "z": 0.0
+    },
+    "look": {
+        "width": 512,
+        "height": 512,
+        "output": "tools/photoshoot/out/quest-raid.png",
+        "timeOfDay": 0.30000001192092896,
+        "holdTime": true,
+        "weather": "Clear",
+        "pauseWorld": false,
+        "hideGameCharacters": true,
+        "fov": 60.0,
+        "depthOfField": true,
+        "aperture": 5.599999904632568,
+        "focalLength": 60.0,
+        "focusOn": 0,
+        "vignette": 0.2199999988079071,
+        "exposure": 0.0,
+        "contrast": 6.0,
+        "saturation": 8.0,
+        "bloom": -1.0,
+        "tiltShift": false,
+        "regrow": true
+    },
+    "cast": [
+        {
+            "kind": "player",
+            "source": "kslazarus",
+            "position": {
+                "x": -285.8299560546875,
+                "y": -2.300556182861328,
+                "z": -404.2200012207031
+            },
+            "yaw": 200.80108642578125,
+            "clip": "2Hand-Sword-Attack2",
+            "time": 0.3499999940395355,
+            "held": "",
+            "hidePet": true,
+            "hideAura": true,
+            "levelUp": false
+        },
+        {
+            "kind": "player",
+            "source": "avadram",
+            "position": {
+                "x": -282.57989501953125,
+                "y": -2.300556182861328,
+                "z": -403.0799865722656
+            },
+            "yaw": 226.32672119140625,
+            "clip": "2Hand-Bow-Attack1",
+            "time": 0.5,
+            "held": "",
+            "hidePet": true,
+            "hideAura": true,
+            "levelUp": false
+        },
+        {
+            "kind": "player",
+            "source": "arty021",
+            "position": {
+                "x": -284.909912109375,
+                "y": -2.2878527641296387,
+                "z": -402.05987548828125
+            },
+            "yaw": 201.7452392578125,
+            "clip": "Staff-Cast-Attack1",
+            "time": 0.5,
+            "held": "",
+            "hidePet": true,
+            "hideAura": true,
+            "levelUp": false
+        },
+        {
+            "kind": "player",
+            "source": "xenaathena",
+            "position": {
+                "x": -284.1800537109375,
+                "y": -2.0209076404571533,
+                "z": -404.99993896484375
+            },
+            "yaw": 230.79808044433594,
+            "clip": "2Hand-Sword-Attack1",
+            "time": 0.4000000059604645,
+            "held": "",
+            "hidePet": true,
+            "hideAura": true,
+            "levelUp": false
+        },
+        {
+            "kind": "enemy",
+            "source": "ravebridge-tormented-soul",
+            "position": {
+                "x": -287.0,
+                "y": -2.2851948738098145,
+                "z": -407.29998779296875
+            },
+            "yaw": 20.801084518432617,
+            "clip": "Unarmed-Idle",
+            "time": 0.30000001192092896,
+            "held": "",
+            "hidePet": false,
+            "hideAura": false,
+            "levelUp": false
+        }
+    ]
+}

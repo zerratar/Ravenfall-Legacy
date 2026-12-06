@@ -274,6 +274,11 @@ public sealed class PhotoshootWindow : EditorWindow
                 var s = sources[labels.IndexOf(pick.value)];
                 Photoshoot.Add(s.kind, s.name, null, s.go);
             }, 60));
+            add.Add(Btn("Where they stand", () =>
+            {
+                var s = sources[labels.IndexOf(pick.value)];
+                Photoshoot.Add(s.kind, s.name, null, s.go, true);
+            }, 120, "In the character's own spot, facing and frame: a woodcutter stays at its tree"));
         }
         add.Add(Btn("Add selected", AddSelected, 100, "A character picked in the Hierarchy or Scene view"));
         parent.Add(add);
@@ -335,7 +340,31 @@ public sealed class PhotoshootWindow : EditorWindow
         var focus = new Toggle("Focus here") { value = Photoshoot.Now.focusOn == index, tooltip = "Depth of field keeps this one sharp" };
         focus.RegisterValueChangedCallback(e => { if (e.newValue) { Photoshoot.Now.focusOn = index; Photoshoot.Apply(); Refresh(); } });
         box.Add(focus);
+
+        var dress = Row();
+        if (a.Data.kind == "player")
+        {
+            var tools = Photoshoot.Tools.Select(t => t == "" ? "as it is" : t).ToList();
+            var held = new PopupField<string>("In hand", tools, Mathf.Max(0, Array.IndexOf(Photoshoot.Tools, a.Data.held ?? "")))
+            { tooltip = "Gives the character a tool before copying it again" };
+            held.style.minWidth = 220;
+            held.RegisterValueChangedCallback(e => { a.Data.held = e.newValue == "as it is" ? "" : e.newValue; Photoshoot.Recopy(a); Refresh(); });
+            dress.Add(held);
+        }
+        if (a.Pets.Count > 0) dress.Add(DressCheck("Pet", !a.Data.hidePet, v => a.Data.hidePet = !v, a));
+        if (a.Auras.Count > 0) dress.Add(DressCheck("Aura", !a.Data.hideAura, v => a.Data.hideAura = !v, a));
+        if (a.Data.kind == "player") dress.Add(DressCheck("Level-up glow", a.Data.levelUp, v => a.Data.levelUp = v, a));
+        if (dress.childCount > 0) box.Add(dress);
         return box;
+    }
+
+    private static Toggle DressCheck(string label, bool value, Action<bool> set, Photoshoot.Actor a)
+    {
+        // the text after the box, so a row of them stays short
+        var t = new Toggle { text = label, value = value };
+        t.style.marginLeft = 12;
+        t.RegisterValueChangedCallback(e => { set(e.newValue); Photoshoot.Dress(a); });
+        return t;
     }
 
     private void BuildLook(VisualElement parent)
@@ -353,6 +382,12 @@ public sealed class PhotoshootWindow : EditorWindow
         parent.Add(weatherRow);
         parent.Add(Check("Pause the world", now.pauseWorld, v => now.pauseWorld = v, "Stops time: particles, water and wandering enemies hold still"));
         parent.Add(Check("Hide the game's characters", now.hideGameCharacters, v => now.hideGameCharacters = v, "Only the stand-ins are seen"));
+        var regrowRow = Row();
+        var regrow = Check("Regrow by the cast", now.regrow, v => now.regrow = v, "Used-up trees, rocks and plants near the stand-ins stand again when a shot is set up");
+        regrow.style.flexGrow = 1;
+        regrowRow.Add(regrow);
+        regrowRow.Add(Btn("Regrow now", () => status.text = "Regrew " + Photoshoot.Regrow() + " near the cast.", 90));
+        parent.Add(regrowRow);
         parent.Add(Check("Depth of field", now.depthOfField, v => now.depthOfField = v));
         parent.Add(Slide("Aperture", 1f, 22f, now.aperture, v => now.aperture = v, "Lower blurs the background more"));
         parent.Add(Slide("Focal length", 10f, 200f, now.focalLength, v => now.focalLength = v, "Higher blurs more"));

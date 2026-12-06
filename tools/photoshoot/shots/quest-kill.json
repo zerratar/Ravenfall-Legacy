@@ -9,7 +9,7 @@
     "cameraRotation": {
         "x": 358.09002685546875,
         "y": 131.0478973388672,
-        "z": 1.0678101602934476e-7
+        "z": 1.0678101602934476e-07
     },
     "look": {
         "width": 512,
@@ -30,7 +30,8 @@
         "contrast": 6.0,
         "saturation": 8.0,
         "bloom": -1.0,
-        "tiltShift": false
+        "tiltShift": false,
+        "regrow": true
     },
     "cast": [
         {
@@ -44,7 +45,10 @@
             "yaw": 42.35580062866211,
             "clip": "Unarmed-Attack-R2",
             "time": 0.3499999940395355,
-            "hideHeld": false
+            "held": "",
+            "hidePet": false,
+            "hideAura": false,
+            "levelUp": false
         },
         {
             "kind": "player",
@@ -57,7 +61,10 @@
             "yaw": 222.35580444335938,
             "clip": "2Hand-Sword-Attack1",
             "time": 0.3499999940395355,
-            "hideHeld": false
+            "held": "",
+            "hidePet": false,
+            "hideAura": false,
+            "levelUp": false
         }
     ]
 }

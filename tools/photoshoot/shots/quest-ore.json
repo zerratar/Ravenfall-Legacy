@@ -1,0 +1,54 @@
+{
+    "name": "quest-ore",
+    "place": "Ironhill",
+    "cameraPosition": {
+        "x": -62.55141067504883,
+        "y": -1.946772813796997,
+        "z": 412.35565185546875
+    },
+    "cameraRotation": {
+        "x": 356.0733642578125,
+        "y": 112.00798797607422,
+        "z": 0.0
+    },
+    "look": {
+        "width": 512,
+        "height": 512,
+        "output": "tools/photoshoot/out/quest-ore.png",
+        "timeOfDay": 0.30000001192092896,
+        "holdTime": true,
+        "weather": "Clear",
+        "pauseWorld": false,
+        "hideGameCharacters": true,
+        "fov": 60.0,
+        "depthOfField": true,
+        "aperture": 5.599999904632568,
+        "focalLength": 60.0,
+        "focusOn": 0,
+        "vignette": 0.2199999988079071,
+        "exposure": 0.0,
+        "contrast": 6.0,
+        "saturation": 8.0,
+        "bloom": -1.0,
+        "tiltShift": false,
+        "regrow": true
+    },
+    "cast": [
+        {
+            "kind": "player",
+            "source": "glitch017_crafting",
+            "position": {
+                "x": -59.4000244140625,
+                "y": -2.7467727661132812,
+                "z": 411.79998779296875
+            },
+            "yaw": 220.0,
+            "clip": "Chop-Ground",
+            "time": 0.4000000059604645,
+            "held": "pickaxe",
+            "hidePet": true,
+            "hideAura": true,
+            "levelUp": false
+        }
+    ]
+}

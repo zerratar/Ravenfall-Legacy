@@ -1,0 +1,54 @@
+{
+    "name": "quest-levels",
+    "place": "Kyo",
+    "cameraPosition": {
+        "x": -413.8999938964844,
+        "y": -0.44999998807907104,
+        "z": 48.95000076293945
+    },
+    "cameraRotation": {
+        "x": 4.202120304107666,
+        "y": 244.51089477539062,
+        "z": -2.1401871208581724e-07
+    },
+    "look": {
+        "width": 512,
+        "height": 512,
+        "output": "tools/photoshoot/out/quest-levels.png",
+        "timeOfDay": 0.30000001192092896,
+        "holdTime": true,
+        "weather": "Clear",
+        "pauseWorld": false,
+        "hideGameCharacters": true,
+        "fov": 60.0,
+        "depthOfField": true,
+        "aperture": 5.599999904632568,
+        "focalLength": 60.0,
+        "focusOn": 0,
+        "vignette": 0.20000000298023224,
+        "exposure": 0.0,
+        "contrast": 0.0,
+        "saturation": 8.0,
+        "bloom": -1.0,
+        "tiltShift": false,
+        "regrow": true
+    },
+    "cast": [
+        {
+            "kind": "player",
+            "source": "crock2020",
+            "position": {
+                "x": -417.49993896484375,
+                "y": -2.300556182861328,
+                "z": 47.300048828125
+            },
+            "yaw": 70.0,
+            "clip": "Cheer2",
+            "time": 0.699999988079071,
+            "held": "",
+            "hidePet": true,
+            "hideAura": true,
+            "levelUp": true
+        }
+    ]
+}
