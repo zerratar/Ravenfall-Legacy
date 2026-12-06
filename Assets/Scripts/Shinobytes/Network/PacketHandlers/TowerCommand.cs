@@ -243,7 +243,7 @@ public class TowerCommand : ChatBotCommandHandler<string>
         }
 
         var open = tower.CurrentTown;
-        var result = tower.JoinTown(player, wanted);
+        var result = tower.JoinTownByChoice(player, wanted);
         var town = wanted ?? tower.CurrentTown;
         switch (result)
         {
@@ -300,7 +300,7 @@ public class TowerCommand : ChatBotCommandHandler<string>
             }
         }
 
-        switch (tower.JoinTown(player))
+        switch (tower.JoinTownByChoice(player))
         {
             case TowerManager.TownJoinResult.Joined:
             case TowerManager.TownJoinResult.Loading:

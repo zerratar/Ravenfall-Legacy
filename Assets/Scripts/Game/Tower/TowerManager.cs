@@ -597,6 +597,8 @@ public sealed partial class TowerManager : MonoBehaviour
 
     // those who went to a cleared part by themselves (!tower part 3)
     private readonly HashSet<PlayerController> ownWay = new HashSet<PlayerController>();
+    // those who went to the town by themselves (!tower town, !tower rest): !auto tower leaves them there
+    private readonly HashSet<PlayerController> ownTown = new HashSet<PlayerController>();
 
     /// <summary>
     ///     Whether a player went to a cleared part by themselves (!tower part 3) and has not joined the climb again:
@@ -759,6 +761,7 @@ public sealed partial class TowerManager : MonoBehaviour
         var handler = player.towerHandler;
         // with the group again, whoever sends them (Visit marks its own right after)
         ownWay.Remove(player);
+        ownTown.Remove(player);
         foreach (var a in areas) if (a != area) a.Pending.Remove(player);
         pendingTownJoins.Remove(player);
         // off to another part during a countdown: out of the attempt
@@ -906,6 +909,7 @@ public sealed partial class TowerManager : MonoBehaviour
         waitingForOpening.RemoveAll(w => w.Player == player);
         pendingTownJoins.Remove(player);
         ownWay.Remove(player);
+        ownTown.Remove(player);
         if (player && player.towerHandler != null) player.towerHandler.Exit();
     }
 
@@ -954,6 +958,17 @@ public sealed partial class TowerManager : MonoBehaviour
     ///     town that is open (players go where the others are), else the stream's band's. With one (!tower town mossgate):
     ///     that town if the stream has reached it. One town is loaded at a time; another opens once the open one empties.
     /// </summary>
+    /// <summary>
+    ///     !tower town and !tower rest: as <see cref="JoinTown"/>, and the player stays in the town when someone goes up to
+    ///     the climb's part, also with !auto tower on (an auto joiner who only waits there between parts follows).
+    /// </summary>
+    public TownJoinResult JoinTownByChoice(PlayerController player, TowerTownDefinition wanted = null)
+    {
+        var r = JoinTown(player, wanted);
+        if (player && (r == TownJoinResult.Joined || r == TownJoinResult.Loading || r == TownJoinResult.AlreadyIn)) ownTown.Add(player);
+        return r;
+    }
+
     public TownJoinResult JoinTown(PlayerController player, TowerTownDefinition wanted = null)
     {
         if (!player || player.towerHandler == null) return TownJoinResult.Busy;
@@ -1311,6 +1326,7 @@ public sealed partial class TowerManager : MonoBehaviour
     private void UpdateAreas()
     {
         if (ownWay.Count > 0) ownWay.RemoveWhere(Forgotten);
+        if (ownTown.Count > 0) ownTown.RemoveWhere(Forgotten);
         if (areas.Count == 0) return;
         var limit = AreaLimit;
         var live = 0;
@@ -2805,9 +2821,30 @@ public sealed partial class TowerManager : MonoBehaviour
         {
             // the tower is empty: whoever left it may be taken in again the next time it climbs
             leftByThemselves.Clear();
+            ownTown.Clear();
             return;
         }
         if (autoJoiners.Count == 0 || Opening || attempt == TowerPhase.Fight) return;
+
+        // between parts everyone waits in the town until the group climbs (!tower climb). One who goes up alone with
+        // !tower took nobody along, and the auto joiners stayed in the town: "!tower auto only works when the streamer
+        // starts it" (Admiral_Ner on Discord, 2026-12-06), the streamer's !tower climb moved them. Now they follow
+        // whoever is on the climb's part, or on the way to it; not those who went to the town by themselves or rest.
+        var push = PushArea;
+        if (push != null && clearing == null && !MovingToNewTown && !TownLoading && !push.Unloading && !push.Closing && (CountOn(push) > 0 || push.Pending.Count > 0))
+        {
+            var up = 0;
+            foreach (var p in TownPlayers())
+            {
+                if (!p || p.isDestroyed || !autoJoiners.Contains(p.Id) || leftByThemselves.Contains(p.Id) || ownTown.Contains(p)) continue;
+                var handler = p.towerHandler;
+                if (handler == null || handler.Resting || handler.InBossFight || p.Stats.IsDead || push.Pending.Contains(p)) continue;
+                var r = Join(p);
+                if (r == JoinResult.Joined || r == JoinResult.Loading) up++;
+                if (up >= 10) break;
+            }
+            if (up > 0) Shinobytes.Debug.Log("Tower: " + up + " player(s) followed the climb up from the town with !auto tower.");
+        }
 
         var joined = 0;
         foreach (var p in g.Players.GetAllPlayers())

@@ -29,6 +29,24 @@ public class PlayerSessionStats
     public float DPS { get; private set; }
     public float HPS { get; private set; }
 
+    /// <summary>
+    ///     Damage per second of the fighting going on now, read when asked (the query engine, abrokecube on Discord
+    ///     2026-12-06): what was dealt since the player started hitting, over the time since (at least 3 seconds, so two
+    ///     quick hits are not a huge number). 0 once nothing has landed for 10 seconds; <see cref="DPS"/> kept its last
+    ///     value forever after a fight.
+    /// </summary>
+    public float CurrentDPS => Rate(DamageDealt, dpsTimeStart, lastDamageTime);
+
+    /// <summary>Healing per second now, as <see cref="CurrentDPS"/>.</summary>
+    public float CurrentHPS => Rate(HealthHealed, hpsTimeStart, lastHealTime);
+
+    private static float Rate(int amount, float since, float last)
+    {
+        var now = Time.time;
+        if (amount <= 0 || now - last > 10f) return 0f;
+        return amount / Mathf.Max(3f, now - since);
+    }
+
     public void AddDamageDealt(int damage)
     {
         var now = Time.time;

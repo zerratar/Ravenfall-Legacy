@@ -119,6 +119,16 @@ public class QueryEngineAPI
             QueryEngineContext.Column<PlayerController, string>("Pet.Species", x => ActivePet(x)?.Species ?? ""),
             QueryEngineContext.Column<PlayerController, int>("Pet.Level", x => ActivePet(x)?.Level ?? 0),
             QueryEngineContext.Column<PlayerController, int>("Pets", x => x.BattlePets.Stable.Count),
+
+            // v0.9.8.3: how hard the character hits and heals (abrokecube on Discord, 2026-12-06): per second now (0 once
+            // it has done nothing for 10 seconds), and over the session
+            QueryEngineContext.Column<PlayerController, float>("Combat.DPS", x => x.SessionStats.CurrentDPS),
+            QueryEngineContext.Column<PlayerController, float>("Combat.HPS", x => x.SessionStats.CurrentHPS),
+            QueryEngineContext.Column<PlayerController, long>("Combat.TotalDamage", x => x.SessionStats.TotalDamageDealt),
+            QueryEngineContext.Column<PlayerController, long>("Combat.TotalHealing", x => x.SessionStats.TotalHealthHealed),
+            QueryEngineContext.Column<PlayerController, int>("Combat.BiggestHit", x => x.SessionStats.HighestDamage),
+            QueryEngineContext.Column<PlayerController, int>("Combat.BiggestHeal", x => x.SessionStats.HighestHeal),
+            QueryEngineContext.Column<PlayerController, int>("Combat.Kills", x => x.SessionStats.TotalEnemiesKilled),
         };
 
         foreach (var skill in SkillUtilities.Skills)
@@ -415,9 +425,55 @@ public class QueryEngineAPI
         //}
 
         context.Register("islands", () => gm.Islands.All, islandColumns.ToArray());
+        // v0.9.8.3: the meters of the current or last dungeon run (a gate) and tower boss fight, one row per player who
+        // did something in it, as the meters window shows them (abrokecube on Discord, 2026-12-06)
+        context.Register("meters", MeterRows,
+            QueryEngineContext.Column<MeterRow, string>("Fight", x => x.Fight),
+            QueryEngineContext.Column<MeterRow, string>("Title", x => x.Meter.Title ?? ""),
+            QueryEngineContext.Column<MeterRow, bool>("Running", x => x.Meter.Running),
+            QueryEngineContext.Column<MeterRow, double>("Seconds", x => System.Math.Round(x.Meter.Duration, 1)),
+            QueryEngineContext.Column<MeterRow, Guid>("PlayerId", x => x.Entry.PlayerId),
+            QueryEngineContext.Column<MeterRow, string>("Player", x => x.Entry.Name ?? ""),
+            QueryEngineContext.Column<MeterRow, string>("Style", x => x.Entry.Style.ToString()),
+            QueryEngineContext.Column<MeterRow, long>("Damage", x => x.Entry.Damage),
+            QueryEngineContext.Column<MeterRow, long>("Healing", x => x.Entry.Healing),
+            QueryEngineContext.Column<MeterRow, long>("Taken", x => x.Entry.Taken),
+            QueryEngineContext.Column<MeterRow, double>("DPS", x => PerSecond(x.Entry.Damage, x.Meter)),
+            QueryEngineContext.Column<MeterRow, double>("HPS", x => PerSecond(x.Entry.Healing, x.Meter)),
+            QueryEngineContext.Column<MeterRow, double>("DamageShare", x => x.Meter.TotalDamage > 0 ? System.Math.Round(100.0 * x.Entry.Damage / x.Meter.TotalDamage, 1) : 0.0)
+        );
+
         context.Register("tables", context.GetTables, context.GetColumns());
 
         return context;
+    }
+
+    /// <summary>One player's line on a fight's meter (the meters table).</summary>
+    private sealed class MeterRow
+    {
+        public string Fight;
+        public CombatMeter Meter;
+        public CombatMeter.Entry Entry;
+    }
+
+    // the dungeon run's meter first, then the tower boss fight's; a meter that never ran has no rows
+    private static IEnumerable<MeterRow> MeterRows()
+    {
+        var rows = new List<MeterRow>();
+        void Add(string fight, CombatMeter meter)
+        {
+            if (meter.RunId == 0) return;
+            foreach (var e in meter.Entries) if (e != null) rows.Add(new MeterRow { Fight = fight, Meter = meter, Entry = e });
+        }
+        Add("dungeon", CombatMeter.Dungeon);
+        Add("tower", CombatMeter.Tower);
+        return rows;
+    }
+
+    private static double PerSecond(long amount, CombatMeter meter)
+    {
+        var seconds = meter.Duration;
+        return seconds >= 1f ? System.Math.Round(amount / seconds, 1) : 0.0;
     }
 
     private static BattlePet ActivePet(PlayerController player)
