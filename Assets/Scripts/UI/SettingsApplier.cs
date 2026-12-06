@@ -193,6 +193,7 @@ public static class SettingsApplier
         ApplySnowCover();
         ApplyLightning();
         ApplyBloom();
+        TurnOffGpuOcclusionCulling();
         ApplyEventVolume(game, settings.RaidHornVolume.GetValueOrDefault(game.Raid.Notifications.volume));
         game.PlayerNamesVisible = settings.PlayerNamesVisible.GetValueOrDefault(game.PlayerNamesVisible);
         ApplyBotMessages(game);
@@ -894,6 +895,24 @@ public static class SettingsApplier
     }
 
     private static void ApplyBloom() => BloomEffect.Enabled = Bloom;
+
+    /// <summary>
+    ///     The GPU Resident Drawer's occlusion culling hid whole tower floors once the camera zoomed out: the stone of
+    ///     the Frost Vault (tiles, walls, stairs) popped out and the players stood on the frozen lake (Admiral_Ner on
+    ///     Discord, 2026-12-05; the owner saw it on other dungeon floors too). Reproduced at full zoom with it on, gone
+    ///     with it off (Unity 6.7 beta). The top-down camera seldom has anything in front of the floor to cull, so it
+    ///     goes for every quality level; the Resident Drawer's batching stays.
+    /// </summary>
+    private static void TurnOffGpuOcclusionCulling()
+    {
+        static void Off(UnityEngine.Rendering.RenderPipelineAsset asset)
+        {
+            if (asset is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset urp && urp.gpuResidentDrawerEnableOcclusionCullingInCameras)
+                urp.gpuResidentDrawerEnableOcclusionCullingInCameras = false;
+        }
+        Off(UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline);
+        for (var i = 0; i < QualitySettings.names.Length; i++) Off(QualitySettings.GetRenderPipelineAssetAt(i));
+    }
 
     public static float ViewDistance => PlayerSettings.Instance.ViewDistance.GetValueOrDefault(0.5f);
 
