@@ -25,7 +25,11 @@ namespace RavenfallDataPipe
     {
         public Func<IEnumerable<T>> DataSource { get; set; }
         public SqlPipeDataContextRowColumn<T>[] Columns { get; set; }
-        private Dictionary<string, SqlPipeDataContextRow<T>> rows = new Dictionary<string, SqlPipeDataContextRow<T>>();
+        // The rows of the last LoadRows, built fresh from the data source each time. An older cache kept rows between
+        // queries: tables without a primary key (meters) gained a full new set on every row read and froze the game
+        // in tower fights (abrokecube on Discord, 2026-12-06), and a table whose source went empty (the stream quest
+        // once it ended) kept showing its last row.
+        private List<SqlPipeDataContextRow<T>> rows = new List<SqlPipeDataContextRow<T>>();
         private SqlPipeDataContextRowColumn<T> primaryKeyColumn;
 
         public SqlPipeDataContextTable(string name, Func<IEnumerable<T>> dataSource, params SqlPipeDataContextRowColumn<T>[] columns)
@@ -35,77 +39,55 @@ namespace RavenfallDataPipe
             Columns = columns;
             ColumnNames = columns.Select(x => x.Name).ToList();
             primaryKeyColumn = this.Columns.FirstOrDefault(x => x.IsPrimaryKey);
-            //Invalidate();
         }
 
         /// <summary>
-        /// This is slow, allocates, and not cached, make sure to only retrieve once before use.
-        /// Note: this can be cached if data source does not change or generate a key for a referenced source
+        /// The rows as the data source has them now (reads the source again).
         /// </summary>
         public IReadOnlyList<SqlPipeDataContextRow<T>> Rows
         {
             get
             {
-                Invalidate();
-                return rows.Values.ToList();
+                LoadRows();
+                return rows;
             }
         }
 
         public override void LoadRows()
         {
-            Invalidate();
-        }
-
-        private void Invalidate()
-        {
-            if (this.rows == null || this.rows.Count == 0)
+            var fresh = new List<SqlPipeDataContextRow<T>>();
+            var source = DataSource();
+            if (source != null)
             {
-                var source = DataSource();
+                // a primary key still means one row per key (the last one wins)
+                var byKey = primaryKeyColumn != null && !IsSingleRow ? new Dictionary<string, int>() : null;
                 foreach (var s in source)
                 {
                     if (s == null) continue;
                     var row = new SqlPipeDataContextRow<T>(s, Columns);
-                    var key = IsSingleRow ? "n/a" : row.GetPrimaryKey();
-                    rows[key] = row;
-                }
-            }
-            else
-            {
-                // check if there has been changes in the data
-                var source = DataSource();
-                var keepers = new HashSet<string>();
-                var hasPrimaryKey = primaryKeyColumn != null;
-                foreach (var s in source)
-                {
-                    if (hasPrimaryKey)
+                    if (IsSingleRow)
                     {
-                        var key = IsSingleRow ? "n/a" : primaryKeyColumn.GetValue(s)?.ToString();
-                        if (rows.ContainsKey(key))
+                        fresh.Clear();
+                        fresh.Add(row);
+                        continue;
+                    }
+
+                    if (byKey != null)
+                    {
+                        var key = row.GetPrimaryKey() ?? "";
+                        if (byKey.TryGetValue(key, out var at))
                         {
-                            keepers.Add(key);
+                            fresh[at] = row;
                             continue;
                         }
+                        byKey[key] = fresh.Count;
+                    }
 
-                        rows[key] = new SqlPipeDataContextRow<T>(s, Columns);
-                        keepers.Add(key);
-                    }
-                    else
-                    {
-                        var row = new SqlPipeDataContextRow<T>(s, Columns);
-                        rows[IsSingleRow ? "n/a" : row.GetPrimaryKey()] = row;
-                    }
-                }
-
-                if (hasPrimaryKey)
-                {
-                    var keys = rows.Keys.ToList();
-                    foreach (var v in keys)
-                    {
-                        if (!keepers.Contains(v))
-                            rows.Remove(v);
-                    }
+                    fresh.Add(row);
                 }
             }
+
+            rows = fresh;
         }
 
         public override SqlPipeDataContextRowColumn GetColumn(string name)
@@ -118,9 +100,10 @@ namespace RavenfallDataPipe
             return this.rows?.Count ?? 0;
         }
 
+        // the row from the last LoadRows; reading the source again here gave each row read its own rebuild
         public override SqlPipeDataContextRow GetRow(int index)
         {
-            return Rows[index];
+            return rows[index];
         }
     }
 }
