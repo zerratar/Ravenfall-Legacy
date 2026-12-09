@@ -10,6 +10,11 @@ public class TowerHandler : IAwayHandler
 {
     private readonly PlayerController player;
     private readonly WorldReturn back = new WorldReturn();
+    // what the player trained in the tower town when they last went up from it (a !train there is kept for the next
+    // time they come down); until then the town gives what they trained outside the tower
+    private TaskType townTask;
+    private string townTaskArgument;
+    private bool hasTownTask;
     private TowerFloor floor;
     private TowerTown town;
     private float nextStroll;
@@ -252,6 +257,14 @@ public class TowerHandler : IAwayHandler
         if (moving && (place == floor || place == town)) return false;
 
         if (!moving) back.Leave(player);
+        var fromTown = moving && town;
+        if (!moving) hasTownTask = false;
+        else if (fromTown && targetFloor)
+        {
+            townTask = player.GetTask();
+            townTaskArgument = player.GetTaskArgument();
+            hasTownTask = true;
+        }
         var restAfter = RestOnArrival && targetTown;
         RestOnArrival = false;
         StopResting(false);
@@ -276,10 +289,26 @@ public class TowerHandler : IAwayHandler
         player.Stats.Health.Reset();
         player.Island = null;
         player.taskTarget = null;
-        // !tower skill, as !dungeon skill on the way into a dungeon (what was trained before is kept in the way back)
-        if (!moving && player.TowerSkill.HasValue) player.SetTaskBySkillSilently(player.TowerSkill.Value);
+        // !tower skill, as !dungeon skill on the way into a dungeon (what was trained before is kept in the way back).
+        // It is for the floors: the tower town trains what they trained outside the tower, or what they last picked
+        // in the town (Admiral_Ner on Discord, 2026-12-07: the town kept them on the tower skill). A move from one
+        // part to another leaves a !train on the floor alone.
+        if (player.TowerSkill.HasValue)
+        {
+            if (targetFloor && (!moving || fromTown)) player.SetTaskBySkillSilently(player.TowerSkill.Value);
+            else if (targetTown) TrainTownTask();
+        }
         if (restAfter) StartResting();
         return true;
+    }
+
+    // the town's training: the last !train in the town, else what they did before they went in
+    private void TrainTownTask()
+    {
+        var task = hasTownTask ? townTask : back.Task;
+        var arg = hasTownTask ? townTaskArgument : back.TaskArgument;
+        if (task == TaskType.None) return;
+        player.SetTask(task, arg, true);
     }
 
     public void Exit()

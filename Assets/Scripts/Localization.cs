@@ -2176,6 +2176,7 @@ public static class Localization
     public static string MSG_TOWER_BOSS_IN_TOWN = Meta("tower", "fail") + "Everyone is in {town}. !tower climb goes up to floor {floor}, part {part} first, then !tower boss.";
     public static string MSG_TOWER_BOSS_NOW = Meta("tower", "info") + "The countdown is cut short: the fight with {boss} starts now, with the {count} who joined.";
     public static string MSG_TOWER_BOSS_NOW_DENIED = Meta("tower", "fail") + "Only the streamer or a moderator can start the fight early (!tower boss now). The countdown is {seconds} seconds: !tower joins.";
+    public static string MSG_TOWER_BOSS_VOTE_NO_FIGHT = Meta("tower", "fail") + "The vote for the {kind} of floor {floor}, part {part} passed, but nobody is on that part now, so {boss} stays asleep. Go back there and call it again with !tower boss.";
     public static string MSG_TOWER_BOSS_CALLED_OFF = Meta("tower", "info") + "Nobody was left to fight {boss}: the attempt is called off. !tower boss starts another.";
     public static string MSG_TOWER_JOINED = Meta("tower", "success") + "You enter floor {floor}, part {part} of the tower, {name}. Everyone fights at combat level {level} at most here. Objectives: {quests}.";
     public static string MSG_TOWER_JOINED_ATTEMPT = Meta("tower", "success") + "You enter floor {floor}, part {part} of the tower and join the boss attempt. It starts in {seconds} seconds.";

@@ -131,12 +131,16 @@ public sealed partial class TowerManager : MonoBehaviour
     /// <summary>Participants knocked out during the attempt: they get back up in the tower but sit the rest of it out.</summary>
     private readonly HashSet<PlayerController> fallen = new HashSet<PlayerController>();
     private readonly Dictionary<string, Vote> votes = new Dictionary<string, Vote>();
+    // the part an open "boss" vote is for: a beaten boss called again on its own part, not the climb's
+    private int? bossVoteStep;
     private readonly Dictionary<string, int> pendingKills = new Dictionary<string, int>();
     private readonly Dictionary<(Guid Character, string Kind), int> characterKills = new Dictionary<(Guid, string), int>();
     private readonly List<TowerCharacterFall> characterFalls = new List<TowerCharacterFall>();
     private readonly List<PlayerController> pendingTownJoins = new List<PlayerController>();
     private GameManager game;
     private bool stateRequested;
+    // after a failed fetch of the tower state: when to ask again
+    private float stateRetryAt;
     private bool reporting;
     private float nextReport;
     private float phaseEnds;
@@ -239,16 +243,29 @@ public sealed partial class TowerManager : MonoBehaviour
     {
         var g = Game;
         if (!g || g.RavenNest == null || !g.RavenNest.SessionStarted) return;
+        if (State == null && Time.realtimeSinceStartup < stateRetryAt) return;
         stateRequested = true;
         try
         {
             var state = await g.RavenNest.Tower.GetAsync();
             if (state != null) SetState(state);
+            else if (State == null) RetryStateLater("no state");
         }
         catch (Exception exc)
         {
             Shinobytes.Debug.LogError("TowerManager.RefreshState: " + exc.Message);
+            if (State == null) RetryStateLater(exc.Message);
         }
+    }
+
+    // a first fetch that failed was never made again, so the tower panel (it shows nothing without the state) stayed
+    // away for good, even after a restart when the server failed the same way (Admiral_Ner and wcorbee on Discord,
+    // 2026-12-08: "tower info just stopped being displayed")
+    private void RetryStateLater(string why)
+    {
+        stateRequested = false;
+        stateRetryAt = Time.realtimeSinceStartup + 20f;
+        Shinobytes.Debug.LogWarning("TowerManager.RefreshState: the tower state did not come (" + why + "), asking again in 20 seconds.");
     }
 
     private void SetState(TowerState state)
@@ -818,7 +835,9 @@ public sealed partial class TowerManager : MonoBehaviour
             }
         }
 
-        switch (GoTo(player, StreamFloor, out _))
+        // during a boss countdown to the fight's part, as the countdown's "Type !tower to join" says; it can be a beaten
+        // boss on a part behind the climb (Subsistence_Sasquatch on Discord, 2026-12-07: they ended up at the climb)
+        switch (GoTo(player, attempt == TowerPhase.Countdown && fightArea != null ? fightArea.Step : StreamFloor, out _))
         {
             case GoResult.Joined: return JoinResult.Joined;
             case GoResult.Loading: return JoinResult.Loading;
@@ -1889,7 +1908,21 @@ public sealed partial class TowerManager : MonoBehaviour
     {
         if (key == "boss")
         {
-            CallBoss(null, true, out _);
+            // the part the vote was for: without it a vote on a beaten boss's part ran out and called the climb's boss,
+            // which nobody stood at, and the vote just vanished (Subsistence_Sasquatch on Discord, 2026-12-07)
+            var step = bossVoteStep;
+            bossVoteStep = null;
+            var result = CallBoss(null, true, out _, step);
+            if (result != BossCallResult.Started && step.HasValue)
+            {
+                var def = Tower.Get(step.Value);
+                if (result == BossCallResult.NotBack && def != null)
+                    Announce(Localization.MSG_TOWER_BOSS_NOT_BACK, def.Boss.Name, TowerRepeat.Wait(BossBackIn(step.Value)));
+                else if (result == BossCallResult.Regrouping)
+                    Announce(Localization.MSG_TOWER_BOSS_REGROUPING, Mathf.CeilToInt(RetrySecondsLeft));
+                else if (result == BossCallResult.NotLoaded && def != null)
+                    Announce(Localization.MSG_TOWER_BOSS_VOTE_NO_FIGHT, TowerWords.BossKind(step.Value), TowerWords.Floor(step.Value), TowerWords.Part(step.Value), def.Boss.Name);
+            }
         }
         else if (key == "climb")
         {
@@ -1994,12 +2027,14 @@ public sealed partial class TowerManager : MonoBehaviour
     ///     <see cref="AddVote"/>). <paramref name="votesNeeded"/> is what is still missing after a vote for it to start now.
     ///     On a part whose boss the stream has beaten it is that boss again, once it is back (<see cref="BossArea"/>).
     /// </summary>
-    public BossCallResult CallBoss(PlayerController player, bool canForce, out int votesNeeded)
+    public BossCallResult CallBoss(PlayerController player, bool canForce, out int votesNeeded, int? step = null)
     {
         votesNeeded = 0;
         if (attempt != TowerPhase.Closed) return BossCallResult.UnderWay;
-        // the guardian is fought on the part the climb is on (or a beaten one's on the caller's part), while it is loaded
-        var area = BossArea(player);
+        // the guardian is fought on the part the climb is on (or a beaten one's on the caller's part), while it is loaded;
+        // a passed vote gives the part it was for (PassVote), and a voice for an open vote counts for its part
+        if (!step.HasValue && !canForce && bossVoteStep.HasValue && votes.TryGetValue("boss", out var open) && Time.time < open.Ends) step = bossVoteStep;
+        var area = step.HasValue ? AreaAt(step.Value) : BossArea(player);
         if (area == null || area.Loading || !area.Floor || clearing != null) return BossCallResult.NotLoaded;
         if (IsBeaten(area.Step))
         {
@@ -2014,6 +2049,7 @@ public sealed partial class TowerManager : MonoBehaviour
             votesNeeded = AddVote("boss", player);
             if (votesNeeded > 0)
             {
+                if (VoteJustOpened) bossVoteStep = area.Step;
                 if (VoteJustOpened) Announce(Localization.MSG_TOWER_BOSS_VOTE_OPENED, player.PlayerName, TowerWords.BossKind(area.Step), TowerWords.Floor(area.Step), TowerWords.Part(area.Step), (int)VoteSeconds, votesNeeded);
                 return BossCallResult.Voted;
             }
@@ -2027,6 +2063,7 @@ public sealed partial class TowerManager : MonoBehaviour
     {
         LastLoss = null;
         votes.Remove("boss");
+        bossVoteStep = null;
         participants.Clear();
         fallen.Clear();
         fightArea = area;
@@ -2770,7 +2807,8 @@ public sealed partial class TowerManager : MonoBehaviour
         {
             if (!await Game.RavenNest.Tower.SetCombatStyleAsync(player.Id, skill.HasValue ? (int)skill.Value : -1)) return false;
             player.TowerSkill = skill;
-            if (skill.HasValue && player.towerHandler != null && player.towerHandler.InTower) player.SetTaskBySkillSilently(skill.Value);
+            // on a floor at once; the tower town keeps its own training (TowerHandler.EnterPlace)
+            if (skill.HasValue && player.towerHandler != null && player.towerHandler.InTower && player.towerHandler.Floor) player.SetTaskBySkillSilently(skill.Value);
             return true;
         }
         catch (Exception exc)
@@ -2794,7 +2832,7 @@ public sealed partial class TowerManager : MonoBehaviour
             if (p.TowerSkill == skill) continue;
             var wasUnknown = p.TowerSkill == null;
             p.TowerSkill = skill;
-            if (wasUnknown && skill.HasValue && p.towerHandler != null && p.towerHandler.InTower) p.SetTaskBySkillSilently(skill.Value);
+            if (wasUnknown && skill.HasValue && p.towerHandler != null && p.towerHandler.InTower && p.towerHandler.Floor) p.SetTaskBySkillSilently(skill.Value);
         }
     }
 
