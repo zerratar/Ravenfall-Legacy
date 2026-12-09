@@ -14,10 +14,13 @@ using UnityEngine.SceneManagement;
 public sealed partial class TowerManager
 {
     /// <summary>
-    ///     Where gate places stand, from the spot every layout scene is built on: east of it, where the tower's areas
-    ///     (west, <see cref="SlotOffsets"/>) never are. Two, so a gate can open while the last one's scene goes.
+    ///     Where gate places stand, from the spot every layout scene is built on: south of it, 1.5 km apart like the
+    ///     tower's areas (west, <see cref="SlotOffsets"/>), past the camera's reach. East was the row of the tower
+    ///     towns (Mossgate at 600 to Mistwillow at 3600): a gate stood 300 m from Rimeholt and right on Bellowsend,
+    ///     and took the town's fog and light, all blue-gray around an ice gate (Admiral_Ner on Discord, 2026-12-06).
+    ///     Two, so a gate can open while the last one's scene goes.
     /// </summary>
-    private static readonly Vector3[] GateOffsets = { new Vector3(1500f, 0f, 0f), new Vector3(3000f, 0f, 0f) };
+    private static readonly Vector3[] GateOffsets = { new Vector3(0f, 0f, -1500f), new Vector3(0f, 0f, -3000f) };
 
     /// <summary>A layout scene a gate has loaded (or is loading).</summary>
     public sealed class GatePlace

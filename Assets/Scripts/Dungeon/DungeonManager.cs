@@ -1023,14 +1023,14 @@ public class DungeonManager : MonoBehaviour, IEvent
         if (rewards == null)
         {
             rewardQueue.Enqueue(() => RewardGateAsync(rank, step, red, extra, playersToBeRewarded, retryCount + 1, isBreak));
-            if (retryCount == 0 && !gameManager.HasMessageFilter("DungeonResult"))
-                gameManager.RavenBot.Announce(Localization.MSG_DUNGEON_VICTORY_NO_CONNECTION);
+            if (retryCount == 0 && !gameManager.HasMessageFilter(isBreak ? "RaidResult" : "DungeonResult"))
+                gameManager.RavenBot.Announce(isBreak ? Localization.MSG_RAID_VICTORY_NO_CONNECTION : Localization.MSG_DUNGEON_VICTORY_NO_CONNECTION);
             return;
         }
         // the sigils it brought back for the climb (the server counted them with the clear)
         if (TowerManager.Instance) TowerManager.Instance.GateCleared(playersToBeRewarded.Length, red);
         Shinobytes.Debug.Log("Gate cleared: " + rewards.Length + " rewards for " + playersToBeRewarded.Length + " players (rank " + rank + ", step " + step + (red ? ", red" : "") + ", extra " + extra + ")");
-        AddItems(rewards);
+        AddItems(rewards, isBreak);
     }
 
     // the old dungeon's experience for a cleared gate: Slayer, and the skill each player trains
@@ -1048,19 +1048,21 @@ public class DungeonManager : MonoBehaviour, IEvent
         player.AddExp(skill);
     }
 
-    private async void AddItems(EventItemReward[] rewards)
+    // a won break is paid here too (RaidManager): it says raid, under the raid's message filter (Admiral_Ner on
+    // Discord, 2026-12-08: "when completing a raid, it says you beat a dungeon")
+    private async void AddItems(EventItemReward[] rewards, bool isBreak = false)
     {
         var result = gameManager.AddItems(rewards, dungeonIndex: dungeonIndex);
 
-        if (!gameManager.HasMessageFilter("DungeonResult"))
+        if (!gameManager.HasMessageFilter(isBreak ? "RaidResult" : "DungeonResult"))
         {
             if (result.Count > 0)
             {
-                gameManager.RavenBot.Announce(Localization.MSG_DUNGEON_VICTORY_TREASURE, result.Count.ToString());
+                gameManager.RavenBot.Announce(isBreak ? Localization.MSG_RAID_VICTORY_TREASURE : Localization.MSG_DUNGEON_VICTORY_TREASURE, result.Count.ToString());
             }
             else
             {
-                gameManager.RavenBot.Announce(Localization.MSG_DUNGEON_VICTORY_NO_TREASURE);
+                gameManager.RavenBot.Announce(isBreak ? Localization.MSG_RAID_VICTORY_NO_TREASURE : Localization.MSG_DUNGEON_VICTORY_NO_TREASURE);
             }
         }
 
