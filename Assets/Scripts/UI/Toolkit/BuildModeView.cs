@@ -1939,6 +1939,7 @@ namespace Shinobytes.UI
                 case "Village": return "\uf015";
                 case "Banners": return "\uf024";
                 case "Statues": return "\uf441";
+                case "Monuments": return "\uf66f";
                 case "Christmas": return "\uf7aa";
                 case "Halloween": return "\uf6c9";
                 case "Special": return "\uf005";

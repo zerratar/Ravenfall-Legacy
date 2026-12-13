@@ -49,6 +49,7 @@ public static class Localization
     public static string MSG_QUEST_CHAIN_COMPLETE = Meta("quest", "complete") + "{chain} finished! {ending} You got {reward} and the title {title} (wear it with !title).";
     public static string MSG_QUEST_DECOR_UNLOCKED = Meta("quest", "decor") + "{player} finished {chain}, and the village can now build {decor}!";
     public static string MSG_VILLAGE_DECOR_UNLOCKED = Meta("decor", "unlock") + "{reason} The village can now build {decor}!";
+    public static string MSG_VILLAGE_MILESTONE = Meta("village", "milestone") + "The village reached level {level}! It earned {coins} coins and {resources} each of wood, ore, fish and wheat, and can now build the {decor}.";
     public static string MSG_DECOR_REASON_HERO = "Ravebridge held!";
     public static string MSG_DECOR_REASON_REGATTA = "What a race!";
     public static string MSG_DECOR_REASON_PIRATES = "The pirates are beaten!";

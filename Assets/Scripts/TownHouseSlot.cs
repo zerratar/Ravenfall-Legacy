@@ -36,6 +36,12 @@ public class TownHouseSlot : MonoBehaviour
     /// </summary>
     public bool IsNudged { get; private set; }
 
+    /// <summary>A plot past the scene's own, made for a village with more huts (TownHouseManager.EnsureSlots).</summary>
+    public bool IsExtra { get; private set; }
+
+    /// <summary>An extra plot whose spot build mode has checked against the trees and rocks (PlaceExtraPlots).</summary>
+    public bool SpotChecked { get; set; }
+
     /// <summary>The plot's original position in the scene, before any build mode move.</summary>
     public Vector3 DefaultPosition
     {
@@ -84,6 +90,43 @@ public class TownHouseSlot : MonoBehaviour
         transform.position = PlacementUtility.FindGroundPoint(new Vector3(x, transform.position.y, z));
         transform.rotation = Quaternion.Euler(0f, rotation, 0f);
         IsNudged = true;
+        KeepGrassOff();
+        SyncColliders();
+    }
+
+    /// <summary>
+    /// A copy of a scene plot made for a village with more huts than the scene has (TownHouseManager.EnsureSlots):
+    /// emptied of whatever the plot it was copied from had built, and its own spot taken as its original one.
+    /// </summary>
+    public void PrepareAsExtraPlot(int slot, Vector3 position, float yaw)
+    {
+        if (House)
+        {
+            Destroy(House.gameObject);
+            House = null;
+        }
+        if (mud) mud.SetActive(true);
+        Slot = slot;
+        SlotType = TownHouseSlotType.Empty;
+        OwnerUserId = null;
+        Player = null;
+        PlayerSkills = null;
+        PlayerName = null;
+        townHouseSource = null;
+        IsExtra = true;
+        SpotChecked = false;
+        SetExtraSpot(position, yaw);
+    }
+
+    /// <summary>Gives an extra plot its own spot, taken as its original one.</summary>
+    public void SetExtraSpot(Vector3 position, float yaw)
+    {
+        transform.position = PlacementUtility.FindGroundPoint(position);
+        transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        defaultsCaptured = false;
+        CaptureDefaults();
+        IsMoved = false;
+        IsNudged = false;
         KeepGrassOff();
         SyncColliders();
     }

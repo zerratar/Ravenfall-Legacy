@@ -1655,6 +1655,70 @@ public class VillageBuildMode : MonoBehaviour
 
         blockers.Clear();
         hallBlocks = false;
+        PlaceExtraPlots();
+    }
+
+    /// <summary>
+    /// The plots past the scene's 40 (a village past level 400 has up to 99) have no spot of their own: each one without a
+    /// saved spot gets the free spot nearest the plaza, clear of plots, trees, rocks, water and slopes, once the decor is
+    /// loaded. A plot with a hut on it has that spot saved (here, or in BuildAsync), so it stays put after that.
+    /// </summary>
+    public void PlaceExtraPlots()
+    {
+        if (IsMoving || Busy) return;
+        var village = gameManager ? gameManager.Village : null;
+        if (!village || !village.TownHall || !village.Decor.Loaded) return;
+        var slots = village.TownHouses.Slots;
+        if (slots == null) return;
+
+        var plaza = village.TownHall.Plaza;
+        var area = AreaRadius;
+        var startRing = 16f;
+        foreach (var slot in slots)
+        {
+            if (!slot || !slot.IsExtra || slot.SpotChecked || slot.IsMoved) continue;
+            slot.SpotChecked = true;
+            var room = IsEmpty(slot) ? HouseRoom : FootprintOf(slot);
+            // plots fill outwards, so each search starts at the ring the last one was found on
+            if (TryFindSpotFromPlaza(slot, room, plaza, startRing, area - 4f, true, out var spot, out var yaw, out var ring)
+                || TryFindSpotFromPlaza(slot, room, plaza, area - 4f, area + 40f, false, out spot, out yaw, out ring))
+            {
+                slot.SetExtraSpot(spot, yaw);
+                startRing = ring;
+                // built on without a saved spot (the old build dialog): save this one, so the hut stays here
+                if (!IsEmpty(slot)) SaveNudge(slot);
+            }
+        }
+
+        blockers.Clear();
+        decorBlockers.Clear();
+        hallBlocks = false;
+    }
+
+    private bool TryFindSpotFromPlaza(TownHouseSlot slot, Footprint room, Vector3 plaza, float from, float to, bool inArea, out Vector3 spot, out float yaw, out float ring)
+    {
+        for (var r = from; r <= to; r += 3f)
+        {
+            var steps = Mathf.Max(8, Mathf.CeilToInt(2f * Mathf.PI * r / 3f));
+            // a turn of its own per ring, so the free spots are not all found on one side
+            var offset = r * 0.37f;
+            for (var k = 0; k < steps; ++k)
+            {
+                var a = offset + k * Mathf.PI * 2f / steps;
+                var candidate = PlacementUtility.FindGroundPoint(new Vector3(plaza.x + Mathf.Sin(a) * r, plaza.y + 30f, plaza.z + Mathf.Cos(a) * r));
+                var facing = Mathf.Round(Mathf.Atan2(candidate.x - plaza.x, candidate.z - plaza.z) * Mathf.Rad2Deg / rotationStep) * rotationStep;
+                if (Validate(slot, room, candidate, facing, inArea) != null) continue;
+                spot = candidate;
+                yaw = facing;
+                ring = r;
+                return true;
+            }
+        }
+
+        spot = default;
+        yaw = 0f;
+        ring = from;
+        return false;
     }
 
     /// <summary>The nearest spot round <paramref name="from"/> where the plot fits, facing the plaza.</summary>
@@ -1686,7 +1750,7 @@ public class VillageBuildMode : MonoBehaviour
     /// <summary>Stores a nudged plot's spot, so the building on it stays there.</summary>
     private async void SaveNudge(TownHouseSlot slot)
     {
-        if (!gameManager.Village.PlacementSupported || !slot.IsNudged) return;
+        if (!gameManager.Village.PlacementSupported || (!slot.IsNudged && !slot.IsExtra)) return;
         var position = slot.transform.position;
         var rotation = slot.transform.eulerAngles.y;
         try
@@ -1720,8 +1784,8 @@ public class VillageBuildMode : MonoBehaviour
             // TownHouseManager.SetHouse would clear it.
             var prefab = Catalogue.FirstOrDefault(x => x.Type == type);
             slot.SetHouse(new VillageHouseInfo { Slot = slot.Slot, Type = (int)type, OwnerUserId = slot.OwnerUserId }, prefab);
-            // built on a plot that was moved off a taken spot: keep the building where it is
-            if (slot.IsNudged) SaveNudge(slot);
+            // built on a plot that was moved off a taken spot, or on a plot past the scene's own: keep it where it is
+            if (slot.IsNudged || slot.IsExtra) SaveNudge(slot);
             Selected = slot;
         });
     }

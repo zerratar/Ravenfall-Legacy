@@ -96,6 +96,8 @@ namespace Assets.Scripts
                         if (VillageBuildMode.Instance) VillageBuildMode.Instance.SettlePlots();
                         if (!Roads.Loaded) await Roads.LoadAsync();
                         if (!Decor.Loaded) await Decor.LoadAsync();
+                        // plots past the scene's 40 find their spots once the trees and rocks are known
+                        if (VillageBuildMode.Instance) VillageBuildMode.Instance.PlaceExtraPlots();
                     }
                     state = LoadingState.Loaded;
                 }
@@ -124,6 +126,11 @@ namespace Assets.Scripts
                 {
                     return;
                 }
+
+                // a placed hut past the scene's plots needs its plot made first (huts past 40, 0.9.8.5)
+                var highest = -1;
+                foreach (var p in placements) if (p != null && p.Slot > highest) highest = p.Slot;
+                townHouseManager.EnsureSlots(highest + 1);
 
                 var slots = townHouseManager.Slots;
                 if (slots == null)

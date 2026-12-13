@@ -7,7 +7,7 @@ using Skill = RavenNest.Models.Skill;
 public static class GameMath
 {
     public const int MaxLevel = 999;
-    public const int MaxVillageLevel = 400;
+    public const int MaxVillageLevel = 999;
 
     public readonly static double[] ExperienceArray = new double[MaxLevel];
 

@@ -145,8 +145,49 @@ public class TownHouseManager : MonoBehaviour
         return true;
     }
 
+    /// <summary>The plots the scene has (40); the server can give a village up to 99 since 0.9.8.5.</summary>
+    private int sceneSlotCount = -1;
+
+    /// <summary>
+    /// Makes plots past the scene's own when the village has more huts than that (VillageGrowth on the server: one
+    /// every ten levels to 99). A copy of the scene's last plot, emptied, on a ring round the plaza for now; build
+    /// mode's PlaceExtraPlots gives it the free spot nearest the plaza once the trees and rocks are loaded.
+    /// </summary>
+    internal void EnsureSlots(int count)
+    {
+        if (slots == null || slots.Length == 0 || count <= slots.Length) return;
+        if (sceneSlotCount < 0) sceneSlotCount = slots.Length;
+        var template = slots[sceneSlotCount - 1];
+        var list = new List<TownHouseSlot>(slots);
+        for (var i = slots.Length; i < count; ++i)
+        {
+            var copy = Instantiate(template.gameObject, template.transform.parent);
+            copy.name = "Extra Plot " + (i + 1);
+            var slot = copy.GetComponent<TownHouseSlot>();
+            var (spot, yaw) = SpotForExtraPlot(i);
+            slot.PrepareAsExtraPlot(i, spot, yaw);
+            SetActiveFast(copy, false);
+            list.Add(slot);
+        }
+        slots = list.ToArray();
+    }
+
+    private (Vector3 spot, float yaw) SpotForExtraPlot(int index)
+    {
+        var hall = gameManager && gameManager.Village ? gameManager.Village.TownHall : null;
+        var centre = hall ? hall.Plaza : slots[0].transform.parent.position;
+        // a sunflower spiral: spread round the plaza without lining up, the first ones nearest
+        var n = index - sceneSlotCount;
+        var angle = n * 137.508f;
+        var radius = 72f + n * 0.75f;
+        var direction = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
+        // facing the plaza, as the scene's plots do
+        return (centre + direction * radius, angle + 180f);
+    }
+
     internal void SetSlotCount(int count)
     {
+        EnsureSlots(count);
         this.activeSlotCount = count;
         for (var i = 0; i < slots.Length; ++i)
         {
@@ -190,6 +231,7 @@ public class TownHouseManager : MonoBehaviour
     internal void SetHouses(IReadOnlyList<VillageHouseInfo> houses)
     {
         SetSlotCount(houses.Count);
+        if (houses.Count > slots.Length) return; // could not make the plots: never index past them
         for (var i = 0; i < houses.Count; ++i)
         {
             var house = houses[i];
