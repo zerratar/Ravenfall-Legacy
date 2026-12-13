@@ -536,6 +536,89 @@ namespace Shinobytes.UI
             return (s / 60).ToString(CultureInfo.InvariantCulture) + ":" + (s % 60).ToString("00", CultureInfo.InvariantCulture);
         }
 
+        // A boss rush that is on (TowerManager.Rush): the boss it is on and how far along the rush is ("Rush 5 / 38" in
+        // the bar), the boss's health in a fight, and what comes next with its clock (the gathering, the break, the
+        // regroup). The climb's objectives are not shown: the rush is not on the climb's part.
+        private void RefreshRush(TowerManager tower, TowerManager.BossRush rush, bool fighting, bool countdown, string voteText, string voteCommand, int inTower)
+        {
+            var area = tower.RushArea;
+            var step = rush.Stage == TowerManager.RushStage.Break || rush.Step == 0 ? tower.RushNextStep() : rush.Step;
+            if (step == 0) step = rush.Step;
+            var def = Tower.Get(step);
+            var bossName = def != null && def.Boss != null ? def.Boss.Name : "";
+            hud.EnableInClassList("rf-raid--tower-fight", fighting || rush.Stage == TowerManager.RushStage.Regroup);
+            Set(title, Localization.UI_TOWER_TITLE);
+            Set(floorLabel, def != null ? string.Format(Localization.UI_TOWER_RUSH_FLOOR, def.Floor, def.Part, bossName) : Localization.UI_TOWER_RUSH_DONE);
+            SetBonus(def != null ? def.Floor : 0);
+            Show(quests, false);
+            Set(people, Count(Localization.UI_TOWER_COUNT_RUSH, area != null ? tower.CountOn(area) : 0, inTower));
+
+            if (fighting)
+            {
+                // the boss's health in the bar, as on the climb
+                var boss = tower.FightArea != null && tower.FightArea.Floor ? tower.FightArea.Floor.Boss : null;
+                var max = boss && boss.Stats != null ? boss.Stats.Health.MaxValue : 0;
+                var hp = boss && boss.Stats != null ? Mathf.Max(0, boss.Stats.Health.CurrentValue) : 0;
+                Show(bar, max > 0);
+                SetFill(max > 0 ? hp / (float)max : 0f);
+                Set(barText, HudFormat.Grouped(hp) + " / " + HudFormat.Grouped(max));
+                Show(liveDot, true);
+                Show(clock, true);
+                Set(timer, Clock(tower.PhaseSecondsLeft));
+                SetPhase(string.Format(Localization.UI_TOWER_RUSH_COUNT, rush.Index, rush.Count) + " - " + bossName);
+                ShowJoin(false);
+                if (tower.FightCount(out var standing, out var went))
+                {
+                    var back = Mathf.CeilToInt(tower.NextBackSeconds());
+                    Set(people, standing >= went ? string.Format(Localization.UI_TOWER_STANDING, standing)
+                        : back > 0 ? string.Format(Localization.UI_TOWER_STANDING_RECOVERING_NEXT, standing, went - standing, back)
+                        : string.Format(Localization.UI_TOWER_STANDING_RECOVERING, standing, went - standing));
+                }
+                return;
+            }
+
+            // how far along the rush is
+            Show(bar, rush.Count > 0);
+            SetFill(rush.Count > 0 ? rush.DoneCount / (float)rush.Count : 0f);
+            Set(barText, string.Format(Localization.UI_TOWER_RUSH_COUNT, rush.Index, rush.Count));
+
+            var seconds = countdown ? tower.PhaseSecondsLeft
+                : rush.Stage == TowerManager.RushStage.Regroup ? tower.RetrySecondsLeft
+                : rush.Stage == TowerManager.RushStage.Break || rush.Stage == TowerManager.RushStage.Gathering ? rush.StageUntil - Time.time
+                : -1f;
+            Show(liveDot, countdown);
+            Show(clock, seconds > 0f);
+            Set(timer, seconds > 0f ? Clock(seconds) : "");
+
+            ShowJoin(true);
+            Set(join, "!tower");
+            if (countdown) SetPhase(string.Format(Localization.UI_TOWER_BOSS_STARTS, bossName));
+            else if (voteText != null)
+            {
+                SetPhase(voteText);
+                Set(join, voteCommand);
+            }
+            else switch (rush.Stage)
+            {
+                case TowerManager.RushStage.Saving:
+                    SetPhase(string.Format(Localization.UI_TOWER_RUSH_FALLS, Tower.Get(rush.Step)?.Boss?.Name ?? ""));
+                    break;
+                case TowerManager.RushStage.Break:
+                    var next = tower.RushNextStep();
+                    var nextDef = Tower.Get(next);
+                    SetPhase(next > 0 && nextDef != null
+                        ? string.Format(Localization.UI_TOWER_RUSH_BREAK, string.Format(Localization.UI_TOWER_RUSH_NEXT, nextDef.Floor, nextDef.Part, nextDef.Boss.Name), Clock(Mathf.Max(0f, rush.StageUntil - Time.time)))
+                        : Localization.UI_TOWER_RUSH_LAST);
+                    break;
+                case TowerManager.RushStage.Regroup:
+                    SetPhase(string.Format(Localization.UI_TOWER_RUSH_REGROUP, bossName, Clock(tower.RetrySecondsLeft)));
+                    break;
+                default:
+                    SetPhase(string.Format(Localization.UI_TOWER_RUSH_GATHER, bossName));
+                    break;
+            }
+        }
+
         // the map, when it is open: the floor asked for, else the one the watched player is on, else the stream's
         private void RefreshMap(TowerManager tower, TowerManager.Area watched, bool fighting)
         {
@@ -592,10 +675,16 @@ namespace Shinobytes.UI
             // the part the watched player is on: a cleared part they train on by themselves is shown in place of the climb
             // (with the tower's group camera nobody is watched: the part the camera stands at)
             var watched = tower.AreaOf(tower.Watched) ?? tower.CameraArea;
-            var trip = watched != null && !tower.IsClimb(watched);
+            // a boss rush that is on: its own view, on its part or with the group camera (TowerManager.Rush)
+            var rush = tower.Rush;
+            var rushView = rush != null && (watched == null || watched == tower.RushArea);
+            var trip = !rushView && watched != null && !tower.IsClimb(watched);
             // the streamer's buttons: challenge the guardian when it is open, start the fight during its countdown
-            // (not while its intro plays); on the climb's view only
-            SetAction(trip ? 0
+            // (not while its intro plays); on the climb's view only. In a boss rush: the next boss now (no waiting
+            // for the gathering or the break), and start now during its countdown
+            SetAction(rushView ? (countdown ? (tower.PhaseSecondsLeft > 0.5f ? 2 : 0)
+                    : !fighting && (rush.Stage == TowerManager.RushStage.Gathering || rush.Stage == TowerManager.RushStage.Break) ? 1 : 0)
+                : trip || rush != null ? 0
                 : countdown ? (tower.PhaseSecondsLeft > 0.5f && !TowerCutscene.Playing ? 2 : 0)
                 : !fighting && tower.State.BossOpen && !tower.AllCleared && tower.RetrySecondsLeft <= 0f && tower.PushArea != null && tower.CountOn(tower.PushArea) > 0 ? 1
                 // every floor cleared: the top boss again, once it is back
@@ -636,6 +725,8 @@ namespace Shinobytes.UI
                 if (voteKey == "boss") { voteText = string.Format(Localization.UI_TOWER_VOTE_BOSS, voteSeconds); voteCommand = "!tower boss"; }
                 else if (voteKey == "climb") { voteText = string.Format(Localization.UI_TOWER_VOTE_CLIMB, voteSeconds); voteCommand = "!tower climb"; }
                 else if (voteKey == "close") { voteText = string.Format(Localization.UI_TOWER_VOTE_CLOSE, voteSeconds, voteMissing); voteCommand = "!tower close"; }
+                else if (voteKey == TowerManager.RushStopVote) { voteText = string.Format(Localization.UI_TOWER_VOTE_RUSH_STOP, voteSeconds, voteMissing); voteCommand = "!tower rush stop"; }
+                else if (TowerManager.TryParseRushVote(voteKey, out _, out _)) { voteText = string.Format(Localization.UI_TOWER_VOTE_RUSH, voteSeconds); voteCommand = "!tower rush"; }
                 else if (voteKey.StartsWith("part ") && int.TryParse(voteKey.Substring(5), NumberStyles.Integer, CultureInfo.InvariantCulture, out var voteStep))
                 {
                     voteText = string.Format(Localization.UI_TOWER_VOTE_FLOOR, voteSeconds, TowerWords.Floor(voteStep), TowerWords.Part(voteStep));
@@ -646,6 +737,11 @@ namespace Shinobytes.UI
             Set(title, Localization.UI_TOWER_TITLE);
             // lost and regrouping: the guardian still stands, and the panel says so in the fight's red
             var loss = !trip && !fighting && !countdown && tower.LastLoss != null && tower.LastLoss.Step == tower.StreamFloor && tower.RetrySecondsLeft > 0f ? tower.LastLoss : null;
+            if (rushView)
+            {
+                RefreshRush(tower, rush, fighting, countdown, voteText, voteCommand, onParts + inTown);
+                return;
+            }
             hud.EnableInClassList("rf-raid--tower-fight", (fighting && !trip) || loss != null);
 
             if (trip)
@@ -725,7 +821,11 @@ namespace Shinobytes.UI
                 }
                 else
                 {
-                    SetPhase(string.Format(Localization.UI_TOWER_NEXT_FLOOR, stream.Floor, stream.Part, stream.Name));
+                    // the tower going on by itself: when everyone climbs on (TowerManager.Auto)
+                    var climbIn = tower.AutoClimbSecondsLeft;
+                    SetPhase(tower.AutoHeld ? string.Format(Localization.UI_TOWER_AUTO_CLIMB_HELD, stream.Floor, stream.Part)
+                        : climbIn >= 0f ? string.Format(Localization.UI_TOWER_AUTO_CLIMB, stream.Floor, stream.Part, Clock(climbIn))
+                        : string.Format(Localization.UI_TOWER_NEXT_FLOOR, stream.Floor, stream.Part, stream.Name));
                     ShowJoin(true);
                     Set(join, "!tower climb");
                 }
@@ -862,7 +962,13 @@ namespace Shinobytes.UI
             else if (tower.State.BossOpen)
             {
                 var wait = tower.RetrySecondsLeft;
+                // the tower going on by itself: when the guardian is called on its own, or what it waits for (TowerManager.Auto)
+                var auto = tower.AutoBoss(out var autoSeconds, out var autoNeeded);
                 SetPhase(wait > 0f ? (loss != null ? string.Format(Localization.UI_TOWER_STILL_STANDS, loss.Boss, Clock(wait)) : string.Format(Localization.UI_TOWER_REGROUP, Mathf.CeilToInt(wait)))
+                    : auto == TowerManager.AutoWait.Counting ? string.Format(Localization.UI_TOWER_AUTO_BOSS, bossName, Clock(autoSeconds))
+                    : auto == TowerManager.AutoWait.NeedsPlayers ? string.Format(Localization.UI_TOWER_AUTO_BOSS_NEEDS, bossName, autoNeeded)
+                    : auto == TowerManager.AutoWait.Paused ? string.Format(Localization.UI_TOWER_AUTO_PAUSED, bossName)
+                    : auto == TowerManager.AutoWait.Held ? string.Format(Localization.UI_TOWER_AUTO_HELD, bossName)
                     : string.Format(here != null && here.IsFloorBoss ? Localization.UI_TOWER_FLOOR_BOSS_READY : Localization.UI_TOWER_BOSS_READY, bossName));
                 // no "!tower boss" while the group regroups: it cannot be called yet
                 ShowJoin(wait <= 0f);

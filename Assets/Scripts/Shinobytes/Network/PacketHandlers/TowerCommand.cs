@@ -17,6 +17,9 @@ using RavenNest.Combat;
 /// !tower: back to the climb. With all in front (or everyone, group) it is the climbing group that goes, as
 /// !tower part 7 did before; !tower all alone brings it back to the climb. Players who went to a cleared part by
 /// themselves stay where they are (as those in the town do) until they type !tower.
+/// !tower rush (docs/tower-design.md section 25) fights the stream's beaten bosses one after another: !tower rush 4
+/// (floor 4), !tower rush 3-1, !tower rush 3-1 4-10, !tower rush all; !tower rush stop, skip and info. !tower wait
+/// asks for five more minutes before the tower goes on by itself (the streamer or a moderator holds it).
 /// </summary>
 public class TowerCommand : ChatBotCommandHandler<string>
 {
@@ -146,6 +149,16 @@ public class TowerCommand : ChatBotCommandHandler<string>
                 case "times":
                     Records(tower, player, space < 0 ? "" : text.Substring(space + 1).Trim(), gm, client);
                     return;
+                case "rush":
+                case "bossrush":
+                    // !tower rush, !tower rush 4, !tower rush 3-1 4-10, !tower rush stop|skip|info
+                    Rush(tower, player, space < 0 ? "" : text.Substring(space + 1).Trim(), canForce, gm, client);
+                    return;
+                case "wait":
+                case "hold":
+                    // !tower wait: five more minutes; the streamer or a moderator holds it (!tower wait off lets go)
+                    Wait(tower, player, space < 0 ? "" : text.Substring(space + 1).Trim(), canForce, gm, client);
+                    return;
                 default:
                     // !tower mossgate, !tower rimeholt: that town
                     var named = RavenNest.Combat.Tower.Town(action);
@@ -197,6 +210,9 @@ public class TowerCommand : ChatBotCommandHandler<string>
                     // no place for the climb's part (potato mode keeps one part open; or the group trains on a
                     // cleared part while two more are open): to where the group trains
                     client.SendReply(gm, Localization.MSG_TOWER_JOINED_TRAINING + warning, TowerWords.Floor(here), TowerWords.Part(here), current != null ? current.Name : "", TowerWords.Floor(tower.StreamFloor), TowerWords.Part(tower.StreamFloor));
+                else if (tower.Phase != TowerManager.TowerPhase.Countdown && tower.Rush != null && tower.RushArea != null && here == tower.RushArea.Step)
+                    // with the boss rush: the boss that is up
+                    client.SendReply(gm, Localization.MSG_TOWER_RUSH_JOINED + warning, TowerWords.Floor(here), TowerWords.Part(here), current != null ? current.Boss.Name : "");
                 else if (tower.Phase == TowerManager.TowerPhase.Countdown)
                     client.SendReply(gm, Localization.MSG_TOWER_JOINED_ATTEMPT + warning, TowerWords.Floor(here), TowerWords.Part(here), ((int)tower.PhaseSecondsLeft).ToString(CultureInfo.InvariantCulture));
                 else
@@ -633,6 +649,9 @@ public class TowerCommand : ChatBotCommandHandler<string>
             case TowerManager.BossCallResult.NotInTower:
                 client.SendReply(gm, Localization.MSG_TOWER_BOSS_ENTER_FIRST);
                 return;
+            case TowerManager.BossCallResult.Rushing:
+                client.SendReply(gm, Localization.MSG_TOWER_RUSH_REFUSES);
+                return;
             default:
                 // nobody on the climb's part: on a cleared part to train, in the town between parts, or not in the tower
                 if (tower.FightingPlayers().Count > 0) client.SendReply(gm, Localization.MSG_TOWER_BOSS_ELSEWHERE, TowerWords.Floor(tower.StreamFloor), TowerWords.Part(tower.StreamFloor));
@@ -663,8 +682,188 @@ public class TowerCommand : ChatBotCommandHandler<string>
             case TowerManager.ClimbResult.FightUnderWay:
                 client.SendReply(gm, Localization.MSG_TOWER_FIGHT_UNDER_WAY, UnityEngine.Mathf.Max(1, UnityEngine.Mathf.CeilToInt(tower.PhaseSecondsLeft / 60f)).ToString(CultureInfo.InvariantCulture));
                 return;
+            case TowerManager.ClimbResult.Rushing:
+                client.SendReply(gm, Localization.MSG_TOWER_RUSH_REFUSES);
+                return;
             default:
                 client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
+                return;
+        }
+    }
+
+    /// <summary>
+    ///     !tower rush: the beaten bosses one after another (TowerManager.Rush). Alone it is 3-1 up to the highest beaten
+    ///     part (all of them before 3-1 is beaten), and it counts for a rush vote that is open; with a rush on it takes
+    ///     the player to it. stop ends it (a majority of viewers, or the streamer or a moderator), skip leaves out the
+    ///     boss it is on (the streamer or a moderator), info says where it stands.
+    /// </summary>
+    private static void Rush(TowerManager tower, PlayerController player, string arg, bool canForce, GameMessage gm, GameClient client)
+    {
+        var a = (arg ?? "").Trim().ToLowerInvariant();
+        switch (a)
+        {
+            case "stop":
+            case "end":
+            case "cancel":
+            case "off":
+            case "quit":
+                switch (tower.StopRush(player, canForce, out var stopNeeded))
+                {
+                    case TowerManager.RushStopResult.Voted:
+                        if (!tower.VoteJustOpened) client.SendReply(gm, Localization.MSG_TOWER_RUSH_STOP_VOTE, stopNeeded, tower.VoteSecondsLeft(TowerManager.RushStopVote));
+                        return;
+                    case TowerManager.RushStopResult.NotRushing:
+                        client.SendReply(gm, Localization.MSG_TOWER_RUSH_NOT_ON);
+                        return;
+                    case TowerManager.RushStopResult.NotInTower:
+                        client.SendReply(gm, Localization.MSG_TOWER_ENTER_TO_VOTE);
+                        return;
+                    default:
+                        // said to everyone
+                        return;
+                }
+            case "skip":
+            case "next":
+                if (!canForce) client.SendReply(gm, Localization.MSG_TOWER_RUSH_SKIP_DENIED);
+                else if (!tower.SkipRushBoss(out _)) client.SendReply(gm, Localization.MSG_TOWER_RUSH_NOT_ON);
+                return;
+            case "info":
+            case "status":
+            case "time":
+                RushInfo(tower, gm, client);
+                return;
+        }
+
+        if (tower.State == null)
+        {
+            tower.RefreshState();
+            client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
+            return;
+        }
+        if (tower.Rush != null)
+        {
+            // one is on: !tower rush takes the player to it, as !tower does
+            if (player && tower.AreaOf(player) != tower.RushArea && !(tower.RushArea != null && tower.RushArea.Waits(player))) Join(tower, player, gm, client);
+            else client.SendReply(gm, Localization.MSG_TOWER_RUSH_ALREADY);
+            return;
+        }
+        var highest = tower.HighestBeaten;
+        if (highest < 1)
+        {
+            client.SendReply(gm, Localization.MSG_TOWER_RUSH_NOTHING_BEATEN);
+            return;
+        }
+        if (!TowerRush.TryParseRange(a, highest, out var from, out var to))
+        {
+            client.SendReply(gm, Localization.MSG_TOWER_RUSH_BAD_RANGE, arg, TowerWords.Floor(highest), TowerWords.Part(highest));
+            return;
+        }
+        switch (tower.StartRush(player, from, to, canForce, a.Length == 0, out var needed))
+        {
+            case TowerManager.RushResult.Started:
+                // said to everyone
+                return;
+            case TowerManager.RushResult.Voted:
+                if (!tower.VoteJustOpened) client.SendReply(gm, Localization.MSG_TOWER_RUSH_VOTE, needed, tower.RushVoteSecondsLeft());
+                return;
+            case TowerManager.RushResult.NotInTower:
+                client.SendReply(gm, Localization.MSG_TOWER_ENTER_TO_VOTE);
+                return;
+            case TowerManager.RushResult.NothingBeaten:
+                client.SendReply(gm, Localization.MSG_TOWER_RUSH_NOTHING_BEATEN);
+                return;
+            case TowerManager.RushResult.NothingBack:
+                var next = TowerRush.NextBack(from, to, tower.BossBackIn, out var seconds);
+                var boss = Tower.Get(next);
+                client.SendReply(gm, Localization.MSG_TOWER_RUSH_NOTHING_BACK, TowerWords.Floor(from), TowerWords.Part(from), TowerWords.Floor(to), TowerWords.Part(to),
+                    boss != null ? boss.Boss.Name : "-", TowerRepeat.Wait(seconds));
+                return;
+            case TowerManager.RushResult.UnderWay:
+                client.SendReply(gm, Localization.MSG_TOWER_RUSH_BUSY);
+                return;
+            case TowerManager.RushResult.Already:
+                client.SendReply(gm, Localization.MSG_TOWER_RUSH_ALREADY);
+                return;
+            case TowerManager.RushResult.Nobody:
+                client.SendReply(gm, Localization.MSG_TOWER_RUSH_NOBODY);
+                return;
+            default:
+                client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
+                return;
+        }
+    }
+
+    // !tower rush info: where the rush is, or what !tower rush would fight
+    private static void RushInfo(TowerManager tower, GameMessage gm, GameClient client)
+    {
+        if (tower.State == null)
+        {
+            tower.RefreshState();
+            client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
+            return;
+        }
+        var r = tower.Rush;
+        if (r != null)
+        {
+            var step = r.Step > 0 && r.Stage != TowerManager.RushStage.Break ? r.Step : tower.RushNextStep();
+            var def = Tower.Get(step);
+            client.SendReply(gm, Localization.MSG_TOWER_RUSH_INFO, r.Index, r.Count, TowerWords.Floor(step), TowerWords.Part(step), def != null ? def.Boss.Name : "-",
+                r.Wins, TowerRush.Duration(UnityEngine.Time.time - r.StartedAt), TowerManager.RushMinutes(tower.RushLeft()));
+            return;
+        }
+        var highest = tower.HighestBeaten;
+        if (highest < 1)
+        {
+            client.SendReply(gm, Localization.MSG_TOWER_RUSH_NOTHING_BEATEN);
+            return;
+        }
+        var from = TowerRush.DefaultFrom(highest);
+        var back = TowerRush.Back(from, highest, tower.BossBackIn);
+        if (back.Count > 0)
+        {
+            client.SendReply(gm, Localization.MSG_TOWER_RUSH_INFO_NONE, back.Count, TowerWords.Floor(from), TowerWords.Part(from), TowerWords.Floor(highest), TowerWords.Part(highest), TowerManager.RushMinutes(back));
+            return;
+        }
+        var next = TowerRush.NextBack(from, highest, tower.BossBackIn, out var seconds);
+        var boss = Tower.Get(next);
+        client.SendReply(gm, Localization.MSG_TOWER_RUSH_INFO_NONE_BACK, boss != null ? boss.Boss.Name : "-", TowerRepeat.Wait(seconds));
+    }
+
+    /// <summary>
+    ///     !tower wait (or hold): five more minutes before the tower goes on by itself, once per timer; the streamer or a
+    ///     moderator holds it until a boss or a climb by hand, and !tower wait off lets it go on (TowerManager.Auto).
+    /// </summary>
+    private static void Wait(TowerManager tower, PlayerController player, string arg, bool canForce, GameMessage gm, GameClient client)
+    {
+        var a = (arg ?? "").Trim().ToLowerInvariant();
+        var release = a == "off" || a == "go" || a == "resume" || a == "release" || a == "stop" || a == "done";
+        switch (tower.Wait(player, canForce, release, out _, out _))
+        {
+            case TowerManager.WaitResult.Added:
+            case TowerManager.WaitResult.Held:
+            case TowerManager.WaitResult.Released:
+                // said to everyone
+                return;
+            case TowerManager.WaitResult.HeldAlready:
+                client.SendReply(gm, Localization.MSG_TOWER_WAIT_HELD_ALREADY);
+                return;
+            case TowerManager.WaitResult.AlreadyUsed:
+                client.SendReply(gm, Localization.MSG_TOWER_WAIT_USED);
+                return;
+            case TowerManager.WaitResult.Nothing:
+                client.SendReply(gm, Localization.MSG_TOWER_WAIT_NOTHING);
+                return;
+            case TowerManager.WaitResult.Off:
+                client.SendReply(gm, Localization.MSG_TOWER_WAIT_OFF);
+                return;
+            case TowerManager.WaitResult.NotInTower:
+                client.SendReply(gm, Localization.MSG_TOWER_ENTER_TO_VOTE);
+                return;
+            case TowerManager.WaitResult.NotHeld:
+                client.SendReply(gm, Localization.MSG_TOWER_WAIT_NOT_HELD);
+                return;
+            default:
+                client.SendReply(gm, Localization.MSG_TOWER_WAIT_DENIED);
                 return;
         }
     }
@@ -845,6 +1044,9 @@ public class TowerCommand : ChatBotCommandHandler<string>
                 return;
             case TowerManager.MoveResult.Nobody:
                 client.SendReply(gm, Localization.MSG_TOWER_MOVE_NOBODY, number == tower.StreamFloor ? "" : Tower.Short(number));
+                return;
+            case TowerManager.MoveResult.Rushing:
+                client.SendReply(gm, Localization.MSG_TOWER_RUSH_REFUSES);
                 return;
             case TowerManager.MoveResult.Locked:
                 client.SendReply(gm, Localization.MSG_TOWER_FLOOR_LOCKED, string.Format(Localization.UI_TOWER_PLACE, f, p), streamFloor, streamPart);

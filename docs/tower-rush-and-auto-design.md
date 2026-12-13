@@ -1,8 +1,11 @@
 # Tower boss rush and the tower going on by itself (design draft, 2026-12-13)
 
 From two Discord threads the owner promised to work on: Tower Boss Rush (2026-12-07, "I will definitely try to work this out") and
-the tower progressing as a group without the streamer (Admiral_Ner, 2026-12-09, "make it more seamless"). Not built yet; the
-owner's calls are at the end. Once built, this becomes section 25 of docs/tower-design.md.
+the tower progressing as a group without the streamer (Admiral_Ner, 2026-12-09, "make it more seamless"). The
+owner's calls are at the end.
+
+Status: Built 2026-12-13 with the owner's defaults (all calls in the table below); not played yet. As built: section 25
+of docs/tower-design.md.
 
 ## What exists today (and the traps)
 

@@ -274,7 +274,8 @@ public sealed partial class TowerManager : MonoBehaviour
         State = state;
         stateAt = Time.realtimeSinceStartup;
         var push = AreaAt(StreamFloor);
-        if (state.BossOpen && !wasOpen && attempt == TowerPhase.Closed && !AllCleared && push != null && !push.Loading && push.Definition != null)
+        // the tower going on by itself says when the boss is called on its own in the same line (TowerManager.Auto)
+        if (state.BossOpen && !wasOpen && attempt == TowerPhase.Closed && !AllCleared && push != null && !push.Loading && push.Definition != null && !AutoBossOpened(push))
             Announce(Localization.MSG_TOWER_BOSS_OPEN, TowerWords.Floor(push.Step), TowerWords.Part(push.Step), TowerWords.BossKind(push.Step), push.Definition.Boss.Name);
     }
 
@@ -475,6 +476,12 @@ public sealed partial class TowerManager : MonoBehaviour
     /// </summary>
     public Area PushArea => fightArea ?? (State == null ? null : AreaAt(StreamFloor));
 
+    /// <summary>
+    ///     Where the climbing group is: a boss attempt's part, else the boss rush's (TowerManager.Rush), else the climb's.
+    ///     The group camera goes by it (!tower goes by JoinStep).
+    /// </summary>
+    public Area GroupArea => fightArea ?? RushArea ?? PushArea;
+
     /// <summary>The floor (the scene's root) of the part the climb is on, while it is loaded.</summary>
     public TowerFloor PushFloor => PushArea?.Floor;
 
@@ -638,7 +645,10 @@ public sealed partial class TowerManager : MonoBehaviour
 
     // nobody on it, nobody on the way, nothing going on: it may give its place to another part
     private bool Idle(Area a) =>
-        !a.Loading && !a.Unloading && a != fightArea && a != clearing && a.Pending.Count == 0 && CountOn(a) == 0;
+        !a.Loading && !a.Unloading && a != fightArea && a != clearing && a != RushArea && a.Pending.Count == 0 && CountOn(a) == 0;
+
+    // a part that keeps a place of its own: the climb's, and the boss rush's while it is on (its next part too)
+    private bool Reserved(int step) => (State != null && step == StreamFloor) || (rush != null && step == rush.Step);
 
     /// <summary>
     ///     Whether a part that is not loaded can open now. The climb's part always has its place; the cleared parts
@@ -649,7 +659,7 @@ public sealed partial class TowerManager : MonoBehaviour
     {
         evict = null;
         var limit = AreaLimit;
-        var climb = State != null && step == StreamFloor;
+        var climb = Reserved(step);
         var scene = ScenePath(LayoutFor(Tower.Get(step)));
         int live = 0, others = 0;
         Area idleOther = null, idleAny = null;
@@ -657,7 +667,7 @@ public sealed partial class TowerManager : MonoBehaviour
         {
             if (a.Unloading || a.Closing) continue;
             live++;
-            var isClimb = State != null && a.Step == StreamFloor;
+            var isClimb = Reserved(a.Step);
             if (!isClimb) others++;
             if (!Idle(a)) continue;
             // rather one of the same layout: it is filled again where it stands, with nothing to load
@@ -668,7 +678,7 @@ public sealed partial class TowerManager : MonoBehaviour
         if (live < limit && (climb || others < otherLimit)) return true;
         evict = climb || others < otherLimit ? idleAny : idleOther;
         if (evict == null) return false;
-        var evictIsOther = !(State != null && evict.Step == StreamFloor);
+        var evictIsOther = !Reserved(evict.Step);
         return live - 1 < limit && (climb || others - (evictIsOther ? 1 : 0) < otherLimit);
     }
 
@@ -761,7 +771,7 @@ public sealed partial class TowerManager : MonoBehaviour
         var handler = player.towerHandler;
         if (AreaLimit <= 1 || handler == null || !handler.InTower || !handler.Floor) return null;
         var from = AreaOf(handler.Floor);
-        if (from == null || from.Loading || from.Unloading || from == fightArea || from == clearing) return null;
+        if (from == null || from.Loading || from.Unloading || from == fightArea || from == clearing || from == RushArea) return null;
         return State != null && from.Step == StreamFloor ? null : from;
     }
 
@@ -810,7 +820,10 @@ public sealed partial class TowerManager : MonoBehaviour
     {
         if (!player || player.towerHandler == null) return JoinResult.NotReady;
         var handler = player.towerHandler;
-        var push = PushArea;
+        // where it goes: a boss countdown's part, else the boss rush's, else the part an open boss vote is for, else
+        // the climb's (JoinStep)
+        var targetStep = JoinStep();
+        var push = State == null ? PushArea : attempt == TowerPhase.Countdown && fightArea != null ? fightArea : AreaAt(targetStep);
         // there already, or on the way
         if (push != null && ((handler.InTower && handler.Floor && handler.Floor == push.Floor) || push.Pending.Contains(player))) return JoinResult.AlreadyIn;
         if (attempt == TowerPhase.Fight) return JoinResult.FightUnderWay;
@@ -825,7 +838,7 @@ public sealed partial class TowerManager : MonoBehaviour
 
         // between parts everyone waits in the town: a newcomer goes to them (!tower again goes up alone); so does one
         // who comes while the part just cleared is wrapped up
-        if (!handler.InTower && attempt != TowerPhase.Countdown)
+        if (!handler.InTower && attempt != TowerPhase.Countdown && rush == null && targetStep == StreamFloor)
         {
             var nobodyUp = push == null || (CountOn(push) == 0 && push.Pending.Count == 0);
             if (clearing != null || (nobodyUp && TowerTown.Loaded && !TownLoading && TownPlayers().Count > 0))
@@ -837,7 +850,7 @@ public sealed partial class TowerManager : MonoBehaviour
 
         // during a boss countdown to the fight's part, as the countdown's "Type !tower to join" says; it can be a beaten
         // boss on a part behind the climb (Subsistence_Sasquatch on Discord, 2026-12-07: they ended up at the climb)
-        switch (GoTo(player, attempt == TowerPhase.Countdown && fightArea != null ? fightArea.Step : StreamFloor, out _))
+        switch (GoTo(player, targetStep, out _))
         {
             case GoResult.Joined: return JoinResult.Joined;
             case GoResult.Loading: return JoinResult.Loading;
@@ -859,6 +872,19 @@ public sealed partial class TowerManager : MonoBehaviour
                 return there == GoResult.Joined || there == GoResult.Loading ? JoinResult.Elsewhere : JoinResult.Busy;
             default: return JoinResult.Busy;
         }
+    }
+
+    /// <summary>
+    ///     The part !tower goes to: a boss countdown's, else the boss rush's, else the part an open boss vote is for (a
+    ///     beaten boss on a part behind the climb: !tower during its vote took players to the climb's end), else the
+    ///     climb's.
+    /// </summary>
+    private int JoinStep()
+    {
+        if (attempt == TowerPhase.Countdown && fightArea != null) return fightArea.Step;
+        if (rush != null && rush.Step > 0) return rush.Step;
+        if (bossVoteStep.HasValue && votes.TryGetValue("boss", out var vote) && Time.time < vote.Ends && AreaAt(bossVoteStep.Value) != null) return bossVoteStep.Value;
+        return StreamFloor;
     }
 
     public enum VisitResult { Joined, Loading, Here, Busy, Full, Locked, NotReady }
@@ -1275,6 +1301,8 @@ public sealed partial class TowerManager : MonoBehaviour
         area.Loading = false;
         if (floor) AddNavMesh(area, floor);
         if (floor && area.Step > 0) floor.Apply(Tower.Get(area.Step));
+        // the boss rush's next part: the way to the boss is open before its players walk in (MoveGroup with rally)
+        if (floor && area == rallyArea) RallyOnArrival(area);
 
         var memoryAfter = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong();
         report.AppendLine("loaded " + scene + " in " + loadedIn.ToString("0.00", CultureInfo.InvariantCulture) + " s over " + frames + " frames, worst frame "
@@ -1935,6 +1963,8 @@ public sealed partial class TowerManager : MonoBehaviour
             if (Climb(null, true, out _) == ClimbResult.Climbing)
                 Announce(Localization.MSG_TOWER_CLIMB_STARTED, town != null ? town.Name : "", TowerWords.Floor(StreamFloor), TowerWords.Part(StreamFloor), floor != null ? floor.Name : "");
         }
+        else if (key == RushStopVote) { } // a majority only: it never passes by its time
+        else if (TryParseRushVote(key, out var rushFrom, out var rushTo)) PassRushVote(rushFrom, rushTo);
         else if (key.StartsWith("part ") && int.TryParse(key.Substring(5), NumberStyles.Integer, CultureInfo.InvariantCulture, out var number))
         {
             var def = Tower.Get(number);
@@ -1949,7 +1979,7 @@ public sealed partial class TowerManager : MonoBehaviour
 
     // ---- Climbing on and closing -----------------------------------------------------------------------------
 
-    public enum ClimbResult { Climbing, Voted, NotInTower, NobodyInTown, FightUnderWay, NotReady }
+    public enum ClimbResult { Climbing, Voted, NotInTower, NobodyInTown, FightUnderWay, NotReady, Rushing }
 
     /// <summary>
     ///     !tower climb: everyone in the town goes up to the stream's floor (loading it when it is not). The streamer or a
@@ -1961,6 +1991,8 @@ public sealed partial class TowerManager : MonoBehaviour
         var inTown = TownPlayers();
         if (inTown.Count == 0) return ClimbResult.NobodyInTown;
         if (Phase == TowerPhase.Fight) return ClimbResult.FightUnderWay;
+        // a boss rush calls the bosses one by one: a viewer's climb waits for it (!tower takes them to the rush)
+        if (rush != null && !canForce) return ClimbResult.Rushing;
         // a vote that came in as the climb was passed: everyone in the town is already on the way up while the part
         // loads. It opened a second climb vote, announced in chat, that was left open on the part (playtest 2026-11-26)
         var push = PushArea;
@@ -1977,6 +2009,8 @@ public sealed partial class TowerManager : MonoBehaviour
             }
         }
         votes.Remove("climb");
+        // by hand (or by vote): the town's break and any hold are over (TowerManager.Auto)
+        AutoClimbedByHand();
         foreach (var p in inTown) Join(p);
         return ClimbResult.Climbing;
     }
@@ -2015,6 +2049,8 @@ public sealed partial class TowerManager : MonoBehaviour
             }
         }
         votes.Clear();
+        // a boss rush ends with it (the close is said)
+        if (rush != null) EndRush(RushEnd.Closed);
         if (attempt != TowerPhase.Closed) EndAttempt();
         foreach (var a in areas) a.Pending.Clear();
         pendingTownJoins.Clear();
@@ -2024,7 +2060,7 @@ public sealed partial class TowerManager : MonoBehaviour
 
     // ---- Boss attempts -------------------------------------------------------------------------------------
 
-    public enum BossCallResult { Started, Voted, NotOpen, NotLoaded, UnderWay, Regrouping, NotInTower, NotBack }
+    public enum BossCallResult { Started, Voted, NotOpen, NotLoaded, UnderWay, Regrouping, NotInTower, NotBack, Rushing }
 
     /// <summary>
     ///     !tower boss: the streamer or a moderator starts the countdown at once; anyone else in the tower votes (see
@@ -2035,6 +2071,14 @@ public sealed partial class TowerManager : MonoBehaviour
     {
         votesNeeded = 0;
         if (attempt != TowerPhase.Closed) return BossCallResult.UnderWay;
+        // a boss rush calls its bosses one by one: a viewer's call (on any part) is refused; the streamer's, a
+        // moderator's and the panel's Challenge start the rush's countdown now (TowerManager.Rush)
+        if (rush != null)
+        {
+            if (!canForce) return BossCallResult.Rushing;
+            if (RetrySecondsLeft > 0) return BossCallResult.Regrouping;
+            return RushCallNow() ? BossCallResult.Started : BossCallResult.UnderWay;
+        }
         // the guardian is fought on the part the climb is on (or a beaten one's on the caller's part), while it is loaded;
         // a passed vote gives the part it was for (PassVote), and a voice for an open vote counts for its part
         if (!step.HasValue && !canForce && bossVoteStep.HasValue && votes.TryGetValue("boss", out var open) && Time.time < open.Ends) step = bossVoteStep;
@@ -2059,11 +2103,16 @@ public sealed partial class TowerManager : MonoBehaviour
             }
         }
 
+        // called by hand (or by vote): the tower's own call and its pause are over (TowerManager.Auto)
+        if (!autoCalling) AutoBossCalledByHand();
         StartCountdown(area);
         return BossCallResult.Started;
     }
 
-    private void StartCountdown(Area area)
+    private void StartCountdown(Area area) => StartCountdown(area, Tower.BossCountdownSeconds, true);
+
+    /// <param name="announce">Says the countdown in chat; the boss rush says its own (TowerRush.CountdownSeconds).</param>
+    private void StartCountdown(Area area, int seconds, bool announce)
     {
         LastLoss = null;
         votes.Remove("boss");
@@ -2073,12 +2122,12 @@ public sealed partial class TowerManager : MonoBehaviour
         fightArea = area;
         foreach (var p in PlayersOn(area)) participants.Add(p);
         attempt = TowerPhase.Countdown;
-        phaseEnds = Time.time + Tower.BossCountdownSeconds;
+        phaseEnds = Time.time + seconds;
         // a floor of rooms: the way to the boss's room opens and everyone walks there during the countdown
         var routed = area.Floor ? area.Floor.Route : null;
         if (routed && routed.Valid) routed.OpenToBoss();
         // told to everyone: players in the town and on other parts can join with !tower
-        Announce(Localization.MSG_TOWER_BOSS_COUNTDOWN, TowerWords.Floor(area.Step), TowerWords.Part(area.Step), Tower.BossCountdownSeconds, TowerWords.BossKind(area.Step), area.Definition.Boss.Name);
+        if (announce) Announce(Localization.MSG_TOWER_BOSS_COUNTDOWN, TowerWords.Floor(area.Step), TowerWords.Part(area.Step), seconds, TowerWords.BossKind(area.Step), area.Definition.Boss.Name);
     }
 
     // who is in the attempt: in the tower and on the part it is fought on (someone who went to the town or to another
@@ -2114,8 +2163,9 @@ public sealed partial class TowerManager : MonoBehaviour
         killingBlow = Guid.Empty;
         boss.Struck = BossStruck;
 
-        // the first time the stream fights this boss: its intro first (still the countdown: a join meanwhile counts)
-        if (PlayBossIntro(boss, def, floor, false)) return;
+        // the first time the stream fights this boss: its intro first (still the countdown: a join meanwhile counts).
+        // Never in a boss rush: its bosses are beaten ones, one after another
+        if (!RushOwns(fightArea) && PlayBossIntro(boss, def, floor, false)) return;
         BeginFight(boss);
     }
 
@@ -2505,6 +2555,9 @@ public sealed partial class TowerManager : MonoBehaviour
         var bossLevel = boss ? boss.Stats.CombatLevel : 0;
         // a boss the stream had beaten, fought again: the stream stays where it is, and the players on the part
         var again = IsBeaten(floorNumber);
+        // one of a boss rush's: it waits for the server's answer before it goes on (TowerManager.Rush)
+        var rushed = RushOwns(area);
+        if (rushed) RushFell(floorNumber);
         // the fight's time, from its start (after any intro) to the fall: the records
         var seconds = Mathf.Max(0f, Time.time - fightStarted);
         // each fighter's numbers from the boss meter, for the website's records and the damage record (v0.9.8.2a)
@@ -2556,7 +2609,9 @@ public sealed partial class TowerManager : MonoBehaviour
 
         if (result == null || !result.Success)
         {
-            Announce(Localization.MSG_TOWER_CLEAR_FAILED, result?.Message ?? "no answer from the server");
+            // a boss rush skips the boss and goes on; else it can be tried again
+            if (!(rushed && RushRefused(floorNumber, def, result?.Message ?? "no answer from the server")))
+                Announce(Localization.MSG_TOWER_CLEAR_FAILED, result?.Message ?? "no answer from the server");
             if (result?.State != null) SetState(result.State);
             if (clearing == area) clearing = null;
             if (floorBoss && !again) WorldTower.FloorBossRefused();
@@ -2569,9 +2624,11 @@ public sealed partial class TowerManager : MonoBehaviour
         if (result.Repeat)
         {
             // fought again: its time, any record, the smaller reward and when it is back; everyone stays on the part
+            // (a boss rush's says the rush's line and goes on to the next boss)
             var time = TowerRepeat.Time(result.Seconds > 0 ? result.Seconds : seconds);
-            Announce(Localization.MSG_TOWER_BOSS_AGAIN, def.Boss.Name, TowerWords.Floor(floorNumber), TowerWords.Part(floorNumber), time, players,
-                result.Coins.ToString("N0", CultureInfo.InvariantCulture), result.Rewards?.Length ?? 0, TowerRepeat.Wait(result.BackIn));
+            if (!(rushed && RushWon(floorNumber, def, time, players, result.Coins, result.Rewards?.Length ?? 0)))
+                Announce(Localization.MSG_TOWER_BOSS_AGAIN, def.Boss.Name, TowerWords.Floor(floorNumber), TowerWords.Part(floorNumber), time, players,
+                    result.Coins.ToString("N0", CultureInfo.InvariantCulture), result.Rewards?.Length ?? 0, TowerRepeat.Wait(result.BackIn));
             AnnounceRecord(def, result);
             // the meters name whose blow felled it (the title is the first clear's to announce)
             if (result.LastHitBy != null && result.LastHitBy.Length > 0 && !CombatMeter.Tower.Running && MeterArea == area)
@@ -2587,6 +2644,9 @@ public sealed partial class TowerManager : MonoBehaviour
             MovingToNewTown = false;
             return;
         }
+
+        // (a boss rush only fights beaten bosses; should the server take one as the climb's clear, the rush gives way)
+        if (rushed && rush != null) EndRush(RushEnd.Closed);
 
         // the world first is the floor boss's; a part's first clear in the world is only said with its coins
         if (result.WorldFirst) Announce(Localization.MSG_TOWER_WORLD_FIRST, def.Boss.Name, TowerWords.Floor(floorNumber), TowerWords.FloorName(floorNumber));
@@ -3015,7 +3075,10 @@ public sealed partial class TowerManager : MonoBehaviour
             if (WorldTower.HoldsArrival) dueArrival = arrived;
             else PlayArrival(arrived, false);
         }
-        if (moved > 0) Announce(Localization.MSG_TOWER_IN_TOWN, TowerTown.Loaded && TowerTown.Loaded.Town != null ? TowerTown.Loaded.Town.Name : town.Name, TowerWords.Floor(next.Number), TowerWords.Part(next.Number), next.Name);
+        var townName = TowerTown.Loaded && TowerTown.Loaded.Town != null ? TowerTown.Loaded.Town.Name : town.Name;
+        // the tower going on by itself: the town's break starts, said in the same line (TowerManager.Auto)
+        if (moved > 0 && !AutoTownBreak(townName, next, cleared.IsFloorBoss))
+            Announce(Localization.MSG_TOWER_IN_TOWN, townName, TowerWords.Floor(next.Number), TowerWords.Part(next.Number), next.Name);
         MovingToNewTown = false;
     }
 
@@ -3039,7 +3102,7 @@ public sealed partial class TowerManager : MonoBehaviour
         return town && TowerTown.Loaded == town && PlayArrival(town, false);
     }
 
-    public enum MoveResult { Moved, Same, Locked, Busy, Voted, NotInTower, Nobody, OwnWay }
+    public enum MoveResult { Moved, Same, Locked, Busy, Voted, NotInTower, Nobody, OwnWay, Rushing }
 
     /// <summary>
     ///     !tower all part 3 from chat (<paramref name="step"/> is the part's step; the climb's own step for !tower all
@@ -3053,6 +3116,8 @@ public sealed partial class TowerManager : MonoBehaviour
         votesNeeded = 0;
         var def = Tower.Get(step);
         if (def == null || step < 1 || State == null || step > StreamFloor) return MoveResult.Locked;
+        // the boss rush moves the group itself (!tower rush stop first)
+        if (rush != null) return MoveResult.Rushing;
         if (attempt != TowerPhase.Closed || clearing != null) return MoveResult.Busy;
         // the streamer or a moderator who is on a part of their own takes the group along and goes with it
         if (canForce && player && OnOwnWay(player)) ownWay.Remove(player);
@@ -3078,16 +3143,18 @@ public sealed partial class TowerManager : MonoBehaviour
             }
         }
         votes.Remove(PartVote(step));
-        return MoveGroup(step, group) ? MoveResult.Moved : MoveResult.Busy;
+        return MoveGroup(step, group, out _) ? MoveResult.Moved : MoveResult.Busy;
     }
 
     // The climbing group goes to one part. When no place is free for it, a loaded area of the same layout that only
     // the group is on becomes it where it stands (nothing to load); else it opens beside the others (one more than
     // the limit for a moment), the group goes over when it has loaded, and the area it left goes at once
     // (UpdateAreas). Nobody steps out of the tower meanwhile. False: every place is taken, by a move still under way.
-    private bool MoveGroup(int step, List<PlayerController> group)
+    // With rally the way to the boss's room is open before anyone arrives (on a part of rooms they arrive in it): the
+    // boss rush's moves; an area still loading opens it as it arrives (LoadRoutine, RallyOnArrival).
+    private bool MoveGroup(int step, List<PlayerController> group, out Area target, bool rally = false)
     {
-        var target = AreaAt(step);
+        target = AreaAt(step);
         if (target == null)
         {
             if (Room(step, out var evict)) target = evict != null ? Replace(evict, step) : Open(step);
@@ -3111,6 +3178,7 @@ public sealed partial class TowerManager : MonoBehaviour
                 else target = Open(step);
             }
         }
+        if (rally) RallyOnArrival(target);
         List<PlayerController> down = null;
         foreach (var p in group)
         {
@@ -3176,9 +3244,13 @@ public sealed partial class TowerManager : MonoBehaviour
             PercentLeft = left
         };
         Shinobytes.UI.TowerHudView.ShowDefeat(Localization.UI_TOWER_DEFEATED, LastLoss.Reason, string.Format(Localization.UI_TOWER_LOST_LEFT, LastLoss.Boss, left));
+        var lostOn = fightArea;
         EndAttempt();
         retryAt = Time.time + Tower.BossRetrySeconds;
         Announce(message, def.Boss.Name, Tower.BossRetrySeconds);
+        // a boss rush tries once more or ends; the climb's own call waits and may pause (TowerManager.Rush, .Auto)
+        RushLost(lostOn, def);
+        AutoLost(LastLoss.Step, lostOn);
     }
 
     /// <param name="bossDelay">Seconds before the boss goes: its fall is shown after a win.</param>
@@ -3691,14 +3763,18 @@ public sealed partial class TowerManager : MonoBehaviour
         if (attempt == TowerPhase.Countdown && PhaseSecondsLeft <= 0f && !introBoss) StartFight();
         else if (attempt == TowerPhase.Fight) UpdateFight();
         UpdateVotes();
+        // the boss rush, and the tower going on by itself (TowerManager.Rush, TowerManager.Auto)
+        UpdateRush();
+        UpdateAuto();
         UpdateFinds();
         UpdateAutoJoin();
         RefreshPressure();
-        // a floor of rooms gathers everyone at the boss only while an attempt is called or fought there
+        // a floor of rooms gathers everyone at the boss only while an attempt is called or fought there, or a boss
+        // rush is on it (its players arrive in the boss's room)
         foreach (var a in areas)
         {
             var route = a.Floor ? a.Floor.Route : null;
-            if (route && route.Rallying && a != fightArea) route.EndRally();
+            if (route && route.Rallying && a != fightArea && a != RushArea) route.EndRally();
         }
 
         if (Time.time >= nextReport)

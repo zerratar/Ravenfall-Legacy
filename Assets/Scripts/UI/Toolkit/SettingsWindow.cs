@@ -384,6 +384,7 @@ namespace Shinobytes.UI
             Switch(c, Localization.UI_SETTINGS_GATE_BREAKS, Localization.UI_SETTINGS_GATE_BREAKS_HINT, SettingsApplier.GateBreaks, SettingsApplier.Defaults.GateBreaks, SettingsApplier.SetGateBreaks);
             Switch(c, Localization.UI_SETTINGS_SILLY, Localization.UI_SETTINGS_SILLY_HINT, SettingsApplier.SillySurprisesSetting, SettingsApplier.Defaults.SillySurprises, SettingsApplier.SetSillySurprises);
             Switch(c, Localization.UI_SETTINGS_TOWER_OPEN, Localization.UI_SETTINGS_TOWER_OPEN_HINT, SettingsApplier.TowerOpen, SettingsApplier.Defaults.TowerOpen, SettingsApplier.SetTowerOpen);
+            Switch(c, Localization.UI_SETTINGS_TOWER_AUTO, Localization.UI_SETTINGS_TOWER_AUTO_HINT, SettingsApplier.TowerAutoProgress, SettingsApplier.Defaults.TowerAutoProgress, SettingsApplier.SetTowerAutoProgress);
             Switch(c, Localization.UI_SETTINGS_JOIN_CODE, Localization.UI_SETTINGS_JOIN_CODE_HINT, SettingsApplier.RequireJoinCode, SettingsApplier.Defaults.RequireJoinCode, SettingsApplier.SetRequireJoinCode);
             Switch(c, Localization.UI_SETTINGS_PHYSICS, WithKey(Localization.UI_SETTINGS_PHYSICS_HINT, Keybinds.Action.Physics), SettingsApplier.Physics, SettingsApplier.Defaults.Physics, SettingsApplier.SetPhysics);
 

@@ -910,6 +910,46 @@ refused and kept; the chat replies for records, info, scroll and auto. **Not see
 title (the cutscene did not play under the group camera in the editor, first clears too); a floor boss fought again;
 the "Every floor is cleared" view with its boss back; the website's icon.
 
+## 25. Boss rush and the tower going on by itself (2026-12-13)
+
+From two Discord threads: a boss rush over the beaten bosses (2026-12-07) and the tower going on as a group without
+the streamer (Admiral_Ner, 2026-12-09). The design and the owner's calls: docs/tower-rush-and-auto-design.md. The
+rush's order, ranges and numbers are RavenNest.Combat.TowerRush (shared, tested); the game runs it in
+TowerManager.Rush, the timers in TowerManager.Auto.
+
+- **!tower rush**: the climbing group (and the town, but players resting or there by choice) fights the stream's
+  beaten bosses one after another, lowest part first. Alone it is 3-1 up to the highest beaten part (every beaten
+  boss before 3-1 falls); !tower rush 4 is floor 4, !tower rush 3-1 from there up, !tower rush 3-1 4-10 a range,
+  !tower rush all every one. Any time, also mid-climb. The streamer or a moderator starts it at once, anyone in the
+  tower votes for it as for a boss (one voice passes after a minute; a voice with no range counts for an open rush
+  vote). It says how many bosses and about how long (TowerRush.EstimateMinutes, low to high).
+- **One boss**: the group goes to its part (on a part of rooms the route opens first, so they arrive in the boss's
+  room), gathers for up to 30 s, then a 20 s countdown, no intro. A win is one chat line ("Rush 5/38: ... falls in
+  0:48 ...") and a 10 s break (longer if the boss's fall takes longer); two wins are at least 32 s apart, since the
+  server refuses the same boss within 30 s. A loss is the usual regroup and one more try; a second loss ends the
+  rush. The streamer, a moderator or the panel's Challenge skips the gathering or the break; !tower rush skip (them
+  only) leaves out the boss it is on.
+- **Away bosses** are skipped and swept up at the end, if they are back by then. The rush never reads a scroll.
+- **Rewards**: plain repeat rewards and drop chances (section 24); every kill of a rush is in the log
+  ("Tower: rush kill ...") beside the TowerClear rows with Repeat set, for the balance check the owner asked for.
+- **While it runs**: !tower takes anyone to the rush's part; a viewer's !tower boss, !tower climb and everyone's
+  !tower all are refused with a line saying why. The rush's part keeps its place like the climb's (Reserved). The group
+  camera follows the rush (TowerManager.GroupArea). !tower rush stop: the streamer or a moderator at once, viewers only
+  by a majority. A fight under way is fought out. Mid-climb the group goes back to the climb's part at the end;
+  closing the tower ends it too. The panel shows "Boss rush - floor 4, part 8, ...", "Rush 5 / 38" in the bar, the
+  boss's health in a fight and the clock of the gathering, break or regroup; a complete rush gets the gold banner.
+- **The tower goes on by itself** (Settings, World: "Tower goes on by itself", on by default): two minutes after a
+  part's objectives are done its boss is called on its own, with at least 3 players on the part (5 for a floor boss)
+  and half the climbing group there. When that stops holding the timer clears, and it starts again at a minute once
+  it holds (30 s after a lost attempt's regroup). Two losses in a row pause it until the part has a quarter more
+  players (at least two) or someone calls the boss. After a clear everyone in the town climbs on after 3 minutes (5
+  after a floor boss), counted after the arrival's fly-over; players resting by the campfire stay. Open votes and
+  nobody having typed a command for a while stop the clocks. !tower wait adds 5 minutes once per timer; the streamer
+  or a moderator's !tower wait holds everything until a boss or climb by hand, or !tower wait off. A boss rush turns
+  the timers off while it runs. With every floor cleared chat hears about !tower rush now and then (every 30 minutes,
+  when a boss is back).
+- **!tower during an open boss vote** for a beaten part now goes to that part, not the climb's (JoinStep).
+
 ## Open questions
 
 - ~~Is the tower always open while a stream is live, or does the streamer open it?~~ Open on every stream: any viewer can

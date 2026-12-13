@@ -138,6 +138,8 @@ public sealed partial class WorldTower
             case "map": case "talk": case "speak": case "all": case "everyone": case "group":
             // settings and looks that do not take the player in
             case "skill": case "style": case "auto": case "autojoin": case "scroll": case "record": case "records": case "best": case "times":
+            // the boss rush and the tower's own timers are for those inside (!tower alone takes them to the rush)
+            case "rush": case "wait": case "hold":
                 return false;
         }
         if (tower.inside.TryGetValue(player, out var until) && Time.time < until) return false;

@@ -596,7 +596,8 @@ public static class WorldTowerCamera
         if (!tower || !game) return false;
 
         var fight = tower.Phase == TowerManager.TowerPhase.Fight ? tower.FightArea : null;
-        var climb = fight ?? tower.PushArea;
+        // (a called attempt's part, or a boss rush's while one is on: the group is there)
+        var climb = fight ?? tower.GroupArea;
         var climbFloor = climb != null ? climb.Floor : null;
         onFloor.Clear();
         var town = 0;

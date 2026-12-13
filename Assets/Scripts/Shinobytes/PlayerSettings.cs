@@ -31,6 +31,8 @@ public class PlayerSettings
     public bool? SillySurprises;
     /// <summary>Chat can go into the tower with !tower (off: the tower is closed on this stream).</summary>
     public bool? TowerOpen;
+    /// <summary>The tower calls the climb's boss and climbs on by itself (off: every call by hand or by vote).</summary>
+    public bool? TowerAutoProgress;
     /// <summary>Words over fighters when an element's effect starts (Burning, Frozen, Immune).</summary>
     public bool? EffectWords;
     /// <summary>Hero mode's hits and the Kraken's roar shake the camera.</summary>
@@ -469,6 +471,7 @@ public class PlayerSettings
             Serialize(sw, "gateBreaks", obj.GateBreaks);
             Serialize(sw, "sillySurprises", obj.SillySurprises);
             Serialize(sw, "towerOpen", obj.TowerOpen);
+            Serialize(sw, "towerAutoProgress", obj.TowerAutoProgress);
             Serialize(sw, "effectWords", obj.EffectWords);
             Serialize(sw, "screenShake", obj.ScreenShake);
             Serialize(sw, "cutscenes", obj.Cutscenes);

@@ -123,6 +123,8 @@ public static class SettingsApplier
         public const bool GateBreaks = true;
         public const bool SillySurprises = true;
         public const bool TowerOpen = true;
+        // on by default (the owner, 2026-12-13): off is the tower as before, every call by hand or by vote
+        public const bool TowerAutoProgress = true;
         public const bool EffectWords = true;
         public const bool ScreenShake = true;
         public const bool Cutscenes = true;
@@ -1094,6 +1096,15 @@ public static class SettingsApplier
         // closing it empties it: those inside were left in a tower nobody could use
         if (!value && TowerManager.Instance) TowerManager.Instance.ClosedByStreamer();
     }
+
+    /// <summary>
+    ///     The tower goes on by itself (docs/tower-rush-and-auto-design.md part B): the climb's boss is called on its own
+    ///     when its objectives are done and enough players are there, and after a clear everyone climbs on after a
+    ///     short break in the town.
+    /// </summary>
+    public static bool TowerAutoProgress => PlayerSettings.Instance.TowerAutoProgress.GetValueOrDefault(Defaults.TowerAutoProgress);
+
+    public static void SetTowerAutoProgress(bool value) => PlayerSettings.Instance.TowerAutoProgress = value;
 
     /// <summary>Words over fighters when an element's effect starts.</summary>
     public static bool EffectWords => PlayerSettings.Instance.EffectWords.GetValueOrDefault(Defaults.EffectWords);
