@@ -141,7 +141,89 @@ void Ends(UnityEngine.Vector3[] v, int a, int b, out float wideSign, out float l
 // where Synty weapons have their pivot) and as long as the weapon; otherwise (a shield) it is laid face to face, as wide
 // as the shield, on its middle, its front (the side its decorations stand out on) where the shield's face is (the side
 // away from the root's origin, which is at the handle)
-string Replace(string name, string[] sources, string piece, bool along, float lengthFactor)
+// A cane with a longer body, saved as <name> Mesh.asset: a staff needs a long thin body, and the cane scaled up whole to
+// a staff's length was as thick as a log with a hook half a meter wide (the owner, 2026-12-13). Under the cane's straight
+// end goes a tube as thick as the cane, in red and cream bands of the cane's own stripe length and colors (the cane's
+// stripes are slanted faces that cannot be cut cleanly, so copying them left gaps), flat shaded like the kit.
+UnityEngine.Mesh Longer(string name, UnityEngine.Mesh mesh, int bands)
+{
+    var v = mesh.vertices;
+    Box(v, out var min, out var max);
+    var o = Order(max - min);
+    int a = o[0], b = o[1], c = o[2];
+    Ends(v, a, b, out var wide, out var _);
+    var len = max[a] - min[a];
+    float Along(UnityEngine.Vector3 p) => wide > 0f ? p[a] - min[a] : max[a] - p[a];
+    // the straight end: its middle and its radius, from the points at the very end
+    var mid = UnityEngine.Vector3.zero; var n = 0; var radius = 0f;
+    foreach (var p in v) if (Along(p) <= 0.03f * len) { mid += p; n++; }
+    mid /= System.Math.Max(1, n);
+    foreach (var p in v) if (Along(p) <= 0.03f * len) radius = System.Math.Max(radius, new UnityEngine.Vector2(p[b] - mid[b], p[c] - mid[c]).magnitude);
+    radius *= 0.97f;
+    mid[a] = wide > 0f ? min[a] : max[a];
+    // the colors: the cane's stripes, red and cream, by their place in the kit atlas (red first, as the end is cream)
+    var red = new UnityEngine.Vector2(0.30f, 0.77f);
+    var cream = new UnityEngine.Vector2(0.61f, 0.79f);
+    var band = len * 0.2f;
+    var down = Axis(a, -wide);
+    UnityEngine.Vector3 Ring(int side, float at)
+    {
+        var ang = side * UnityEngine.Mathf.PI * 2f / 8f;
+        var p = mid + down * at;
+        p[b] += UnityEngine.Mathf.Cos(ang) * radius;
+        p[c] += UnityEngine.Mathf.Sin(ang) * radius;
+        return p;
+    }
+    var outV = new System.Collections.Generic.List<UnityEngine.Vector3>(v);
+    var outN = new System.Collections.Generic.List<UnityEngine.Vector3>(mesh.normals);
+    var outUv = new System.Collections.Generic.List<UnityEngine.Vector2>(mesh.uv);
+    var outT = new System.Collections.Generic.List<int>(mesh.triangles);
+    void Quad(UnityEngine.Vector3 p0, UnityEngine.Vector3 p1, UnityEngine.Vector3 p2, UnityEngine.Vector3 p3, UnityEngine.Vector2 uv)
+    {
+        var i = outV.Count;
+        var normal = UnityEngine.Vector3.Cross(p1 - p0, p2 - p0).normalized;
+        var centre = (p0 + p1 + p2 + p3) * 0.25f;
+        var outward = centre - mid; outward[a] = 0f;
+        var flip = UnityEngine.Vector3.Dot(normal, outward) < 0f;
+        if (flip) normal = -normal;
+        outV.Add(p0); outV.Add(p1); outV.Add(p2); outV.Add(p3);
+        for (var k = 0; k < 4; k++) { outN.Add(normal); outUv.Add(uv); }
+        if (flip) outT.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
+        else outT.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+    }
+    // a little into the cane, so no seam shows
+    var start = -band * 0.1f;
+    for (var k = 0; k < bands; k++)
+    {
+        var uv = k % 2 == 0 ? red : cream;
+        float top = start + k * band, bottom = start + (k + 1) * band;
+        for (var s = 0; s < 8; s++) Quad(Ring(s, top), Ring(s + 1, top), Ring(s + 1, bottom), Ring(s, bottom), uv);
+    }
+    // the end cap
+    {
+        var end = start + bands * band;
+        var tip = mid + down * end;
+        var i = outV.Count;
+        outV.Add(tip); outN.Add(down); outUv.Add(bands % 2 == 0 ? cream : red);
+        for (var s = 0; s < 8; s++) { outV.Add(Ring(s, end)); outN.Add(down); outUv.Add(bands % 2 == 0 ? cream : red); }
+        for (var s = 0; s < 8; s++)
+        {
+            int p = i + 1 + s, q = i + 1 + (s + 1) % 8;
+            var nrm = UnityEngine.Vector3.Cross(outV[p] - tip, outV[q] - tip);
+            if (UnityEngine.Vector3.Dot(nrm, down) > 0f) outT.AddRange(new[] { i, p, q }); else outT.AddRange(new[] { i, q, p });
+        }
+    }
+    var longer = new UnityEngine.Mesh { name = name };
+    longer.SetVertices(outV); longer.SetNormals(outN); longer.SetUVs(0, outUv); longer.SetTriangles(outT, 0);
+    longer.RecalculateBounds();
+    var meshPath = Folder + "/" + name + " Mesh.asset";
+    var existing = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Mesh>(meshPath);
+    if (existing) { existing.Clear(); UnityEditor.EditorUtility.CopySerialized(longer, existing); UnityEngine.Object.DestroyImmediate(longer); return existing; }
+    UnityEditor.AssetDatabase.CreateAsset(longer, meshPath);
+    return longer;
+}
+
+string Replace(string name, string[] sources, string piece, bool along, float lengthFactor, int bodyBands = 0)
 {
     var source = FirstOf(sources);
     if (source == null) return name + ": NO SOURCE (" + string.Join(", ", sources) + ")";
@@ -149,6 +231,7 @@ string Replace(string name, string[] sources, string piece, bool along, float le
     var filter = kit ? kit.GetComponentInChildren<UnityEngine.MeshFilter>() : null;
     if (!filter || !filter.sharedMesh) return name + ": NO KIT PIECE " + piece;
     var mesh = filter.sharedMesh;
+    if (bodyBands > 0) mesh = Longer(name, mesh, bodyBands);
     var kitMaterial = kit.GetComponentInChildren<UnityEngine.MeshRenderer>().sharedMaterial;
     var material = Keep("Festive " + kitMaterial.name, kitMaterial);
 
@@ -407,15 +490,23 @@ string Icicle()
     }
 }
 
-foreach (var make in new System.Func<string>[]
+// Temp/festive-weapons.job may hold "only=<look name>" to remake just that one
+string only = null;
+var jobPath = System.IO.Path.Combine(project, "Temp", "festive-weapons.job");
+if (System.IO.File.Exists(jobPath))
+    foreach (var raw in System.IO.File.ReadAllLines(jobPath))
+        if (raw.Trim().StartsWith("only=")) only = raw.Trim().Substring(5).Trim();
+foreach (var (look, make) in new (string, System.Func<string>)[]
 {
-    () => Replace("Candy Cane", new[] { "Swords/Iron Sword.prefab", "Swords/Steel Sword.prefab", "Swords/1H Sword.prefab" }, "Candy_Cane", true, 1f),
-    () => Replace("Candy Cane Staff", new[] { "Staffs/Iron Staff.prefab", "Staffs/Steel Staff.prefab", "Staffs/Bronze Staff.prefab" }, "Candy_Cane", true, 1f),
-    () => Replace("Wreath Shield", new[] { "Shields/Iron Shield.prefab", "Shields/Steel Shield.prefab" }, "Wreath_Wall", false, 1f),
-    Holly,
-    Icicle,
+    ("Candy Cane", () => Replace("Candy Cane", new[] { "Swords/Iron Sword.prefab", "Swords/Steel Sword.prefab", "Swords/1H Sword.prefab" }, "Candy_Cane", true, 1f)),
+    // the cane with 14 more stripes under it: a staff's long thin body under a hook of a normal size
+    ("Candy Cane Staff", () => Replace("Candy Cane Staff", new[] { "Staffs/Iron Staff.prefab", "Staffs/Steel Staff.prefab", "Staffs/Bronze Staff.prefab" }, "Candy_Cane", true, 1f, bodyBands: 14)),
+    ("Wreath Shield", () => Replace("Wreath Shield", new[] { "Shields/Iron Shield.prefab", "Shields/Steel Shield.prefab" }, "Wreath_Wall", false, 1f)),
+    ("Holly Bow", Holly),
+    ("Icicle Greatsword", Icicle),
 })
 {
+    if (only != null && !string.Equals(only, look, System.StringComparison.OrdinalIgnoreCase)) continue;
     try { log.Append(make() + "\n"); }
     catch (System.Exception e) { log.Append("FAILED: " + e.Message + "\n"); }
 }

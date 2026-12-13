@@ -305,6 +305,63 @@
             "saved": "2026-11-26 07:47"
         },
         {
+            "prefab": "Assets/Resources/Character/Weapons/Festive/Candy Cane.prefab",
+            "position": {
+                "x": 0.2280000001192093,
+                "y": 0.027000000700354576,
+                "z": 0.004000000189989805
+            },
+            "rotation": {
+                "x": 282.56536865234375,
+                "y": 180.0,
+                "z": 180.0
+            },
+            "scale": {
+                "x": 0.09278083592653275,
+                "y": 0.09278083592653275,
+                "z": 0.09278083592653275
+            },
+            "saved": "2026-12-13 13:12"
+        },
+        {
+            "prefab": "Assets/Resources/Character/Weapons/Festive/Holly Bow.prefab",
+            "position": {
+                "x": -0.07699999958276749,
+                "y": -0.04800000041723251,
+                "z": 0.013000000268220901
+            },
+            "rotation": {
+                "x": 356.24578857421875,
+                "y": 159.01185607910156,
+                "z": 10.324015617370605
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "saved": "2026-12-13 13:16"
+        },
+        {
+            "prefab": "Assets/Resources/Character/Weapons/Festive/Wreath Shield.prefab",
+            "position": {
+                "x": 0.054999999701976776,
+                "y": 0.12300000339746475,
+                "z": -0.052000001072883606
+            },
+            "rotation": {
+                "x": 61.98535919189453,
+                "y": 353.62237548828125,
+                "z": 1.1388053894042969
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "saved": "2026-12-13 13:14"
+        },
+        {
             "prefab": "Assets/Resources/Character/Weapons/Shields/Abraxas Shield.prefab",
             "position": {
                 "x": 0.11900000274181366,
