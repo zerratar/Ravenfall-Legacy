@@ -142,77 +142,89 @@ void Ends(UnityEngine.Vector3[] v, int a, int b, out float wideSign, out float l
 // as the shield, on its middle, its front (the side its decorations stand out on) where the shield's face is (the side
 // away from the root's origin, which is at the handle)
 // A cane with a longer body, saved as <name> Mesh.asset: a staff needs a long thin body, and the cane scaled up whole to
-// a staff's length was as thick as a log with a hook half a meter wide (the owner, 2026-12-13). Under the cane's straight
-// end goes a tube as thick as the cane, in red and cream bands of the cane's own stripe length and colors (the cane's
-// stripes are slanted faces that cannot be cut cleanly, so copying them left gaps), flat shaded like the kit.
+// a staff's length was as thick as a log with a hook half a meter wide (the owner, 2026-12-13). The cane is a twisted
+// four-sided bar: its straight end is a flat ring of four corners and each stripe a slanted ring above the last. The body
+// carries on from that end ring with the same corners and the same slant, a stripe the cane's own length, red and cream
+// in turn (the end stripe is cream), flat shaded like the kit, and ends flat as the cane did.
 UnityEngine.Mesh Longer(string name, UnityEngine.Mesh mesh, int bands)
 {
     var v = mesh.vertices;
     Box(v, out var min, out var max);
     var o = Order(max - min);
-    int a = o[0], b = o[1], c = o[2];
+    int a = o[0], b = o[1];
     Ends(v, a, b, out var wide, out var _);
     var len = max[a] - min[a];
     float Along(UnityEngine.Vector3 p) => wide > 0f ? p[a] - min[a] : max[a] - p[a];
-    // the straight end: its middle and its radius, from the points at the very end
-    var mid = UnityEngine.Vector3.zero; var n = 0; var radius = 0f;
-    foreach (var p in v) if (Along(p) <= 0.03f * len) { mid += p; n++; }
-    mid /= System.Math.Max(1, n);
-    foreach (var p in v) if (Along(p) <= 0.03f * len) radius = System.Math.Max(radius, new UnityEngine.Vector2(p[b] - mid[b], p[c] - mid[c]).magnitude);
-    radius *= 0.97f;
-    mid[a] = wide > 0f ? min[a] : max[a];
-    // the colors: the cane's stripes, red and cream, by their place in the kit atlas (red first, as the end is cream)
+    var down = Axis(a, -wide);
+    UnityEngine.Vector3 Flat(UnityEngine.Vector3 p) { p[a] = 0f; return p; }
+    // the end ring's corners, in turn around the bar
+    var corners = new System.Collections.Generic.List<UnityEngine.Vector3>();
+    foreach (var p in v)
+        if (Along(p) <= 0.001f * len && !corners.Exists(q => (q - p).sqrMagnitude < 1e-10f)) corners.Add(p);
+    var centre = UnityEngine.Vector3.zero;
+    foreach (var p in corners) centre += p;
+    centre /= System.Math.Max(1, corners.Count);
+    // the cap's middle point is not a corner
+    corners.RemoveAll(p => Flat(p - centre).magnitude < 0.2f * Flat(corners[0] - centre).magnitude && corners.Count > 3);
+    centre = UnityEngine.Vector3.zero;
+    foreach (var p in corners) centre += p;
+    centre /= corners.Count;
+    var c2 = o[2];
+    corners.Sort((p, q) => System.Math.Atan2(p[c2] - centre[c2], p[b] - centre[b]).CompareTo(System.Math.Atan2(q[c2] - centre[c2], q[b] - centre[b])));
+    // the next ring up: for each corner the nearest point (across) above the end; its height is the stripe length and the
+    // slant
+    var rise = new float[corners.Count];
+    for (var j = 0; j < corners.Count; j++)
+    {
+        var best = float.MaxValue;
+        foreach (var p in v)
+        {
+            var h = Along(p);
+            if (h <= 0.01f * len || h > 0.45f * len) continue;
+            if (Flat(p - corners[j]).magnitude > 0.35f * Flat(corners[j] - centre).magnitude) continue;
+            best = System.Math.Min(best, h);
+        }
+        rise[j] = best == float.MaxValue ? 0.18f * len : best;
+    }
+    var stripe = 0f;
+    foreach (var r in rise) stripe += r;
+    stripe /= corners.Count;
     var red = new UnityEngine.Vector2(0.30f, 0.77f);
     var cream = new UnityEngine.Vector2(0.61f, 0.79f);
-    var band = len * 0.2f;
-    var down = Axis(a, -wide);
-    UnityEngine.Vector3 Ring(int side, float at)
-    {
-        var ang = side * UnityEngine.Mathf.PI * 2f / 8f;
-        var p = mid + down * at;
-        p[b] += UnityEngine.Mathf.Cos(ang) * radius;
-        p[c] += UnityEngine.Mathf.Sin(ang) * radius;
-        return p;
-    }
     var outV = new System.Collections.Generic.List<UnityEngine.Vector3>(v);
     var outN = new System.Collections.Generic.List<UnityEngine.Vector3>(mesh.normals);
     var outUv = new System.Collections.Generic.List<UnityEngine.Vector2>(mesh.uv);
     var outT = new System.Collections.Generic.List<int>(mesh.triangles);
-    void Quad(UnityEngine.Vector3 p0, UnityEngine.Vector3 p1, UnityEngine.Vector3 p2, UnityEngine.Vector3 p3, UnityEngine.Vector2 uv)
+    // ring k below the end: flat at the end (k 0) and at the bottom (k bands), slanted as the cane's in between
+    UnityEngine.Vector3 Corner(int k, int j)
+    {
+        var drop = k * stripe - (k == 0 || k == bands ? 0f : rise[j] - stripe);
+        return corners[j] + down * drop;
+    }
+    void Face(UnityEngine.Vector3[] q, UnityEngine.Vector2 uv)
     {
         var i = outV.Count;
-        var normal = UnityEngine.Vector3.Cross(p1 - p0, p2 - p0).normalized;
-        var centre = (p0 + p1 + p2 + p3) * 0.25f;
-        var outward = centre - mid; outward[a] = 0f;
-        var flip = UnityEngine.Vector3.Dot(normal, outward) < 0f;
+        var mid = UnityEngine.Vector3.zero;
+        foreach (var p in q) mid += p;
+        mid /= q.Length;
+        var normal = UnityEngine.Vector3.Cross(q[1] - q[0], q[2] - q[0]).normalized;
+        var outward = Flat(mid - centre);
+        var flip = q.Length == 4 ? UnityEngine.Vector3.Dot(normal, outward) < 0f : UnityEngine.Vector3.Dot(normal, down) < 0f;
         if (flip) normal = -normal;
-        outV.Add(p0); outV.Add(p1); outV.Add(p2); outV.Add(p3);
-        for (var k = 0; k < 4; k++) { outN.Add(normal); outUv.Add(uv); }
-        if (flip) outT.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
-        else outT.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+        foreach (var p in q) { outV.Add(p); outN.Add(normal); outUv.Add(uv); }
+        for (var t = 1; t + 1 < q.Length; t++)
+            if (flip) outT.AddRange(new[] { i, i + t + 1, i + t }); else outT.AddRange(new[] { i, i + t, i + t + 1 });
     }
-    // a little into the cane, so no seam shows
-    var start = -band * 0.1f;
+    var n = corners.Count;
     for (var k = 0; k < bands; k++)
     {
         var uv = k % 2 == 0 ? red : cream;
-        float top = start + k * band, bottom = start + (k + 1) * band;
-        for (var s = 0; s < 8; s++) Quad(Ring(s, top), Ring(s + 1, top), Ring(s + 1, bottom), Ring(s, bottom), uv);
+        for (var j = 0; j < n; j++)
+            Face(new[] { Corner(k, j), Corner(k, (j + 1) % n), Corner(k + 1, (j + 1) % n), Corner(k + 1, j) }, uv);
     }
-    // the end cap
-    {
-        var end = start + bands * band;
-        var tip = mid + down * end;
-        var i = outV.Count;
-        outV.Add(tip); outN.Add(down); outUv.Add(bands % 2 == 0 ? cream : red);
-        for (var s = 0; s < 8; s++) { outV.Add(Ring(s, end)); outN.Add(down); outUv.Add(bands % 2 == 0 ? cream : red); }
-        for (var s = 0; s < 8; s++)
-        {
-            int p = i + 1 + s, q = i + 1 + (s + 1) % 8;
-            var nrm = UnityEngine.Vector3.Cross(outV[p] - tip, outV[q] - tip);
-            if (UnityEngine.Vector3.Dot(nrm, down) > 0f) outT.AddRange(new[] { i, p, q }); else outT.AddRange(new[] { i, q, p });
-        }
-    }
+    var cap = new UnityEngine.Vector3[n];
+    for (var j = 0; j < n; j++) cap[j] = Corner(bands, j);
+    Face(cap, bands % 2 == 0 ? cream : red);
     var longer = new UnityEngine.Mesh { name = name };
     longer.SetVertices(outV); longer.SetNormals(outN); longer.SetUVs(0, outUv); longer.SetTriangles(outT, 0);
     longer.RecalculateBounds();
@@ -499,8 +511,8 @@ if (System.IO.File.Exists(jobPath))
 foreach (var (look, make) in new (string, System.Func<string>)[]
 {
     ("Candy Cane", () => Replace("Candy Cane", new[] { "Swords/Iron Sword.prefab", "Swords/Steel Sword.prefab", "Swords/1H Sword.prefab" }, "Candy_Cane", true, 1f)),
-    // the cane with 14 more stripes under it: a staff's long thin body under a hook of a normal size
-    ("Candy Cane Staff", () => Replace("Candy Cane Staff", new[] { "Staffs/Iron Staff.prefab", "Staffs/Steel Staff.prefab", "Staffs/Bronze Staff.prefab" }, "Candy_Cane", true, 1f, bodyBands: 14)),
+    // the cane with 16 more stripes under it: a staff's long thin body under a hook of a normal size
+    ("Candy Cane Staff", () => Replace("Candy Cane Staff", new[] { "Staffs/Iron Staff.prefab", "Staffs/Steel Staff.prefab", "Staffs/Bronze Staff.prefab" }, "Candy_Cane", true, 1f, bodyBands: 16)),
     ("Wreath Shield", () => Replace("Wreath Shield", new[] { "Shields/Iron Shield.prefab", "Shields/Steel Shield.prefab" }, "Wreath_Wall", false, 1f)),
     ("Holly Bow", Holly),
     ("Icicle Greatsword", Icicle),

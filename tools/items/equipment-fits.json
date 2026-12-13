@@ -305,6 +305,25 @@
             "saved": "2026-11-26 07:47"
         },
         {
+            "prefab": "Assets/Resources/Character/Weapons/Festive/Candy Cane Staff.prefab",
+            "position": {
+                "x": 0.0689999982714653,
+                "y": -0.029999999329447746,
+                "z": 0.43799999356269836
+            },
+            "rotation": {
+                "x": 350.7350158691406,
+                "y": 178.50099182128906,
+                "z": 97.78502655029297
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "saved": "2026-12-13 13:20"
+        },
+        {
             "prefab": "Assets/Resources/Character/Weapons/Festive/Candy Cane.prefab",
             "position": {
                 "x": 0.2280000001192093,
