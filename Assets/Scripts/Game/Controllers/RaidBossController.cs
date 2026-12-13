@@ -164,7 +164,11 @@ public class RaidBossController : MonoBehaviour
             return;
         }
 
-        if (Vector3.Distance(target.Position, enemyController.Position) <= attackRadiusCollider.radius)
+        // a bigger boss (scaled by level, up to 3.5) reaches as much farther as its body is wider, as other monsters do
+        // (EnemyController.Reach): with a person's reach it slid round its target in a ring of raiders
+        var scale = transform.lossyScale;
+        var reach = attackRadiusCollider.radius + Mathf.Max(0f, Mathf.Max(scale.x, scale.z) - 1f) * 0.5f;
+        if (Vector3.Distance(target.Position, enemyController.Position) <= reach)
         {
             if (attackTimer <= 0f)
             {
@@ -181,7 +185,7 @@ public class RaidBossController : MonoBehaviour
         }
         else
         {
-            Enemy.SetDestination(target.Position);
+            Enemy.Chase(target.Position);
         }
     }
 

@@ -755,7 +755,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
         //    return;
         //}
 
-        if (dist <= attackRange * 1.05f) // add some margin
+        if (dist <= Reach * 1.05f) // add some margin
         {
             // we can reach our target
             Lock();
@@ -772,8 +772,41 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
         }
         else if (!CombatEffects.CannotMove(this)) // rooted, stunned or frozen: it stays put
         {
-            SetDestination(Target.position);
+            Chase(Target.position);
         }
+    }
+
+    // ---- Reach and chasing ---------------------------------------------------------------------------------------
+
+    private const float ChaseTurn = 720f;
+    private const float ChaseAcceleration = 40f;
+
+    /// <summary>
+    ///     How far its blows reach from its middle: its attack range, plus how much wider than a person its body is. A
+    ///     scaled-up boss had a person's reach, could not get that close through a ring of raiders and slid round its
+    ///     target facing it, a literal circle (the owner, 2026-12-13: bosses walk in circles and do not attack).
+    /// </summary>
+    private float Reach
+    {
+        get
+        {
+            var agent = movement ? movement.navMeshAgent : null;
+            var scale = transform.lossyScale;
+            var body = agent ? agent.radius * Mathf.Max(scale.x, scale.z) : 0.5f;
+            return attackRange + Mathf.Max(0f, body - 0.5f);
+        }
+    }
+
+    /// <summary>Walks at its target: stops once within reach instead of aiming for the target's very middle, and turns at once.</summary>
+    public void Chase(Vector3 at)
+    {
+        Unlock();
+        movement.SetDestination(at);
+        var agent = movement ? movement.navMeshAgent : null;
+        if (!agent) return;
+        agent.stoppingDistance = Reach * 0.85f;
+        if (agent.angularSpeed < ChaseTurn) agent.angularSpeed = ChaseTurn;
+        if (agent.acceleration < ChaseAcceleration) agent.acceleration = ChaseAcceleration;
     }
 
     // ---- Wandering ---------------------------------------------------------------------------------------------
@@ -896,7 +929,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
                 movement.Attack(() =>
                 {
                     if (this == null || Stats.IsDead || !escort || !escort.Alive) return;
-                    if (Vector3.Distance(Position, escort.transform.position) > attackRange * 1.25f + 0.6f) return;
+                    if (Vector3.Distance(Position, escort.transform.position) > Reach * 1.25f + 0.6f) return;
                     if (escort.TakeBlow()) ClearTarget();
                 });
                 attackTimer = SwingPaced();
@@ -910,7 +943,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
                 {
                     if (this == null || Stats.IsDead || !pet || !pet.Targetable) return;
                     // as with players: a pet that moved out of reach while it wound up is missed
-                    if (Vector3.Distance(Position, pet.transform.position) > attackRange * 1.25f + 0.6f) return;
+                    if (Vector3.Distance(Position, pet.transform.position) > Reach * 1.25f + 0.6f) return;
                     var mine = CombatRules.Sheet(this);
                     if (mine == null || pet.Sheet == null) return;
                     var style = CombatDefinition != null ? CombatDefinition.Style : RavenNest.Combat.AttackStyle.Melee;
@@ -942,7 +975,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
 
                 // the blow lands only if the target is still within reach when it comes down: stepping or rolling away
                 // while the enemy winds up dodges it
-                if (Vector3.Distance(Position, targetPlayer.Position) > attackRange * 1.25f + 0.6f)
+                if (Vector3.Distance(Position, targetPlayer.Position) > Reach * 1.25f + 0.6f)
                 {
                     return;
                 }
@@ -987,6 +1020,9 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
     public bool SetDestination(Vector3 position)
     {
         Unlock();
+        // anywhere but at a target (home, an amble, a place it is sent): all the way there
+        var agent = movement ? movement.navMeshAgent : null;
+        if (agent) agent.stoppingDistance = 0f;
         return movement.SetDestination(position);
     }
 
