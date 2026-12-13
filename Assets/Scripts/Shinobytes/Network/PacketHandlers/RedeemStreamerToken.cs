@@ -35,6 +35,13 @@ public class RedeemStreamerToken : ChatBotCommandHandler<string>
         if (!Game.Tavern.CanRedeemItems)
             return;
 
+        // "!redeem" alone while the winter festival runs: where the shop is
+        if (string.IsNullOrWhiteSpace(query) && RavenNest.Combat.Seasons.IsRunning(RavenNest.Combat.Seasons.Christmas, DateTime.UtcNow))
+        {
+            client.SendReply(gm, Localization.MSG_REDEEM_FESTIVAL_OPEN, RavenNest.Combat.Seasons.Dates(RavenNest.Combat.Seasons.Christmas).To);
+            return;
+        }
+
         // without the amount, which only the shelves use: token redeemables are one at a time
         await HandleRedeemItemAsync(gm, player, client, string.IsNullOrWhiteSpace(shop.Text) ? query : shop.Text);
         if (!string.IsNullOrEmpty(shop.AlsoOnShelf))
@@ -74,6 +81,13 @@ public class RedeemStreamerToken : ChatBotCommandHandler<string>
 
             if (!redeemable.IsRedeemable() || redeemable.Cost <= 0)
             {
+                // an event's item says when it is back
+                if (redeemable.Cost > 0 && !string.IsNullOrEmpty(redeemable.Season) && RavenNest.Combat.Seasons.IsKnown(redeemable.Season))
+                {
+                    var (from, to) = RavenNest.Combat.Seasons.Dates(redeemable.Season);
+                    client.SendReply(gm, Localization.MSG_REDEEM_SEASON_ONLY, item.Item.Name, RavenNest.Combat.Seasons.Name(redeemable.Season), from, to);
+                    return;
+                }
                 //NotRedeemableRightNow(redeemable, player, client);
                 client.SendReply(gm, Localization.MSG_REDEEM_NOT_REDEEMABLE);
                 return;

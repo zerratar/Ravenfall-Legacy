@@ -858,7 +858,7 @@ namespace Shinobytes.UI
                     if (!c) return;
                     t.SetTitle(c.Data.Name);
                     t.SetNote(string.Format(Localization.UI_DETAILS_PET_KIND, c.Data.Level, c.Species.NameAt(c.Data.Stage),
-                        PetCommand.Role(c.Species.Role), PetCommand.Element(c.Species.Element), PetCommand.Strike(c.Species.Strike)));
+                        PetCommand.Role(c.Species), PetCommand.Element(c.Species.Element), PetCommand.Strike(c.Species.Strike)));
                     t.AddRow(Localization.UI_DETAILS_PET_HEALTH, c.KnockedOut ? Localization.MSG_PET_KNOCKED_OUT_SHORT : c.Health + " / " + c.MaxHealth);
                     var skills = string.Join(", ", System.Linq.Enumerable.Select(System.Linq.Enumerable.Where(System.Linq.Enumerable.Select((c.Data.Slots ?? "").Split(','), RavenNest.Combat.BattlePets.GetSkill), s => s != null), s => s.Name));
                     if (skills.Length > 0) t.AddRow(Localization.UI_DETAILS_PET_SKILLS, skills);

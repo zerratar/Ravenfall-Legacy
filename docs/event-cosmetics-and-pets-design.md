@@ -1,8 +1,8 @@
 # Event cosmetics and event pets (design draft, 2026-12-13)
 
 Luan's Discord request (2026-12-08): seasonal no-stat outfits and weapon looks worn as a skin over gear, and strong event-only
-pets (epic to legendary, 100-200 tokens). Owner 2026-12-13: "good idea, something we should look into". Not built yet; the
-owner's calls are at the end.
+pets (epic to legendary, 100-200 tokens). Owner 2026-12-13: "good idea, something we should look into". The owner approved
+every default in the calls at the end on 2026-12-13; the code side of wave 0 and wave 1 is built (see "Built" at the end).
 
 ## Two blockers found
 
@@ -127,3 +127,64 @@ one Epic and one Legendary, a quest chain and decor.
 | 10 | Weapon looks | same type only (attack animations) |
 | 11 | Halloween window | widen to Oct 1-Nov 5 |
 | 12 | Epic pet | Gingerbread Man healer (or a Nutcracker tank) |
+
+## Built (2026-12-13, code side; unplayed)
+
+Owner changes to the defaults: token rates are a middle ground (RavenNest `SeasonalTokens.cs`: dungeon 8%, raid 5%, 1 token
+a seasonal quest, 10 for the sleigh chain), Gingerbread Man 80 tokens, Frostwing 120. Commits: RavenNest d56c4742, RavenBot
+cff7f89 + dea006e, the game's commit with this section.
+
+Shared rules (RavenNest.Models and RavenNest.Combat, copied into `Assets/Libraries`):
+- `ItemMaterial.Yuletide = 1000`, `Elfin = 1001` in both enums; `ItemLines.IsClassGear` stops at Wyrmkin (`LastClassMaterial`).
+- `Transmog`: `CanSkin` (same type, or both on the head; a look takes no look; targets are armor, weapons, amulets and the
+  cosmetic hats), `Follows`, `IsLook` (Category Skin), `SlotOf`, `ParseSlot`/`SlotName` for `!skin off <slot>`. The server,
+  the website's skins dialog (`ItemService.CanTransmogrify`) and the game all use it.
+- `PetRarity` (Common, Epic, Legendary), `PetSpecies.Rarity/Event/Signature/IsRare`, `BattlePets.RarityMultiplier` (1.0,
+  1.08, 1.15) inside `PetSpecies.Sheet`, so it holds under the tower's level sync too. `BattlePets.EventPets`.
+- `companion-gingerbread` (Epic healer, fire, bolts; Gingerbread Man / Knight / King, a model per stage) with Fresh Batch
+  (every 10 s, the most hurt ally 1.8x plus 0.6x over 6 s, in place of Lick Wounds); `companion-frostwing` (Legendary damage,
+  ice, bites; Frostwing / Frostwing Drake / Winter Wyrm, dragon family) with Winter's Breath (every 14 s a 1.8x ice cone,
+  attack speed -15% for 5 s, -8% on bosses through the new `SkillEffect.BossAmount`).
+- `Seasons`: Halloween is Oct 1-Nov 5 (call 11); `IsWindowOpen` for shop windows (`season:<key>`, dates with or without a
+  year, crossing New Year), `FromWindow`, `Name`, `Dates`, `NextRun`, `IsKnown`. Tests in `EventPetsTests.cs`.
+
+Server: `GameData.EventCosmetics.cs` makes the 15 items with fixed ids (Santa Coat, Trousers, Mittens, Boots; Elf Hat,
+Tunic, Leggings, Shoes; Candy Cane, Candy Cane Staff, Wreath Shield, Holly Bow, Icicle Greatsword; the two pets, soulbound)
+and sells them, and the old Santa Hat for 15, in Santa's Workshop with the window `season:christmas`
+(`EnsureRedeemable(..., window)`; the old shop rows are put back to no window, all year). `ValidateDateRange` uses
+`Seasons.IsWindowOpen`; out of season `!redeem` says "sold only during the winter festival, December 1 to January 6".
+`PlayerInventory.EquipItem` and `EquipOffHand` move the look to the new piece (`MoveLook`), `AddTransmogrification`
+checks `CanSkin`, both `CanEquipItem` refuse Skin items. `PlayerManager.SkinItem/UnskinItem` behind the new commands
+`items.skin` and `items.unskin`. Tests in `EventCosmeticsServerTests.cs`.
+
+Website: `/festival` (also `/winter-festival`, `/santas-workshop`; menu "Winter festival"): dates, a countdown, how tokens
+are earned (read from `SeasonalTokens`), the shop from the server's own list, festival-only first, with a copy button for
+the `!redeem`. Rarity chips (Epic purple, Legendary gold) on `/pets` and the stable tab, an "Event pets" group on `/pets`.
+
+Game: `!equip <look>` and the new `!skin` (`SkinCommand`, "skin_command"): `!skin` lists, `!skin santa coat` puts one on,
+`!skin off chest` takes it off; the server applies and pushes the stacks. `Inventory.Equip` mirrors the move and `!equip`
+says "Your new X kept the Y look." `CanBeEquipped` refuses Skin items. A look whose model is not in the build shows the gear
+under it (`ItemController.Shown`); Yuletide and Elfin fall back to the Templar and Hunter materials until
+`class-gear-materials.cs` has run; the pet items fall back to the Santa Raven and Dragon Spark (`PetModels.LoadStandIn`), and
+a companion with stage models uses them. `RedeemableItem.IsRedeemable` reads the window (crosses New Year), `TavernHandler`
+picks its theme from `Seasons.Running`. A hop while walking for pets without a walk clip, Winter's Breath's boss amount,
+"Epic healer"/"Legendary damage" in the pet texts. Equipment Fit lists `Weapons/Festive`.
+
+Editor scripts to run in this order (`unity command eval_file --file <script> --timeout 60`, edit mode), none run yet:
+1. `tools/items/class-gear-materials.cs` (set `only` to "Yuletide,Elfin" to leave the class gear alone)
+2. `tools/festival/gingerbread.cs` (Gingerbread Man, Knight, King)
+3. `tools/festival/frostwing.cs` (Unka recolored; falls back to the Dragon Spark by itself)
+4. `tools/items/festive-weapons.cs`, then fit the five in Ravenfall > Equipment Fit
+5. `tools/festival/elf-hat.cs`
+6. `tools/festival/festival-icons.cs` (pets and the Elf Hat)
+7. `tools/festival/festive-weapon-icons.cs`, wait for `Temp/festive-weapon-icons.done`
+8. `tools/festival/festive-look-icons.cs`, wait for `Temp/festive-look-icons.done`
+
+Left out or open: the old Yeti pet is not in the shop (it was in the list above, not in the owner's six); `RedeemableDisplay`
+shows only the price for an armor look (no mannequin); the website skins dialog still says "skin"; update 2 weapons, the
+gear export, wiki, notes and the Discord post.
+
+Needs play testing: `!equip santa coat` over a chest piece and with nothing worn, `!skin` / `!skin off chest`, an upgrade or
+`!equip all` keeping the look (and the reply), a Candy Cane on a staff refused, redeeming in and out of season, the pets'
+stand-ins before the scripts run and their own models after, the Gingerbread hop, Winter's Breath on a boss, rarity numbers in
+the tower, the tavern theme on January 1-6, the `/festival` page.

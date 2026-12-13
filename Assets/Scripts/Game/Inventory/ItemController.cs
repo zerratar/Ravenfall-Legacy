@@ -157,14 +157,7 @@ public class ItemController : MonoBehaviour
         OffHand = Inventory.IsOffHand(item);
 
         this.Skin = itemManager.Get(item.TransmogrificationId);
-        if (Skin != null)
-        {
-            SetItemAppearance(itemManager, useMalePrefab, Skin);
-        }
-        else
-        {
-            SetItemAppearance(itemManager, useMalePrefab, Item);
-        }
+        SetItemAppearance(itemManager, useMalePrefab, Shown(itemManager, useMalePrefab, Skin, Item));
 
         transform.localPosition = Vector3.zero;
         transform.localRotation = Quaternion.identity;
@@ -179,14 +172,26 @@ public class ItemController : MonoBehaviour
             return;
         }
 
-        if (Skin != null)
+        var shown = Shown(ItemManager, UseMalePrefab, Skin, Item);
+        if (shown != null)
         {
-            SetItemAppearance(ItemManager, UseMalePrefab, Skin);
+            SetItemAppearance(ItemManager, UseMalePrefab, shown);
         }
-        else if (Item != null)
-        {
-            SetItemAppearance(ItemManager, UseMalePrefab, Item);
-        }
+    }
+
+    /// <summary>
+    ///     The item whose look is shown: the look (skin) when its model is in this build, otherwise the piece's own. A
+    ///     look made of parts and a material always shows; one with a model of its own (a weapon look, the Elf Hat) waits
+    ///     for its model, so an event look sold before its model ships shows the gear under it, never a bare hand (the
+    ///     game's docs/event-cosmetics-and-pets-design.md).
+    /// </summary>
+    private static Item Shown(ItemManager itemManager, bool useMalePrefab, Item skin, Item own)
+    {
+        if (skin == null || itemManager == null) return own;
+        var generic = skin.IsGenericModel || !string.IsNullOrEmpty(skin.GenericPrefab);
+        var path = generic ? skin.GenericPrefab : useMalePrefab ? skin.MalePrefab : skin.FemalePrefab;
+        if (string.IsNullOrEmpty(path)) return skin;
+        return itemManager.TryGetPrefab(path, out var prefab) && prefab ? skin : (own ?? skin);
     }
 
     private void SetItemAppearance(ItemManager itemManager, bool useMalePrefab, Item item)

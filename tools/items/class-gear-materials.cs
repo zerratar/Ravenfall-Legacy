@@ -19,6 +19,9 @@
 // Feathers and a few props keep the texture's own color. No part of the class gear shows skin, but the skin color
 // is kept neutral in case one ever does.
 //
+// The event looks' colors (Yuletide, Elfin) are at the end of the table: made the same way, under the same folder, and
+// loaded by name the same way; "only" can be set to "Yuletide,Elfin" to write just those two.
+//
 // Palette direction (docs: the class gear spec and docs/taming-gear-design.md): mage dark and cool, healer light, ranger greens, browns and autumn
 // tones, melee reds, rusts and dark steel, tank iron and steel first and then heraldic colors. Every tier of a line
 // is clearly another color, and the richness grows from tier 1 to tier 8.
@@ -141,6 +144,11 @@ Wildheart     | #3E6A2E | #3FD0C9 | #6E4A2C | #3A2616 | #D6CCAE | #6E5030 | #1E2
 Packlord      | #3A4446 | #3FD0C9 | #4A3A2E | #261E18 | #DCD2B8 | #5A5450 | #1E2224 | 0        | 0.2
 Primal        | #24584A | #E0B24A | #3E2A18 | #22160C | #E4DAC0 | #7A4A26 | #1A2A22 | 0        | 0.25
 Wyrmkin       | #0E4A48 | #F0C64A | #4A2E1C | #24160E | #E8DEC6 | #2E7A70 | #0A2A28 | 0        | 0.25
+# ---- event looks, not class gear (docs/event-cosmetics-and-pets-design.md; ItemMaterial values from 1000) ------
+# Yuletide: the Santa look, red with white trim, black belt and boots, gold buckles
+Yuletide      | #C8102E | #F5F5F0 | #1A1A1A | #1A1A1A | #F5F5F0 | #D4AF37 | #C8102E | 0        | 0.2
+# Elfin: the elf look, workshop green with red trim, brown leather
+Elfin         | #1E7B3A | #C8102E | #6B3E1E | #3E2412 | #F5F5F0 | #D4AF37 | #B01E2E | 0        | 0.2
 ";
 // a run that writes only these (comma separated names; empty for every row): the other lines' materials stay as
 // they are on disk

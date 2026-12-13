@@ -81,15 +81,27 @@ public class EquipItem : ChatBotCommandHandler<string>
             return;
         }
 
+        // a look (the Santa Coat, the Candy Cane) is never worn alone: it goes over what is worn in its slot
+        if (Transmog.IsLook(queriedItem.InventoryItem.Item))
+        {
+            await SkinCommand.PutOn(Game, player, queriedItem.InventoryItem, gm, client);
+            return;
+        }
+
         if (!queriedItem.InventoryItem.IsEquippableType)
         {
             client.SendReply(gm, Localization.MSG_EQUIP_NOT_EQUIPPABLE, queriedItem.InventoryItem.Name);
             return;
         }
 
+        // the look on the piece it replaces moves to it (the server does the same): said in the reply
+        var keptLook = SkinCommand.LookThatFollows(Game, player, queriedItem.InventoryItem);
         if (await player.EquipAsync(queriedItem.InventoryItem))
         {
-            client.SendReply(gm, Localization.MSG_EQUIPPED, queriedItem.InventoryItem.Name);
+            if (keptLook != null)
+                client.SendReply(gm, Localization.MSG_LOOK_KEPT, queriedItem.InventoryItem.Name, keptLook.Name);
+            else
+                client.SendReply(gm, Localization.MSG_EQUIPPED, queriedItem.InventoryItem.Name);
         }
         else
         {

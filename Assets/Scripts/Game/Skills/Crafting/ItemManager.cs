@@ -215,9 +215,19 @@ public class ItemManager : MonoBehaviour
         named = Enum.IsDefined(typeof(ItemMaterial), value)
             ? UnityEngine.Resources.Load<Material>("ClassGear/" + value)
             : null;
+        // an event look's colors (Yuletide, Elfin) before tools/items/class-gear-materials.cs has made them: the class
+        // gear tier nearest in color, so a Santa Coat is red and white and an Elf Tunic green, never the old part's
+        if (!named && EventMaterialStandIns.TryGetValue(value, out var standIn))
+            named = UnityEngine.Resources.Load<Material>("ClassGear/" + standIn);
         namedMaterials[material] = named;
         return named;
     }
+
+    private static readonly Dictionary<ItemMaterial, ItemMaterial> EventMaterialStandIns = new Dictionary<ItemMaterial, ItemMaterial>
+    {
+        { ItemMaterial.Yuletide, ItemMaterial.Templar },
+        { ItemMaterial.Elfin, ItemMaterial.Hunter },
+    };
 
     public ItemController Create(Item item, bool useMalePrefab)
     {
@@ -470,6 +480,9 @@ public class ItemManager : MonoBehaviour
                     // the editor) shows its metal's sword, never nothing in the hand
                     if (!prefab && RavenNest.Combat.Daggers.Get(item.Id) is RavenNest.Combat.DaggerInfo dagger)
                         prefab = UnityEngine.Resources.Load<GameObject>(dagger.SwordPrefab);
+                    // an event pet whose model is not in this build yet follows as the closest one the game has
+                    if (!prefab && Category == ItemCategory.Pet)
+                        prefab = PetModels.LoadStandIn(GenericPrefabPath) ?? UnityEngine.Resources.Load<GameObject>("Pets/Raven");
                     loadedItemPrefabs[GenericPrefabPath] = prefab;
                 }
             }
@@ -553,6 +566,8 @@ public class ItemManager : MonoBehaviour
             YearEnd = endDate.Year,
             MonthEnd = endDate.Month,
             DayEnd = endDate.Day,
+            Window = src.AvailableDateRange,
+            Season = RavenNest.Combat.Seasons.FromWindow(src.AvailableDateRange),
         };
     }
 
@@ -668,6 +683,12 @@ public struct RedeemableItem
     public int DayEnd;
     public string Currency;
 
+    /// <summary>When it is sold (RavenNest.Models.RedeemableItem.AvailableDateRange): empty all year, "season:christmas" while the event runs.</summary>
+    public string Window;
+
+    /// <summary>The event it is sold in ("christmas"), or null for an item sold all year.</summary>
+    public string Season;
+
     public DateRange GetRedeemableDateRange()
     {
         var min = DateTime.UnixEpoch;
@@ -687,35 +708,12 @@ public struct RedeemableItem
         };
     }
 
-    public bool IsRedeemable()
-    {
-        var date = DateTime.UtcNow;
-        if (YearStart > 0 || YearEnd > 0)
-        {
-            if ((YearEnd > 0 && date.Year > YearEnd) || date.Year < YearStart)
-            {
-                return false;
-            }
-        }
-
-        if (MonthStart > 0 || MonthEnd > 0)
-        {
-            if ((MonthEnd > 0 && date.Month > MonthEnd) || date.Month < MonthStart)
-            {
-                return false;
-            }
-        }
-
-        if (DayStart > 0 || DayEnd > 0)
-        {
-            if ((DayEnd > 0 && date.Day > DayEnd) || date.Day < DayStart)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
+    /// <summary>
+    ///     Is it in the shop now: the server's rule (RavenNest.Combat.Seasons.IsWindowOpen), so an event's window follows
+    ///     the event and a December to January window crosses New Year (the old check compared year, month and day one
+    ///     by one, and a Christmas window closed on January 1).
+    /// </summary>
+    public bool IsRedeemable() => RavenNest.Combat.Seasons.IsWindowOpen(Window, DateTime.UtcNow);
 }
 public class MaterialProvider
 {

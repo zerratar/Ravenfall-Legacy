@@ -566,6 +566,24 @@ namespace RavenNest.SDK.Endpoints
             return client.V2.Commands.CallAsync<bool>(Commands.EquipOffHand, CommandArgs.Pack(characterId, inventoryItem));
         }
 
+        /// <summary>
+        /// A look from the bag onto a worn piece ("!equip santa coat", "!skin"; docs/event-cosmetics-and-pets-design.md):
+        /// the server checks the rule (RavenNest.Models.Transmog), takes the look item out of the bag and pushes the
+        /// stacks as they are now. Only over the v2 connection (servers before the looks, after v0.9.8.3a, do not know it).
+        /// </summary>
+        public Task<bool> SkinItemAsync(Guid characterId, Guid wornInventoryItem, Guid lookItemId)
+        {
+            if (!client.UseV2) return Task.FromResult(false);
+            return client.V2.Commands.CallAsync<bool>(Commands.SkinItem, CommandArgs.Pack(characterId, wornInventoryItem, lookItemId));
+        }
+
+        /// <summary>The look on a worn piece back into the bag ("!skin off chest").</summary>
+        public Task<bool> UnskinItemAsync(Guid characterId, Guid wornInventoryItem)
+        {
+            if (!client.UseV2) return Task.FromResult(false);
+            return client.V2.Commands.CallAsync<bool>(Commands.UnskinItem, CommandArgs.Pack(characterId, wornInventoryItem));
+        }
+
         [Obsolete("Use EquipInventoryItemAsync instead")]
         public Task<bool> EquipItemAsync(Guid characterId, Guid item)
         {

@@ -62,7 +62,9 @@ public class GameInventoryItem
             Type == ItemType.Cooking ||
             Type == ItemType.Crafting ||
             Category == ItemCategory.LootBox ||
-            Category == ItemCategory.QuestItem)
+            Category == ItemCategory.QuestItem ||
+            // a look is worn over gear, never alone: "!equip santa coat" puts it on what is worn (RavenNest.Models.Transmog)
+            Category == ItemCategory.Skin)
             return false;
 
         return Player.Stats.Defense.Level >= RequiredDefenseLevel
@@ -1219,6 +1221,8 @@ public class Inventory : MonoBehaviour
             var equip = GetEquipmentOfType(item.Item.Category, item.Item.Type);
             if (equip != null)
             {
+                // the look on the piece coming off goes to the new one, as the server does (PlayerInventory.MoveLook)
+                MoveLook(equip, item);
                 equip.InventoryItem.Equipped = false;
                 AddToBackpack(equip);
                 equipped.Remove(equip);
@@ -1266,6 +1270,71 @@ public class Inventory : MonoBehaviour
     public void UpdateEquipmentEffect()
     {
         player.UpdateEquipmentEffect(equipped);
+    }
+
+    /// <summary>
+    ///     A look follows its slot (RavenNest.Models.Transmog.Follows, docs/event-cosmetics-and-pets-design.md): the look
+    ///     on the piece coming off goes to the piece going on when that one has none and the look fits it. The server does
+    ///     the same in PlayerInventory.EquipItem, so the two agree; its item sync, when it comes, says the same.
+    /// </summary>
+    private bool MoveLook(GameInventoryItem from, GameInventoryItem to)
+    {
+        if (from == null || to == null || from == to || from.InventoryItem == null || to.InventoryItem == null) return false;
+        var lookId = from.InventoryItem.TransmogrificationId ?? from.TransmogrificationId;
+        if (lookId == null) return false;
+        var look = from.SkinItem ?? (itemManager ? itemManager.Get(lookId.Value) : null);
+        if (look == null || to.Item == null) return false;
+        var hasLook = (to.InventoryItem.TransmogrificationId ?? to.TransmogrificationId) != null;
+        if (!Transmog.Follows(look, to.Item, hasLook)) return false;
+
+        to.InventoryItem.TransmogrificationId = lookId;
+        to.TransmogrificationId = lookId;
+        to.SkinItem = look;
+        from.InventoryItem.TransmogrificationId = null;
+        from.TransmogrificationId = null;
+        from.SkinItem = null;
+        LastMovedLook = (to, look);
+        return true;
+    }
+
+    /// <summary>The last look that followed its slot, for "!equip"'s reply (Your new ... kept the ... look).</summary>
+    public (GameInventoryItem Piece, Item Look) LastMovedLook { get; set; }
+
+    /// <summary>
+    ///     What a look goes on: the worn piece it fits (the chest piece for a Santa Coat, the one-handed sword in the main
+    ///     hand for a Candy Cane, the bow for a Holly Bow); null when nothing worn takes it.
+    /// </summary>
+    public GameInventoryItem GetWornForLook(Item look)
+    {
+        if (look == null) return null;
+        lock (mutex)
+        {
+            GameInventoryItem offHand = null;
+            foreach (var e in equipped)
+            {
+                if (e?.Item == null || !Transmog.CanSkin(look, e.Item)) continue;
+                if (IsOffHand(e)) { offHand ??= e; continue; }
+                return e;
+            }
+            return offHand;
+        }
+    }
+
+    /// <summary>The worn pieces of a slot as players say it ("chest", "weapon": the sword, the bow and the staff are all worn at once).</summary>
+    public List<GameInventoryItem> GetWornInSlot(LookSlot slot)
+    {
+        var result = new List<GameInventoryItem>();
+        lock (mutex)
+        {
+            foreach (var e in equipped)
+            {
+                if (e?.Item == null || !Transmog.CanTakeLook(e.Item.Category, e.Item.Type)) continue;
+                var s = Transmog.SlotOf(e.Item.Type);
+                if (s == LookSlot.Weapon && IsOffHand(e)) s = LookSlot.OffHand;
+                if (s == slot) result.Add(e);
+            }
+        }
+        return result;
     }
 
     public GameInventoryItem GetEquipmentOfCategory(ItemCategory itemCategory)

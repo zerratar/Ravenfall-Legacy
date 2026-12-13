@@ -167,14 +167,16 @@ public sealed class EquipmentFitWindow : EditorWindow
         Folder(necks, "Assets/Resources/Character/Appearance/Neck");
         Folder(necks, "Assets/Resources/Character/Male/Accessories/Necklaces");
         Folder(necks, "Assets/Resources/Character/Female/Accessories/Necklaces");
-        // the Dark Fortress weapons are in one folder: each goes with its kind by its name
-        if (AssetDatabase.IsValidFolder(W + "DarkFortress"))
+        // the Dark Fortress weapons and the festive weapon looks (tools/items/festive-weapons.cs) are in one folder
+        // each: each goes with its kind by its name
+        foreach (var mixed in new[] { "DarkFortress", "Festive" })
         {
-            foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { W + "DarkFortress" }))
+            if (!AssetDatabase.IsValidFolder(W + mixed)) continue;
+            foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { W + mixed }))
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 var name = Path.GetFileNameWithoutExtension(path);
-                var k = name.Contains("Shield") ? shields : name.Contains("Sword") ? swords : name.Contains("Axe") ? axes
+                var k = name.Contains("Shield") ? shields : name.Contains("Sword") || name == "Candy Cane" ? swords : name.Contains("Axe") ? axes
                     : name.Contains("Staff") || name.Contains("Scythe") ? staffs : name.Contains("Bow") ? bows : maces;
                 k.Prefabs.Add(path);
             }
@@ -191,6 +193,7 @@ public sealed class EquipmentFitWindow : EditorWindow
     {
         if (path == null) return "";
         if (path.Contains("/DarkFortress/")) return "Dark Fortress";
+        if (path.Contains("/Festive/")) return "Festive";
         if (path.Contains("/Other/")) return "Other";
         return "";
     }

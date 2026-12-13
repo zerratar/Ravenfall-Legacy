@@ -83,24 +83,15 @@ public class TavernHandler : MonoBehaviour
 
     private void SetActiveTheme()
     {
-        var dateNow = DateTime.Now;
-        switch (dateNow.Month)
+        // the events' own windows (RavenNest.Combat.Seasons, the same as the server's shop and the decor): the Christmas
+        // stands stay until January 6 instead of going with the local month on January 1
+        switch (RavenNest.Combat.Seasons.Running(DateTime.UtcNow))
         {
-            case 10:
-
+            case RavenNest.Combat.Seasons.Halloween:
                 SetHalloweenTheme();
-                //SetTheme(dateNow.Day == 8 ? birthdayTheme : halloweenTheme);
                 break;
-            case 11:
-                if (dateNow.Year == 2021) // Special year. As halloween was late, we allow it to exist for whole of november too.
-                    SetHalloweenTheme();
-                break;
-            case 12:
+            case RavenNest.Combat.Seasons.Christmas:
                 SetTheme(christmasTheme);
-                break;
-            case 1:
-                if (dateNow.Year == 2022) // Special year. As christmas was late, we allow it to exist for whole of january too.
-                    SetTheme(christmasTheme);
                 break;
             default:
                 SetTheme(defaultTheme);

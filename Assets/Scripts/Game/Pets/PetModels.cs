@@ -34,11 +34,19 @@ public static class PetModels
         GameObject source = null;
         var companion = species.Source == PetSource.Companion;
         var key = companion ? itemPrefab : species.ModelAt(stage);
-        if (!string.IsNullOrEmpty(key))
+        // a pet item with a model for each stage (the event pets: the Gingerbread Knight, the Gingerbread King) uses its
+        // stage's, and its item's prefab while that one is not in the build
+        if (companion && !string.IsNullOrEmpty(species.ModelAt(stage)))
+        {
+            var staged = species.ModelAt(stage);
+            source = Resources.Load<GameObject>(staged.StartsWith("pet:") ? staged.Substring(4) : staged);
+        }
+        if (!source && !string.IsNullOrEmpty(key))
         {
             if (key.StartsWith("enemy:")) source = FindEnemy(key.Substring(6));
             else source = Resources.Load<GameObject>(key.StartsWith("pet:") ? key.Substring(4) : key);
         }
+        if (!source && companion) source = LoadStandIn(itemPrefab);
         if (!source) source = Resources.Load<GameObject>("Pets/Raven");
         if (!source) return null;
 
@@ -84,6 +92,21 @@ public static class PetModels
         foreach (var r in copy.GetComponentsInChildren<Renderer>(true)) if (r is SkinnedMeshRenderer s) s.updateWhenOffscreen = false;
 
         return new Model { Root = copy, Animator = animator, Clips = clips, Height = Mathf.Max(0.3f, height * scale) };
+    }
+
+    // the models shown for the event pets while their own are not in a build yet (tools/festival/gingerbread.cs and
+    // frostwing.cs make them in the editor): the closest look the game has, never an error
+    private static readonly Dictionary<string, string> standIns = new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase)
+    {
+        { "Pets/Christmas/Gingerbread Man", "Pets/SantaRaven" },
+        { "Pets/Christmas/Frostwing", "Pets/Cute/Dragon Spark" },
+    };
+
+    /// <summary>The prefab shown in place of a pet item's own while that one is missing; null when it has no stand-in.</summary>
+    public static GameObject LoadStandIn(string itemPrefab)
+    {
+        if (string.IsNullOrEmpty(itemPrefab) || !standIns.TryGetValue(itemPrefab, out var path)) return null;
+        return Resources.Load<GameObject>(path);
     }
 
     /// <summary>The model's size for scaling: its height, or most of its length for long ones (dragons, metalons).</summary>

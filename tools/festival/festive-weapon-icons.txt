@@ -1,0 +1,7 @@
+# icon slug | prefab | framing (weapon, staff, shield, bow; measured from the model, see festive-weapon-icons.cs)
+# the winter festival's weapon looks, from tools/items/festive-weapons.cs (run that first)
+candy-cane|Assets/Resources/Character/Weapons/Festive/Candy Cane.prefab|weapon
+candy-cane-staff|Assets/Resources/Character/Weapons/Festive/Candy Cane Staff.prefab|staff
+wreath-shield|Assets/Resources/Character/Weapons/Festive/Wreath Shield.prefab|shield
+holly-bow|Assets/Resources/Character/Weapons/Festive/Holly Bow.prefab|bow
+icicle-greatsword|Assets/Resources/Character/Weapons/Festive/Icicle Greatsword.prefab|weapon

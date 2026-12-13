@@ -71,6 +71,15 @@ namespace RavenNest.Protocol
         public const string EquipItem = "equipment.equip-item";
 
         /// <summary>
+        /// (Guid characterId, Guid wornInventoryItemId, Guid lookItemId) -> bool. A look from the bag onto a worn piece
+        /// ("!equip santa coat", "!skin"; RavenNest.Models.Transmog).
+        /// </summary>
+        public const string SkinItem = "items.skin";
+
+        /// <summary>(Guid characterId, Guid wornInventoryItemId) -> bool. The look on a worn piece back into the bag ("!skin off chest").</summary>
+        public const string UnskinItem = "items.unskin";
+
+        /// <summary>
         /// (Guid characterId, string outfit) -> bool. The outfit is optional (v0.9.7): the word of "!equip tank" or
         /// "!equip rogue" (RavenNest.Models.GearOutfit); without it, the best for what the character trains.
         /// </summary>

@@ -2053,6 +2053,21 @@ public static class Localization
 
     public static string MSG_EQUIPPED = Meta("info", "equipment", "equip") + "You have equipped {itemName}.";
     public static string MSG_EQUIPPED_OFFHAND = Meta("info", "equipment", "equip") + "You now hold {itemName} in your off-hand.";
+    // looks (docs/event-cosmetics-and-pets-design.md): "!equip santa coat" and "!skin" put a look item over what is worn in its slot
+    public static string MSG_LOOK_APPLIED = Meta("info", "equipment", "skin") + "{player}'s {itemName} now looks like {lookName}. The look stays when you change gear in that slot.";
+    public static string MSG_LOOK_KEPT = Meta("info", "equipment", "skin") + "Your new {itemName} kept the {lookName} look.";
+    public static string MSG_LOOK_NOTHING_THERE = Meta("equipment", "skin", "fail") + "{lookName} is a look for {slot}, and you have nothing there to put it on.";
+    public static string MSG_LOOK_WRONG_TYPE = Meta("equipment", "skin", "fail") + "{lookName} is a look for {lookType}, and your {itemName} is not one.";
+    public static string MSG_LOOK_REMOVED = Meta("info", "equipment", "skin") + "{itemName} has its own look again, and {lookName} is back in your bag.";
+    public static string MSG_LOOK_LIST = Meta("info", "equipment", "skin") + "Your looks: {list}. !skin off <slot> takes one off.";
+    public static string MSG_LOOK_LIST_NONE = Meta("info", "equipment", "skin") + "You wear no looks. !equip a look you have, like a Santa Coat, to wear it over your gear.";
+    public static string MSG_LOOK_LIST_ITEM = "{0} on your {1}";
+    public static string MSG_LOOK_OFF_NONE = Meta("equipment", "skin", "fail") + "You wear no look on your {slot}.";
+    public static string MSG_LOOK_OFF_WHICH = Meta("equipment", "skin", "fail") + "Which slot? !skin off head, chest, legs, hands, feet, weapon, off-hand or amulet.";
+    public static string MSG_LOOK_NOT_OWNED = Meta("equipment", "skin", "fail") + "You have no look called {query} in your bag.";
+    public static string MSG_LOOK_NOT_A_LOOK = Meta("equipment", "skin", "fail") + "{itemName} is not a look. !equip {itemName} wears it.";
+    public static string MSG_LOOK_FAILED = Meta("equipment", "skin", "fail") + "The look could not be put on your {itemName} right now. Nothing was changed.";
+    public static string MSG_LOOK_OFF_FAILED = Meta("equipment", "skin", "fail") + "The look could not be taken off your {itemName} right now. Nothing was changed.";
     public static string MSG_OFFHAND_NEEDS_TWIN_BLADES = Meta("equipment", "equip", "fail") + "Dual wielding needs Twin Blades, a node of the Precision tree: !learn twin blades.";
     public static string MSG_OFFHAND_ONE_HANDED = Meta("equipment", "equip", "fail") + "Only a one-handed sword, axe or dagger can be held in the off-hand, and {itemName} is not one.";
     public static string MSG_OFFHAND_TWO_HANDED = Meta("equipment", "equip", "fail") + "{itemName} takes both hands. Equip a one-handed weapon first.";
@@ -2438,6 +2453,7 @@ public static class Localization
     public static string MSG_PET_ABOUT = Meta("pets") + "{kind} ({role}, {element}, {strike}): {blurb} {how} Stages: {stages}.";
     public static string MSG_PET_ABOUT_TAME = "Tame it with !tame {2} at Taming {0} (each one you defeat is a try); it loves {1}.";
     public static string MSG_PET_ABOUT_ITEM = "Wake its pet item with !pets wake.";
+    public static string MSG_PET_ABOUT_EVENT = "Sold only during the {0}, {1} to {2}: !redeem {3}.";
     public static string MSG_PET_UNKNOWN_KIND = Meta("pets", "fail") + "There is no kind of pet called {name}.";
     public static string MSG_PET_STARTER = Meta("pets") + "A {kind} ({role}) is yours and out with you. It grows with everything you do; !pets tells you about it.";
     public static string MSG_PET_STARTER_PICK = Meta("pets", "fail") + "Pick a first pet: !pets starter fox (damage), !pets starter bear (tank) or !pets starter fawn (healer).";
@@ -2489,6 +2505,9 @@ public static class Localization
     public static string MSG_REDEEM_FAILED = "{itemName} could not be redeemed. Please try again.";
     public static string MSG_REDEEM_INSUFFICIENT_TOKENS = "Not enough tokens to redeem this item. You have {tokenCount} but need {tokenCost}.";
     public static string MSG_REDEEM_NOT_REDEEMABLE = "This item can not be redeemed yet.";
+    // an event's shop (docs/event-cosmetics-and-pets-design.md): sold only while the event runs, back every year
+    public static string MSG_REDEEM_SEASON_ONLY = Meta("redeem", "fail") + "{itemName} is sold only during the {eventName}, {from} to {to}. It comes back next year.";
+    public static string MSG_REDEEM_FESTIVAL_OPEN = Meta("redeem", "info") + "Santa's Workshop is open until {to}. Spend Christmas Tokens with !redeem <item>. The full list is on the website's festival page.";
     public static string MSG_REDEEM_ITEM_NOT_FOUND = "Could not find a redeemable item matching the query '{query}'";
     public static string MSG_REDEEM_ITEM_NOT_FOUND_SUGGEST = "No such redeemable item, did you mean {query}?";
 

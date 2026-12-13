@@ -32,12 +32,18 @@ public class RedeemableDisplay : MonoBehaviour
             //DestroyImmediately(c.gameObject);
         }
 
-        var itemObj = UnityEngine.Resources.Load<GameObject>(item.GenericPrefab);
-        var obj = Instantiate(itemObj);
-        obj.transform.SetParent(displayPosition, false);
-        obj.transform.localRotation = Quaternion.identity;
+        // an armor look is parts and a material, with no prefab of its own; an event item's model may not be in this
+        // build yet: then a stand-in (the event pets) or the price alone, never an error
+        var itemObj = string.IsNullOrEmpty(item.GenericPrefab) ? null : UnityEngine.Resources.Load<GameObject>(item.GenericPrefab);
+        if (!itemObj && item.Category == ItemCategory.Pet) itemObj = PetModels.LoadStandIn(item.GenericPrefab);
+        var obj = itemObj ? Instantiate(itemObj) : null;
+        if (obj)
+        {
+            obj.transform.SetParent(displayPosition, false);
+            obj.transform.localRotation = Quaternion.identity;
+        }
 
-        var renderer = obj.GetComponentInChildren<Renderer>();
+        var renderer = obj ? obj.GetComponentInChildren<Renderer>() : null;
         if (renderer && renderer.bounds.size.y > maxRedeemableHeight)
         {
             // scale so we fit the max redeemable height

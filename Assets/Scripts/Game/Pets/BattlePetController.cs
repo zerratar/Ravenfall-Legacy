@@ -312,6 +312,32 @@ public sealed class BattlePetController : MonoBehaviour
         transform.SetPositionAndRotation(position, rotation);
 
         clips?.Play(speed > 0.3f ? PetClipPlayer.Kind.Move : PetClipPlayer.Kind.Idle);
+        Bob(dt);
+    }
+
+    private float bobPhase;
+
+    /// <summary>
+    ///     A model with no walk of its own (the Gingerbread Man is one rigid piece) hops along while it moves, so it never
+    ///     slides over the ground; one with a walk clip is left to it.
+    /// </summary>
+    private void Bob(float dt)
+    {
+        if (model == null || !model.Root || (clips != null && clips.Has(PetClipPlayer.Kind.Move))) return;
+        var root = model.Root.transform;
+        var y = 0f;
+        if (speed > 0.3f)
+        {
+            bobPhase += dt * Mathf.Lerp(9f, 14f, Mathf.Clamp01(speed / (RunSpeed * 1.6f)));
+            y = Mathf.Abs(Mathf.Sin(bobPhase)) * Mathf.Clamp(Height * 0.12f, 0.03f, 0.15f);
+        }
+        else
+        {
+            bobPhase = 0f;
+        }
+        var p = root.localPosition;
+        p.y = Mathf.Lerp(p.y, y, Mathf.Min(1f, 20f * dt));
+        root.localPosition = p;
     }
 
     private void Regenerate()
@@ -480,6 +506,8 @@ public sealed class BattlePetController : MonoBehaviour
         try { h?.Invoke(); } catch (System.Exception exc) { Shinobytes.Debug.LogError("Battle pet hit: " + exc); }
     }
 
+    private static bool IsBoss(EnemyController e) => e && (e.IsRaidBoss || e.IsDungeonBoss || (e.CombatDefinition != null && e.CombatDefinition.IsBoss));
+
     private void End()
     {
         move = Move.None;
@@ -540,7 +568,7 @@ public sealed class BattlePetController : MonoBehaviour
         switch (active.Use)
         {
             case SkillUse.InFight: return target;
-            case SkillUse.OnBoss: return target && (target.IsRaidBoss || target.IsDungeonBoss || (target.CombatDefinition != null && target.CombatDefinition.IsBoss));
+            case SkillUse.OnBoss: return target && IsBoss(target);
             case SkillUse.TargetLow: return target && Share(target) < 0.2f;
             case SkillUse.SelfHurt: return MaxHealth > 0 && Health < MaxHealth / 2;
             case SkillUse.EnemiesNear: return target && CountEnemies(target.Position, Mathf.Max(radius, 4f)) >= 2;
@@ -700,7 +728,8 @@ public sealed class BattlePetController : MonoBehaviour
                         CombatEffects.AddModifier(t, CombatEffects.ModifierKind.DamageDealt, effect.Amount, seconds);
                         break;
                     case SkillEffectKind.AttackSpeed:
-                        CombatEffects.AddModifier(t, CombatEffects.ModifierKind.AttackSpeed, effect.Amount, seconds);
+                        // Winter's Breath slows a boss less (SkillEffect.BossAmount)
+                        CombatEffects.AddModifier(t, CombatEffects.ModifierKind.AttackSpeed, effect.AmountOn(t is EnemyController be && IsBoss(be)), seconds);
                         break;
                     case SkillEffectKind.Taunt:
                         // a pet's taunt: the enemies on its owner turn on it for the time (a drawn pet), and it takes

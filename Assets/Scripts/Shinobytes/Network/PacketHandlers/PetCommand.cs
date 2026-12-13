@@ -114,6 +114,9 @@ public class PetCommand : ChatBotCommandHandler<string>
     public static string Strike(PetStrike s) => s == PetStrike.Bite ? "bites" : s == PetStrike.Pounce ? "pounces" : "fires bolts";
     public static string Element(Element e) => e == RavenNest.Combat.Element.Physical ? "no element" : e.ToString().ToLowerInvariant();
     public static string Role(PetRole r) => r.ToString().ToLowerInvariant();
+
+    /// <summary>The role with an event pet's rarity before it: "Epic healer", "Legendary damage".</summary>
+    public static string Role(PetSpecies s) => s == null ? "" : (s.IsRare ? BattlePets.RarityName(s.Rarity) + " " : "") + Role(s.Role);
     private static string Pct(double v) => (v * 100).ToString(v * 100 < 10 ? "0.#" : "0", CultureInfo.InvariantCulture) + "%";
 
     private static BattlePet Find(PlayerController player, string name)
@@ -163,7 +166,7 @@ public class PetCommand : ChatBotCommandHandler<string>
         var c = pets.Controller;
         var max = c ? c.MaxHealth : species.Sheet(pet.Level, pet.Stage).MaxHealth;
         var health = c ? c.Health : max;
-        client.SendReply(gm, Localization.MSG_PET_INFO, pet.Name, pet.Level, species.NameAt(pet.Stage), Role(species.Role), Element(species.Element), Strike(species.Strike),
+        client.SendReply(gm, Localization.MSG_PET_INFO, pet.Name, pet.Level, species.NameAt(pet.Stage), Role(species), Element(species.Element), Strike(species.Strike),
             health, max, skills.Length > 0 ? skills : "none yet", next);
     }
 
@@ -274,7 +277,7 @@ public class PetCommand : ChatBotCommandHandler<string>
             player.BattlePets.Apply(result);
             result = await Game.RavenNest.Players.PetUseAsync(player.Id, result.Pet.Id);
         }
-        await Result(player, gm, client, result, r => client.SendReply(gm, Localization.MSG_PET_WOKEN, item.Item.Name, species.NameAt(0), Role(species.Role), Strike(species.Strike)));
+        await Result(player, gm, client, result, r => client.SendReply(gm, Localization.MSG_PET_WOKEN, item.Item.Name, species.NameAt(0), Role(species), Strike(species.Strike)));
     }
 
     private async Task Release(PlayerController player, string rest, GameMessage gm, GameClient client)
@@ -335,10 +338,11 @@ public class PetCommand : ChatBotCommandHandler<string>
         var how = s == starter && starter != null ? string.Format(Localization.MSG_PET_ABOUT_STARTER, (name ?? "").Trim().ToLowerInvariant())
             : s.Source == PetSource.Tamed ? string.Format(Localization.MSG_PET_ABOUT_TAME, s.TameLevel, string.Join(" or ", s.Treats), s.CreatureName.ToLowerInvariant()) + where
             : s.Hatches ? string.Format(Localization.MSG_PET_ABOUT_EGG, s.EggName, s.EggFrom.ToLowerInvariant(), (int)s.HatchMinutes, s.TameLevel)
+            : s.IsRare && !string.IsNullOrEmpty(s.Event) ? string.Format(Localization.MSG_PET_ABOUT_EVENT, Seasons.Name(s.Event), Seasons.Dates(s.Event).From, Seasons.Dates(s.Event).To, s.NameAt(0).ToLowerInvariant())
             : s.Source == PetSource.Companion ? Localization.MSG_PET_ABOUT_ITEM : "";
         var gem = Gems.RawName(PetEvolution.GemFor(s));
         how += " " + string.Format(Localization.MSG_PET_ABOUT_GEMS, PetEvolution.GemsFor(0, 0) + " " + gem, PetEvolution.GemsFor(1, 0), gem);
-        client.SendReply(gm, Localization.MSG_PET_ABOUT, s.NameAt(0), Role(s.Role), Element(s.Element), Strike(s.Strike), s.Blurb, how.Trim(), string.Join(", ", s.StageNames));
+        client.SendReply(gm, Localization.MSG_PET_ABOUT, s.NameAt(0), Role(s), Element(s.Element), Strike(s.Strike), s.Blurb, how.Trim(), string.Join(", ", s.StageNames));
     }
 
     /// <summary>Applies a command's answer to the stable and replies: <paramref name="ok"/> on success, the reason otherwise.</summary>

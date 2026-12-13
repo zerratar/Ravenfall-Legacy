@@ -2,3 +2,9 @@
 reindeer-calf|Assets/Resources/Pets/Christmas/Reindeer Calf.prefab|-35
 # the Snowball, from tools/festival/snowball-model.cs (run that first)
 snowball|Assets/Resources/Items/Models/Snowball.prefab|-35
+# the event pets, from tools/festival/gingerbread.cs and frostwing.cs (run those first); the biscuit is flat, so it is
+# seen more from the front
+gingerbread-man|Assets/Resources/Pets/Christmas/Gingerbread Man.prefab|-20
+frostwing|Assets/Resources/Pets/Christmas/Frostwing.prefab|-35
+# the Elf Hat look, from tools/festival/elf-hat.cs
+elf-hat|Assets/Resources/Character/Appearance/Head/Elf Hat.prefab|-30
