@@ -292,6 +292,8 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
     private GameManager game;
 
     public IslandController Island;
+    /// <summary>The island was given in code before Start (BreakRun): Start keeps it instead of taking its parent's.</summary>
+    [NonSerialized] public bool KeepIsland;
     public IReadOnlyDictionary<string, float> Aggro => attackerAggro;
     [HideInInspector] public bool InCombat { get; set; }
 
@@ -546,7 +548,12 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
     void Start()
     {
 
-        this.Island = GetComponentInParent<IslandController>();
+        // an enemy made in code can be given its island before its first frame (a break's guardian and horde,
+        // BreakRun.Open, KeepIsland): keep it. Taking the parent's here left them with none, so no raider was a valid
+        // target and the guardian ambled about using only its slams (Jchung on Discord, 2026-12-11: break bosses spin
+        // in circles, their horde never attacks)
+        var parentIsland = GetComponentInParent<IslandController>();
+        if (!KeepIsland || !this.Island) this.Island = parentIsland;
 
         this.dungeonBossController = GetComponent<DungeonBossController>();
         this.raidBossController = GetComponent<RaidBossController>();
@@ -563,7 +570,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
         this.IsDungeonBoss = !!this.dungeonBossController;
         this.IsRaidBoss = !!raidBossController;
 
-        if (IsDungeonBoss || Island == null || dungeon || DungeonRoom)
+        if (IsDungeonBoss || parentIsland == null || dungeon || DungeonRoom)
         {
             IsDungeonEnemy = true;
         }

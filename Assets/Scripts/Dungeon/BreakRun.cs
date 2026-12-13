@@ -157,6 +157,7 @@ public sealed class BreakRun
             return null;
         }
         run.guardian.Island = island;
+        run.guardian.KeepIsland = true;
         run.guardian.AutomaticRespawn = false;
         run.guardian.MergeDamage = true;
         run.guardian.TowerMonster = true;
@@ -204,6 +205,7 @@ public sealed class BreakRun
             var enemy = kit.Make(kind.Model, at, Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f), kind.Scale > 0 ? kind.Scale : 1f, root.transform);
             if (!enemy) continue;
             enemy.Island = island;
+            enemy.KeepIsland = true;
             enemy.AutomaticRespawn = false;
             enemy.TowerMonster = true;
             enemy.ApplyRuntimeDefinition(Tower.Enemy(part, kind, p), kind.Name, 0f);
