@@ -157,6 +157,14 @@ public class FerryTravel : ChatBotCommandHandler<string>
             return;
         }
 
+        // away in the tower or a dungeon: the ferry cannot take them from there (it pinned them out at sea while they
+        // fought on in the tower)
+        if (player.IsAway)
+        {
+            client.SendReply(gm, player.AwayReply(Localization.MSG_TRAVEL_DUNGEON));
+            return;
+        }
+
         if (player.ferryHandler.Embarking)
         {
             client.SendReply(gm, Localization.MSG_FERRY_ALREADY_WAITING);

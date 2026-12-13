@@ -1911,6 +1911,13 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
             return;
         }
 
+        // Sailing is the ferry, not a task: the server keeps "Sailing" as a sailor's task, and the closest task name to
+        // it was Mining, so a sailor restored after a restart was given Mining (and took it into a tower town)
+        if (t == "sailing" || t == "sail")
+        {
+            return;
+        }
+
         if (!Enum.TryParse<TaskType>(targetTaskName, true, out var type) || type == TaskType.None)
         {
             var score = int.MaxValue;
@@ -1967,7 +1974,7 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
         // aboard someone's boat keeps their seat, their line going in when the owner drops anchor
         var fishingAtAnchor = type == TaskType.Fishing && ferryHandler
             && (ferryHandler.OnOwnBoat && ferryHandler.OwnBoat.State == OwnBoat.Course.Anchored || ferryHandler.IsGuest);
-        if (ferryHandler && ferryHandler.Active && !fishingAtAnchor)
+        if (ferryHandler && ferryHandler.Active && !fishingAtAnchor && !IsAway)
         {
             ferryHandler.BeginDisembark();
         }

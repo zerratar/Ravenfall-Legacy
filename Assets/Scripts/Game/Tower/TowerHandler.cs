@@ -257,6 +257,7 @@ public class TowerHandler : IAwayHandler
         if (moving && (place == floor || place == town)) return false;
 
         if (!moving) back.Leave(player);
+        heldSince = -1f;
         var fromTown = moving && town;
         if (!moving) hasTownTask = false;
         else if (fromTown && targetFloor)
@@ -311,12 +312,40 @@ public class TowerHandler : IAwayHandler
         player.SetTask(task, arg, true);
     }
 
-    public void Exit()
+    public void Exit(string why = null)
     {
         if (!InTower || !player || !player.Movement) return;
+        // which way out it was: a sailor's way back is the ferry, out at sea (Admiral_Ner on Discord, 2026-12-12: "thrown
+        // to the middle of the ocean" after a boss or a floor change)
+        if (why != null) Shinobytes.Debug.Log("Tower: " + player.Name + " back to the world (" + why + ")");
         player.Movement.EnableLocalAvoidance();
         Clear();
         back.Back(player, "the tower");
+    }
+
+    private float heldSince = -1f;
+
+    /// <summary>Between two towns: the old one goes while the new one loads (TowerManager.JoinTown).</summary>
+    public bool Held => InTower && heldSince >= 0f;
+
+    /// <summary>
+    ///     Still in the tower but in no place for a moment: the town they are in goes and the next loads. They used to be
+    ///     sent back to the world for it and taken in again after, and a sailor sat on the ferry out at sea meanwhile, or
+    ///     stayed there when the way back in failed (Admiral_Ner on Discord, 2026-12-12).
+    /// </summary>
+    public void Hold()
+    {
+        if (!InTower) return;
+        StopResting(false);
+        StopWorking();
+        EndWatching();
+        enemyTarget = null;
+        healTarget = null;
+        boss = null;
+        floor = null;
+        town = null;
+        heldSince = Time.time;
+        if (player) player.attackTarget = null;
     }
 
     /// <summary>
@@ -610,6 +639,23 @@ public class TowerHandler : IAwayHandler
     public void Update()
     {
         if (!InTower) return;
+        // the ferry has no say in the tower: one that took the player (a !sail of their name, a task at sea) pinned them
+        // to the middle of the world, the open sea, while they fought on (Admiral_Ner on Discord, 2026-12-12)
+        var ferry = player.ferryHandler;
+        if (ferry && (ferry.OnFerry || ferry.Active))
+        {
+            Shinobytes.Debug.LogWarning("Tower: " + player.Name + " was on the ferry in the tower (" + ferry.State + "), put back.");
+            ferry.RemoveFromFerry();
+            if (ferry.Active) ferry.Cancel();
+            if (RespawnSpot(out var spot)) player.teleportHandler.Teleport(spot, true);
+            return;
+        }
+        if (heldSince >= 0f)
+        {
+            // the next town never took them: out after all, rather than nowhere
+            if (Time.time - heldSince > 60f) Exit("held between towns for a minute");
+            return;
+        }
         // knocked out: the body lies where it fell until it is back up (PlayerController.Respawn). Without this a
         // body was still given orders: on a part of rooms the walk to its place in the guardian's room, elsewhere
         // the way to the next monster, and it slid there lying down (the owner, 2026-11-24)
@@ -624,7 +670,7 @@ public class TowerHandler : IAwayHandler
         if (!floor)
         {
             // the floor (or town) went away under the player (unloaded): back to the world
-            Exit();
+            Exit("its place went away");
             return;
         }
 

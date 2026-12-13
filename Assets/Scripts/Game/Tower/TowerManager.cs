@@ -1008,7 +1008,7 @@ public sealed partial class TowerManager : MonoBehaviour
                 // another town is open: it gives way only when nobody is in it
                 foreach (var p in TownPlayers()) if (p != player) return TownJoinResult.OtherOpen;
                 if (pendingTownJoins.Count > 0) return TownJoinResult.OtherOpen;
-                if (player.towerHandler.InTown) player.towerHandler.Exit();
+                if (player.towerHandler.InTown) player.towerHandler.Hold();
                 pendingTownJoins.Add(player);
                 StartCoroutine(SwitchTownRoutine(definition));
                 return TownJoinResult.Loading;
@@ -1052,6 +1052,7 @@ public sealed partial class TowerManager : MonoBehaviour
         if (op == null)
         {
             TownLoading = false;
+            foreach (var p in pendingTownJoins) if (p && !p.isDestroyed && p.towerHandler.Held) p.towerHandler.Exit("the town did not load");
             pendingTownJoins.Clear();
             yield break;
         }
@@ -1062,7 +1063,10 @@ public sealed partial class TowerManager : MonoBehaviour
         loadingTown = null;
         var town = TowerTown.Loaded;
         foreach (var p in pendingTownJoins)
-            if (p && !p.isDestroyed && town) p.towerHandler.Enter(town);
+        {
+            if (!p || p.isDestroyed) continue;
+            if ((!town || !p.towerHandler.Enter(town)) && p.towerHandler.Held) p.towerHandler.Exit("could not enter the next town");
+        }
         pendingTownJoins.Clear();
         townEmptySince = -1f;
     }
@@ -1071,7 +1075,7 @@ public sealed partial class TowerManager : MonoBehaviour
     {
         var name = TownScene;
         TownScene = null;
-        foreach (var p in TownPlayers()) p.towerHandler.Exit();
+        foreach (var p in TownPlayers()) p.towerHandler.Exit("the town closed");
         var scene = SceneManager.GetSceneByPath(name);
         if (!scene.IsValid()) scene = SceneManager.GetSceneByName(name);
         if (!scene.IsValid()) yield break;
@@ -1314,7 +1318,7 @@ public sealed partial class TowerManager : MonoBehaviour
         while (area.Loading) yield return null;
         if (area == fightArea) EndAttempt();
         if (area == clearing) clearing = null;
-        foreach (var p in PlayersOn(area)) p.towerHandler.Exit();
+        foreach (var p in PlayersOn(area)) p.towerHandler.Exit("the part was unloaded");
         area.Pending.Clear();
         FlushKills();
         if (area.Nav.valid) area.Nav.Remove();
@@ -2985,6 +2989,9 @@ public sealed partial class TowerManager : MonoBehaviour
             waited += 1f;
             foreach (var p in PlayersOn(area))
             {
+                // still holding the fallen guardian (the attempt is over): JoinTown turned them down as busy until the
+                // part went and took them out of the tower with it
+                if (p.towerHandler.InBossFight && fightArea != area) p.towerHandler.BossFightEnded();
                 var r = JoinTown(p, town);
                 if (r == TownJoinResult.OtherOpen) r = JoinTown(p);
                 if (r == TownJoinResult.Joined || r == TownJoinResult.Loading) moved++;
