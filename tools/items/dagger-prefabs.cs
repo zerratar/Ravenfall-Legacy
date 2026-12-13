@@ -87,6 +87,31 @@ bool Measure(UnityEngine.Transform root, UnityEngine.MeshFilter[] filters, out U
     return true;
 }
 
+// The Ventuar metals' textures are recolored copies of one atlas where only the cells the swords use change color, so a
+// dagger on the sword's material keeps its own blade cell's color (the Emerald Dagger's lime) on every metal. Its blade
+// is moved onto the sword's: a copy of its mesh (saved beside the prefab) whose points showing the blade's color in the
+// plain atlas take the UV of the sword's tip.
+UnityEngine.Color32[] atlasPixels = null; int atlasW = 0, atlasH = 0;
+UnityEngine.Color32 Atlas(UnityEngine.Vector2 uv)
+{
+    if (atlasPixels == null)
+    {
+        var tex = new UnityEngine.Texture2D(2, 2);
+        UnityEngine.ImageConversion.LoadImage(tex, System.IO.File.ReadAllBytes(System.IO.Path.Combine(project, "Assets/Ventuar/RPGWeaponsPack/FileAssets/Textures/RPGWeaponsPackTextureAtlas.png")));
+        atlasPixels = tex.GetPixels32(); atlasW = tex.width; atlasH = tex.height;
+        UnityEngine.Object.DestroyImmediate(tex);
+    }
+    var x = UnityEngine.Mathf.Clamp((int)(UnityEngine.Mathf.Repeat(uv.x, 1f) * atlasW), 0, atlasW - 1);
+    var y = UnityEngine.Mathf.Clamp((int)(UnityEngine.Mathf.Repeat(uv.y, 1f) * atlasH), 0, atlasH - 1);
+    return atlasPixels[y * atlasW + x];
+}
+int Far(UnityEngine.Vector3[] points, UnityEngine.Vector3 from, UnityEngine.Vector3 dir)
+{
+    var best = 0; var bestD = float.MinValue;
+    for (var i = 0; i < points.Length; i++) { var d = UnityEngine.Vector3.Dot(points[i] - from, dir); if (d > bestD) { bestD = d; best = i; } }
+    return best;
+}
+
 var log = new System.Text.StringBuilder();
 var made = 0;
 foreach (var (metal, model, swordMaterial) in models)
@@ -108,6 +133,41 @@ foreach (var (metal, model, swordMaterial) in models)
         if (!Measure(root.transform, swordFilters, out var swordGrip, out var swordTip, out var swordAcross)) { log.Append(metal + ": the sword has no mesh; "); continue; }
         var swordRenderer = root.GetComponentInChildren<UnityEngine.MeshRenderer>(true);
         var material = swordRenderer ? swordRenderer.sharedMaterial : null;
+        // the UV of the sword's tip: its blade's cell
+        var bladeUv = UnityEngine.Vector2.zero;
+        var hasBladeUv = false;
+        var swordFilter = swordRenderer ? swordRenderer.GetComponent<UnityEngine.MeshFilter>() : null;
+        if (swordFilter && swordFilter.sharedMesh && swordFilter.sharedMesh.uv.Length > 0)
+        {
+            var toRoot = root.transform.worldToLocalMatrix * swordFilter.transform.localToWorldMatrix;
+            var pts = System.Array.ConvertAll(swordFilter.sharedMesh.vertices, v => toRoot.MultiplyPoint3x4(v));
+            // the cell most of the blade's far half uses (the tip alone can be an edge's lighter cell)
+            var dir = (swordTip - swordGrip).normalized;
+            var len = (swordTip - swordGrip).magnitude;
+            var swordUvs = swordFilter.sharedMesh.uv;
+            var counts = new System.Collections.Generic.Dictionary<UnityEngine.Vector2Int, (int n, UnityEngine.Vector2 uv)>();
+            for (var i = 0; i < pts.Length; i++)
+            {
+                if (UnityEngine.Vector3.Dot(pts[i] - swordGrip, dir) < len * 0.5f) continue;
+                var cell = new UnityEngine.Vector2Int(UnityEngine.Mathf.FloorToInt(swordUvs[i].x * 64f), UnityEngine.Mathf.FloorToInt(swordUvs[i].y * 64f));
+                counts[cell] = counts.TryGetValue(cell, out var e) ? (e.n + 1, e.uv) : (1, swordUvs[i]);
+            }
+            // the blade is grey in the plain atlas (the wraps are brown); of the grey cells it uses a lot, the darkest, as
+            // the light one is the edge's shine and turns white in the light. Phantom's sword is white: the lightest.
+            bool Grey(UnityEngine.Color32 c) => System.Math.Abs(c.r - c.g) < 12 && System.Math.Abs(c.g - c.b) < 12;
+            var top = 0;
+            foreach (var kv in counts) if (Grey(Atlas(kv.Value.uv))) top = System.Math.Max(top, kv.Value.n);
+            var lightest = metal == "Phantom";
+            var best = lightest ? int.MinValue : int.MaxValue;
+            foreach (var kv in counts)
+            {
+                var c = Atlas(kv.Value.uv);
+                if (!Grey(c) || kv.Value.n * 4 < top) continue;
+                var v = c.r + c.g + c.b;
+                if (lightest ? v > best : v < best) { best = v; bladeUv = kv.Value.uv; }
+            }
+            hasBladeUv = top > 0;
+        }
 
         // the sword's meshes out (a child that only held a mesh, the runes' lettering, goes with them)
         foreach (var f in swordFilters)
@@ -129,6 +189,36 @@ foreach (var (metal, model, swordMaterial) in models)
         if (swordMaterial && material)
             foreach (var r in dagger.GetComponentsInChildren<UnityEngine.Renderer>(true)) r.sharedMaterial = material;
         if (!Measure(root.transform, dagger.GetComponentsInChildren<UnityEngine.MeshFilter>(true), out var grip, out var tip, out var across)) { log.Append(metal + ": the dagger has no mesh; "); continue; }
+
+        if (swordMaterial && material && hasBladeUv)
+        {
+            var meshPath = Folder + "/" + metal + " Dagger Mesh.asset";
+            UnityEditor.AssetDatabase.DeleteAsset(meshPath);
+            foreach (var f in dagger.GetComponentsInChildren<UnityEngine.MeshFilter>(true))
+            {
+                if (!f.sharedMesh) continue;
+                var mesh = UnityEngine.Object.Instantiate(f.sharedMesh);
+                mesh.name = metal + " Dagger";
+                var toRoot = root.transform.worldToLocalMatrix * f.transform.localToWorldMatrix;
+                var verts = mesh.vertices;
+                var uvs = mesh.uv;
+                var pts = System.Array.ConvertAll(verts, v => toRoot.MultiplyPoint3x4(v));
+                var blade = Atlas(uvs[Far(pts, grip, (tip - grip).normalized)]);
+                var moved = 0;
+                for (var i = 0; i < uvs.Length; i++)
+                {
+                    var c = Atlas(uvs[i]);
+                    if (System.Math.Abs(c.r - blade.r) + System.Math.Abs(c.g - blade.g) + System.Math.Abs(c.b - blade.b) > 24) continue;
+                    uvs[i] = bladeUv;
+                    moved++;
+                }
+                mesh.uv = uvs;
+                UnityEditor.AssetDatabase.CreateAsset(mesh, meshPath);
+                f.sharedMesh = mesh;
+                log.Append(metal + ": " + moved + "/" + uvs.Length + " blade points; ");
+                break;
+            }
+        }
 
         var swordLength = (swordTip - swordGrip).magnitude;
         var daggerLength = (tip - grip).magnitude;
