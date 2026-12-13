@@ -43,6 +43,12 @@ public sealed class TreasureHunt : MonoBehaviour
 
     public static bool Running => current && !current.dug;
 
+    // for the query engine's mangrove table (read only while Running)
+    public static string FinderName => current && current.finder ? current.finder.Name : "";
+    public static int Diggers => current ? current.diggers.Count : 0;
+    public static int Digging => current ? current.digging.Count : 0;
+    public static float Progress => current ? Mathf.Clamp01(current.work / DigWork) : 0f;
+
     // ---- Finding a map -----------------------------------------------------------------------------
 
     /// <summary>A pirate fell on the banana island: now and then it carried a map.</summary>

@@ -112,6 +112,15 @@ public class QueryEngineAPI
             QueryEngineContext.Column<PlayerController, bool>("InTower", x => x.towerHandler != null && x.towerHandler.InTower),
             QueryEngineContext.Column<PlayerController, bool>("InTowerTown", x => x.towerHandler != null && x.towerHandler.InTown),
             QueryEngineContext.Column<PlayerController, int>("TowerFloor", x => x.towerHandler != null && x.towerHandler.InTower && x.towerHandler.Floor && x.towerHandler.Floor.Definition != null ? x.towerHandler.Floor.Definition.Floor : 0),
+            // v0.9.8.4: where in the tower, and what the character joins by itself (abrokecube on Discord, 2026-12-12)
+            QueryEngineContext.Column<PlayerController, int>("TowerPart", x => TowerPartOf(x)?.Part ?? 0),
+            QueryEngineContext.Column<PlayerController, int>("TowerStep", x => TowerPartOf(x)?.Number ?? 0),
+            QueryEngineContext.Column<PlayerController, string>("TowerTown", x => TowerTownOf(x)?.Name ?? ""),
+            QueryEngineContext.Column<PlayerController, int>("TowerTownFloor", x => TowerTownOf(x)?.Band ?? 0),
+            QueryEngineContext.Column<PlayerController, int>("AutoJoin.Dungeon", x => AutoCount(x.dungeonHandler.AutoJoinCounter)),
+            QueryEngineContext.Column<PlayerController, int>("AutoJoin.Raid", x => AutoCount(x.raidHandler.AutoJoinCounter)),
+            QueryEngineContext.Column<PlayerController, bool>("AutoJoin.Tower", x => TowerManager.Instance && TowerManager.Instance.AutoJoins(x)),
+            QueryEngineContext.Column<PlayerController, bool>("AutoJoin.Rest", x => x.Rested.AutoRestTarget.HasValue && x.Rested.AutoRestTarget.Value > 0 && x.Rested.AutoRestStart.HasValue),
             QueryEngineContext.Column<PlayerController, bool>("InRavebridge", x => x.InRavebridge),
             QueryEngineContext.Column<PlayerController, string>("Title", x => QuestTitles.TextFor(x.Id) ?? ""),
             QueryEngineContext.Column<PlayerController, string>("Clan", x => x.clanHandler && x.clanHandler.InClan ? x.clanHandler.ClanInfo?.Name ?? "" : ""),
@@ -332,6 +341,28 @@ public class QueryEngineAPI
             QueryEngineContext.Column<StreamerQuestInfo, string>("Reward", x => StreamerQuests.Reward(x))
         );
 
+        // v0.9.8.4: the banana island (abrokecube on Discord, 2026-12-12): the pile, a pirate raid and a treasure hunt
+        context.Register("mangrove", () => new[] { gm },
+            QueryEngineContext.Column<GameManager, int>("Bananas", x => UnityEngine.Mathf.FloorToInt(BananaPile.Amount)),
+            QueryEngineContext.Column<GameManager, int>("BananasMost", x => (int)BananaPile.Most),
+            QueryEngineContext.Column<GameManager, string>("BananaMood", x => BananaPile.Current.ToString()),
+            QueryEngineContext.Column<GameManager, bool>("Pirates.Running", x => PirateRaid.Running),
+            QueryEngineContext.Column<GameManager, string>("Pirates.Phase", x => PirateRaid.Running ? PirateRaid.CurrentPhase.ToString() : ""),
+            QueryEngineContext.Column<GameManager, int>("Pirates.Wave", x => PirateRaid.Running ? PirateRaid.CurrentWave : 0),
+            QueryEngineContext.Column<GameManager, int>("Pirates.Waves", x => PirateRaid.Waves),
+            QueryEngineContext.Column<GameManager, int>("Pirates.Left", x => PirateRaid.Running ? PirateRaid.PiratesLeft : 0),
+            QueryEngineContext.Column<GameManager, int>("Pirates.Kills", x => PirateRaid.Running ? PirateRaid.Kills : 0),
+            QueryEngineContext.Column<GameManager, int>("Pirates.Through", x => PirateRaid.Running ? PirateRaid.Through : 0),
+            QueryEngineContext.Column<GameManager, int>("Pirates.ThroughToLose", x => PirateRaid.ThroughToLose),
+            QueryEngineContext.Column<GameManager, float>("Pirates.SecondsLeft", x => PirateRaid.Running ? PirateRaid.PhaseSecondsLeft : 0f),
+            QueryEngineContext.Column<GameManager, string>("Pirates.Hero", x => PirateRaid.Running ? PirateRaid.HeroName : ""),
+            QueryEngineContext.Column<GameManager, bool>("Treasure.Running", x => TreasureHunt.Running),
+            QueryEngineContext.Column<GameManager, string>("Treasure.Finder", x => TreasureHunt.Running ? TreasureHunt.FinderName : ""),
+            QueryEngineContext.Column<GameManager, int>("Treasure.Diggers", x => TreasureHunt.Running ? TreasureHunt.Diggers : 0),
+            QueryEngineContext.Column<GameManager, int>("Treasure.Digging", x => TreasureHunt.Running ? TreasureHunt.Digging : 0),
+            QueryEngineContext.Column<GameManager, float>("Treasure.Progress", x => TreasureHunt.Running ? TreasureHunt.Progress : 0f)
+        ).HasOnlyOneRow();
+
         // v0.9.6: the weather over the islands
         context.Register("weather", () => new[] { gm },
             QueryEngineContext.Column<GameManager, string>("Current", x => Weather.Current.ToString()),
@@ -481,6 +512,17 @@ public class QueryEngineAPI
         var pet = player.BattlePets.Controller;
         return pet && pet.Data != null ? pet.Data : null;
     }
+
+    /// <summary>The tower part the character is on, none in a tower town or outside.</summary>
+    private static RavenNest.Combat.TowerFloorDefinition TowerPartOf(PlayerController p) =>
+        p.towerHandler != null && p.towerHandler.InTower && p.towerHandler.Floor ? p.towerHandler.Floor.Definition : null;
+
+    /// <summary>The tower town the character is in, none elsewhere.</summary>
+    private static RavenNest.Combat.TowerTownDefinition TowerTownOf(PlayerController p) =>
+        p.towerHandler != null && p.towerHandler.InTown ? p.towerHandler.Town.Town : null;
+
+    /// <summary>Auto joins left: -1 for always (!auto ... on), 0 for off.</summary>
+    private static int AutoCount(int counter) => counter == int.MaxValue ? -1 : System.Math.Max(0, counter);
 
     /// <summary>The climb's part now: the loaded one, or the stream's next when none is.</summary>
     private static RavenNest.Combat.TowerFloorDefinition TowerDef(TowerManager tower) =>

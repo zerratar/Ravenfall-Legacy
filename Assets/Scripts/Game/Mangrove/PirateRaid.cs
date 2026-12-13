@@ -27,7 +27,7 @@ public sealed class PirateRaid : MonoBehaviour
     private const int MostAlive = 14;
     /// <summary>Bananas a pirate runs off with when it reaches the pile; this many getting through loses the raid.</summary>
     private const float StolenEach = 25f;
-    private const int ThroughToLose = 8;
+    private const int ThroughToLoseCount = 8;
     private const float PileReach = 3.5f;
     private const float LoseShare = 0.5f;
 
@@ -62,6 +62,16 @@ public sealed class PirateRaid : MonoBehaviour
     private string heroArgumentBefore;
 
     public static bool Running => current && current.phase != Phase.Done;
+
+    // for the query engine's mangrove table (read only while Running)
+    public static Phase CurrentPhase => current ? current.phase : Phase.Done;
+    public static int CurrentWave => current ? current.wave : 0;
+    public static int PiratesLeft => current ? current.alive.Count + current.toSpawn : 0;
+    public static int Kills => current ? current.kills : 0;
+    public static int Through => current ? current.through : 0;
+    public static int ThroughToLose => ThroughToLoseCount;
+    public static float PhaseSecondsLeft => current && (current.phase == Phase.Coming || current.phase == Phase.Breather) ? Mathf.Max(0f, current.phaseEnds - Time.time) : 0f;
+    public static string HeroName => current && current.hero ? current.hero.Name : "";
 
     /// <summary>Hero mode may go on here: the streamer defending the island by hand (HeroController).</summary>
     public static bool Defending(PlayerController p) => Running && p && current.hero == p && p.Island == current.island;
