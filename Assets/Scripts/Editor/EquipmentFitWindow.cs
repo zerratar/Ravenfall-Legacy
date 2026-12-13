@@ -51,8 +51,33 @@ public sealed class EquipmentFitWindow : EditorWindow
         public string Label;
         public Slot Slot;
         public string[] Clips;
+        /// <summary>One-handed weapons of this kind are held in the off-hand too (dual wielding), mirrored.</summary>
+        public bool OffHandToo;
         public readonly List<string> Prefabs = new List<string>();
     }
+
+    /// <summary>
+    /// A weapon that can be held in the off-hand (dual wielding): a one-handed sword, axe or dagger. The game holds it
+    /// there with its own prefab mirrored (ItemController: position and scale negated), so its one fit serves both hands.
+    /// </summary>
+    internal bool CanOffHand(string path)
+    {
+        var k = KindOf(path);
+        if (k == null || !k.OffHandToo) return false;
+        var n = NiceName(path);
+        return n.IndexOf("2H", StringComparison.OrdinalIgnoreCase) < 0 && n.IndexOf("Katana", StringComparison.OrdinalIgnoreCase) < 0
+            && n.IndexOf("Greatsword", StringComparison.OrdinalIgnoreCase) < 0 && n.IndexOf("Scythe", StringComparison.OrdinalIgnoreCase) < 0
+            && n != "2H Sword";
+    }
+
+    /// <summary>The kinds the picker of a slot shows: the slot's own, and for the off-hand the one-handed weapons.</summary>
+    internal IEnumerable<Kind> KindsFor(Slot slot) => kinds.Where(k => k.Slot == slot || (slot == Slot.OffHand && k.OffHandToo));
+
+    /// <summary>The prefabs of a kind the picker of a slot shows.</summary>
+    internal IEnumerable<string> PrefabsFor(Kind k, Slot slot) => k.Slot == slot ? k.Prefabs : k.Prefabs.Where(CanOffHand);
+
+    /// <summary>A main-hand weapon held in the off-hand: shown mirrored, as the game shows it.</summary>
+    private bool Mirrored(Slot slot, string path) => slot == Slot.OffHand && KindOf(path) is Kind k && k.Slot == Slot.MainHand;
 
     private sealed class Held
     {
@@ -137,8 +162,10 @@ public sealed class EquipmentFitWindow : EditorWindow
         }
         var shields = Add("Shields", Slot.OffHand, "Shield,Armed,Sword-Attack,Block");
         var bows = Add("Bows", Slot.OffHand, "Bow,Archer,Aim");
-        var swords = Add("Swords", Slot.MainHand, "Armed,Sword,2Hand,Attack");
-        var axes = Add("Axes", Slot.MainHand, "Armed,2Hand,Attack,Chop");
+        var swords = Add("Swords", Slot.MainHand, "Armed,Sword,2Hand,Attack,Dual");
+        var daggers = Add("Daggers", Slot.MainHand, "Armed,Sword,Attack,Dual");
+        var axes = Add("Axes", Slot.MainHand, "Armed,2Hand,Attack,Chop,Dual");
+        swords.OffHandToo = daggers.OffHandToo = axes.OffHandToo = true;
         var spears = Add("Spears", Slot.MainHand, "Spear,2Hand,Armed,Attack");
         var staffs = Add("Staffs", Slot.MainHand, "Staff,Magic,Spell,Cast,2Hand");
         var maces = Add("Maces and others", Slot.MainHand, "Armed,Attack,2Hand");
@@ -159,6 +186,7 @@ public sealed class EquipmentFitWindow : EditorWindow
         Folder(shields, W + "Shields");
         Folder(bows, W + "Bows");
         Folder(swords, W + "Swords");
+        Folder(daggers, W + "Daggers");
         Folder(axes, W + "Axes");
         Folder(spears, W + "Spears");
         Folder(staffs, W + "Staffs");
@@ -169,14 +197,14 @@ public sealed class EquipmentFitWindow : EditorWindow
         Folder(necks, "Assets/Resources/Character/Female/Accessories/Necklaces");
         // the Dark Fortress weapons and the festive weapon looks (tools/items/festive-weapons.cs) are in one folder
         // each: each goes with its kind by its name
-        foreach (var mixed in new[] { "DarkFortress", "Festive" })
+        foreach (var mixed in new[] { "DarkFortress", "Festive", "Fabled", "Legendary" })
         {
             if (!AssetDatabase.IsValidFolder(W + mixed)) continue;
             foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { W + mixed }))
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 var name = Path.GetFileNameWithoutExtension(path);
-                var k = name.Contains("Shield") ? shields : name.Contains("Sword") || name == "Candy Cane" ? swords : name.Contains("Axe") ? axes
+                var k = name.Contains("Shield") ? shields : name.Contains("Sword") || name == "Candy Cane" || mixed == "Legendary" ? swords : name.Contains("Axe") ? axes
                     : name.Contains("Staff") || name.Contains("Scythe") ? staffs : name.Contains("Bow") ? bows : maces;
                 k.Prefabs.Add(path);
             }
@@ -194,6 +222,8 @@ public sealed class EquipmentFitWindow : EditorWindow
         if (path == null) return "";
         if (path.Contains("/DarkFortress/")) return "Dark Fortress";
         if (path.Contains("/Festive/")) return "Festive";
+        if (path.Contains("/Fabled/")) return "Fabled";
+        if (path.Contains("/Legendary/")) return "Legendary";
         if (path.Contains("/Other/")) return "Other";
         return "";
     }
@@ -400,6 +430,9 @@ public sealed class EquipmentFitWindow : EditorWindow
             holder.transform.localRotation = Quaternion.identity;
             var ls = bone.lossyScale;
             holder.transform.localScale = new Vector3(1f / ls.x, 1f / ls.y, 1f / ls.z);
+            // a weapon in the off-hand is its own prefab mirrored (ItemController negates its position and scale): the
+            // same as the holder at scale -1, so the fit edited here is the prefab's own and saves as it is
+            if (Mirrored(slot, path)) holder.transform.localScale = -holder.transform.localScale;
             var instance = (GameObject)UnityEngine.Object.Instantiate(prefab, holder.transform);
             instance.name = prefab.name;
             foreach (var t in instance.GetComponentsInChildren<Transform>(true)) t.gameObject.hideFlags = HideFlags.DontSave;
@@ -1062,9 +1095,9 @@ public sealed class EquipmentPickerWindow : EditorWindow
         chips.style.flexDirection = FlexDirection.Row;
         chips.style.flexWrap = Wrap.Wrap;
         chips.style.marginTop = 4; chips.style.marginBottom = 6;
-        var kinds = owner.kinds.Where(k => k.Slot == slot).ToList();
+        var kinds = owner.KindsFor(slot).ToList();
         var currentKind = owner.KindOf(current);
-        kindFilter = currentKind?.Label;
+        kindFilter = currentKind != null && kinds.Contains(currentKind) ? currentKind.Label : null;
         void Chip(string label, string value)
         {
             var b = new ToolbarToggle { text = label, value = kindFilter == value };
@@ -1078,8 +1111,16 @@ public sealed class EquipmentPickerWindow : EditorWindow
             chips.Add(b);
         }
         if (kinds.Count > 1) Chip("All", null);
-        foreach (var k in kinds) Chip(k.Label + " (" + k.Prefabs.Count + ")", k.Label);
+        foreach (var k in kinds) Chip(k.Label + " (" + owner.PrefabsFor(k, slot).Count() + ")", k.Label);
         root.Add(chips);
+        // typing looks through every kind: "dagger" finds the daggers whichever chip was on
+        search.RegisterValueChangedCallback(e =>
+        {
+            if (string.IsNullOrEmpty(e.newValue) || kindFilter == null) return;
+            kindFilter = null;
+            foreach (var c in chips.Children()) if (c is ToolbarToggle t) t.SetValueWithoutNotify(t.text == "All");
+            Fill();
+        });
         scroll = new ScrollView();
         scroll.style.flexGrow = 1;
         grid = new VisualElement();
@@ -1102,13 +1143,16 @@ public sealed class EquipmentPickerWindow : EditorWindow
     {
         paths.Clear(); tiles.Clear(); grid.Clear();
         var text = search.value ?? "";
-        foreach (var k in owner.kinds)
+        // every word must match the name, the folder or the kind ("iron dagger", "festive", "axes")
+        var words = text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        foreach (var k in owner.KindsFor(slot))
         {
-            if (k.Slot != slot) continue;
             if (kindFilter != null && k.Label != kindFilter) continue;
-            foreach (var p in k.Prefabs)
-                if (text.Length == 0 || EquipmentFitWindow.NiceName(p).IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0 || EquipmentFitWindow.Where(p).IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0)
-                    paths.Add(p);
+            foreach (var p in owner.PrefabsFor(k, slot))
+            {
+                var hay = EquipmentFitWindow.NiceName(p) + " " + EquipmentFitWindow.Where(p) + " " + k.Label + " " + p.Replace("Assets/Resources/Character/", "");
+                if (words.All(w => hay.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0) && !paths.Contains(p)) paths.Add(p);
+            }
         }
         for (var i = 0; i < paths.Count; i++)
         {
