@@ -4807,6 +4807,8 @@ public static class Localization
     // IslandInfo (also reuses MSG_IN_DUNGEON)
     public static string MSG_ISLAND_IN_WAR = Meta("info", "location") + "You're currently in a streamer raid war.";
     public static string MSG_ISLAND_INSIDE_DUNGEON = Meta("info", "location") + "You are currently inside the dungeon.";
+    public static string MSG_ISLAND_IN_TOWER = Meta("info", "location") + "You're in the tower, on floor {floor} part {part} ({floorName}). Use !tower leave to go back.";
+    public static string MSG_ISLAND_IN_TOWER_TOWN = Meta("info", "location") + "You're in the tower town {town}. Use !tower leave to go back.";
     public static string MSG_ISLAND_STUCK = Meta("info", "location", "stuck") + "Uh oh. Your character may be stuck.";
     public static string MSG_ISLAND_STUCK_ASK_MODERATOR = Meta("info", "location", "stuck") + "Uh oh. Your character may be stuck. {moderatorName}, could you please use !show @{player} to see if player is stuck?";
 

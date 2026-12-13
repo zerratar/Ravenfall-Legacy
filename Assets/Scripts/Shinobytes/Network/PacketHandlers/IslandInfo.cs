@@ -18,6 +18,23 @@ public class IslandInfo : ChatBotCommandHandler
             return;
         }
 
+        // in the tower: say where in it, not "cannot do that while in the tower" (Lenszel on Twitch, 2026-12-13)
+        var tower = player.towerHandler;
+        if (tower != null && tower.InTower)
+        {
+            if (tower.InTown)
+            {
+                client.SendReply(gm, Localization.MSG_ISLAND_IN_TOWER_TOWN, tower.Town.Town?.Name ?? "");
+                return;
+            }
+            var step = tower.Floor && tower.Floor.Definition != null ? tower.Floor.Definition.Number : 0;
+            if (step > 0)
+            {
+                client.SendReply(gm, Localization.MSG_ISLAND_IN_TOWER, TowerWords.Floor(step), TowerWords.Part(step), TowerWords.FloorName(step));
+                return;
+            }
+        }
+
         if (player.IsAway)
         {
             client.SendReply(gm, player.AwayReply(Localization.MSG_IN_DUNGEON));
