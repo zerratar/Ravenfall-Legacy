@@ -662,6 +662,10 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
 
         if (StunnedUntil > Time.time) return;
 
+        // in a fight but without a target (it died, left, or was never valid): pick the next one by threat before
+        // falling back to ambling, so a boss never strolls about in circles while it is being hit
+        if (InCombat && !Target) ChooseByThreat();
+
         if ((!InCombat || !Target) && (!IsDungeonEnemy || TowerMonster))
         {
             Wander();
