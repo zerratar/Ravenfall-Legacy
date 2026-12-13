@@ -53,7 +53,7 @@ santa-mittens  | Gloves   | Yuletide | 13,18      | None
 santa-boots    | Boots    | Yuletide | 4          | None
 elf-tunic      | Chest    | Elfin    | 14,20,10,0 | NoShoulderPads,NoElbowPads
 elf-leggings   | Leggings | Elfin    | 6          | None
-elf-shoes      | Boots    | Elfin    | 3          | None
+elf-shoes      | Boots    | Elfin    | 4          | None
 ";
 var icons = new System.Collections.Generic.List<string[]>(); // slug, type, material, male ids, mask
 foreach (var raw in table.Split('\n'))

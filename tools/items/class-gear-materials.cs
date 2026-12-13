@@ -147,8 +147,8 @@ Wyrmkin       | #0E4A48 | #F0C64A | #4A2E1C | #24160E | #E8DEC6 | #2E7A70 | #0A2
 # ---- event looks, not class gear (docs/event-cosmetics-and-pets-design.md; ItemMaterial values from 1000) ------
 # Yuletide: the Santa look, red with white trim, black belt and boots, gold buckles
 Yuletide      | #C8102E | #F5F5F0 | #1A1A1A | #1A1A1A | #F5F5F0 | #D4AF37 | #C8102E | 0        | 0.2
-# Elfin: the elf look, workshop green with red trim, brown leather
-Elfin         | #1E7B3A | #C8102E | #6B3E1E | #3E2412 | #F5F5F0 | #D4AF37 | #B01E2E | 0        | 0.2
+# Elfin: the elf look, workshop green with red trim; the jerkin is leather, so green too, and the shoes red
+Elfin         | #1E7B3A | #C8102E | #2E8B47 | #16552A | #B01E2E | #D4AF37 | #B01E2E | 0        | 0.2
 ";
 // a run that writes only these (comma separated names; empty for every row): the other lines' materials stay as
 // they are on disk
