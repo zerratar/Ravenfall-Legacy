@@ -1205,6 +1205,8 @@ public class GameManager : MonoBehaviour, IGameManager
             return;
         }
 
+        AutoUseManager.Update(this); // !auto use: the next scroll when nothing runs, the next potion when one runs out
+
         //if (Input.GetKeyDown(KeyCode.L))
         //{
         //    (new StreamerRaidEventHandler()).Handle(this, JsonConvert.SerializeObject(new StreamRaidInfo()

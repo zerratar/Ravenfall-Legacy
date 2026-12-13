@@ -61,6 +61,7 @@ public static class SettingsApplier
         public const bool StreamLabels = true;
         public const bool StreamLabelFiles = true;
         public const bool DisableRaids = false;
+        public const bool DisableAutoUse = false;
         public const bool DisableDungeons = false;
         public const bool RequireJoinCode = false;
         public const int QualityLevel = 1;
@@ -1057,6 +1058,10 @@ public static class SettingsApplier
     public static bool DisableRaids => PlayerSettings.Instance.DisableRaids.GetValueOrDefault();
 
     public static void SetDisableRaids(bool value) => PlayerSettings.Instance.DisableRaids = value;
+
+    public static bool DisableAutoUse => PlayerSettings.Instance.DisableAutoUse.GetValueOrDefault();
+
+    public static void SetDisableAutoUse(bool value) => PlayerSettings.Instance.DisableAutoUse = value;
 
     public static bool DisableDungeons => PlayerSettings.Instance.DisableDungeons.GetValueOrDefault();
 

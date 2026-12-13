@@ -1,5 +1,6 @@
 ﻿using RavenNest.Models;
 
+// the server asks a player's scroll to start a raid; a stream with raids off now says no (ScrollEventStarter)
 public class PlayerStartRaidEventHandler : GameEventHandler<RavenNest.Models.PlayerId>
 {
     public override async void Handle(GameManager Game, RavenNest.Models.PlayerId data)
@@ -9,44 +10,11 @@ public class PlayerStartRaidEventHandler : GameEventHandler<RavenNest.Models.Pla
 
         try
         {
-            if (Game.StreamRaid.IsWar || Game.Dungeons.IsBusy || Game.Raid.IsBusy || Game.Raid.Started)
-            {
-                return;
-            }
-
-            if (Game.Raid && !Game.Raid.Started && !Game.Raid.BossEnemy)
-            {
-                if (Game.Events.IsActive)
-                {
-                    return;
-                }
-
-                if (Game.Events.IsEventCooldownActive)
-                {
-                    return;
-                }
-
-                Game.Raid.IsBusy = true;
-                var result = await Game.RavenNest.Game.ActivateRaidAsync(player);
-                if (result == ScrollUseResult.Success)
-                {
-                    var scrollsLeft = player.Inventory.RemoveScroll(ScrollType.Raid);
-                    if (!Game.Raid.StartRaid(player))
-                    {
-                        var raidScroll = Game.Items.Find(x => x.Name.Contains("raid", System.StringComparison.OrdinalIgnoreCase) && x.Type == ItemType.Scroll);
-                        if (raidScroll != null)
-                        {
-                            await Game.RavenNest.Players.AddItemAsync(player.Id, raidScroll.Id);
-                            if (!player.Inventory.FedByServer) player.Inventory.AddToBackpack(raidScroll);
-                        }
-                    }
-                }
-            }
+            await ScrollEventStarter.StartRaidAsync(Game, player, true, null);
         }
-        catch { }
-        finally
+        catch (System.Exception exc)
         {
-            Game.Raid.IsBusy = false;
+            Shinobytes.Debug.LogError("PlayerStartRaidEventHandler.Handle: " + exc);
         }
     }
 }

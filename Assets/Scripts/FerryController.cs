@@ -221,12 +221,18 @@ public class FerryController : MonoBehaviour
 
     private void Update()
     {
+        if (!boostLoaded) LoadFerryBoost();
         if (IsFerryBoostActive)
         {
             ferryBoostDuration -= GameTime.deltaTime;
             if (ferryBoostDuration <= 0)
             {
                 IsFerryBoostActive = false;
+                SaveFerryBoost();
+            }
+            else if (UnityEngine.Time.unscaledTime >= nextBoostSave)
+            {
+                SaveFerryBoost();
             }
         }
 
@@ -351,10 +357,61 @@ public class FerryController : MonoBehaviour
 
     internal void ApplyFerryBoost(CharacterStatusEffect effect)
     {
-        this.IsFerryBoostActive = true;
-        ferryBoostDuration = effect.Duration;
-        ferryBoostEffect = effect.Amount;
-        pathSelector.UpdateFerrySpeed();
+        // time left: what stacking made of it (RavenNest.Combat.EffectStacking); an old server only sends the duration
+        ApplyFerryBoost(effect.TimeLeft > 0 ? effect.TimeLeft : effect.Duration, effect.Amount);
+    }
+
+    private void ApplyFerryBoost(double seconds, float amount)
+    {
+        this.IsFerryBoostActive = seconds > 0;
+        ferryBoostDuration = seconds;
+        ferryBoostEffect = amount;
+        if (pathSelector) pathSelector.UpdateFerrySpeed();
+        SaveFerryBoost();
+    }
+
+    // The boost is the stream's, so the game keeps it (states/ferry-boost.json), not the server: it outlasts a restart, and
+    // the time the game was closed counts as passed.
+    private sealed class FerryBoostState
+    {
+        public double Seconds;
+        public float Amount;
+        public DateTime SavedUtc = DateTime.UtcNow;
+    }
+
+    private const float BoostSaveEvery = 30f;
+    private JsonStore<FerryBoostState> boostStore;
+    private bool boostLoaded;
+    private float nextBoostSave;
+
+    private void LoadFerryBoost()
+    {
+        boostLoaded = true;
+        try
+        {
+            boostStore = JsonStore<FerryBoostState>.Create("ferry-boost");
+            var saved = boostStore.Get();
+            var left = saved != null ? saved.Seconds - (DateTime.UtcNow - saved.SavedUtc).TotalSeconds : 0;
+            if (left > 1 && !IsFerryBoostActive) ApplyFerryBoost(Math.Min(left, RavenNest.Combat.EffectStacking.MaxSeconds), saved.Amount);
+        }
+        catch (Exception exc)
+        {
+            Shinobytes.Debug.LogWarning("The ferry boost could not be loaded: " + exc.Message);
+        }
+    }
+
+    private void SaveFerryBoost()
+    {
+        nextBoostSave = UnityEngine.Time.unscaledTime + BoostSaveEvery;
+        if (!boostLoaded || boostStore == null) return;
+        try
+        {
+            boostStore.Save(new FerryBoostState { Seconds = IsFerryBoostActive ? Math.Max(0, ferryBoostDuration) : 0, Amount = ferryBoostEffect, SavedUtc = DateTime.UtcNow });
+        }
+        catch (Exception exc)
+        {
+            Shinobytes.Debug.LogWarning("The ferry boost could not be saved: " + exc.Message);
+        }
     }
 
     internal float GetFerryBoostEffect()

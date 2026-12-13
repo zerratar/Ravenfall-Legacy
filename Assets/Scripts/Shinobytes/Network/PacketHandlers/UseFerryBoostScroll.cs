@@ -33,16 +33,9 @@ public class UseFerryBoostScroll : ChatBotCommandHandler
                 return;
             }
 
-            var result = await Game.RavenNest.Players.UseItemAsync(player.Id, ferryScroll.InventoryItem.Id);
-            if (result == null || result.InventoryItemId == Guid.Empty || result.Effects == null || result.Effects.Count == 0)
-            {
-                client.SendReply(gm, Localization.MSG_FERRY_BOOST_CANNOT_USE, ferryScroll.InventoryItem.Name);
-                return;
-            }
-
-            if (!player.Inventory.FedByServer) player.Inventory.UpdateInventoryItem(result.InventoryItemId, result.NewStackAmount); // else the server's feed carries the change (server authority)
-            Game.Ferry.ApplyFerryBoost(result.Effects.FirstOrDefault());
-            client.SendReply(gm, Localization.MSG_FERRY_BOOST_ACTIVE, Game.Ferry.GetRemainingBoostTime());
+            // the same path as !use ferry scroll: a running boost is extended, not reset to 15 minutes (TimedItemUse)
+            var outcome = await TimedItemUse.UseAsync(Game, player, ferryScroll);
+            client.SendReply(gm, outcome.Message, outcome.Args);
         }
         catch (Exception exc)
         {

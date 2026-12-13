@@ -1,11 +1,13 @@
-﻿public class AutoUse : ChatBotCommandHandler<Arguments>
+﻿// !auto use (v0.9.8.4a, AutoUseManager): open to everyone, the player's own scrolls and potions. The bot sends the words after
+// "use" ("raid scroll 50", "strength potion", "stop", "status", "clear"); an old bot sent only a number, which reads as a count.
+public class AutoUse : ChatBotCommandHandler<string>
 {
     public AutoUse(GameManager game, RavenBotConnection server, PlayerManager playerManager)
         : base(game, server, playerManager)
     {
     }
 
-    public override async void Handle(Arguments data, GameMessage gm, GameClient client)
+    public override void Handle(string query, GameMessage gm, GameClient client)
     {
         var plr = PlayerManager.GetPlayer(gm.Sender);
         if (!plr)
@@ -13,20 +15,8 @@
             client.SendReply(gm, Localization.MSG_NOT_PLAYING);
             return;
         }
-        if (plr.PatreonTier <= 0)
-        {
-            client.SendReply(gm, Localization.MSG_PATREON_ONLY);
-            return;
-        }
 
-        // !auto <use|eat|consume|drink> <itemName> (optional: <maxCount>) (optional: <interval>)
-        //  itemName: item to use, this cannot be a tome of teleportation
-        //  maxCount: how many you want to use as max, this can be formatted with a prefix (x) to help identify as an amount
-        //  interval: can be formatted in various ways, but when numbered it defaults to seconds
-        //      format option A: 10m (every 10 minutes), 10s (every 10s), 1h (every hour)
-        //      format option B: cronjob
-
-
+        AutoUseManager.Command(Game, plr, query, gm, client);
     }
 }
 
@@ -37,7 +27,7 @@ public class AutoUseStop : ChatBotCommandHandler
     {
     }
 
-    public override async void Handle(GameMessage gm, GameClient client)
+    public override void Handle(GameMessage gm, GameClient client)
     {
         var plr = PlayerManager.GetPlayer(gm.Sender);
         if (!plr)
@@ -46,11 +36,7 @@ public class AutoUseStop : ChatBotCommandHandler
             return;
         }
 
-        if (plr.PatreonTier <= 0)
-        {
-            client.SendReply(gm, Localization.MSG_PATREON_ONLY);
-            return;
-        }
+        AutoUseManager.Stop(plr, gm, client);
     }
 }
 
@@ -61,7 +47,7 @@ public class AutoUseStatus : ChatBotCommandHandler
     {
     }
 
-    public override async void Handle(GameMessage gm, GameClient client)
+    public override void Handle(GameMessage gm, GameClient client)
     {
         var plr = PlayerManager.GetPlayer(gm.Sender);
         if (!plr)
@@ -70,10 +56,6 @@ public class AutoUseStatus : ChatBotCommandHandler
             return;
         }
 
-        if (plr.PatreonTier <= 0)
-        {
-            client.SendReply(gm, Localization.MSG_PATREON_ONLY);
-            return;
-        }
+        AutoUseManager.Status(plr, gm, client);
     }
 }

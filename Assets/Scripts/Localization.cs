@@ -3410,6 +3410,7 @@ public static class Localization
     public static string UI_RESTORE_PILL_HINT = "The server remembers these players in your stream. Click to restore them.";
     public static string UI_RESTORE_RESTORING = "Restoring players...";
     public static string UI_SETTINGS_NO_RAIDS_HINT = "No raids start at all, neither on their own nor by chat command.";
+    public static string UI_SETTINGS_NO_AUTO_USE_HINT = "Players cannot put scrolls, potions or food on auto use (!auto use raid scroll 50). Queued ones wait until it is on again.";
     public static string UI_SETTINGS_NO_DUNGEONS_HINT = "No dungeons start at all, neither on their own nor by chat command.";
     public static string UI_SETTINGS_PHYSICS = "Physics";
     public static string UI_SETTINGS_PHYSICS_HINT = "Simulated physics in the world. Off saves CPU with many players. Shortcut: {0}.";
@@ -3510,6 +3511,7 @@ public static class Localization
     public static string UI_SETTINGS_LABELS = "Write stream label files";
     public static string UI_SETTINGS_LABELS_HINT = "Text and json files your streaming software can show.";
     public static string UI_SETTINGS_NO_RAIDS = "Turn off raids";
+    public static string UI_SETTINGS_NO_AUTO_USE = "Turn off auto use";
     public static string UI_SETTINGS_NO_DUNGEONS = "Turn off dungeons";
     public static string UI_SETTINGS_RAVEBRIDGE_UPRISINGS = "Ravebridge uprisings";
     public static string UI_SETTINGS_GATE_BREAKS = "Gate breaks";
@@ -4228,6 +4230,13 @@ public static class Localization
     public static string MSG_USE_ITEM_GAINED_MINUTES_SECONDS = "You gained {effectPercent}% {effectType} for {effectMinutes} minutes and {effectSeconds} seconds.";
     public static string MSG_USE_ITEM_GAINED_MINUTES = "You gained {effectPercent}% {effectType} for {effectMinutes} minutes.";
     public static string MSG_USE_ITEM_GAINED_SECONDS = "You gained {effectPercent}% {effectType} for {effectSeconds} seconds.";
+    // timed items stack (v0.9.8.4a, RavenNest.Combat.EffectStacking): another use while the effect runs adds 75% of its time, up to a cap
+    public static string MSG_USE_ITEM_GAINED_FOR = "You gained {effectPercent}% {effectType} for {effectTime}.";
+    public static string MSG_USE_ITEM_EFFECT_EXTENDED = "Your {effectPercent}% {effectType} now lasts {effectTime}.";
+    public static string MSG_USE_ITEM_FERRY_EXTENDED = "The ferry boost now lasts {boostTime}.";
+    public static string MSG_USE_ITEM_EFFECT_FULL = Meta("info", "use", "fail") + "Your {effectType} is close to its {cap} limit ({effectTime} left), so your {itemName} was kept.";
+    public static string MSG_USE_ITEM_FERRY_FULL = Meta("info", "use", "fail") + "The ferry boost is close to its {cap} limit ({boostTime} left), so your {itemName} was kept.";
+    public static string MSG_USE_ITEM_EFFECT_WEAKER = Meta("info", "use", "fail") + "Your {effectPercent}% {effectType} is stronger and has {effectTime} left, so your {itemName} was kept. Use it again within {seconds} seconds to swap to the weaker one anyway.";
 
     // Message in a Bottle and Treasure Map (BottleUse, v0.9.7). The server picks the note by its number: UI_BOTTLE_NOTE_1 to 48 are the
     // ordinary ones (RavenNest's Bottles.NoteCount, keep them in step), 101 and on the rare ones. {player} in a note is the finder's name.
@@ -4581,6 +4590,23 @@ public static class Localization
     public static string MSG_FERRY_BOOST_CANNOT_USE = Meta("ferry", "boost", "fail") + "{itemName} can not be used right now.";
     public static string MSG_FERRY_BOOST_ACTIVE = Meta("ferry", "boost") + "The ferry will now move faster for {time}.";
     public static string MSG_FERRY_BOOST_ERROR = Meta("ferry", "boost", "fail") + "Error using ferry boost scroll";
+
+    // !auto use (v0.9.8.4a, AutoUseManager): scrolls start one at a time when nothing else runs, potions, food and ferry scrolls
+    // are used again when their effect runs out
+    public static string MSG_AUTO_USE_ON_SCROLL = Meta("auto", "use") + "Auto use on: up to {count} {itemName}, one whenever nothing else is running. !auto use stop ends it.";
+    public static string MSG_AUTO_USE_ON_ITEM = Meta("auto", "use") + "Auto use on: up to {count} {itemName}, the next one each time its effect runs out. !auto use stop ends it.";
+    public static string MSG_AUTO_USE_SCROLL_USED = Meta("auto", "use") + "Auto use: {itemName} {used} of {total} used.";
+    public static string MSG_AUTO_USE_DONE = Meta("auto", "use") + "Auto use done: {used} {itemName} used.";
+    public static string MSG_AUTO_USE_OUT = Meta("auto", "use") + "Auto use stopped: you have no {itemName} left ({used} used).";
+    public static string MSG_AUTO_USE_FAILED = Meta("auto", "use", "fail") + "Auto use stopped: {itemName} could not be used ({used} used).";
+    public static string MSG_AUTO_USE_NO_EFFECT = Meta("auto", "use", "fail") + "Auto use stopped: {itemName} has no lasting effect to wait for.";
+    public static string MSG_AUTO_USE_STOPPED = Meta("auto", "use") + "Auto use stopped: {list}.";
+    public static string MSG_AUTO_USE_STATUS = Meta("auto", "use") + "Auto use: {list}.";
+    public static string MSG_AUTO_USE_ENTRY = "{itemName} ({used} of {total} used)";
+    public static string MSG_AUTO_USE_NONE = Meta("auto", "use") + "Nothing is on auto use. Try !auto use raid scroll 10 or !auto use strength potion.";
+    public static string MSG_AUTO_USE_DISABLED = Meta("auto", "use", "fail") + "The streamer has turned off auto use.";
+    public static string MSG_AUTO_USE_CANNOT = Meta("auto", "use", "fail") + "{itemName} cannot go on auto use. It takes raid and dungeon scrolls, ferry scrolls, potions and food.";
+    public static string MSG_AUTO_USE_CLEARED = Meta("auto", "use") + "{player} cleared auto use for everyone ({count} stopped).";
 
     // AutoRestStatus
     public static string MSG_AUTOREST_INACTIVE = Meta("info", "rest", "auto rest") + "Auto rest is currently inactive. Use !auto rest <start minute> <stop minute> to activate.";

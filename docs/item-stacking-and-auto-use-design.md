@@ -2,7 +2,28 @@
 
 From the owner's Discord promises: stacking potion effects with an overfill cut (2026-12-09, "maybe a 25% reduction"), Ferry
 scroll stacking to 60-120 min (F4shn3k, 2026-12-05), and `auto use <item>` for players with hundreds of raid and dungeon
-scrolls (Luan and others, 2026-12-09). Not built yet; the owner's calls are at the end.
+scrolls (Luan and others, 2026-12-09).
+
+## Built 2026-12-13 (unplayed)
+
+Owner's calls: cap 2 hours FOR NOW (likely raised later; it is one constant, `EffectStacking.MaxSeconds`, and every extra hour
+already costs items); a weaker item over a stronger running buff is kept with a reply, and using it again within 30 s swaps to
+it anyway (someone going away may want a long weaker buff); auto use open to everyone; 50 per queue; auto re-use of potions,
+food AND ferry scrolls is in now; fix the bugs.
+
+- RavenNest.Combat `EffectStacking` (Apply, UseArg/ParseUseArg, tests); server `PlayerManager.UseItem` plans the effects before
+  taking the item, "weaker"/"full" outcomes keep it. The game sends "stack" with every timed use, so an older game keeps the old
+  replace behavior and never shows a kept item as used. Server 9af7b5f8 + follow-up.
+- Game: `TimedItemUse` (one path for !use, !ferry boost and auto use; "now lasts" wording, the swap offer), `ScrollEventStarter`
+  (RaidForce, DungeonForce, the server's start events, the queue), `AutoUseManager` (states/auto-use.json, ticks every 2 s from
+  `GameManager.Update`, players forgotten 10 min after leaving, round robin for scrolls, item uses are silent, scroll starts send
+  one line, the "Turn off auto use" setting pauses it), the ferry boost kept in states/ferry-boost.json.
+- Bugs fixed: `!ferry boost` reset a running boost; the ferry boost was lost on a restart; `ActivateDungeon` said true when
+  nothing opened; the server's start events ignored "no raids"/"no dungeons"; the server's effect time left went negative;
+  `FormatTime` dropped exactly 1 minute; effect replies used the minutes part only (wrong past an hour).
+- Bots: `!auto use ...` forwards the words (the game parses them); `!raid start 50` / `!dungeon start 50` queue.
+- Not done: play testing; release notes and the wiki; the server deploy (deploy the server before the game).
+
 
 ## Today
 

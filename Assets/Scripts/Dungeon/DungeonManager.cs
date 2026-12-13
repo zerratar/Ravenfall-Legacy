@@ -500,6 +500,7 @@ public class DungeonManager : MonoBehaviour, IEvent
                 }
 
                 nextDungeonTimer = gameManager.Events.RescheduleTime;
+                return false; // nothing opened: a scroll used for it is refunded by the caller (it said true, so it was not)
             }
             return true;
         }

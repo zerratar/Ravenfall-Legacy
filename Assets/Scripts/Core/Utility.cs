@@ -134,7 +134,7 @@ public static class Utility
             }
 
             text += time.Hours + "h ";
-            if (time.Minutes > 1)
+            if (time.Minutes > 0) // was > 1, so "1h 1m" read "1h"
             {
                 text += time.Minutes + "m";
             }
