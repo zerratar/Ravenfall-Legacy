@@ -230,6 +230,7 @@ dotnet run -c Release -- classes 20 brief pack=6 cleave.MaxTargets=5 cleave.Amou
 dotnet run -c Release -- crowd 10
 dotnet run -c Release -- endings 24
 dotnet run -c Release -- endings 24 levels=999 sync=400
+dotnet run -c Release -- daggers 200
 ```
 
 `classes` takes other numbers for a skill (`<skill>.MaxTargets`, `.Amount`, `.Cooldown`, `.Tier`), `pack=<n>` and
@@ -515,3 +516,79 @@ the pair and +25% attack speed on its sheet; Twin Strike landed 55 of 400 swings
 is 9,356 (half); on the island against enemies that die in one blow a swing was 9,356 on average and 22,883 at most
 with two swords, 10,326 and 24,174 with the two-hander. Not measured with a crowd: no character of the crowd dual
 wields.
+
+## 13. Daggers (2026-12-13)
+
+Daggers (docs/daggers-design.md, every default of the owner's calls): one for every weapon metal, a one-handed sword in
+the item list, 0.85 of its sword's power (0.88 for the Elder metals), the sword's aim, +7.5% attack speed and -10% threat
+each. An off-hand dagger's speed and threat count in full only beside a dagger in the main hand; a dagger draws no
+2.5x sword threat; threat never goes under half; level sync caps the weapon part of melee power at 0.88 while a dagger
+counts. The Rogue line takes 1% to 8% threat off (Nightstalker 5%, Nightfall 8%).
+
+Measured with `dotnet run -c Release -- daggers 200`: one fighter on the same build (the Precision nodes its level opens,
+no ending, Twin Blades from 180, all of Off-hand Mastery from its level), 200 runs of 300 s, health held at 90%, the
+standard kits (the best sword and its dagger, the best two-hander). Damage a second against one enemy / a pack of 6 / a
+boss (one boss pool a level: what a sword and a shield deal in 90 s):
+
+| Level | two-hander | sword + shield | dagger + shield | sword pair | dagger pair | sword + off-hand dagger | dagger + off-hand sword |
+|---|---|---|---|---|---|---|---|
+| 50 | 41 / 71 / 43 | 37 / 64 / 39 | 38 / 67 / 40 | - | - | - | - |
+| 100 | 89 / 151 / 87 | 76 / 129 / 74 | 78 / 132 / 76 | - | - | - | - |
+| 200 | 214 / 457 / 210 | 172 / 364 / 163 | 171 / 347 / 160 | 215 / 419 / 210 | 221 / 430 / 213 | 215 / 419 / 209 | 213 / 415 / 207 |
+| 300 | 356 / 771 / 365 | 284 / 604 / 278 | 279 / 572 / 271 | 353 / 701 / 362 | 361 / 713 / 364 | 352 / 698 / 359 | 346 / 683 / 351 |
+| 500 | 772 / 1753 / 799 | 570 / 1270 / 554 | 557 / 1192 / 530 | 820 / 1684 / 857 | 825 / 1704 / 857 | 813 / 1670 / 854 | 807 / 1658 / 837 |
+| 750 | 1175 / 2686 / 1222 | 861 / 1938 / 833 | 840 / 1811 / 790 | 1238 / 2563 / 1299 | 1249 / 2604 / 1300 | 1228 / 2540 / 1288 | 1218 / 2532 / 1268 |
+| 999 | 1641 / 3826 / 1749 | 1199 / 2738 / 1152 | 1153 / 2544 / 1103 | 1725 / 3637 / 1841 | 1735 / 3672 / 1813 | 1723 / 3613 / 1808 | 1700 / 3572 / 1776 |
+
+Ratios, level 200 / 300 / 500 / 750 / 999:
+
+| | one enemy | pack of 6 | boss |
+|---|---|---|---|
+| dagger pair / sword pair | 1.03 / 1.02 / 1.01 / 1.01 / 1.01 | 1.03 / 1.02 / 1.01 / 1.02 / 1.01 | 1.01 / 1.00 / 1.00 / 1.00 / 0.98 |
+| dagger pair / two-hander | 1.03 / 1.01 / 1.07 / 1.06 / 1.06 | 0.94 / 0.92 / 0.97 / 0.97 / 0.96 | 1.02 / 1.00 / 1.07 / 1.06 / 1.04 |
+| sword pair / two-hander | 1.00 / 0.99 / 1.06 / 1.05 / 1.05 | 0.92 / 0.91 / 0.96 / 0.95 / 0.95 | 1.00 / 0.99 / 1.07 / 1.06 / 1.05 |
+| dagger + shield / sword + shield (50 / 100 first) | 1.03 / 1.03, then 0.99 / 0.98 / 0.98 / 0.98 / 0.96 | 1.04 / 1.03, then 0.95 / 0.95 / 0.94 / 0.93 / 0.93 | 1.04 / 1.04, then 0.98 / 0.97 / 0.96 / 0.95 / 0.96 |
+| sword + off-hand dagger / sword pair | 1.00 / 1.00 / 0.99 / 0.99 / 1.00 | 1.00 / 1.00 / 0.99 / 0.99 / 0.99 | 0.99 / 0.99 / 1.00 / 0.99 / 0.98 |
+| dagger + off-hand sword / sword pair | 0.99 / 0.98 / 0.98 / 0.98 / 0.99 | 0.99 / 0.97 / 0.98 / 0.99 / 0.98 | 0.98 / 0.97 / 0.98 / 0.98 / 0.96 |
+
+A dagger pair is level with a sword pair (0.98 to 1.03, inside the 0.95-1.05 asked for), so the power share stays as
+designed. Its blows are lighter: a max hit 0.90 to 0.92 of a sword pair's, 0.75 to 0.82 with a shield, a two-hander's
+1.11 to 1.21. A dagger and a shield is 3-4% ahead of a sword and a shield below level 100 (damage barely follows power
+there) and 2-7% behind from 200 (packs most: area skills are multiples of a lighter blow); it gives up the sword's
+threat. Mixing a sword and a dagger is no shortcut: 0.96 to 1.00 of a sword pair.
+
+Threat, the multiplier on the damage an enemy counts (and that times the damage, against a two-hander's, one enemy at
+999):
+
+| | multiplier | threat a second |
+|---|---|---|
+| two-hander | 1.00 | 1.00 |
+| sword + shield | 2.50 | 1.83 |
+| dagger + shield | 0.90 | 0.63 |
+| sword pair | 2.50 | 2.63 |
+| dagger pair | 0.80 | 0.85 |
+| sword + off-hand dagger | 2.44 | 2.56 |
+| dagger + off-hand sword | 0.90 | 0.93 |
+| dagger pair + Nightfall | 0.72 | |
+| dagger pair + Nightfall + Gentle Presence | 0.50 (the floor) | |
+
+A veteran synced down (its level 999 kit and build, `Tower.CapGear` at the level), dagger pair against sword pair, one /
+pack / boss:
+
+| Synced to | with the dagger scale | without it |
+|---|---|---|
+| 200 | 1.04 / 1.03 / 1.03 | 1.10 / 1.10 / 1.10 |
+| 300 | 1.03 / 1.04 / 1.02 | 1.09 / 1.10 / 1.10 |
+| 400 | 1.02 / 1.03 / 1.02 | 1.09 / 1.10 / 1.10 |
+
+Without the scale the speed would be a tenth ahead under sync (the cap takes power, not speed); with it, level.
+
+Crowds (a live crowd of 20 and of 35 at three tower guardians near sync levels 400, 750 and 999, 100 fights a cell; the
+guardian held by the most threat; no builds, so all of Off-hand Mastery and no Twin Strike for those who switch; a third
+of the characters at 180 and up switch): the crowd's heads, minutes and players down move by 0.2 minutes or less and
+its wins by 3 points at most, so a crowd's damage does not change. Those who switch deal 37-40% of the crowd's
+damage: on dagger pairs they hold 32-35% of the threat and the guardian stays on the strongest two-hander; on sword pairs
+59-62% and a level 999 sword pair holds it. Daggers move aggro onto tanks and sword users, as designed.
+
+Limits as in section 8, and: the sword's element on a dagger is counted, gems and Legendaries are not; the crowd's threat
+is worked out from each player's damage a second, not fought blow by blow.

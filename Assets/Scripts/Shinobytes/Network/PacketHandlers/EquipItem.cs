@@ -43,6 +43,13 @@ public class EquipItem : ChatBotCommandHandler<string>
             return;
         }
 
+        // "!equip daggers": the best dagger in the main hand, the next one in the off-hand with Twin Blades
+        if (IsDaggersWord(targetItem) && !OwnsItemNamed(player, targetItem.Trim()))
+        {
+            await EquipDaggers(player, gm, client);
+            return;
+        }
+
         // a role or a class gear line ("!equip tank", "!equip rogue"): only as the whole argument, and an item the
         // player owns by exactly that name comes first
         var outfit = GearOutfit.Parse(targetItem);
@@ -163,6 +170,65 @@ public class EquipItem : ChatBotCommandHandler<string>
         else
         {
             client.SendReply(gm, Localization.MSG_OFFHAND_FAILED, item.Name);
+        }
+    }
+
+    private static bool IsDaggersWord(string text)
+    {
+        var t = text.Trim();
+        return t.Equals(RavenNest.Combat.Daggers.Word, System.StringComparison.OrdinalIgnoreCase)
+            || t.Equals("dagger", System.StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    ///     "!equip daggers" (docs/daggers-design.md): the server equips the best dagger in the main hand and, with Twin
+    ///     Blades, the next one (or a second of the same) in the off-hand, picked by RavenNest.Combat.Daggers.Pick; the
+    ///     game picks the same way for the reply and shows what the server pushes. Without Twin Blades the shield stays.
+    /// </summary>
+    private async System.Threading.Tasks.Task EquipDaggers(PlayerController player, GameMessage gm, GameClient client)
+    {
+        var twinBlades = player.SkillBuild != null && player.SkillBuild.DualWield;
+        var owned = new List<RavenNest.Combat.Daggers.Owned>();
+        var names = new Dictionary<System.Guid, string>();
+        foreach (var item in player.Inventory.GetAllItems())
+        {
+            if (item?.Item == null || !RavenNest.Combat.Daggers.IsDagger(item.Item.Id) || item.Amount <= 0) continue;
+            if (!player.Inventory.CanEquipItem(item)) continue;
+            var score = RavenNest.Combat.Daggers.Score(item.Item.Id, Inventory.GetItemValue(item), item.Item.WeaponPower, true);
+            owned.Add(new RavenNest.Combat.Daggers.Owned { ItemId = item.Item.Id, Name = item.Item.Name, Score = score, Amount = item.Amount });
+            names[item.Item.Id] = item.Item.Name;
+        }
+
+        RavenNest.Combat.Daggers.Pick(owned, twinBlades, out var mainId, out var offId);
+        if (mainId == System.Guid.Empty)
+        {
+            client.SendReply(gm, Localization.MSG_EQUIP_DAGGERS_NONE);
+            return;
+        }
+
+        var main = player.Inventory.GetMeleeWeapon();
+        var off = player.Inventory.GetOffHandWeapon();
+        var already = main?.Item != null && main.Item.Id == mainId
+            && (offId == System.Guid.Empty || (off?.Item != null && off.Item.Id == offId));
+
+        if (!already && !await Game.RavenNest.Players.EquipBestItemsAsync(player.Id, RavenNest.Combat.Daggers.Word))
+        {
+            client.SendReply(gm, Localization.MSG_EQUIP_DAGGERS_FAILED);
+            return;
+        }
+
+        var mainName = names[mainId];
+        if (offId != System.Guid.Empty)
+        {
+            client.SendReply(gm, already ? Localization.MSG_EQUIPPED_DAGGERS_ALREADY : Localization.MSG_EQUIPPED_DAGGERS, mainName, names[offId]);
+        }
+        else if (twinBlades)
+        {
+            client.SendReply(gm, Localization.MSG_EQUIPPED_DAGGER_ONLY_ONE, mainName);
+        }
+        else
+        {
+            client.SendReply(gm, Localization.MSG_EQUIPPED_DAGGER_NO_TWIN_BLADES, mainName);
         }
     }
 

@@ -14,7 +14,9 @@ unlocked by a skill tree node, with more nodes that boost it, and slightly more 
   the tree of attack speed, crits and Flurry, and the Rogue gear line is Attack's. Bulwark (Defense) is built round
   the shield and stays so.
 - **What can be held**: any one-handed melee weapon in the off-hand (today OneHandedSword and OneHandedAxe; more
-  one-handed types later count by themselves). The off-hand takes the shield's place: an off-hand weapon and a shield
+  one-handed types later count by themselves). Daggers (2026-12-13, docs/daggers-design.md) are one-handed swords: an
+  off-hand dagger's own speed and threat count in full beside a dagger in the main hand, at the off-hand's share beside
+  anything else, and level sync caps a dagger fighter's weapons a little lower (`Daggers.SyncScale`). The off-hand takes the shield's place: an off-hand weapon and a shield
   are never worn together, and a two-handed weapon takes off both.
 - **What it does**:
   - swings are 25% faster while dual wielding;

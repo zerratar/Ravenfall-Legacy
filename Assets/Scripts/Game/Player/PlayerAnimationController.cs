@@ -260,6 +260,24 @@ public class PlayerAnimationController : MonoBehaviour
     public const int DualWieldWeapon = 9;
     public const int DualWieldAttacks = 3;
 
+    /// <summary>
+    ///     The animator's Weapon for a melee fighter's hands and how many attacks it has: the weapon's own (a dagger
+    ///     swings as a one-handed sword, docs/daggers-design.md phase 1), or <see cref="DualWieldWeapon"/> with a
+    ///     one-handed weapon in each hand. One rule for combat, the tower's work places and anything else that swings.
+    /// </summary>
+    public static int MeleeWeaponAnimation(PlayerController player, out int attacks)
+    {
+        var weapon = player ? player.Inventory.GetEquipmentOfCategory(RavenNest.Models.ItemCategory.Weapon) : null;
+        var animation = weapon?.GetAnimation() ?? 0;
+        attacks = weapon?.GetAnimationCount() ?? 4;
+        if (animation == 1 && player && player.Equipment.DualWielding)
+        {
+            animation = DualWieldWeapon;
+            attacks = DualWieldAttacks;
+        }
+        return animation;
+    }
+
     /// <param name="action">The Action parameter as well, when not negative (hero mode holds it at 1 so the staff's
     /// idle does not start the training cast loop).</param>
     public void StartCombat(int weapon, bool hasShield, int action = -1)

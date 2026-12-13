@@ -1631,7 +1631,12 @@ namespace Shinobytes.UI
             if (sheet.ArmorPenetration > 0) offence.Add(new AttrRow(RavenNest.Combat.GearStats.Label(RavenNest.Combat.GearStat.ArmorPenetration), Percent(sheet.ArmorPenetration)));
             if (sheet.BossDamage > 0) offence.Add(new AttrRow(RavenNest.Combat.GearStats.Label(RavenNest.Combat.GearStat.BossDamage), SignedPercent(sheet.BossDamage), true));
             if (sheet.ExecuteDamage > 0) offence.Add(new AttrRow(RavenNest.Combat.GearStats.Label(RavenNest.Combat.GearStat.ExecuteDamage), SignedPercent(sheet.ExecuteDamage), true));
-            if (sheet.ThreatMultiplier != 1) offence.Add(new AttrRow(RavenNest.Combat.GearStats.Label(RavenNest.Combat.GearStat.Threat), SignedPercent(sheet.ThreatMultiplier - 1)));
+            // threat as enemies count it: never under half (CombatMath.MinThreatMultiplier)
+            var threatMultiplier = System.Math.Max(RavenNest.Combat.CombatMath.MinThreatMultiplier, sheet.ThreatMultiplier);
+            if (threatMultiplier != 1) offence.Add(new AttrRow(RavenNest.Combat.GearStats.Label(RavenNest.Combat.GearStat.Threat), SignedPercent(threatMultiplier - 1)));
+            // daggers that count in full (docs/daggers-design.md): an off-hand one beside a sword counts at its share
+            if (style == RavenNest.Combat.AttackStyle.Melee && sheet.Daggers > 0)
+                offence.Add(new AttrRow(Localization.UI_STATS_DAGGERS, sheet.Daggers >= 2 ? Localization.UI_STATS_DAGGERS_PAIR : Localization.UI_STATS_DAGGERS_ONE));
             right.Add((Localization.UI_STATS_GROUP_OFFENCE + " \u00b7 " + styleName, offence));
 
             // elements: the style's conversion plus what other gear adds, and the resistances

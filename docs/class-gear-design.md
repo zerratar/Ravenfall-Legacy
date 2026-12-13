@@ -20,7 +20,7 @@ numbers).
 | Ranger | Ranged | 60% | Ranged | ranged power, crit chance, attack speed, evasion |
 | Melee | Attack or Strength | 75% | Attack | melee power, crit damage, attack speed, armor penetration |
 | Tank | Defense | 100% | Defense | max health, threat, damage reduction |
-| Rogue | Attack | 60% | Attack | crit chance, attack speed, melee power, evasion |
+| Rogue | Attack | 60% | Attack | crit chance, attack speed, melee power, evasion, less threat (since 2026-12-13) |
 | Barbarian | Strength | 50% | Attack | melee power, crit damage, max health |
 | Samurai | Attack or Strength | 75% | Attack | melee power, accuracy, armor penetration, crit chance |
 | Paladin | Defense or Healing | 90% | Defense | max health, healing power, damage reduction, threat |
@@ -390,6 +390,10 @@ Added 2026-11-21. The armor is each line's share of the same plate numbers.
 #### Rogue
 
 Armor is 60% of plate. Pieces: Hood, Mask, Tunic, Gloves, Breeches, Boots.
+
+Since 2026-12-13 (docs/daggers-design.md) a fifth stat, **threat -1% to -8%** (Nightstalker -5%, Nightfall -8%; the
+pieces' shares as the other stats'), for the dagger fighter; three pieces worn (after `!equip rogue`, the next equip best) make equip best prefer
+daggers.
 
 | Tier | Level | Armor head / chest / gloves / leggings / boots | Crit chance | Attack speed | Melee power | Evasion (rating) |
 |---|---|---|---|---|---|---|

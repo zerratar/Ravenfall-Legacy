@@ -1238,9 +1238,11 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
 
             var aggroMultiplier = 1f;
             // a one-handed sword draws attention, for those fighting with it: an archer or mage who still had one on
-            // pulled bosses off the tank without knowing why
+            // pulled bosses off the tank without knowing why. Not a dagger (docs/daggers-design.md): it is a one-handed
+            // sword in the item list, and the quiet weapon
             var sword = player.Inventory.GetMeleeWeapon();
-            if (sword != null && sword.Type == RavenNest.Models.ItemType.OneHandedSword && !player.TrainingRanged && !player.TrainingMagic && !player.TrainingHealing)
+            if (sword != null && sword.Type == RavenNest.Models.ItemType.OneHandedSword && (sword.Item == null || !RavenNest.Combat.Daggers.IsDagger(sword.Item.Id))
+                && !player.TrainingRanged && !player.TrainingMagic && !player.TrainingHealing)
                 aggroMultiplier = 2.5f;
 
             float aggro = 0;

@@ -104,9 +104,7 @@ public class PlayerCombat
         if (!owner || owner.playerAnimations == null) return;
         var attackType = GetAttackType();
         owner.Equipment.ShowWeapon(attackType);
-        var weapon = owner.Inventory.GetEquipmentOfCategory(ItemCategory.Weapon);
-        var weaponAnim = owner.TrainingHealing ? 6 : owner.TrainingMagic ? 4 : owner.TrainingRanged ? 3 : weapon?.GetAnimation() ?? 0;
-        if (attackType == AttackType.Melee && weaponAnim == 1 && owner.Equipment.DualWielding) weaponAnim = PlayerAnimationController.DualWieldWeapon;
+        var weaponAnim = owner.TrainingHealing ? 6 : owner.TrainingMagic ? 4 : owner.TrainingRanged ? 3 : PlayerAnimationController.MeleeWeaponAnimation(owner, out _);
         owner.LastTrainedSkill = owner.ActiveSkill.IsCombatSkill() ? owner.ActiveSkill : Skill.Attack;
         owner.playerAnimations.StartCombat(weaponAnim, owner.Equipment.HasShield);
     }
@@ -187,15 +185,10 @@ public class PlayerCombat
 
         owner.Equipment.ShowWeapon(attackType);
 
-        var weapon = owner.Inventory.GetEquipmentOfCategory(ItemCategory.Weapon);
-        var weaponAnim = owner.TrainingHealing ? 6 : owner.TrainingMagic ? 4 : owner.TrainingRanged ? 3 : weapon?.GetAnimation() ?? 0;
-        var attackAnimation = owner.TrainingHealing || owner.TrainingMagic || owner.TrainingRanged ? 0 : weapon?.GetAnimationCount() ?? 4;
-        // a weapon in each hand swings with both (dual wielding)
-        if (attackType == AttackType.Melee && weaponAnim == 1 && owner.Equipment.DualWielding)
-        {
-            weaponAnim = PlayerAnimationController.DualWieldWeapon;
-            attackAnimation = PlayerAnimationController.DualWieldAttacks;
-        }
+        // a weapon in each hand swings with both (dual wielding): PlayerAnimationController.MeleeWeaponAnimation
+        var meleeAnim = PlayerAnimationController.MeleeWeaponAnimation(owner, out var meleeAttacks);
+        var weaponAnim = owner.TrainingHealing ? 6 : owner.TrainingMagic ? 4 : owner.TrainingRanged ? 3 : meleeAnim;
+        var attackAnimation = owner.TrainingHealing || owner.TrainingMagic || owner.TrainingRanged ? 0 : meleeAttacks;
 
         if (!owner.playerAnimations.IsAttacking() || !owner.LastTrainedSkill.IsCombatSkill())
         {

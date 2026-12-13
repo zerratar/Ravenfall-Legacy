@@ -64,6 +64,9 @@ public sealed class ShopShelf : MonoBehaviour
         holder.transform.SetParent(anchor ? anchor : transform, false);
 
         var prefab = !string.IsNullOrEmpty(item.GenericPrefab) ? UnityEngine.Resources.Load<GameObject>(item.GenericPrefab) : null;
+        // a dagger without its own model yet shows its metal's sword (docs/daggers-design.md)
+        if (!prefab && RavenNest.Combat.Daggers.Get(item.Id) is RavenNest.Combat.DaggerInfo dagger)
+            prefab = UnityEngine.Resources.Load<GameObject>(dagger.SwordPrefab);
         if (prefab)
         {
             var model = Instantiate(prefab, holder.transform);

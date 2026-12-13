@@ -2054,10 +2054,17 @@ public static class Localization
     public static string MSG_EQUIPPED = Meta("info", "equipment", "equip") + "You have equipped {itemName}.";
     public static string MSG_EQUIPPED_OFFHAND = Meta("info", "equipment", "equip") + "You now hold {itemName} in your off-hand.";
     public static string MSG_OFFHAND_NEEDS_TWIN_BLADES = Meta("equipment", "equip", "fail") + "Dual wielding needs Twin Blades, a node of the Precision tree: !learn twin blades.";
-    public static string MSG_OFFHAND_ONE_HANDED = Meta("equipment", "equip", "fail") + "Only a one-handed sword or axe can be held in the off-hand, and {itemName} is not one.";
+    public static string MSG_OFFHAND_ONE_HANDED = Meta("equipment", "equip", "fail") + "Only a one-handed sword, axe or dagger can be held in the off-hand, and {itemName} is not one.";
     public static string MSG_OFFHAND_TWO_HANDED = Meta("equipment", "equip", "fail") + "{itemName} takes both hands. Equip a one-handed weapon first.";
     public static string MSG_OFFHAND_FAILED = Meta("equipment", "equip", "fail") + "{itemName} could not go into your off-hand.";
     public static string MSG_EQUIPPED_ALL = Meta("info", "equipment", "equip") + "You have equipped all of your best items.";
+    // "!equip daggers" (docs/daggers-design.md): the best dagger in the main hand, the next in the off-hand with Twin Blades
+    public static string MSG_EQUIPPED_DAGGERS = Meta("info", "equipment", "equip") + "You hold {mainHand} and {offHand}. Quick, quiet work.";
+    public static string MSG_EQUIPPED_DAGGERS_ALREADY = Meta("info", "equipment", "equip") + "You already hold {mainHand} and {offHand}, your best daggers.";
+    public static string MSG_EQUIPPED_DAGGER_ONLY_ONE = Meta("info", "equipment", "equip") + "{itemName} is your only dagger, and it is in your main hand. Daggers do best in pairs.";
+    public static string MSG_EQUIPPED_DAGGER_NO_TWIN_BLADES = Meta("info", "equipment", "equip") + "You hold {itemName}. Learn Twin Blades in the Precision tree to hold a second dagger in your off-hand: !learn twin blades.";
+    public static string MSG_EQUIP_DAGGERS_NONE = Meta("info", "equipment", "equip", "fail") + "You have no dagger you can wield yet. They are crafted from 2 bars and 1 Leather.";
+    public static string MSG_EQUIP_DAGGERS_FAILED = Meta("equipment", "equip", "fail") + "Your daggers could not be equipped right now. Try again in a moment.";
     // "!equip tank", "!equip rogue": an outfit for a role or a class gear line ({lineName} is the line worn, {tierNames} its tiers: "Aegis", "Windrunner and Warden")
     public static string MSG_EQUIPPED_OUTFIT = Meta("info", "equipment", "equip") + "You put on your best {lineName} gear: {tierNames}.";
     public static string MSG_EQUIPPED_OUTFIT_KEPT = Meta("info", "equipment", "equip") + "You put on your best {lineName} gear: {tierNames}. It stays your outfit until you use !equip all.";
@@ -3225,6 +3232,10 @@ public static class Localization
     public static string UI_STATS_MAX_HEAL = "Max heal";
     public static string UI_STATS_CRIT_CHANCE = "Crit chance";
     public static string UI_STATS_CRIT_DAMAGE = "Crit damage";
+    // daggers held that count in full (docs/daggers-design.md): one in the main hand, or a pair
+    public static string UI_STATS_DAGGERS = "Daggers";
+    public static string UI_STATS_DAGGERS_ONE = "One";
+    public static string UI_STATS_DAGGERS_PAIR = "A pair";
     public static string UI_STATS_DAMAGE_REDUCTION = "Damage reduction";
     public static string UI_STATS_ELEMENT_DAMAGE = "{0} damage";
     public static string UI_STATS_ELEMENT_RESIST = "{0} resistance";

@@ -466,6 +466,10 @@ public class ItemManager : MonoBehaviour
                 if (!loadedItemPrefabs.TryGetValue(GenericPrefabPath, out var prefab) || !prefab)
                 {
                     prefab = UnityEngine.Resources.Load<GameObject>(GenericPrefabPath);
+                    // a dagger whose own model is not in this build yet (tools/items/dagger-prefabs.cs makes them in
+                    // the editor) shows its metal's sword, never nothing in the hand
+                    if (!prefab && RavenNest.Combat.Daggers.Get(item.Id) is RavenNest.Combat.DaggerInfo dagger)
+                        prefab = UnityEngine.Resources.Load<GameObject>(dagger.SwordPrefab);
                     loadedItemPrefabs[GenericPrefabPath] = prefab;
                 }
             }

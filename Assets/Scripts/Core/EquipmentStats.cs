@@ -11,6 +11,8 @@ public class EquipmentStats : IComparable
     [NonSerialized] public int BonusHealth;
     /// <summary>Dual wielding: the share of the off-hand weapon that counts, 0 with nothing in the off-hand (level sync caps a dual wielder's weapons lower, Tower.CapGear).</summary>
     [NonSerialized] public double OffHandShare;
+    /// <summary>Daggers held that count in full (RavenNest.Combat.Daggers.Count, docs/daggers-design.md): level sync caps the weapons lower with them.</summary>
+    [NonSerialized] public int Daggers;
 
     public int BaseArmorPower;
     public int BaseWeaponAim;

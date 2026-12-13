@@ -963,8 +963,7 @@ public class TowerHandler : IAwayHandler
                 return 10f;
             default:
                 var type = WorkAttackType;
-                var weapon = WorkWeaponAnimation(type);
-                var count = type == AttackType.Melee ? (player.Inventory.GetEquipmentOfCategory(RavenNest.Models.ItemCategory.Weapon)?.GetAnimationCount() ?? 4) : 0;
+                var weapon = WorkWeaponAnimation(type, out var count);
                 animations.Attack(weapon, Random.Range(0, Mathf.Max(1, count)), player.Equipment.HasShield);
                 return type == AttackType.Healing ? 2.2f : Random.Range(1.5f, 2f);
         }
@@ -972,15 +971,18 @@ public class TowerHandler : IAwayHandler
 
     private AttackType WorkAttackType => workKind == "Ranged" ? AttackType.Ranged : workKind == "Magic" ? AttackType.Magic : workKind == "Healing" ? AttackType.Healing : AttackType.Melee;
 
-    // the animator's weapon numbers, as PlayerCombat's
-    private int WorkWeaponAnimation(AttackType type)
+    // the animator's weapon numbers, as PlayerCombat's (a dual wielder swings with both: Weapon 9)
+    private int WorkWeaponAnimation(AttackType type) => WorkWeaponAnimation(type, out _);
+
+    private int WorkWeaponAnimation(AttackType type, out int attacks)
     {
+        attacks = 0;
         switch (type)
         {
             case AttackType.Healing: return 6;
             case AttackType.Magic: return 4;
             case AttackType.Ranged: return 3;
-            default: return player.Inventory.GetEquipmentOfCategory(RavenNest.Models.ItemCategory.Weapon)?.GetAnimation() ?? 0;
+            default: return PlayerAnimationController.MeleeWeaponAnimation(player, out attacks);
         }
     }
 

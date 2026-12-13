@@ -132,11 +132,14 @@ public static class CombatRules
     /// <summary>Timed changes to a fighter's sheet (skills' buffs and debuffs; the game's CombatEffects sets it).</summary>
     public static System.Action<IAttackable, CombatSheet> SheetModifiers;
 
-    /// <summary>Threat is multiplied by this: 1 plus the THREAT gear stat, 1 with the old rules.</summary>
+    /// <summary>
+    ///     Threat is multiplied by this: 1 plus the THREAT gear stat, never under CombatMath.MinThreatMultiplier (daggers,
+    ///     the Rogue line and Gentle Presence together leave half, docs/daggers-design.md), 1 with the old rules.
+    /// </summary>
     public static float ThreatBonus(IAttackable fighter)
     {
         var eq = Enabled ? fighter?.GetEquipmentStats() : null;
-        return eq == null ? 1f : Mathf.Max(0f, (float)(1 + eq.Gear(GearStat.Threat)));
+        return eq == null ? 1f : (float)CombatMath.ThreatMultiplier(eq.Gear(GearStat.Threat));
     }
 
     /// <summary>Every blow worked out by the new rules, for the status effects (the game's CombatEffects sets it).</summary>
@@ -228,6 +231,7 @@ public static class CombatRules
         sheet.Melee.Accuracy = (int)(eq.WeaponAim * hitChance);
         // a dual wielder: level sync caps its weapons at what two one-handed weapons give (Tower.CapGear)
         sheet.OffHandShare = eq.OffHandShare;
+        sheet.Daggers = eq.Daggers;
 
         sheet.Ranged.DamageLevel = (int)(stats.Ranged.MaxLevel * strength);
         sheet.Ranged.AimLevel = stats.Ranged.MaxLevel;

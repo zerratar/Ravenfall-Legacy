@@ -3373,6 +3373,21 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
             break;
         }
 
+        // daggers (docs/daggers-design.md): an off-hand dagger's speed and threat count in full only beside a dagger in
+        // the main hand (the pair rule, RavenNest.Combat.Daggers); level sync caps the weapons lower while daggers count
+        var mainHandDagger = false;
+        var offHandDagger = false;
+        if (style == RavenNest.Combat.AttackStyle.Melee)
+        {
+            foreach (var e in equipped)
+            {
+                if (e?.Item == null || !RavenNest.Combat.Daggers.IsDagger(e.Item.Id)) continue;
+                if (Inventory.IsOffHand(e)) offHandDagger = dualWielding;
+                else mainHandDagger = true;
+            }
+        }
+        var daggerPair = RavenNest.Combat.Daggers.Pair(mainHandDagger, offHandDagger);
+
         foreach (var e in equipped)
         {
             if (!RavenNest.Combat.Wielding.Counts((int)e.Item.Type, Inventory.IsOffHand(e), style, holdsTwoHanded))
@@ -3414,6 +3429,9 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
                 weaponExtras ??= new RavenNest.Combat.GearStats[4];
                 (weaponExtras[(int)gearStyle.Value] ??= new RavenNest.Combat.GearStats()).Add(gear, held);
                 if (gems != null && held != 1d) weaponExtras[(int)gearStyle.Value].Add(gems);
+                // the pair rule: beside a main-hand dagger an off-hand dagger keeps all of its speed and its lower threat
+                if (held != 1d && daggerPair && RavenNest.Combat.Daggers.IsDagger(e.Item.Id))
+                    RavenNest.Combat.Daggers.AddPairInFull(weaponExtras[(int)gearStyle.Value], gear, held, true);
             }
             else
             {
@@ -3481,6 +3499,7 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
 
         EquipmentStats.Extras = extras;
         EquipmentStats.OffHandShare = dualWielding ? offHandShare : 0;
+        EquipmentStats.Daggers = RavenNest.Combat.Daggers.Count(mainHandDagger, offHandDagger);
         EquipmentStats.WeaponExtras = weaponExtras;
         EquipmentStats.Legendaries = legendaries;
         // bonds (docs/bonds-design.md): pairs of pieces that wake a power when both are worn, as strong as the less

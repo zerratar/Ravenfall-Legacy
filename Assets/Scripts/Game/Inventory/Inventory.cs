@@ -1559,6 +1559,36 @@ public class Inventory : MonoBehaviour
     private int? outfitFits;
 
     /// <summary>
+    ///     Daggers are preferred for a whole "equip best", while it runs (RavenNest.Combat.Daggers.Prefers: the Rogue
+    ///     line worn before anything moved, or asked for); the server's rule too.
+    /// </summary>
+    private bool prefersDaggers;
+
+    /// <summary>How many pieces of the Rogue line are worn (docs/daggers-design.md: from three, daggers are preferred).</summary>
+    private int RoguePiecesWorn()
+    {
+        var count = 0;
+        lock (mutex)
+        {
+            for (var i = 0; i < equipped.Count; ++i)
+            {
+                if (equipped[i]?.Item != null && ItemLines.IsOf(ItemLine.Rogue, equipped[i].Item.Material)) count++;
+            }
+        }
+        return count;
+    }
+
+    /// <summary>
+    ///     A weapon's worth for "equip best": a dagger counts as the sword of its metal, a little under it, or over it
+    ///     for those who prefer daggers (RavenNest.Combat.Daggers.Score, the server's rule too).
+    /// </summary>
+    private int WeaponValue(GameInventoryItem item, int value)
+    {
+        if (item?.Item == null || !RavenNest.Combat.Daggers.IsDagger(item.Item.Id)) return value;
+        return RavenNest.Combat.Daggers.Score(item.Item.Id, value, item.Item.WeaponPower, prefersDaggers);
+    }
+
+    /// <summary>
     ///     The lines that fit what the player trains, narrowed to one for a whole outfit when several fit: the line
     ///     whose pieces, worn or in the bag and wearable, are worth the most together (GearScore.OneLine, the server's
     ///     rule too). Without it the slots were filled from whichever line scored a point more each, and a healer
@@ -1619,6 +1649,7 @@ public class Inventory : MonoBehaviour
         // one line for the whole outfit, decided before the first slot so it cannot change half way
         var fits = OutfitFits();
         outfitFits = fits;
+        prefersDaggers = RavenNest.Combat.Daggers.Prefers(RoguePiecesWorn(), outfit != null && outfit.Line == ItemLine.Rogue);
         try
         {
             EquipBestItemsOfEachKind();
@@ -1626,6 +1657,7 @@ public class Inventory : MonoBehaviour
         finally
         {
             outfitFits = null;
+            prefersDaggers = false;
         }
 
         // an outfit that was asked for is worn whatever other armor is worth: "equip best" alone leaves plate on
@@ -1793,6 +1825,9 @@ public class Inventory : MonoBehaviour
         var bestValue = equippedItem != null
             ? equippedItem.GetTotalStats()
             : 0;
+        // daggers count as their swords, a little under or over (docs/daggers-design.md)
+        var weapons = category == ItemCategory.Weapon;
+        if (weapons && equippedItem != null) bestValue = WeaponValue(equippedItem, bestValue);
 
         // a weapon held in the off-hand is the dual wielder's pick, never swapped for a shield here; and no shield
         // goes on with a weapon of both hands
@@ -1831,6 +1866,7 @@ public class Inventory : MonoBehaviour
                     if (dualWielding && InventoryItemFlags.IsTwoHanded(item.Item.Type)) continue;
 
                     var itemValue = GetItemValue(item);
+                    if (weapons) itemValue = WeaponValue(item, itemValue);
 
                     var canEquip = CanEquipItem(item);
 
@@ -1842,6 +1878,13 @@ public class Inventory : MonoBehaviour
                     {
                         bestMaterial = item.Item.Material;
                         bestValue = itemValue;
+                        bestItem = item;
+                    }
+                    // equal weapons go by name, then by id, as on the server (what is worn stays between equals)
+                    else if (weapons && canEquip && bestItem != null && itemValue == bestValue && item.Item.Material == bestMaterial
+                        && (string.CompareOrdinal(item.Item.Name, bestItem.Item.Name) < 0
+                            || (string.CompareOrdinal(item.Item.Name, bestItem.Item.Name) == 0 && item.Item.Id.CompareTo(bestItem.Item.Id) < 0)))
+                    {
                         bestItem = item;
                     }
                 }

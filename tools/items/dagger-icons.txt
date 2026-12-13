@@ -1,0 +1,31 @@
+# icon slug | prefab | framing (weapon, axe, shield, bow, head, dagger)
+# the daggers (docs/daggers-design.md): run tools/items/dagger-prefabs.cs first; the Elder daggers use their metal's model
+# (as the Elder swords do), so both icons come from the same prefab. Rendered by tools/items/dagger-icons.cs.
+bronze-dagger|Assets/Resources/Character/Weapons/Daggers/Bronze Dagger.prefab|dagger
+iron-dagger|Assets/Resources/Character/Weapons/Daggers/Iron Dagger.prefab|dagger
+steel-dagger|Assets/Resources/Character/Weapons/Daggers/Steel Dagger.prefab|dagger
+black-dagger|Assets/Resources/Character/Weapons/Daggers/Black Dagger.prefab|dagger
+mithril-dagger|Assets/Resources/Character/Weapons/Daggers/Mithril Dagger.prefab|dagger
+adamantite-dagger|Assets/Resources/Character/Weapons/Daggers/Adamantite Dagger.prefab|dagger
+rune-dagger|Assets/Resources/Character/Weapons/Daggers/Rune Dagger.prefab|dagger
+dragon-dagger|Assets/Resources/Character/Weapons/Daggers/Dragon Dagger.prefab|dagger
+abraxas-dagger|Assets/Resources/Character/Weapons/Daggers/Abraxas Dagger.prefab|dagger
+phantom-dagger|Assets/Resources/Character/Weapons/Daggers/Phantom Dagger.prefab|dagger
+lionsbane-dagger|Assets/Resources/Character/Weapons/Daggers/Lionsbane Dagger.prefab|dagger
+ether-dagger|Assets/Resources/Character/Weapons/Daggers/Ether Dagger.prefab|dagger
+ancient-dagger|Assets/Resources/Character/Weapons/Daggers/Ancient Dagger.prefab|dagger
+atlarus-dagger|Assets/Resources/Character/Weapons/Daggers/Atlarus Dagger.prefab|dagger
+elder-bronze-dagger|Assets/Resources/Character/Weapons/Daggers/Bronze Dagger.prefab|dagger
+elder-iron-dagger|Assets/Resources/Character/Weapons/Daggers/Iron Dagger.prefab|dagger
+elder-steel-dagger|Assets/Resources/Character/Weapons/Daggers/Steel Dagger.prefab|dagger
+elder-black-dagger|Assets/Resources/Character/Weapons/Daggers/Black Dagger.prefab|dagger
+elder-mithril-dagger|Assets/Resources/Character/Weapons/Daggers/Mithril Dagger.prefab|dagger
+elder-adamantite-dagger|Assets/Resources/Character/Weapons/Daggers/Adamantite Dagger.prefab|dagger
+elder-rune-dagger|Assets/Resources/Character/Weapons/Daggers/Rune Dagger.prefab|dagger
+elder-dragon-dagger|Assets/Resources/Character/Weapons/Daggers/Dragon Dagger.prefab|dagger
+elder-abraxas-dagger|Assets/Resources/Character/Weapons/Daggers/Abraxas Dagger.prefab|dagger
+elder-phantom-dagger|Assets/Resources/Character/Weapons/Daggers/Phantom Dagger.prefab|dagger
+elder-lionsbane-dagger|Assets/Resources/Character/Weapons/Daggers/Lionsbane Dagger.prefab|dagger
+elder-ether-dagger|Assets/Resources/Character/Weapons/Daggers/Ether Dagger.prefab|dagger
+elder-ancient-dagger|Assets/Resources/Character/Weapons/Daggers/Ancient Dagger.prefab|dagger
+elder-atlarus-dagger|Assets/Resources/Character/Weapons/Daggers/Atlarus Dagger.prefab|dagger

@@ -1,7 +1,8 @@
-# Daggers (design draft, 2026-12-13)
+# Daggers (built 2026-12-13)
 
 Discord suggestion 2026-12-08 (a dagger type for dual wielding: attack speed over damage, maybe lower threat, to pair with the
-Rogue Nightstalker armor); owner 2026-12-13: "we should add in some". Not built yet; the owner's calls are at the end.
+Rogue Nightstalker armor); owner 2026-12-13: "we should add in some". The owner took every default of the calls at the end
+(2026-12-13). **Built** the same day: see "Built" at the end for what is in, the measured numbers and what is left.
 
 ## What shapes it
 
@@ -89,3 +90,59 @@ Rogue Nightstalker armor); owner 2026-12-13: "we should add in some". Not built 
 | 8 | Animations | reuse at release, own Weapon 10/11 in the same release if there is time |
 | 9 | Older games | accept (they see daggers as swords without a model) |
 | 10 | `!equip daggers` | yes |
+
+## Built (2026-12-13)
+
+Status: code and data built and tested by compiling and unit tests; not played. Models, fits and icons need the editor.
+
+- **RavenNest.Combat**: `Daggers.cs` (the 28 metals and fixed ids, power 0.85 / Elder 0.88, `ExtraStats`, `Count`, `Pair`,
+  `PairStats`, `AddPairInFull`, `SyncScale` 0.88 while any dagger counts, `Score`, `Prefers`, `Pick`), `CombatSheet.Daggers`,
+  `Tower.CapGear` scaling the weapon part of the melee cap, `CombatMath.MinThreatMultiplier` 0.5 and `ThreatMultiplier`, the
+  Twin Blades text. `DaggersTests` (ids, count table, ratios, blow order, synced cap, threat floor, equip best, pick). The dll is
+  in the game's `Assets/Libraries`.
+- **Server**: `GameData.Daggers.cs` (`EnsureDaggers` after the Fabled axes, before the vendor prices): 28 items that follow
+  their sword at every start (aim, required Attack, power at the share, the sword's element, `THREAT:-10%;ATTACK_SPEED:7.5%`,
+  `Character/Weapons/Daggers/<Metal> Dagger`), recipes of 2 of the sword's bars and 1 Leather at the sword's level minus 1,
+  and Black / Elder Black dropping where their swords drop (the sword's own drop row is copied). The Rogue line's fifth stat
+  `Threat -1% .. -8%` (`ClassGearShare` takes negative totals). Equip best counts a dagger as its sword minus 2, plus 2 for
+  those who prefer daggers (3+ Rogue pieces worn when it starts; `!equip rogue` changes armor only, so it is the next
+  equip best that brings the daggers), ties by name then id, the worn weapon stays
+  between equals. `!equip daggers` is the equip best command with the word "daggers" (`PlayerInventory.EquipDaggers`; the
+  outfit is left alone). `DaggersServerTests`.
+- **Game**: the pair rule in `PlayerController` (an off-hand dagger's speed and threat in full beside a main-hand dagger),
+  `EquipmentStats.Daggers` into the sheet, the threat floor in `CombatRules.ThreatBonus`, no 2.5x sword aggro for a dagger,
+  equip best with the same scores and ties, `!equip daggers` (also "dagger"), the texts (and the languages template), a
+  Daggers row and the floored threat in the details window, a missing dagger model falls back to its metal's sword
+  (`ItemManager`, streamer shop shelves), `PlayerAnimationController.MeleeWeaponAnimation` used by `PlayerCombat` and the
+  tower's work places (which now swing Weapon 9 for dual wielders).
+- **Website**: the pair rule and a Daggers row in the gear sheet, threat floored, items typed "Dagger", "Off-hand dagger"
+  (any off-hand weapon says "Off-hand ...").
+- **Editor scripts, not run**: `tools/items/dagger-prefabs.cs` (14 prefabs from the sword prefabs and the chosen models),
+  `tools/items/dagger-icons.txt` and `dagger-icons.cs` (a copy of `fabled-icons.cs` that turns the blade up). The 14 paths
+  are in `tools/characters/gear-prefabs.txt` (left uncommitted, as that file is).
+
+### Measured (simulator `daggers 200`, the Precision nodes of the level, no ending; balance review section 13)
+
+| Level | 200 | 300 | 500 | 750 | 999 |
+|---|---|---|---|---|---|
+| Dagger pair / sword pair, one enemy | 1.03 | 1.02 | 1.01 | 1.01 | 1.01 |
+| pack of 6 | 1.03 | 1.02 | 1.01 | 1.02 | 1.01 |
+| boss | 1.01 | 1.00 | 1.00 | 1.00 | 0.98 |
+| Dagger pair / two-hander (one / pack / boss) | 1.03 / 0.94 / 1.02 | 1.01 / 0.92 / 1.00 | 1.07 / 0.97 / 1.07 | 1.06 / 0.97 / 1.06 | 1.06 / 0.96 / 1.04 |
+| A dagger pair's max hit / a sword pair's | 0.92 | 0.91 | 0.91 | 0.90 | 0.90 |
+
+All inside 0.95-1.05 of a sword pair, so the power share stays 0.85 / 0.88. Threat a blow: two-hander 1.0, sword main 2.5,
+dagger + shield 0.9, dagger pair 0.8, with Nightfall 0.72, the floor 0.5. Synced veteran (dagger pair / sword pair): 1.02 to
+1.04 with the scale, 1.09 to 1.10 without it.
+
+### Left out or changed
+
+- `GearScore` and the outfits (RavenNest.Models) are unchanged: the dagger preference lives in `Daggers.Score`, which both
+  equip bests use. Outfit upgrade offers and the website's best picks still rank a dagger by its plain numbers (under its
+  sword).
+- `!equip rogue` does not hand out daggers itself: a line by name changes armor and nothing else (as it always did). With
+  three Rogue pieces on, the next equip best (`!equip all`) prefers daggers.
+- The score margin is 2, not 1: a dagger's sword power is worked back from its rounded power, which can be off by one.
+- Animations phase 2 (Weapon 10 and 11 with the RPG pack's dagger clips) is not built: daggers swing as swords.
+- The wiki filters and Daggers section, and the news post, are not written yet.
+- The Elder daggers share their metal's model and icon picture (as the prefab path does).
