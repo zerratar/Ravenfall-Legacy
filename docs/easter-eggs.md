@@ -78,6 +78,12 @@ title:
 | Cyber Joel, a human tinkerer among dwarves | Bellowsend | cyberjoel (patron) | none: talk lines only | | |
 | RavenMMO, the retired judge (powdered wig) | Mistwillow, a bench in the steam | RavenMMO | `notacow`: "do I look like a cow?", 40 grass, 25 wheat | Powdered Wig | Friend of the Court |
 
+**Admiral Ner's ship's log** (a tribute to Admiral_Ner, who reports more bugs than anyone, 2026-12-14): an island chain
+begun anywhere with `!quest begin shipslog` (0.9.8.5+ clients only, `Chain.MinClient`), no town and no NPC. Sailing exp, sail to
+Ironhill, Away (count the pirates) and Heim, 20 raw salmon for the galley, the floor 2 "is it a bug?" question (it is
+always a bug), report at Home's pier. Gives the Admirals Spyglass (a scratch on the lens, he filed a report) and the
+title Sky Navy Lookout.
+
 Lenszels Lens is not only a keepsake: while anyone on a tower part carries one, the part's hidden things are found
 25% sooner (`TowerManager.LensBoost`; more lenses do not add up). The keepsakes have `!use` lines (`OddThings`).
 

@@ -688,6 +688,17 @@ public static class Localization
     public static string UI_CHAIN_VOYAGE_4 = "You have been everywhere Trip has tripped. Go and tell Trip all about it. (!tower talk trip in Galewharf)";
     public static string UI_CHAIN_VOYAGE_END = "Trip the First hears every word, nodding, and trips over a pile of maps in the excitement. A dented compass lands in your hand. 'It points to wherever I last tripped. It has never once pointed the same way twice. A true explorer's compass!'";
     public static string UI_CHAIN_VOYAGE_THANKS = "Trip the First waves at you, and trips. 'Meant to do that!'";
+    public static string UI_CHAIN_SHIPSLOG = "The ship's log";
+    public static string UI_CHAIN_SHIPSLOG_1 = "A tall officer in a navy bicorne steps off a ship at the harbor and snaps his logbook shut. 'Admiral Ner, Sky Navy. Every leak, squall and floating rock on these seas goes in my log, and I need a sailor to help me fill it. Get some sea air in your lungs first. Sail.'";
+    public static string UI_CHAIN_SHIPSLOG_2 = "'Good wind? Good. Now sail to Ironhill and check that the lava is still where they left it. Log everything.'";
+    public static string UI_CHAIN_SHIPSLOG_3 = "'Ironhill, still hot. Noted. Pirates were sighted off Away. Sail over and count them. Do not let them count you.'";
+    public static string UI_CHAIN_SHIPSLOG_4 = "'Pirates, counted. Now a proper voyage, sailor. Long hours at the wheel, salt in your boots. Come back when your arms ache.'";
+    public static string UI_CHAIN_SHIPSLOG_5 = "'The crew has not eaten since the last patch. Twenty raw salmon for the galley, if you please.' (!quest deliver)";
+    public static string UI_CHAIN_SHIPSLOG_6 = "The admiral reads you a line from his log. 'Floor 2. Buildings vanish when you look at them. Is that 1) a bug 2) a feature 3) the buildings being shy?' (!quest answer 1, 2 or 3)";
+    public static string UI_CHAIN_SHIPSLOG_7 = "The admiral wants your report. Sail back to Home, he is waiting on the pier.";
+    public static string UI_CHAIN_SHIPSLOG_END = "Admiral Ner reads your report twice, stamps it and files it under 'Fixed for the next update'. He hands you his brass spyglass. 'Look through it and you will spot what is broken before anyone else does. There is a scratch on the lens. I have filed a report about it.'";
+    public static string UI_CHAIN_SHIPSLOG_THANKS = "Admiral Ner salutes you without looking up from his log. 'Carry on, sailor. Report anything odd.'";
+    public static string UI_CHAIN_SHIPSLOG_WRONG = "The admiral taps his log. 'Write that down, sailor, and look again. It is always a bug.'";
     public static string UI_CHAIN_ARCHIVE = "The archive of Dusty Dave";
     public static string UI_CHAIN_ARCHIVE_1 = "A ghostly archivist peers at you over a stack of books taller than any person. 'Dusty Dave, keeper of the archive. If it is not in my books, it did not happen. Prove you know your Ravenfall and I will lend you one. First: who sits in a paper bag by the fountain in Home? 1) Sir Honksworth 2) Sir Clucksworth 3) Rob Boss'";
     public static string UI_CHAIN_ARCHIVE_2 = "'Correct, and he is still sulking about it. Next: what is there none of by the cow field of Ravebridge? 1) A cow level 2) Cows 3) Grass'";
@@ -928,6 +939,7 @@ public static class Localization
     public static string UI_TITLE_LAMPLIGHT = "the Keeper of the Light";
     public static string UI_TITLE_WELCOME = "the Kindhearted";
     public static string UI_TITLE_VOYAGE = "the Well-Traveled";
+    public static string UI_TITLE_SHIPSLOG = "Sky Navy Lookout";
     public static string UI_TITLE_ARCHIVE = "the Well-Read";
     public static string UI_TITLE_NOTACOW = "Friend of the Court";
     public static string UI_TITLE_WHATSNEW = "the Gatecrasher";
