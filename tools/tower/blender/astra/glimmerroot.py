@@ -631,7 +631,7 @@ def stool(p,d,back=True,s=1):
         for h in [1.01,1.3,1.54]:
             box(p-d*.42*s+Z*h*s,s,.117*s,.15*s,oak,u)
     solid(p,.56*s,1.5)
-stool(V(4.09,28.94,4.52),-N,True,1.33)
+stool(V(4.09,28.94,4.52),-N,True,.8)
 mark('lirael',V(2.12,28.27,4.52),-N)
 mark('spawn',V(0,-35.13),N)
 def jar(p,s=1,c=flame):
