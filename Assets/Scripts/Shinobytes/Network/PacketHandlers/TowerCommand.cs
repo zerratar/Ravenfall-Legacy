@@ -93,7 +93,7 @@ public class TowerCommand : ChatBotCommandHandler<string>
                     return;
                 case "info":
                 case "status":
-                    Info(tower, gm, client);
+                    Info(tower, player, gm, client);
                     return;
                 case "help":
                 case "commands":
@@ -184,6 +184,65 @@ public class TowerCommand : ChatBotCommandHandler<string>
         }
     }
 
+    // !tower while they are in it already, or on the way: that they are, where, and what comes next
+    private static void Here(TowerManager tower, PlayerController player, GameMessage gm, GameClient client)
+    {
+        var area = tower.AreaOf(player);
+        if (area == null)
+        {
+            foreach (var a in tower.Areas)
+            {
+                if (!a.Waits(player)) continue;
+                client.SendReply(gm, Localization.MSG_TOWER_ON_THE_WAY, TowerWords.Floor(a.Step), TowerWords.Part(a.Step), a.Definition != null ? a.Definition.Name : "");
+                return;
+            }
+            Info(tower, player, gm, client);
+            return;
+        }
+
+        var def = area.Definition;
+        var boss = def != null ? def.Boss.Name : "";
+        var rushing = tower.Rush != null && area == tower.RushArea;
+        string more;
+        if (player.towerHandler.InBossFight)
+            more = string.Format(Localization.MSG_TOWER_HERE_FIGHT, boss);
+        else if (tower.Phase == TowerManager.TowerPhase.Countdown && tower.JoinsFight(area))
+            more = string.Format(Localization.MSG_TOWER_HERE_COUNTDOWN, boss, UnityEngine.Mathf.Max(1, UnityEngine.Mathf.CeilToInt(tower.PhaseSecondsLeft)));
+        else if (rushing)
+            more = Localization.MSG_TOWER_HERE_RUSH;
+        else
+            more = string.Format(Localization.MSG_TOWER_HERE_QUESTS, tower.QuestText());
+        client.SendReply(gm, Localization.MSG_TOWER_HERE, TowerWords.Floor(area.Step), TowerWords.Part(area.Step), def != null ? def.Name : "", more);
+    }
+
+    // the end of !tower info: where this player is in it, or how to get in
+    private static string InfoWhere(TowerManager tower, PlayerController player)
+    {
+        if (player && player.towerHandler != null)
+        {
+            if (player.towerHandler.InTown)
+                return string.Format(Localization.MSG_TOWER_INFO_YOU_TOWN, player.towerHandler.Town.Town?.Name ?? "");
+            var area = tower.AreaOf(player);
+            if (area != null) return string.Format(Localization.MSG_TOWER_INFO_YOU, TowerWords.Floor(area.Step), TowerWords.Part(area.Step));
+            foreach (var a in tower.Areas) if (a.Waits(player)) return Localization.MSG_TOWER_INFO_YOU_WAY;
+        }
+        return Localization.MSG_TOWER_INFO_ENTER;
+    }
+
+    // what keeps a player out of the tower (TowerHandler.CanEnter), by name: the line that listed everything left
+    // people guessing which it was
+    private static string CannotJoin(PlayerController player)
+    {
+        if (!player) return Localization.MSG_TOWER_CANNOT_JOIN;
+        if (player.InRavebridge) return Localization.MSG_TOWER_CANNOT_JOIN_RAVEBRIDGE;
+        if (player.dungeonHandler.InDungeon) return Localization.MSG_TOWER_CANNOT_JOIN_DUNGEON;
+        if (player.raidHandler.InRaid) return Localization.MSG_TOWER_CANNOT_JOIN_RAID;
+        if (player.duelHandler.InDuel) return Localization.MSG_TOWER_CANNOT_JOIN_DUEL;
+        if (player.arenaHandler.InArena) return Localization.MSG_TOWER_CANNOT_JOIN_ARENA;
+        if (player.Stats.IsDead) return Localization.MSG_TOWER_CANNOT_JOIN_DEAD;
+        return Localization.MSG_TOWER_CANNOT_JOIN;
+    }
+
     private static void Join(TowerManager tower, PlayerController player, GameMessage gm, GameClient client)
     {
         if (!player)
@@ -225,13 +284,13 @@ public class TowerCommand : ChatBotCommandHandler<string>
                 client.SendReply(gm, Localization.MSG_TOWER_TOWN_ARRIVED, tower.CurrentTown != null ? tower.CurrentTown.Name : "", TowerWords.Floor(tower.StreamFloor), TowerWords.Part(tower.StreamFloor));
                 return;
             case TowerManager.JoinResult.AlreadyIn:
-                Info(tower, gm, client);
+                Here(tower, player, gm, client);
                 return;
             case TowerManager.JoinResult.FightUnderWay:
                 client.SendReply(gm, Localization.MSG_TOWER_FIGHT_UNDER_WAY, UnityEngine.Mathf.Max(1, UnityEngine.Mathf.CeilToInt(tower.PhaseSecondsLeft / 60f)).ToString(CultureInfo.InvariantCulture));
                 return;
             case TowerManager.JoinResult.Busy:
-                client.SendReply(gm, Localization.MSG_TOWER_CANNOT_JOIN);
+                client.SendReply(gm, CannotJoin(player));
                 return;
             default:
                 client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
@@ -281,7 +340,7 @@ public class TowerCommand : ChatBotCommandHandler<string>
                 client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
                 return;
             default:
-                client.SendReply(gm, player.towerHandler != null && player.towerHandler.InBossFight ? Localization.MSG_TOWER_TOWN_FIGHTING : Localization.MSG_TOWER_CANNOT_JOIN);
+                client.SendReply(gm, player.towerHandler != null && player.towerHandler.InBossFight ? Localization.MSG_TOWER_TOWN_FIGHTING : CannotJoin(player));
                 return;
         }
     }
@@ -332,7 +391,7 @@ public class TowerCommand : ChatBotCommandHandler<string>
                 client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
                 return;
             default:
-                client.SendReply(gm, handler != null && handler.InBossFight ? Localization.MSG_TOWER_TOWN_FIGHTING : Localization.MSG_TOWER_CANNOT_JOIN);
+                client.SendReply(gm, handler != null && handler.InBossFight ? Localization.MSG_TOWER_TOWN_FIGHTING : CannotJoin(player));
                 return;
         }
     }
@@ -994,7 +1053,7 @@ public class TowerCommand : ChatBotCommandHandler<string>
             case TowerManager.VisitResult.Busy:
                 if (player.towerHandler != null && player.towerHandler.InBossFight) client.SendReply(gm, Localization.MSG_TOWER_TOWN_FIGHTING);
                 else if (player.towerHandler != null && player.towerHandler.InTower) client.SendReply(gm, Localization.MSG_TOWER_FLOOR_BUSY);
-                else client.SendReply(gm, Localization.MSG_TOWER_CANNOT_JOIN);
+                else client.SendReply(gm, CannotJoin(player));
                 return;
             default:
                 client.SendReply(gm, Localization.MSG_TOWER_NOT_READY);
@@ -1090,7 +1149,7 @@ public class TowerCommand : ChatBotCommandHandler<string>
         client.SendReply(gm, Localization.MSG_TOWER_MAP_SHOWN, floor, info != null ? info.Name : "", (int)Shinobytes.UI.TowerHudView.MapChatSeconds);
     }
 
-    private static void Info(TowerManager tower, GameMessage gm, GameClient client)
+    private static void Info(TowerManager tower, PlayerController player, GameMessage gm, GameClient client)
     {
         if (tower.State == null)
         {
@@ -1128,7 +1187,7 @@ public class TowerCommand : ChatBotCommandHandler<string>
             open.Add(string.Format(CultureInfo.InvariantCulture, Localization.UI_TOWER_OPEN_COUNT, TowerWords.Floor(a.Step), TowerWords.Part(a.Step), tower.CountOn(a)));
         }
         if (open.Count > 0) boss += string.Format(Localization.MSG_TOWER_INFO_OPEN, string.Join(", ", open));
-        client.SendReply(gm, Localization.MSG_TOWER_INFO, floor.Floor, Tower.FloorCount, floor.Part, Tower.PartsIn(floor.Floor), floor.Name, floor.Level, Tower.SyncLevel(floor.Number), tower.QuestText(), boss, tower.AllPlayers().Count);
+        client.SendReply(gm, Localization.MSG_TOWER_INFO, floor.Floor, Tower.FloorCount, floor.Part, Tower.PartsIn(floor.Floor), floor.Name, floor.Level, Tower.SyncLevel(floor.Number), tower.QuestText(), boss, tower.AllPlayers().Count, InfoWhere(tower, player));
         Advice(floor.Number, gm, client);
     }
 

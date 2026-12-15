@@ -488,6 +488,9 @@ public sealed partial class TowerManager : MonoBehaviour
     /// <summary>This area is the climb's part (not a cleared part someone trains on).</summary>
     public bool IsClimb(Area area) => area != null && (area == fightArea || area == clearing || (State != null && area.Step == StreamFloor));
 
+    /// <summary>Whether the boss attempt under way (or counting down) is on this area.</summary>
+    public bool JoinsFight(Area area) => area != null && area == fightArea;
+
     /// <summary>The player the stream is watching, or null (the free camera).</summary>
     public PlayerController Watched
     {

@@ -2264,10 +2264,29 @@ public static class Localization
     public static string MSG_TOWER_JOINED_ATTEMPT = Meta("tower", "success") + "You enter floor {floor}, part {part} of the tower and join the boss attempt. It starts in {seconds} seconds.";
     public static string MSG_TOWER_LOADING = Meta("tower", "success") + "The tower opens. You will be taken to floor {floor}, part {part}, {name}, in a moment.";
     public static string MSG_TOWER_CANNOT_JOIN = Meta("tower", "fail") + "You cannot enter the tower right now: not from a raid, dungeon, duel, arena, war or Ravebridge, or while knocked out.";
+    // the same with the one thing that keeps them out
+    public static string MSG_TOWER_CANNOT_JOIN_DUNGEON = Meta("tower", "fail") + "You are in a dungeon now, so you cannot enter the tower yet. Use !tower when it is over.";
+    public static string MSG_TOWER_CANNOT_JOIN_RAID = Meta("tower", "fail") + "You are in a raid now, so you cannot enter the tower yet. Use !tower when it is over.";
+    public static string MSG_TOWER_CANNOT_JOIN_DUEL = Meta("tower", "fail") + "You are in a duel now, so you cannot enter the tower yet. Use !tower when it is over.";
+    public static string MSG_TOWER_CANNOT_JOIN_ARENA = Meta("tower", "fail") + "You are in the arena now, so you cannot enter the tower yet. Use !tower when it is over.";
+    public static string MSG_TOWER_CANNOT_JOIN_RAVEBRIDGE = Meta("tower", "fail") + "You are at Ravebridge now, so you cannot enter the tower yet. Use !tower when you are back.";
+    public static string MSG_TOWER_CANNOT_JOIN_DEAD = Meta("tower", "fail") + "You are knocked out. Use !tower again when you are back on your feet.";
     public static string MSG_TOWER_FIGHT_UNDER_WAY = Meta("tower", "fail") + "A boss fight is under way in the tower (about {minutes} min left at most). Try again when it ends.";
     public static string MSG_TOWER_NOT_IN = Meta("tower", "fail") + "You are not in the tower. Use !tower to enter it.";
     public static string MSG_TOWER_LEFT = Meta("tower", "success") + "You leave the tower and go back to what you were doing.";
-    public static string MSG_TOWER_INFO = Meta("tower", "info") + "The tower: floor {floor} of {floors}, part {part} of {parts}, {name} (made for combat level {level}, everyone synced to {sync} at most). Objectives: {quests}. {boss} Players in the tower: {players}. !tower to enter.";
+    public static string MSG_TOWER_INFO = Meta("tower", "info") + "The tower: floor {floor} of {floors}, part {part} of {parts}, {name} (made for combat level {level}, everyone synced to {sync} at most). Objectives: {quests}. {boss} Players in the tower: {players}. {you}";
+    public static string MSG_TOWER_INFO_ENTER = "!tower to enter.";
+    public static string MSG_TOWER_INFO_YOU = "You are in it, on floor {0}, part {1}.";
+    public static string MSG_TOWER_INFO_YOU_TOWN = "You are in it, in the town {0}.";
+    public static string MSG_TOWER_INFO_YOU_WAY = "You are on your way in.";
+    // !tower again while in it already: said that they are in, where, and what happens next (the status line ended in
+    // "!tower to enter" and read as if they had not come in: Lenszel on Discord, 2026-12-15)
+    public static string MSG_TOWER_HERE = Meta("tower", "info") + "You are in the tower already, on floor {floor}, part {part}, {name}. {more} !tower leave takes you out.";
+    public static string MSG_TOWER_HERE_FIGHT = "You are in the fight with {0}.";
+    public static string MSG_TOWER_HERE_COUNTDOWN = "The fight with {0} starts in {1} seconds and you are in it.";
+    public static string MSG_TOWER_HERE_RUSH = "You are with the boss rush and go along to the next boss by yourself.";
+    public static string MSG_TOWER_HERE_QUESTS = "Objectives: {0}.";
+    public static string MSG_TOWER_ON_THE_WAY = Meta("tower", "info") + "You are on your way into the tower: floor {floor}, part {part}, {name}, is still opening. You go in by yourself in a moment.";
     public static string MSG_TOWER_INFO_BOSS_OPEN = "The {0}, {1}, can be challenged: !tower boss.";
     public static string MSG_TOWER_INFO_BOSS_LOCKED = "The {0}, {1}, waits until the objectives are done.";
     public static string MSG_TOWER_INFO_ALL_CLEARED = "Every floor is cleared for now.";

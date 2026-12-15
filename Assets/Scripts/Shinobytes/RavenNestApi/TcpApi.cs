@@ -867,6 +867,9 @@ namespace RavenNest.SDK
             return (island, pos);
         }
 
+        // CharacterFlags.InTower on the server; the models the game is built with do not have it yet
+        private const CharacterFlags InTowerFlag = (CharacterFlags)0b1000000000;
+
         private static (CharacterFlags, string) GetFlags(PlayerController player)
         {
             string stateData = null;
@@ -874,6 +877,9 @@ namespace RavenNest.SDK
 
             try
             {
+                // in the tower (its towns too): the website says so instead of the island they left
+                if (player.Climbing) flags |= InTowerFlag;
+
                 if (player.ferryHandler.OnFerry)
                 {
                     flags |= CharacterFlags.OnFerry;
