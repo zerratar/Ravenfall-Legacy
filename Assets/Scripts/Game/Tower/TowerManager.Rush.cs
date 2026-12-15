@@ -355,6 +355,10 @@ public sealed partial class TowerManager
                 break;
         }
         Shinobytes.Debug.Log("Tower: boss rush ended (" + how + ") after " + r.Wins + " win(s) of " + r.Count + " in " + time + ".");
+        // the whole tower is beaten: there is no climb to go back to, so they stay and train, and it is said (players wondered
+        // whether they should have gone to the town: Admiral_Ner on Discord, 2026-12-15; the owner keeps it so for now)
+        if (AllCleared && how != RushEnd.Closed && how != RushEnd.Empty && area != null && areas.Contains(area) && CountOn(area) > 0)
+            Announce(Localization.MSG_TOWER_RUSH_STAY, TowerWords.Floor(area.Step), TowerWords.Part(area.Step));
         if (how == RushEnd.Closed || how == RushEnd.Empty || AllCleared || area == null || !areas.Contains(area) || area.Step == StreamFloor) return;
         if (attempt != TowerPhase.Closed || clearing != null) return;
         var group = RushMembers(r);

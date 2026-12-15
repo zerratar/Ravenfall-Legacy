@@ -2362,6 +2362,7 @@ public static class Localization
     public static string MSG_TOWER_RUSH_STOPPED = Meta("tower", "info") + "The boss rush ends after {wins} boss(es) in {time}.";
     public static string MSG_TOWER_RUSH_EMPTY = Meta("tower", "info") + "Nobody is with the boss rush anymore, so it ends after {wins} boss(es).";
     public static string MSG_TOWER_RUSH_TO_CLIMB = Meta("tower", "info") + "The group goes back to the climb on floor {floor}, part {part}.";
+    public static string MSG_TOWER_RUSH_STAY = Meta("tower", "info") + "Everyone can stay on floor {floor}, part {part} and train. !tower town takes you to the town, !tower leave takes you out of the tower.";
     public static string MSG_TOWER_RUSH_VOTE_OPENED = Meta("tower", "info") + "{player} wants a boss rush: {count} bosses from floor {fromfloor}, part {frompart} to floor {tofloor}, part {topart}. It starts in {seconds} seconds, or at once with {needed} more !tower rush from players in the tower.";
     public static string MSG_TOWER_RUSH_VOTE = Meta("tower", "info") + "You vote for the boss rush too. {needed} more !tower rush and it starts now; otherwise in {seconds} seconds.";
     public static string MSG_TOWER_RUSH_STOP_VOTE_OPENED = Meta("tower", "info") + "{player} votes to end the boss rush. {needed} more !tower rush stop within {seconds} seconds ends it (it takes most of the players who are here).";

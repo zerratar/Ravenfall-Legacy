@@ -28,7 +28,7 @@ of docs/tower-design.md.
   `!tower rush stop|end`, `!tower rush skip` (mods), `!tower rush info`.
 - Start: streamer/mod at once, viewers by vote like `!tower boss` (key "rush f t", group only). Stop: mods at once, viewers
   majority only (so one troll cannot end it).
-- Any time over beaten bosses, mainly after completion; mid-climb the group goes back to the climb's part at the end.
+- Any time over beaten bosses, mainly after completion; mid-climb the group goes back to the climb's part at the end. With the whole tower cleared it stays on the last part to train, and chat says so.
 - Default range: 3-1 (`Legendary.TowerStep` 21, where Legendaries start) to the highest beaten part; 1-1 if 3-1 is not beaten.
 - Order ascending; away bosses skipped (one line at the start), a sweep at the end picks up skipped ones that came back (e.g.
   after `!tower scroll`). The rush never reads a scroll itself. Nothing back: refused, naming the next boss and when.
