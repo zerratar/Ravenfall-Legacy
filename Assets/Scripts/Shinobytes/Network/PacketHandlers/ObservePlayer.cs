@@ -25,6 +25,15 @@ public class ObservePlayer : ChatBotCommandHandler
             return;
         }
 
+        // !show tavern, !show shop (the token items) and !show shelves (the streamer's): the camera visits the tavern
+        // for a while (TavernHandler.Show). Quiet like the islands: the bot sends the place as the sender.
+        var place = gm.Sender.Username;
+        if (Enum.TryParse<TavernHandler.ShowView>(place, true, out var view) && !int.TryParse(place, out _))
+        {
+            if (Game.Tavern) Game.Tavern.Show(view);
+            return;
+        }
+
         // ObservePlayer is a bit different as it can actually be used for ObserveIsland as well
         // so we will try and check if the gm.Sender username is the name of an island or not.
         // before we try to observe the player that used the command.

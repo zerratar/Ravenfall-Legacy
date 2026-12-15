@@ -30,6 +30,111 @@ public class TavernHandler : MonoBehaviour
 
     private float leaveTimer;
 
+    // ---- !show tavern / shop / shelves -----------------------------------------------------------------------------
+    // Viewers could not see the token shop or the streamer's shelves unless the streamer flew the camera in (Admiral_Ner,
+    // Discord 2026-12-15). A visit takes the camera in for a while, then back to whoever it was watching.
+    public const float ShowSeconds = 20f;
+    public const float ShowCooldownSeconds = 60f;
+    private bool showing;
+    private ShowView showView;
+    private float showUntil;
+    private float nextShowAt;
+    private PlayerController showReturnTo;
+
+    /// <summary>The main room from the door, the wall of token items (the active theme's), the streamer's shelves.</summary>
+    public enum ShowView { Tavern, Shop, Shelves }
+    public enum ShowResult { Shown, Closed, CameraBusy, Cooldown }
+
+    /// <summary>
+    /// Takes the camera into the tavern for <see cref="ShowSeconds"/>, looking at <paramref name="view"/>. Refused while
+    /// the streamer has the camera (flying it, a cutscene, the race, a character played by hand, already in the tavern)
+    /// and for a minute after the last visit. During a visit another view just turns the camera for the rest of it.
+    /// </summary>
+    public ShowResult Show(ShowView view)
+    {
+        if (maintenanceMode || !tavern || !gameCamera || !fadeToBlack) return ShowResult.Closed;
+        if (showing)
+        {
+            if (insideTavern && view != showView) { showView = view; PlaceShowCamera(); }
+            return ShowResult.Shown;
+        }
+        if (Time.time < nextShowAt) return ShowResult.Cooldown;
+        var state = gameCamera.State;
+        if (insideTavern || fadeToBlack.FadeActive || gameCamera.ForcedFreeCamera || gameCamera.IsFreeCameraActive
+            || state == GameCameraType.Cinematic || state == GameCameraType.Race || state == GameCameraType.Controlled)
+            return ShowResult.CameraBusy;
+
+        var gm = GameManager.Instance;
+        showReturnTo = gm && gm.ObservedPlayerDetails ? gm.ObservedPlayerDetails.ObservedPlayer : null;
+        showing = true;
+        showView = view;
+        showUntil = Time.time + ShowSeconds;
+        nextShowAt = showUntil + ShowCooldownSeconds;
+        fadeToBlack.StartFade();
+        return ShowResult.Shown;
+    }
+
+    // The token wall and the streamer's shelves face each other across the back room (about 5 m): the camera stands
+    // near one wall and looks at the other, far enough back for the whole row and its sign.
+    private void PlaceShowCamera()
+    {
+        var cam = gameCamera.transform;
+        var shelves = TavernShop.Instance ? TavernShop.Instance.transform : null;
+        if (showView == ShowView.Shop && TryTokenWall(out var wall))
+        {
+            var into = Flat((shelves ? shelves.position : enterPoint.position) - wall);
+            // a little above the middle so the wall's title is in the picture
+            var aim = wall + Vector3.up * 0.35f;
+            cam.position = wall + into * 4.5f + Vector3.up * 0.5f;
+            cam.rotation = Quaternion.LookRotation(aim - cam.position);
+        }
+        else if (showView != ShowView.Tavern && shelves)
+        {
+            var row = shelves.position + Vector3.up * 1.5f;
+            cam.position = row + Flat(-shelves.forward) * 4.6f + Vector3.up * 0.3f;
+            cam.rotation = Quaternion.LookRotation(row - cam.position);
+        }
+        else
+        {
+            cam.position = enterPoint.position;
+            cam.rotation = enterPoint.rotation;
+        }
+    }
+
+    // the middle of the token items on show in the active theme (each theme has its own wall of them); the middle of
+    // their bounds, as rows of different lengths pull an average to one side
+    private bool TryTokenWall(out Vector3 centre)
+    {
+        centre = default;
+        var collection = activeTheme ? activeTheme.GetComponentInChildren<RedeemableDisplayCollection>() : null;
+        if (!collection) return false;
+        var any = false;
+        var bounds = default(Bounds);
+        foreach (var display in collection.GetComponentsInChildren<RedeemableDisplay>())
+        {
+            if (!any) bounds = new Bounds(display.transform.position, Vector3.zero);
+            else bounds.Encapsulate(display.transform.position);
+            any = true;
+        }
+        centre = bounds.center;
+        return any;
+    }
+
+    private static Vector3 Flat(Vector3 v)
+    {
+        v.y = 0;
+        return v.sqrMagnitude > 0.0001f ? v.normalized : Vector3.forward;
+    }
+
+    private void EndShow()
+    {
+        showing = false;
+        var back = showReturnTo;
+        showReturnTo = null;
+        if (back && !back.isDestroyed) gameCamera.ObservePlayer(back);
+        else gameCamera.ObserveNextPlayer();
+    }
+
     public TicTacToe TicTacToe => ticTacToeGame;
     public PetRacingGame PetRacing => petRacingGame;
     public ITavernGame ActiveGame => activeGame;
@@ -68,6 +173,8 @@ public class TavernHandler : MonoBehaviour
             SetActiveTheme();
             gameCamera.transform.position = enterPoint.position;
             gameCamera.transform.rotation = enterPoint.rotation;
+            // before the free camera comes on: it keeps the spot it is given then (GameCamera.SetTransform puts it back a frame later)
+            if (showing) PlaceShowCamera();
             gameCamera.ForceFreeCamera();
         }
         else
@@ -78,6 +185,7 @@ public class TavernHandler : MonoBehaviour
             gameCamera.ReleaseFreeCamera();
             insideTavern = false;
             UnfreezeDayTime();
+            if (showing) EndShow();
         }
     }
 
@@ -169,6 +277,11 @@ public class TavernHandler : MonoBehaviour
 
                 leaveTimer = 2f;
             }
+        }
+        else if (showing)
+        {
+            // a visit leaves on its own time, wherever the camera is in the room
+            if (Time.time >= showUntil && !fadeToBlack.FadeActive) fadeToBlack.StartFade();
         }
         else
         {
