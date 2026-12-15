@@ -21,7 +21,7 @@ floor 1's poison), and weak to lightning makes floor 3's storm gear pay again. F
 | Tower_BoughBridges | The Bough Bridges | open, long and narrow: stone bridges between the trees, high up | 7-4 (64), 7-9 (69) | no |
 | Tower_Observatory | The Observatory | rooms: domes and telescope halls | 7-5 (65) | yes |
 | Tower_StarThrone | The Starfall Throne | open boss place: a throne at the top of the highest tree, open sky | 7-10 (70) | no |
-| Tower_Glimmerroot | town, key "glimmerroot" | | | |
+| Tower_Glimmerroot | town, key "glimmerroot" | a village in the roots of a great silver tree (built 2026-12-15, people in) | | |
 
 If a layout ends up with or without a TowerRoute other than above, change `Gates.RoomLayouts` in RavenNest.Combat/Gates.cs.
 

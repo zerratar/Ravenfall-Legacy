@@ -63,7 +63,7 @@ The owner, 2026-12-03: "a few more references to players that has been really he
 on RavenMMO, and "give back to all my patreons one way or another". Credited by Twitch name only; never an amount, and
 never a Patreon name in public (the admin Patreon page is the only place those show).
 
-**The ducks of the Starfall Court (floor 7, since 2026-12-15).** One small duck hides in five of its places, part of the
+**The ducks of the Starfall Court (floor 7, since 2026-12-15).** One small duck hides in five of its places and one in its town, part of the
 places' own models (`tools/tower/blender/astra`), so not `WorldGag`s and always there. Places are x, z from the middle:
 
 | Place | Where |
@@ -73,6 +73,7 @@ places' own models (`tools/tower/blender/astra`), so not `WorldGag`s and always 
 | The Starfall Throne | crowned, on Queen Ilyvaine's own cushion (0, 30) |
 | The Silver Stair | in the middle canal (6, -6) |
 | The Star Library | reading at the west desk of the boss room (-19.5, 6) |
+| Glimmerroot | wearing a fallen star, in the sailboat by the pier, in the end nearest the shore |
 
 **The community's own in the tower towns.** People in the town scenes (the build scripts' `Person` lines, added to the
 built scenes by `tools/tower/tower-add-tributes.cs`; `TowerNpc`s in `RavenNest.Combat/Tower.cs`; talk lines

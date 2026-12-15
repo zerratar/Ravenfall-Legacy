@@ -88,6 +88,13 @@ public sealed class TowerCanopyFade : MonoBehaviour
             if (anyFaded) RestoreAll();
             return;
         }
+        // the fly-over of a town shows the town as it is: with players about, Glimmerroot's houses (which fade as trees
+        // do) were gone from its own introduction (2026-12-15)
+        if (place is TowerTown && TowerCutscene.Playing)
+        {
+            if (anyFaded) RestoreAll();
+            return;
+        }
         if (!cam || !cam.isActiveAndEnabled)
         {
             cam = Camera.main;
