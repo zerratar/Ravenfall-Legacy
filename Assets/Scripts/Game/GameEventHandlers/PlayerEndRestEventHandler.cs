@@ -16,5 +16,6 @@
             return;
         }
         player.onsenHandler.Exit();
+        player.onsenHandler.HoldAutoRest();
     }
 }

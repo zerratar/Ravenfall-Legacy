@@ -608,6 +608,8 @@ public class TowerHandler : IAwayHandler
         EndWatching();
         floor = null;
         town = null;
+        // back on the island: a few minutes before auto rest takes them (they often come out to make quest items)
+        if (InTower && player.onsenHandler) player.onsenHandler.HoldAutoRest();
         InTower = false;
         player.attackTarget = null;
         player.taskTarget = null;

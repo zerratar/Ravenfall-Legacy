@@ -102,6 +102,8 @@ public static class AutoUseManager
     private static bool Due(GameManager game, PlayerController player, Entry entry)
     {
         if (entry.Types.Contains(StatusEffectType.IncreasedFerrySpeed)) return !game.Ferry.IsFerryBoostActive;
+        // resting trains nothing, so exp food and potions ran out unused (Discord 2026-12-13): wait until it ends
+        if (player.onsenHandler && player.onsenHandler.InOnsen) return false;
         if (entry.Types.Count == 0) return entry.Used == 0; // never used yet: now; nothing lasting: never again (stopped on use)
         var running = player.GetStatusEffects().Where(x => !x.Expired).Select(x => x.Effect.Type);
         return !running.Any(entry.Types.Contains);

@@ -1991,6 +1991,7 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
         if (onsenHandler.InOnsen)
         {
             this.onsenHandler.Exit();
+            this.onsenHandler.HoldAutoRest(); // a new task: give it time before auto rest takes them back
         }
 
         // resting in a tower town ends with a new task (training there goes on at the island's rate)

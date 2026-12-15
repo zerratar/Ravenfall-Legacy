@@ -53,6 +53,7 @@
             }
 
             player.onsenHandler.Exit();
+            player.onsenHandler.HoldAutoRest();
 
             //Game.RavenBot.SendReply(player, Localization.MSG_ONSEN_LEFT);
         }

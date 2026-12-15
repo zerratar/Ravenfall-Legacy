@@ -41,6 +41,9 @@ public abstract class ProduceItemCommand : ChatBotCommandHandler<string>
             return;
         }
 
+        // making items: auto rest waits a while longer, so the next batch can follow
+        player.onsenHandler.HoldAutoRest();
+
         if (player.arenaHandler.InArena || player.raidHandler.InRaid || player.IsAway || player.duelHandler.InDuel || player.onsenHandler.InOnsen)
         {
             if (player.arenaHandler.InArena) client.SendReply(gm, Localization.MSG_GENERIC_FAILED_ARENA);

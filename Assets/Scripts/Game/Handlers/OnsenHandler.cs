@@ -21,6 +21,15 @@ public class OnsenHandler : MonoBehaviour
     public bool IsAutoResting { get; set; }
 
     /// <summary>
+    /// Auto rest waits until then (Time.time): it sent players straight back to rest when they left it by hand, came out
+    /// of the tower or made a batch of items, so they had to leave again before every batch (Discord 2026-12-14).
+    /// </summary>
+    private float autoRestHeldUntil;
+
+    /// <summary>Gives the player a few minutes to do something else before auto rest takes them again.</summary>
+    public void HoldAutoRest(float seconds = 300f) => autoRestHeldUntil = Mathf.Max(autoRestHeldUntil, Time.time + seconds);
+
+    /// <summary>
     ///     Resting in the Onsen or at a tower town's resting place (Mossgate's campfire, !tower rest): the same rest. The
     ///     server counts it by the InOnsen flag.
     /// </summary>
@@ -59,6 +68,7 @@ public class OnsenHandler : MonoBehaviour
             var restedMinutes = rested.RestedTime / 60;
             return restedMinutes <= rested.AutoRestStart
                 && !InOnsen // if we are not already resting
+                && Time.time >= autoRestHeldUntil
                 && player.GameManager.Onsen.RestingAreaAvailable(player.Island) &&
                 player.Resources.Coins >= player.GameManager.SessionSettings.AutoRestCost;
         }
