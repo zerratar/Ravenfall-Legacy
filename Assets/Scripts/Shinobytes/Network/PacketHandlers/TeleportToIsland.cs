@@ -116,6 +116,7 @@ public class TeleportToIsland : ChatBotCommandHandler<string>
 
         var targetIsland = Game.Islands.Get(result.EffectIsland);
 
+        player.ferryHandler.CancelSetOff();
         player.teleportHandler.Teleport(targetIsland, true);
 
         client.SendReply(gm, Localization.MSG_TELEPORT_SUCCESS, tome.Name, result.EffectIsland.ToString());

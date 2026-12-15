@@ -968,6 +968,17 @@ public class FerryHandler : MonoBehaviour
         return true;
     }
 
+    /// <summary>
+    ///     Teleported off with a tome while still on the way to the dock to sail: that trip is off. The teleport only
+    ///     let go of players already aboard, so a !sail followed by !teleport walked them to the new island's dock and
+    ///     sailed off anyway, "arriving" somewhere they never asked for (Discord 2026-12-14).
+    /// </summary>
+    public void CancelSetOff()
+    {
+        if (State != PlayerFerryState.Embarking) return;
+        if (!QuitCrew()) Cancel();
+    }
+
     /// <summary>Back from a raid or dungeon that took them off a boat as a guest: ashore, not out at sea.</summary>
     private bool TryLandDroppedGuest()
     {

@@ -128,6 +128,7 @@ public static class TimedItemUse
         if (result.Teleport)
         {
             var targetIsland = game.Islands.Get(result.EffectIsland);
+            player.ferryHandler.CancelSetOff();
             player.teleportHandler.Teleport(targetIsland, true);
             message += " " + Localization.MSG_USE_ITEM_TELEPORTED;
             args.Add(result.EffectIsland.ToString());
