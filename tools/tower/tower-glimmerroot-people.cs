@@ -18,6 +18,32 @@ var people = new UnityEngine.GameObject("People").transform; people.SetParent(ro
 var CHR = "Assets/PolygonElvenRealm/Prefabs/Characters/";
 var idle = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.RuntimeAnimatorController>("Assets/Animations/Barkeep.controller");
 
+// the paving is drawn a little above the walking ground: where the stones are under a mark
+float Ground(UnityEngine.Vector3 at)
+{
+    var y = float.MinValue;
+    foreach (var f in root.GetComponentsInChildren<UnityEngine.MeshFilter>())
+    {
+        var r = f.GetComponent<UnityEngine.MeshRenderer>();
+        if (!r || !f.sharedMesh || f.GetComponentInParent<IslandNpc>()) continue;
+        var b = r.bounds;
+        if (at.x < b.min.x || at.x > b.max.x || at.z < b.min.z || at.z > b.max.z || b.min.y > at.y + 0.2f) continue;
+        var v = f.sharedMesh.vertices; var t = f.sharedMesh.triangles; var m = f.transform.localToWorldMatrix;
+        for (var i = 0; i < v.Length; i++) v[i] = m.MultiplyPoint3x4(v[i]);
+        for (var i = 0; i < t.Length; i += 3)
+        {
+            UnityEngine.Vector3 a = v[t[i]], c = v[t[i + 1]], d = v[t[i + 2]];
+            var den = (c.z - d.z) * (a.x - d.x) + (d.x - c.x) * (a.z - d.z);
+            if (UnityEngine.Mathf.Abs(den) < 1e-6f) continue;
+            var u = ((c.z - d.z) * (at.x - d.x) + (d.x - c.x) * (at.z - d.z)) / den;
+            var w = ((d.z - a.z) * (at.x - d.x) + (a.x - d.x) * (at.z - d.z)) / den;
+            if (u < 0f || w < 0f || u + w > 1f) continue;
+            var h = u * a.y + w * c.y + (1f - u - w) * d.y;
+            if (h < at.y + 0.2f && h > y) y = h;
+        }
+    }
+    return y > at.y - 0.2f ? y : at.y;
+}
 UnityEngine.Transform Bone(UnityEngine.GameObject go, string name)
 {
     foreach (var t in go.GetComponentsInChildren<UnityEngine.Transform>(true)) if (t.name == name) return t;
@@ -44,14 +70,14 @@ UnityEngine.GameObject Person(string key, string model, float height)
     var go = (UnityEngine.GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(prefab, scene);
     go.name = key;
     go.transform.SetParent(people, false);
-    go.transform.SetPositionAndRotation(mark.position, UnityEngine.Quaternion.Euler(0f, mark.eulerAngles.y, 0f));
+    go.transform.SetPositionAndRotation(new UnityEngine.Vector3(mark.position.x, Ground(mark.position), mark.position.z), UnityEngine.Quaternion.Euler(0f, mark.eulerAngles.y, 0f));
     float Tall() { var h = 0f; foreach (var r in go.GetComponentsInChildren<UnityEngine.Renderer>()) if (r.enabled) h = UnityEngine.Mathf.Max(h, r.bounds.max.y - go.transform.position.y); return h; }
     go.transform.localScale = UnityEngine.Vector3.one * (height / Tall());
     foreach (var a in go.GetComponentsInChildren<UnityEngine.Animator>(true)) { a.runtimeAnimatorController = idle; a.applyRootMotion = false; }
     foreach (var c in go.GetComponentsInChildren<UnityEngine.Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
     var npc = go.AddComponent<IslandNpc>();
     npc.Key = key; npc.HeadHeight = height + 0.1f; npc.TalkDistance = 3.5f;
-    log.AppendLine("person " + key + " " + model + " height " + Tall().ToString("F2", System.Globalization.CultureInfo.InvariantCulture) + " at " + (go.transform.position - root.transform.position).ToString("F1") + " yaw " + go.transform.eulerAngles.y.ToString("F0"));
+    log.AppendLine("person " + key + " " + model + " height " + Tall().ToString("F2", System.Globalization.CultureInfo.InvariantCulture) + " at " + (go.transform.position - root.transform.position).ToString("F3") + " yaw " + go.transform.eulerAngles.y.ToString("F0"));
     return go;
 }
 Person("lirael", "SM_Chr_Soldier_Female_01", 2.15f);       // the one warden who stayed warm: the pack's own colours, no frost

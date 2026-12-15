@@ -111,6 +111,10 @@ var pictures = new System.Collections.Generic.List<(string Name, bool Transparen
     ("chain-gatepass", true, "A large red lacquered Japanese style wooden gate with gold studs, a soldier's spear leaning on it and a jade archer's thumb ring hanging from a nail on a red cord."),
     ("chain-teatime", true, "A small ceramic bowl of frothy green tea beside a bamboo whisk, a few tea leaves and a carved jade tea leaf charm on a cord, on a small mossy stone base."),
     ("chain-luckycat", true, "A white porcelain beckoning cat figurine with one paw raised, a red collar with a gold bell, holding a gold coin in the other paw."),
+    // Glimmerroot (floor 7's town): their -wide banners are captures of the town itself (tools/quests/glimmerroot-banners.cs)
+    ("chain-silvergate", true, "A tall closed elven gate with a pointed arch, deep teal green doors decorated with silver branches and a pale glowing four pointed star where the doors meet, a small wooden chair with a red cushion standing empty beside it and a lit lantern, on a small pale stone base."),
+    ("chain-wishes", true, "A big round glass jar with a cork, full of small glowing yellow and pale blue stars, a tiny folded paper note tied to its neck with twine, a straw broom leaning against it and a few fallen stars on the ground, on a small stone base."),
+    ("chain-starling", true, "A round woven basket full of tiny glowing yellow stars with a small white bunny curled up asleep among them, one very small star with a sleepy smile resting on the bunny, a sprig of lavender beside the basket."),
     ("chain-lamplight", true, "An old brass lantern glowing warm on an iron hook post, a hand axe and a few cut logs at its foot, on a small mossy base."),
     ("chain-welcome", true, "A polished round glass lens in a brass rim beside a steaming cup and a folded red wool blanket, on a small snowy base."),
     ("chain-voyage", true, "A dented brass compass lying open on a pile of rolled maps beside a battered brown explorer's hat."),
