@@ -19,6 +19,10 @@
 var log = new System.Text.StringBuilder();
 var RV = "Assets/PolygonFantasyRivals/Prefabs/";
 var SE = "Assets/Synty/PolygonSamuraiEmpire/Prefabs/";
+var ER = "Assets/PolygonElvenRealm/Prefabs/";
+// only the rows whose id starts with what %TEMP%/tower-monsters-only.txt says (e.g. "elf-"), all when there is none
+var onlyFile = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "tower-monsters-only.txt");
+var only = System.IO.File.Exists(onlyFile) ? System.IO.File.ReadAllText(onlyFile).Trim() : "";
 // id | name in the editor | folder | body ("child:<name>" of the skeleton, or a character prefab) | family (EnemyFamily) |
 // style (0 melee, 2 magic) | attack range | health bar offset | size | weapon in the right hand (or -) | where it points
 // while they stand ("up": a spear or staff held upright, "forward": a blade) | a tint of its own over the pack's colours (or -)
@@ -32,6 +36,11 @@ var table = new[]
     "sam-kunoichi|Night Kunoichi|Samurai|" + SE + "Characters/SM_Chr_Kunoichi_01.prefab|1|0|3.5|0|1|" + SE + "Weapons/SM_Wep_Knife_01.prefab|forward|-",
     "sam-tengu|Crow Tengu|Samurai|" + SE + "Characters/SM_Chr_Tengu_Male_01.prefab|3|2|3.5|0.15|1.05|" + SE + "Weapons/SM_Wep_Staff_01.prefab|up|-",
     "sam-oni|Oni Brute|Samurai|" + RV + "Characters/Character_BR_RedDemon_01.prefab|1|0|3.5|0.4|1.3|" + RV + "Weapons/SM_Wep_RedDemon_01.prefab|up|-",
+    // floor 7, the Starfall Court (docs/tower-floor7-handoff.md): the Elven Realm pack's elves, gone cold (a frosty tint)
+    "elf-knight|Silverleaf Knight|Elven|" + ER + "Characters/SM_Chr_Knight_Male_01.prefab|1|0|3.5|0.2|1.05|" + ER + "Weapons/SM_Wep_Glaive_01.prefab|up|0.80 0.90 1.12",
+    "elf-rogue|Moonshade Rogue|Elven|" + ER + "Characters/SM_Chr_Rogue_Female_01.prefab|1|0|3.5|0|1|" + ER + "Weapons/SM_Wep_Dagger_08.prefab|forward|0.78 0.86 1.08",
+    "elf-oracle|Starfall Oracle|Elven|" + ER + "Characters/SM_Chr_Priestess_Female_01.prefab|1|2|3.5|0.1|1|" + ER + "Weapons/SM_Wep_Staff_02.prefab|up|0.82 0.92 1.15",
+    "elf-queen|Queen Ilyvaine|Elven|" + ER + "Characters/SM_Chr_Queen_Female_01.prefab|1|2|3.5|0.15|1.05|" + ER + "Weapons/SM_Wep_Staff_02.prefab|up|0.85 0.95 1.18",
 };
 var main = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
 var all = UnityEngine.Object.FindObjectsByType<EnemyController>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None);
@@ -53,6 +62,7 @@ try
     {
         var c = row.Split('|');
         var id = c[0];
+        if (only.Length > 0 && !id.StartsWith(only)) continue;
         var folder = "Assets/World/Enemies/" + c[2];
         if (!System.IO.Directory.Exists(folder)) { System.IO.Directory.CreateDirectory(folder); UnityEditor.AssetDatabase.Refresh(); }
         var child = c[3].StartsWith("child:") ? c[3].Substring(6) : null;
@@ -71,7 +81,7 @@ try
         UnityEngine.JsonUtility.FromJsonOverwrite(json, asset.Definition);
         asset.Definition.Id = id;
         asset.Definition.Name = c[1];
-        asset.Definition.Area = "Tower, " + (c[2] == "Forge" ? "the Emberforge Deeps" : "the Moonblossom Keep") + " (" + c[1] + ")";
+        asset.Definition.Area = "Tower, " + (c[2] == "Forge" ? "the Emberforge Deeps" : c[2] == "Elven" ? "the Starfall Court" : "the Moonblossom Keep") + " (" + c[1] + ")";
         asset.Definition.Family = (RavenNest.Combat.EnemyFamily)int.Parse(c[4]);
         asset.Definition.Style = (RavenNest.Combat.AttackStyle)int.Parse(c[5]);
         UnityEditor.EditorUtility.SetDirty(asset);

@@ -54,6 +54,11 @@ var entries = new (string Model, UnityEngine.AnimationClip Clip, float Speed)[]
     ("sam-ashigaru", cheer1, 1f),
     ("sam-tengu", cheer2, 0.9f),
     ("sam-oni", cheer3, 0.8f),
+    // the Starfall Court (floor 7): the knight and the rogue salute, the oracle and the queen raise their staves
+    ("elf-knight", cheer1, 0.9f),
+    ("elf-rogue", cheer2, 1.05f),
+    ("elf-oracle", cheer2, 0.85f),
+    ("elf-queen", cheer2, 0.7f),
 };
 if (!UnityEditor.AssetDatabase.IsValidFolder("Assets/Resources/Tower")) UnityEditor.AssetDatabase.CreateFolder("Assets/Resources", "Tower");
 var path = "Assets/Resources/Tower/Boss Taunts.asset";
