@@ -1626,6 +1626,7 @@ public static class Localization
     public static string UI_STORY_RUNESTONE_CHOICE_2_WHAT = "in crafting, cooking and brewing, and clan enchanting";
     public static string UI_STORY_RUNESTONE_CHOICE_3_BONUS = "+5%";
     public static string UI_STORY_RUNESTONE_CHOICE_3_WHAT = "in woodcutting, mining, fishing, farming and gathering";
+    public static string UI_STORY_RUNESTONE_SIGN_IDLE = "Power is emerging from this area...\nBut nothing seems to be happening.";
     public static string UI_STORY_RUNESTONE_SIGN_ACTIVE = "The runestone stirs... ({0}/{1})";
     public static string UI_STORY_RUNESTONE_SIGN_DONE = "The runestone is awake.";
     public static string UI_STORY_RUNESTONE_SIGN_TALK = "The runestone wants a word. Click it.";

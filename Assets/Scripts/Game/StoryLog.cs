@@ -229,13 +229,17 @@ public static class StoryLog
 
     private static TMPro.TMP_Text runestoneText, bananaSign;
     private static IslandNpc smith;
-    private static string runestoneOriginal, bananaOriginal;
+    private static string bananaOriginal;
     private static ParticleSystem runestoneEffect;
-    private static float runestoneRate = -1f;
+    // lights a second before the story has begun; not read from the scene, whose own number was saved over
+    private const float RunestoneRate = 135f;
 
     /// <summary>The runestone's words and glow by how far its story is, and the banana sign once the monkeys have enough.</summary>
     public static void ApplyWorld()
     {
+        // an answer that comes back after play mode was stopped would change the open scene, and be saved with it
+        if (!Application.isPlaying) return;
+
         try
         {
             if (!smith)
@@ -255,8 +259,6 @@ public static class StoryLog
                 {
                     runestoneText = rune.GetComponentInChildren<TMPro.TMP_Text>(true);
                     runestoneEffect = rune.GetComponentInChildren<ParticleSystem>(true);
-                    if (runestoneText) runestoneOriginal = runestoneText.text;
-                    if (runestoneEffect) runestoneRate = runestoneEffect.emission.rateOverTimeMultiplier;
                     WorldMark.Attach(rune, RunestoneMarkHeight, RunestoneMark);
                 }
             }
@@ -267,15 +269,15 @@ public static class StoryLog
                 // a story step that wants a word with it (the road west's last one): the sign says to click it, the
                 // streamer went to the stone and waited (the user, 2026-11-04)
                 runestoneText.text = RunestoneMark() == IslandNpc.Mark.Ready ? Localization.UI_STORY_RUNESTONE_SIGN_TALK
-                    : story == null || story.State == NotBegun || story.State == GivenUp ? runestoneOriginal
+                    : story == null || story.State == NotBegun || story.State == GivenUp ? Localization.UI_STORY_RUNESTONE_SIGN_IDLE
                     : story.State == Done ? Localization.UI_STORY_RUNESTONE_SIGN_DONE
                     : string.Format(CultureInfo.InvariantCulture, Localization.UI_STORY_RUNESTONE_SIGN_ACTIVE, story.Step, story.Steps);
             }
-            if (runestoneEffect && runestoneRate >= 0f)
+            if (runestoneEffect)
             {
                 var emission = runestoneEffect.emission;
                 var share = story == null ? 0f : story.State == Done ? 1f : story.State == Active ? (float)story.Step / Mathf.Max(1, story.Steps) : 0f;
-                emission.rateOverTimeMultiplier = runestoneRate * (1f + share * 2f);
+                emission.rateOverTimeMultiplier = RunestoneRate * (1f + share * 2f);
             }
 
             if (!bananaSign)
