@@ -47,6 +47,10 @@ public class NameTag : MonoBehaviour
     private CanvasGroup group;
     internal float Alpha = 1f;
 
+    // folded to the name alone by NameTagManager while a crowd leaves no room for the clan and title lines
+    private bool compact;
+    internal bool Compact => compact;
+
     // a camera close to the character (playing by hand on Ravebridge) shrinks the tag,
     // so it does not fill the screen (a fifth right up close); from NearCamera out it keeps its size
     private const float NearCamera = 18f;
@@ -303,11 +307,28 @@ public class NameTag : MonoBehaviour
     private static float Top(TextMeshProUGUI text) => text.rectTransform.localPosition.y + text.textBounds.max.y * text.rectTransform.localScale.y;
     private static float Bottom(TextMeshProUGUI text) => text.rectTransform.localPosition.y + text.textBounds.min.y * text.rectTransform.localScale.y;
 
+    /// <summary>Whether the tag has a clan or title line it could fold away.</summary>
+    internal bool HasExtraLines =>
+        (clanName && clanName.gameObject.activeSelf && !string.IsNullOrEmpty(clanName.text))
+        || (titleLabel && titleLabel.gameObject.activeSelf && !string.IsNullOrEmpty(titleLabel.text));
+
     /// <summary>
-    /// Where the tag's text is on screen, the name with its clan and title lines. False while it has
-    /// no text yet or is behind the camera.
+    /// Folds the tag to the name alone (the clan and title lines hidden, the name where it is) or opens it again. A
+    /// title made while folded is copied from the hidden clan line, so it starts hidden too.
     /// </summary>
-    internal bool TryGetScreenRect(Camera camera, out Rect rect)
+    internal void SetCompact(bool value)
+    {
+        if (compact == value) return;
+        compact = value;
+        if (clanName) clanName.enabled = !value;
+        if (titleLabel) titleLabel.enabled = !value;
+    }
+
+    /// <summary>
+    /// Where the tag's text is on screen, the name with its clan and title lines (or the name alone). False while it
+    /// has no text yet or is behind the camera. Folded lines still count unless <paramref name="nameOnly"/>.
+    /// </summary>
+    internal bool TryGetScreenRect(Camera camera, out Rect rect, bool nameOnly = false)
     {
         rect = default;
         var any = false;
@@ -326,8 +347,11 @@ public class NameTag : MonoBehaviour
             any = true;
         }
         Add(label);
-        Add(clanName);
-        Add(titleLabel);
+        if (!nameOnly)
+        {
+            Add(clanName);
+            Add(titleLabel);
+        }
         if (recoveryLabel && recoveryLabel.gameObject.activeSelf) Add(recoveryLabel);
         if (!any) return false;
         rect = Rect.MinMaxRect(xMin, yMin, xMax, yMax);

@@ -47,6 +47,13 @@ public class NameTagManager : MonoBehaviour
     /// placed fades out until there is room for it again. Before this a crowd's names piled into
     /// one unreadable smear.
     /// </summary>
+    /// <remarks>
+    ///     The streamer can pick the crowd layout (the owner, 2026-12-15, after "names not displayed for everyone": in
+    ///     a 35 player gate four or five names showed). With it on, a tag that has no room folds to the name alone
+    ///     before it is hidden, tags may touch at their edges, and a player who has just said something in chat is
+    ///     placed right after the streamer, so a viewer looking for their character can type and find it. Off is the
+    ///     layout as it was. Stacking the hidden names was turned down: a crowd would cover the screen.
+    /// </remarks>
     private void LateUpdate()
     {
         if (!NameTagsEnabled || !GraphicsToggler.GraphicsEnabled || nameTags.Count == 0) return;
@@ -57,6 +64,8 @@ public class NameTagManager : MonoBehaviour
         var observed = gm && gm.Camera && !gm.Camera.IsFreeCameraActive && gm.ObservedPlayerDetails ? gm.ObservedPlayerDetails.ObservedPlayer : null;
         var cameraPosition = layoutCamera.transform.position;
         var deltaTime = Time.unscaledDeltaTime;
+        var fit = SettingsApplier.NameTagsFitCrowds;
+        var now = DateTime.UtcNow;
 
         layout.Clear();
         foreach (var tag in nameTags)
@@ -72,6 +81,7 @@ public class NameTagManager : MonoBehaviour
             float priority;
             if (player && player == observed) priority = float.MinValue;
             else if (player && player.IsBroadcaster) priority = -1e9f;
+            else if (fit && player && Chatted(player, now, out var since)) priority = -1e8f + since; // the latest first
             else
             {
                 // a tag already showing keeps its place against a slightly nearer one, so two
@@ -87,17 +97,55 @@ public class NameTagManager : MonoBehaviour
         placed.Clear();
         foreach (var (tag, rect, _) in layout)
         {
-            // a little overlap is fine, the edges of the glyph boxes are mostly empty
-            var inner = new Rect(rect.x + rect.width * 0.05f, rect.y + rect.height * 0.12f, rect.width * 0.9f, rect.height * 0.76f);
-            var free = true;
-            for (var i = 0; i < placed.Count; i++)
+            bool shown;
+            if (!fit)
             {
-                if (placed[i].Overlaps(inner)) { free = false; break; }
+                // a little overlap is fine, the edges of the glyph boxes are mostly empty
+                tag.SetCompact(false);
+                shown = TryPlace(rect, 0.9f, 0.76f);
             }
+            else if (TryPlace(rect, tag.Compact ? FitUnfoldWidth : FitWidth, FitHeight))
+            {
+                // the whole tag fits; a folded one opens only with a little room to spare, or it would flicker at the edge
+                tag.SetCompact(false);
+                shown = true;
+            }
+            else if (tag.HasExtraLines && tag.TryGetScreenRect(layoutCamera, out var nameRect, nameOnly: true) && TryPlace(nameRect, FitWidth, FitHeight))
+            {
+                tag.SetCompact(true);
+                shown = true;
+            }
+            else shown = false;
 
-            if (free) placed.Add(inner);
-            tag.FadeTo(free ? 1f : 0f, deltaTime);
+            tag.FadeTo(shown ? 1f : 0f, deltaTime);
         }
+    }
+
+    // the crowd layout's share of a tag that may not overlap another: the edges may touch
+    private const float FitWidth = 0.8f;
+    private const float FitHeight = 0.7f;
+    private const float FitUnfoldWidth = 0.9f;
+
+    /// <summary>How long after saying something in chat a player's tag is placed before the others.</summary>
+    private const double ChattedSeconds = 20;
+
+    private static bool Chatted(PlayerController player, DateTime now, out float since)
+    {
+        var seconds = (now - player.LastChatCommandUtc).TotalSeconds;
+        since = (float)seconds;
+        return seconds >= 0 && seconds < ChattedSeconds;
+    }
+
+    /// <summary>Places the middle of the rect (this share of its width and height) if nothing placed covers it.</summary>
+    private bool TryPlace(Rect rect, float width, float height)
+    {
+        var inner = new Rect(rect.x + rect.width * (1f - width) * 0.5f, rect.y + rect.height * (1f - height) * 0.5f, rect.width * width, rect.height * height);
+        for (var i = 0; i < placed.Count; i++)
+        {
+            if (placed[i].Overlaps(inner)) return false;
+        }
+        placed.Add(inner);
+        return true;
     }
 
     public void Remove(PlayerController player)

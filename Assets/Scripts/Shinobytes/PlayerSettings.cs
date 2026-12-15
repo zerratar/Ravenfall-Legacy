@@ -14,6 +14,7 @@ public class PlayerSettings
     public bool? ShortcutBarVisible;
     public bool? StreamQuestBarVisible;
     public bool? PlayerNamesVisible;
+    public bool? NameTagsFitCrowds;
     public bool? LocalBotServerDisabled;
     public bool? AutoKickAfkPlayers;
     public bool? DayNightCycleEnabled;
@@ -447,6 +448,7 @@ public class PlayerSettings
             Serialize(sw, "shortcutBarVisible", obj.ShortcutBarVisible);
             Serialize(sw, "streamQuestBarVisible", obj.StreamQuestBarVisible);
             Serialize(sw, "playerNamesVisible", obj.PlayerNamesVisible);
+            Serialize(sw, "nameTagsFitCrowds", obj.NameTagsFitCrowds);
 
             Serialize(sw, "autoKickAfkPlayers", obj.AutoKickAfkPlayers);
             Serialize(sw, "dayNightCycleEnabled", obj.DayNightCycleEnabled);

@@ -100,6 +100,7 @@ public static class SettingsApplier
         public const float ResolutionScale = 1f;
         public const float UiScale = 1f;
         public const bool PlayerNames = true;
+        public const bool NameTagsFitCrowds = true;
         public const bool PlayerList = true;
         public const bool PlayerDetails = true;
         public const bool ShortcutBar = true;
@@ -959,6 +960,11 @@ public static class SettingsApplier
         PlayerSettings.Instance.PlayerNamesVisible = value;
         game.PlayerNamesVisible = value;
     }
+
+    /// <summary>The crowd layout of the name tags (NameTagManager): fold to the name, chatters first. Off is the old way.</summary>
+    public static bool NameTagsFitCrowds => PlayerSettings.Instance.NameTagsFitCrowds.GetValueOrDefault(Defaults.NameTagsFitCrowds);
+
+    public static void SetNameTagsFitCrowds(bool value) => PlayerSettings.Instance.NameTagsFitCrowds = value;
 
     public static bool PlayerList(GameManager game) => game.PlayerList ? game.PlayerList.IsVisible : PlayerSettings.Instance.PlayerListVisible.GetValueOrDefault(true);
 

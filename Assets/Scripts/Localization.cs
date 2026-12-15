@@ -3535,6 +3535,8 @@ public static class Localization
     public static string UI_SETTINGS_VIEW_DISTANCE_HINT = "How far away the world is still drawn. Lower is faster.";
     public static string UI_SETTINGS_MUSIC_HINT = "The background music and the raid music.";
     public static string UI_SETTINGS_NAMES_HINT = "The name tags above characters in the world.";
+    public static string UI_SETTINGS_NAMES_CROWD = "More names in crowds";
+    public static string UI_SETTINGS_NAMES_CROWD_HINT = "When characters crowd together, a tag without room shows just the name, tags may touch at the edges, and anyone who just wrote in chat is shown first. Off: a tag that would cover another one is hidden.";
     public static string UI_SETTINGS_PLAYER_LIST_HINT = "The list of everyone playing. {0} also hides it, with the rest of the interface.";
     public static string UI_SETTINGS_EXP_DISPLAY = "Player list shows";
     public static string UI_SETTINGS_EXP_DISPLAY_HINT = "What each row shows on its right. {0} switches between them.";

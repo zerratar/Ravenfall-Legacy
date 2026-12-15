@@ -618,6 +618,7 @@ namespace Shinobytes.UI
                     PlayerSettings.Instance.UIScale = UiScale.Value;
                 }, step: UiScale.Step, applyOnRelease: true);
             Switch(c, Localization.UI_SETTINGS_NAMES, Localization.UI_SETTINGS_NAMES_HINT, SettingsApplier.PlayerNames(g), SettingsApplier.Defaults.PlayerNames, v => SettingsApplier.SetPlayerNames(g, v));
+            Switch(c, Localization.UI_SETTINGS_NAMES_CROWD, Localization.UI_SETTINGS_NAMES_CROWD_HINT, SettingsApplier.NameTagsFitCrowds, SettingsApplier.Defaults.NameTagsFitCrowds, SettingsApplier.SetNameTagsFitCrowds);
             Switch(c, Localization.UI_SETTINGS_PLAYER_LIST, WithKey(Localization.UI_SETTINGS_PLAYER_LIST_HINT, Keybinds.Action.ToggleHud), SettingsApplier.PlayerList(g), SettingsApplier.Defaults.PlayerList, v => SettingsApplier.SetPlayerList(g, v));
             Choice(c, Localization.UI_SETTINGS_EXP_DISPLAY, WithKey(Localization.UI_SETTINGS_EXP_DISPLAY_HINT, Keybinds.Action.ExpRate), Localization.UI_SETTINGS_EXP_DISPLAY_OPTIONS,
                 SettingsApplier.ExpDisplay, SettingsApplier.Defaults.ExpDisplay, v => SettingsApplier.SetExpDisplay(g, v));
