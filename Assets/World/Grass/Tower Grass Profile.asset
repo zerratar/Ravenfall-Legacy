@@ -91,7 +91,7 @@ MonoBehaviour:
     blades: 10
     bladeWidth: 0.08
     material: {fileID: 2100000, guid: 9148e3a5bbfa9184fac8bce8cad3cdf6, type: 2}
-    perSquareMetre: 14
+    perSquareMetre: 9
     size: {x: 0.25, y: 0.45}
     minDensity: 0
     enabled: 1

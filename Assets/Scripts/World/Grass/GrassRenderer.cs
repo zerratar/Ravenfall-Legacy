@@ -683,6 +683,25 @@ public static unsafe class GrassRenderer
         empty.Dispose();
         layers.Dispose();
 
+        // no grass over the terrain's holes: the sky floor's ground is mostly holes, and it grew in the air around the
+        // rock (Discord 2026-12-15). The density is the low byte of each texel.
+        var holesResolution = data.holesResolution;
+        var holes = data.GetHoles(0, 0, holesResolution, holesResolution);
+        var anyHole = false;
+        foreach (var surface in holes) if (!surface) { anyHole = true; break; }
+        if (anyHole)
+        {
+            for (var my = 0; my < mr; ++my)
+            {
+                var hy = Mathf.Min(holesResolution - 1, (int)((my + 0.5f) / mr * holesResolution));
+                for (var mx = 0; mx < mr; ++mx)
+                {
+                    var hx = Mathf.Min(holesResolution - 1, (int)((mx + 0.5f) / mr * holesResolution));
+                    if (!holes[hy, hx]) groundMap[my * mr + mx] &= 0xFFFFFF00u;
+                }
+            }
+        }
+
         // the painted mask, neutral where nothing is painted
         var maskAsset = field.Mask;
         var maskSize = int2.zero;
