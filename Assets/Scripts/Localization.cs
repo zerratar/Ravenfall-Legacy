@@ -2348,7 +2348,7 @@ public static class Localization
     public static string MSG_TOWER_SKILL_RESET = Meta("tower", "skill") + "Your tower skill has been removed: in the tower you train what you trained before.";
     public static string MSG_TOWER_SKILL_NOT_FOUND = Meta("tower", "skill", "fail") + "{skill} is not a combat skill for the tower. Use attack, defense, strength, all, ranged, magic or healing.";
     public static string MSG_TOWER_AUTO_STATUS_OFF = Meta("tower", "info") + "Auto tower is off for you. !auto tower on takes you in whenever someone climbs.";
-    public static string MSG_TOWER_LEFT_AUTO = "Auto tower leaves you out until the tower has emptied.";
+    public static string MSG_TOWER_LEFT_AUTO = "Auto tower leaves you out until the tower has emptied or a boss rush starts.";
     // the boss rush (RavenNest.Combat.TowerRush, docs/tower-rush-and-auto-design.md part A)
     public static string MSG_TOWER_RUSH_STARTED = Meta("tower", "info") + "Boss rush! {count} bosses from floor {fromfloor}, part {frompart} to floor {tofloor}, part {topart}, about {minutes} min. The group goes to each part in turn, and !tower takes you to the rush from anywhere.";
     public static string MSG_TOWER_RUSH_AWAY = Meta("tower", "info") + "{count} of them are still away and skipped for now ({places}). The rush picks them up at the end if they are back by then.";

@@ -942,7 +942,7 @@ public sealed partial class TowerManager : MonoBehaviour
         return false;
     }
 
-    /// <summary>!tower leave: auto join (!auto tower) passes the player by until the tower has emptied.</summary>
+    /// <summary>!tower leave: auto join (!auto tower) passes the player by until the tower has emptied or a boss rush starts.</summary>
     public void LeftByThemselves(PlayerController player)
     {
         if (player) leftByThemselves.Add(player.Id);
@@ -2805,7 +2805,7 @@ public sealed partial class TowerManager : MonoBehaviour
 
     // the characters with !auto tower on, as the server last said (it keeps them with each character)
     private readonly HashSet<Guid> autoJoiners = new HashSet<Guid>();
-    // who left with !tower leave: auto join passes them by until the tower is empty again
+    // who left with !tower leave: auto join passes them by until the tower is empty again, or a boss rush starts
     private readonly HashSet<Guid> leftByThemselves = new HashSet<Guid>();
     private float nextAutoFetch, nextAutoJoin;
     private bool autoFetching;
@@ -2906,7 +2906,8 @@ public sealed partial class TowerManager : MonoBehaviour
     /// <summary>
     ///     !auto tower: while anyone is in the tower, players with it on who are not go in by themselves (to the
     ///     climb, as !tower), unless they are busy elsewhere (a raid, a dungeon, the arena, a duel, the ferry, ...).
-    ///     Someone who left with !tower leave stays out until the tower has emptied; nobody is pulled out of anything.
+    ///     Someone who left with !tower leave stays out until the tower has emptied or a boss rush starts; nobody is
+    ///     pulled out of anything.
     /// </summary>
     private void UpdateAutoJoin()
     {
@@ -2962,8 +2963,9 @@ public sealed partial class TowerManager : MonoBehaviour
             if (waiting) continue;
             var r = Join(p);
             if (r == JoinResult.Joined || r == JoinResult.Loading || r == JoinResult.ToTown || r == JoinResult.Elsewhere) joined++;
-            // a few at a time: a part loading for one takes the others along when it is up
-            if (joined >= 10) break;
+            // a few at a time: a part loading for one takes the others along when it is up. Not in a boss rush: its first
+            // countdown is 20 s, and the whole group moves at once there anyway
+            if (joined >= 10 && rush == null) break;
         }
         if (joined > 0) Shinobytes.Debug.Log("Tower: " + joined + " player(s) went in with !auto tower.");
     }

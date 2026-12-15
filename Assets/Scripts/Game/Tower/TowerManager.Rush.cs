@@ -255,6 +255,10 @@ public sealed partial class TowerManager
         AutoRushStarted();
         rush = new BossRush { From = from, To = to, Cursor = from, StartedAt = Time.time, Stage = RushStage.Moving, FirstGroup = group };
         foreach (var s in TowerRush.Back(from, to, BossBackIn)) rush.Planned.Add(s);
+        // everyone with !auto tower comes along, those who had left a finished tower too: with anyone still inside it never
+        // emptied, and they stayed out of every rush after (Admiral_Ner on Discord, 2026-12-15). In a moment, when it has its part
+        leftByThemselves.Clear();
+        nextAutoJoin = Time.time + 2f;
         Announce(Localization.MSG_TOWER_RUSH_STARTED, rush.Count, TowerWords.Floor(from), TowerWords.Part(from), TowerWords.Floor(to), TowerWords.Part(to), RushMinutes(rush.Planned));
         var away = TowerRush.Away(from, to, BossBackIn);
         if (away.Count > 0)

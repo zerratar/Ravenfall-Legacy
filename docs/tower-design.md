@@ -900,7 +900,7 @@ the world, and slightly smaller drops on repeats. The numbers live in RavenNest.
   !tower records 1-10, !tower records here.
 - **!auto tower** (the bot sends it as !tower auto): kept per character on the server (CharacterState.AutoJoinTower)
   for every stream, free. Every 10 s while anyone is in the tower, players with it on who can enter go in as with
-  !tower. !tower leave keeps that player out until the tower has emptied; nobody is pulled out of a raid, dungeon,
+  !tower. !tower leave keeps that player out until the tower has emptied or a boss rush starts; nobody is pulled out of a raid, dungeon,
   duel or anything else (TowerHandler.CanEnter).
 
 **Played on the local server (2026-11-30)**: auto join took a second character in after the first entered; part
