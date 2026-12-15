@@ -275,3 +275,8 @@ docs/references/ravebridge/web/*
 
 # the Fandom wiki dump for the wiki import (docs/wiki-design.md); not ours to commit
 docs/wiki-import/
+
+# floor 7: models and textures made from the Elven Realm pack, rebuilt by tools/tower/tower-elven-kit.cs and the elven builders.
+# This repo is public, so they stay local like the packs themselves
+Assets/World/Tower/Elven/Models/*.fbx
+Assets/World/Tower/Elven/Frost/*.png
