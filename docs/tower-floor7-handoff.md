@@ -187,7 +187,7 @@ floor map) which read TowerBand.WeakTo: lightning here.
   nothing was tuned for two.
 - **The floor has a step in the middle, like floor 6.** From its fifth part the sync level reaches the sets of levels
   875 to 925 and the simulator's five make 33 to 38 kills a minute where the first four parts make 25. So 7-5 to 7-9 ask
-  for more kills (840, 760, 815, 875 and 775) and their guardians' edges are 0.9 to 1.25. The last part's knights and
+  for more kills (550 since 2026-12-15, was 840; then 760, 815, 875 and 775) and their guardians' edges are 0.9 to 1.25. The last part's knights and
   oracles bring it back to about 25 a minute (670 kills). As on floor 6, **7-5 to 7-9 are the first to measure with bots**
   and their amounts the first to change if they run long.
 - The queen is a caster (Style Magic) with power 0.8 and edge 0.7 (the lowest edge the tests allow): with the shogun's
