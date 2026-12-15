@@ -23,6 +23,8 @@ var log = new System.Text.StringBuilder();
 try {
 var key = System.IO.File.ReadAllText(System.IO.Path.Combine(tmp, "tower-elven-open-layout.txt")).Trim();
 var title = key == "SilverStair" ? "The Silver Stair" : key == "Glade" ? "The Moonlit Glade" : key == "BoughBridges" ? "The Bough Bridges" : key == "StarThrone" ? "The Starfall Throne" : null;
+// the places were rebuilt by tower-astra-build.cs (2026-12-15): this would wipe them. Put any file at %TEMP%/tower-elven-open-force.txt to do it anyway
+if (!System.IO.File.Exists(System.IO.Path.Combine(tmp, "tower-elven-open-force.txt"))) { System.IO.File.WriteAllText(System.IO.Path.Combine(tmp, "tower-elven-open-build.txt"), "refused: the open places are made by tower-astra-build.cs now"); return null; }
 if (title == null) { System.IO.File.WriteAllText(System.IO.Path.Combine(tmp, "tower-elven-open-build.txt"), "unknown layout '" + key + "'"); return null; }
 var stair = key == "SilverStair"; var glade = key == "Glade"; var bough = key == "BoughBridges"; var throne = key == "StarThrone";
 var sky = bough || throne;   // high in the trees: the ground falls away into mist
