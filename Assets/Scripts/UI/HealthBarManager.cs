@@ -9,12 +9,20 @@ public class HealthBarManager : MonoBehaviour
 
     [SerializeField] private GameObject healthBarPrefab;
 
+    /// <summary>
+    /// Takes the bar off the list and destroys it. It used to only come off the list: a bar destroys itself in Update
+    /// when its target is gone, but a dead enemy's bar is already hidden (inactive), so it never ran, and every enemy of
+    /// every gate, floor and raid left its bar behind. Over a long stream that was hundreds of thousands of objects and
+    /// loading slowed down with the uptime (abrokecube, Discord 2026-12-14).
+    /// </summary>
     public void Remove(HealthBar hb)
     {
         lock (mutex)
         {
             healthBars.Remove(hb);
         }
+
+        if (hb) Destroy(hb.gameObject);
     }
 
     public void Remove(PlayerController player)
