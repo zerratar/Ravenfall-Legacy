@@ -317,6 +317,14 @@ public class MusicManager : MonoBehaviour
             case RavenNest.Combat.Tower.Pagoda:
             case RavenNest.Combat.Tower.Tenshu:
                 context = MusicContext.Kyo; return true;
+            // floor 7, the Starfall Court: Eldara's music (the island's own elves) until it has its own
+            case RavenNest.Combat.Tower.SilverStair:
+            case RavenNest.Combat.Tower.Glade:
+            case RavenNest.Combat.Tower.StarLibrary:
+            case RavenNest.Combat.Tower.BoughBridges:
+            case RavenNest.Combat.Tower.Observatory:
+            case RavenNest.Combat.Tower.StarThrone:
+                context = MusicContext.Eldara; return true;
             case RavenNest.Combat.Tower.SkyDocks:
             case RavenNest.Combat.Tower.StormSpire:
                 context = MusicContext.TowerSky; return true;
@@ -336,6 +344,8 @@ public class MusicManager : MonoBehaviour
             // Bellowsend (floor 5): the tavern's songs; Mistwillow (floor 6): the night's, until they have their own
             case "bellowsend": context = MusicContext.Tavern; return true;
             case "mistwillow": context = MusicContext.Night; return true;
+            // Glimmerroot (floor 7): the night's song until it has its own lullaby
+            case "glimmerroot": context = MusicContext.Night; return true;
             default: context = MusicContext.Day; return false;
         }
     }

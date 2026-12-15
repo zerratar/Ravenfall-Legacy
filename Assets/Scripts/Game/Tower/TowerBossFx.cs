@@ -23,9 +23,9 @@ public static class TowerBossFx
 
     /// <summary>
     ///     The dust a slam throws up: earth brown, or a blue grey of snow powder on an ice floor (a light dust vanished on
-    ///     the snow); dark enough to read on a bright floor.
+    ///     the snow; floor 7's frosted elven city too); dark enough to read on a bright floor.
     /// </summary>
-    public static Color DustColor(string biome) => biome == "ice"
+    public static Color DustColor(string biome) => biome == "ice" || biome == "elven"
         ? new Color(0.56f, 0.64f, 0.74f, 0.85f)
         : new Color(0.5f, 0.45f, 0.38f, 0.85f);
 

@@ -666,6 +666,33 @@ public static class Localization
     public static string UI_CHAIN_LUCKYCAT_5 = "Something is sitting in the shop window again. Go and see Mochi. (!tower talk mochi in Mistwillow)";
     public static string UI_CHAIN_LUCKYCAT_END = "The cat is back in the window, one paw raised, perfectly still. It blinks. Mochi's grandmother has dusted it every morning for thirty years and never once checked that it was porcelain. Mochi takes a small one off the shelf for you. 'This one is porcelain. I think.'";
     public static string UI_CHAIN_LUCKYCAT_THANKS = "The cat in the window waves at you. Slowly. Mochi says it only does that for people it likes.";
+    // floor 7, the Starfall Court (docs/tower-floor7-handoff.md): Glimmerroot's chains
+    public static string UI_CHAIN_SILVERGATE = "The wrong side of the gate";
+    public static string UI_CHAIN_SILVERGATE_1 = "An elf in silver armor stands at attention before a closed silver gate. 'Warden Lirael. When the first star fell, the court went cold and locked this gate. I was outside it, on duty. I am still on duty. Go up and fight a while, and tell me what they have become.'";
+    public static string UI_CHAIN_SILVERGATE_2 = "'Knights. My knights. They were not always like this. Sixty of them, please, and gently if you can. You cannot. I know.'";
+    public static string UI_CHAIN_SILVERGATE_3 = "'Four hundred years of guarding a gate makes a warden hungry. Elves bake waybread that keeps a century. I ate it all. Twenty-five loaves of any bread will do.'";
+    public static string UI_CHAIN_SILVERGATE_4 = "'Be there when your stream beats one of the tower's bosses. If the court can be beaten, perhaps it can be warmed.'";
+    public static string UI_CHAIN_SILVERGATE_5 = "'Come to the gate. I have decided something.' (!tower talk lirael in Glimmerroot)";
+    public static string UI_CHAIN_SILVERGATE_END = "Lirael takes off her ring of office and turns it over in her fingers. 'Four hundred years I wore this for a court that locked me out. I would rather it went up the tree with someone who is coming back down.' She puts it in your hand. It is cold for a moment, then warm.";
+    public static string UI_CHAIN_SILVERGATE_THANKS = "Lirael still stands at the gate. She has started knocking.";
+    public static string UI_CHAIN_WISHES = "Swept up wishes";
+    public static string UI_CHAIN_WISHES_1 = "A man with an enormous broom is sweeping glowing pebbles into a pile. 'Tobias Sweep. Stars fall, I sweep. Every one has a wish stuck to it, and the brooms wear out something awful. Cut me some wood for handles, would you?'";
+    public static string UI_CHAIN_WISHES_2 = "'A riddle, while I sweep. I fall but never land hurt, I am made but never built, and the more of me there are, the fewer come true. What am I? 1) A star 2) A wish 3) A roof tile'";
+    public static string UI_CHAIN_WISHES_WRONG = "Tobias leans on his broom. 'Close. Not that close. Have another go.'";
+    public static string UI_CHAIN_WISHES_3 = "'The wishes nobody came back for go strange. They drift about as wisps, wishing at people. Forty-five of them should be put to rest. Kindly. Ish.'";
+    public static string UI_CHAIN_WISHES_4 = "'I keep the good wishes in jars, sealed with resin so they do not get out. The jars have started to argue. Forty resin, please, before they wish something.'";
+    public static string UI_CHAIN_WISHES_5 = "'Come round. I found one with your name on it.' (!tower talk tobias in Glimmerroot)";
+    public static string UI_CHAIN_WISHES_END = "Tobias hands you a locket. Inside is a splinter of star with a wish stuck to it, folded small. 'Yours. Fell this morning. Do not read it, it will not come true if you read it.' He goes back to sweeping, humming.";
+    public static string UI_CHAIN_WISHES_THANKS = "Tobias sweeps. The jars on his shelf have stopped arguing. Mostly.";
+    public static string UI_CHAIN_STARLING = "The smallest star";
+    public static string UI_CHAIN_STARLING_1 = "A girl is holding a basket of tiny glowing stars and counting them, again. 'I'm Wren. I adopt the little ones that fall. Pip is missing. Pip is the smallest. A bunny ate him, I know it. Bunnies eat sparks. Go and ask the bunnies. Hard.'";
+    public static string UI_CHAIN_STARLING_2 = "A stardust bunny hiccups a spark at you. You ask it a question. It asks you one back. 'What twinkles, hums, and is far too small to be up this late? 1) Pip 2) A firefly 3) A lantern'";
+    public static string UI_CHAIN_STARLING_WRONG = "The bunny hiccups another spark, disappointed. That was not it.";
+    public static string UI_CHAIN_STARLING_3 = "The bunnies did not eat Pip. They are hiding him, because he is warm and they are cold. Wren says lost stars come home to the smell of lavender: twenty sprigs on the windowsill.";
+    public static string UI_CHAIN_STARLING_4 = "Something small is humming under the windowsill. Be there when your stream beats one of the tower's bosses: if the court is quiet, Pip might come out.";
+    public static string UI_CHAIN_STARLING_5 = "There is a glow in Wren's basket again. Go and see her. (!tower talk wren in Glimmerroot)";
+    public static string UI_CHAIN_STARLING_END = "Pip is back in the basket, humming, and three bunnies are asleep around it. Wren lets them stay. She picks a star out of the basket and closes your hand around it. 'For you. It isn't Pip. It's Pip's friend. It'll come when you're sad.'";
+    public static string UI_CHAIN_STARLING_THANKS = "Wren's basket hums. There is a bunny in it now. Nobody has told her.";
     // the community's own in the tower towns (2026-12-03): tributes to the people who helped build Ravenfall
     public static string UI_CHAIN_LAMPLIGHT = "The lamps of Mossgate";
     public static string UI_CHAIN_LAMPLIGHT_1 = "An old man with a lantern on every finger nods at you. 'The lamps of Mossgate have never gone out, not once, not since before the tower. I am not as quick with an axe as I was. Fifty logs for the lamp posts, if you would.'";
@@ -777,6 +804,20 @@ public static class Localization
     public static string UI_TOWN_SUMIRE_3 = "Daigo has not sat down in forty years. I keep a stool by the gate anyway. One day.";
     public static string UI_TOWN_SUMIRE_4 = "Master Oolong has been making one cup of tea since I was a girl. I have never seen him drink any.";
     public static string UI_TOWN_SUMIRE_5 = "Mochi thinks the shop cat is made of porcelain. So does her grandmother. I have seen it yawn.";
+    public static string UI_TOWN_LIRAEL_1 = "The gate is locked from the inside. I have checked. I check every hour.";
+    public static string UI_TOWN_LIRAEL_2 = "The queen used to wish on a star every night. Then they started falling. She took it personally.";
+    public static string UI_TOWN_LIRAEL_3 = "I am the only warm elf left. Hollyhock says it is all the soup.";
+    public static string UI_TOWN_TOBIAS_1 = "Mind your feet. That one's still hot. That one's a wish. That one's a snail.";
+    public static string UI_TOWN_TOBIAS_2 = "Seventeen brooms this year. The stars do not care where they land.";
+    public static string UI_TOWN_TOBIAS_3 = "I don't read the wishes. Except the funny ones. Most of them are about cake.";
+    public static string UI_TOWN_WREN_1 = "This one's Twinkle and this one's Sir Hums-a-Lot and this one bites.";
+    public static string UI_TOWN_WREN_2 = "If you find a little star, don't step on it. Bring it to me. I have a basket.";
+    public static string UI_TOWN_WREN_3 = "Grown-ups say stars are far away. Grown-ups haven't been to Glimmerroot.";
+    public static string UI_TOWN_HOLLYHOCK_1 = "Welcome to the Lantern Root. Soup's on. Soup is always on.";
+    public static string UI_TOWN_HOLLYHOCK_2 = "A star came down the chimney once. Best soup I ever made. Do not ask what was in it.";
+    public static string UI_TOWN_HOLLYHOCK_3 = "Lirael has not sat down in four hundred years. I keep a chair warm by the gate for her anyway.";
+    public static string UI_TOWN_HOLLYHOCK_4 = "Tobias says he does not read the wishes. He reads every single one. He cries at the sad ones.";
+    public static string UI_TOWN_HOLLYHOCK_5 = "Wren has forty stars in that basket and a bunny. She thinks I do not know about the bunny.";
     public static string UI_TOWN_MADGAROU_1 = "Lamps first, questions after. That has been the rule here longer than the tower.";
     public static string UI_TOWN_MADGAROU_2 = "Some nights I count the lamps and there is one more than I lit. I never mind.";
     public static string UI_TOWN_MADGAROU_3 = "I have seen a thousand climbers go up those stairs. I left a light on for every one of them.";
@@ -924,6 +965,9 @@ public static class Localization
     public static string UI_TITLE_CLIMBER_11 = "the Bane of Cinderax";
     public static string UI_TITLE_CLIMBER_12 = "the Moonwalker";
     public static string UI_TITLE_CLIMBER_13 = "the Bane of Kagemori";
+    // floor 7: halfway up (part 65) and its floor boss
+    public static string UI_TITLE_CLIMBER_14 = "the Stargazer";
+    public static string UI_TITLE_CLIMBER_15 = "the Bane of Ilyvaine";
     public static string UI_TITLE_WINDLASS = "the Sky Sailor";
     public static string UI_TITLE_BOTTLED = "the Lightning Catcher";
     public static string UI_TITLE_WOOLLY = "the Cloud Shepherd";
@@ -936,6 +980,9 @@ public static class Localization
     public static string UI_TITLE_GATEPASS = "the Gate Crasher";
     public static string UI_TITLE_TEATIME = "the Tea Taster";
     public static string UI_TITLE_LUCKYCAT = "the Lucky";
+    public static string UI_TITLE_SILVERGATE = "the Gate Warden";
+    public static string UI_TITLE_WISHES = "the Wishkeeper";
+    public static string UI_TITLE_STARLING = "the Starlit";
     public static string UI_TITLE_LAMPLIGHT = "the Keeper of the Light";
     public static string UI_TITLE_WELCOME = "the Kindhearted";
     public static string UI_TITLE_VOYAGE = "the Well-Traveled";
