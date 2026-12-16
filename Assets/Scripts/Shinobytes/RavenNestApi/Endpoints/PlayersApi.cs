@@ -787,11 +787,35 @@ namespace RavenNest.SDK.Endpoints
                .SendAsync<bool>(ApiRequestTarget.Players, ApiRequestType.Post, req);
         }
 
+        /// <summary>Everything the stream's players have on !auto use, for their pages on the website. Needs a server from after 0.9.8.5.</summary>
+        public Task<bool> ReportAutoUseAsync(AutoUseReport report)
+        {
+            return request.Create()
+               .Method("auto-use")
+               .Build()
+               .SendAsync<bool>(ApiRequestTarget.Players, ApiRequestType.Post, report);
+        }
+
 
         private static async Task<bool> FirstOf(Task<bool[]> all)
         {
             var result = await all;
             return result != null && result.Length > 0 && result[0];
         }
+    }
+
+    public class AutoUseReport
+    {
+        public AutoUseReportEntry[] Entries { get; set; }
+    }
+
+    /// <summary>Kind: 0 = raid scrolls, 1 = dungeon scrolls, 2 = the item in ItemId.</summary>
+    public class AutoUseReportEntry
+    {
+        public Guid CharacterId { get; set; }
+        public int Kind { get; set; }
+        public Guid ItemId { get; set; }
+        public int Used { get; set; }
+        public int Limit { get; set; }
     }
 }

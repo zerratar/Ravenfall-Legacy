@@ -54,6 +54,14 @@ public static class AutoUseManager
     private static bool dirty;
     private static bool busy;
 
+    // the website shows what is on: the server gets the whole list on a change, and again now and then (it only remembers it a while)
+    private const float ReportCheckEvery = 10f;
+    private const float ReportAgainAfter = 300f;
+    private static float nextReportCheck;
+    private static float lastReport;
+    private static string reported = "";
+    private static bool reporting;
+
     public static IReadOnlyList<Entry> EntriesOf(Guid characterId)
     {
         Load();
@@ -66,6 +74,7 @@ public static class AutoUseManager
         nextTick = Time.unscaledTime + TickSeconds;
         Load();
         if (dirty && Time.unscaledTime >= nextSave) Save();
+        Report(game);
         if (busy || state.Entries.Count == 0 || !game || game.RavenNest == null) return;
         if (PlayerSettings.Instance.DisableAutoUse.GetValueOrDefault()) return; // queued ones wait until it is on again
 
@@ -95,6 +104,52 @@ public static class AutoUseManager
             busy = true;
             _ = StartScrollAsync(game, player, entry);
             return;
+        }
+    }
+
+    private static async void Report(GameManager game)
+    {
+        if (reporting || Time.unscaledTime < nextReportCheck) return;
+        nextReportCheck = Time.unscaledTime + ReportCheckEvery;
+        if (!game || game.RavenNest == null || !game.RavenNest.SessionStarted) return;
+
+        // switched off by the streamer: nothing is used, so nothing is shown
+        var entries = PlayerSettings.Instance.DisableAutoUse.GetValueOrDefault()
+            ? new List<Entry>()
+            : state.Entries.Where(x => game.Players.GetPlayerById(x.CharacterId)).ToList();
+        var list = string.Join(";", entries.Select(x => x.CharacterId + "," + (int)x.Kind + "," + x.ItemId + "," + x.Used + "," + x.Limit));
+        if (list == reported && (list.Length == 0 || Time.unscaledTime - lastReport < ReportAgainAfter)) return;
+
+        reporting = true;
+        try
+        {
+            var ok = await game.RavenNest.Players.ReportAutoUseAsync(new RavenNest.SDK.Endpoints.AutoUseReport
+            {
+                Entries = entries.Select(x => new RavenNest.SDK.Endpoints.AutoUseReportEntry
+                {
+                    CharacterId = x.CharacterId,
+                    Kind = (int)x.Kind,
+                    ItemId = x.ItemId,
+                    Used = x.Used,
+                    Limit = x.Limit
+                }).ToArray()
+            });
+            if (ok)
+            {
+                reported = list;
+                lastReport = Time.unscaledTime;
+            }
+            else nextReportCheck = Time.unscaledTime + 60f;
+        }
+        catch (Exception exc)
+        {
+            // only the website misses it: try again in a while
+            nextReportCheck = Time.unscaledTime + 60f;
+            Shinobytes.Debug.LogWarning("Auto use could not be reported: " + exc.Message);
+        }
+        finally
+        {
+            reporting = false;
         }
     }
 
