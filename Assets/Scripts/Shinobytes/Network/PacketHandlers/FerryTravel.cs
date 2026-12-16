@@ -23,7 +23,7 @@ public class FerryTravel : ChatBotCommandHandler<string>
 
         IslandController island = null;
         PlayerController player = cmdPlayer;
-        var islandName = data.Trim();
+        var islandName = WithoutFillers(data);
 
         // check if islandName is a player eg. !sail zerratar, this should enforce zerratar to train sailing
 
@@ -148,6 +148,18 @@ public class FerryTravel : ChatBotCommandHandler<string>
         }
 
         player.ferryHandler.Embark(island);
+    }
+
+    /// <summary>
+    ///     "to eldara" and "to the tower" mean eldara and tower. An island is found by the start of its name, so the "to"
+    ///     alone was taken for Tower and sent people there.
+    /// </summary>
+    public static string WithoutFillers(string destination)
+    {
+        var words = (destination ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+        if (words.Count > 1 && words[0].Equals("to", StringComparison.OrdinalIgnoreCase)) words.RemoveAt(0);
+        if (words.Count > 1 && words[0].Equals("the", StringComparison.OrdinalIgnoreCase)) words.RemoveAt(0);
+        return string.Join(" ", words);
     }
 
     private void Embark(GameMessage gm, GameClient client, PlayerController player)
