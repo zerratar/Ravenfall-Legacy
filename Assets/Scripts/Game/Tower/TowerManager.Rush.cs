@@ -411,6 +411,9 @@ public sealed partial class TowerManager
                     r.StageUntil = Time.time + TowerRush.GatherSeconds;
                 }
                 break;
+            case RushStage.Saving:
+                if (Time.time - r.FellAt > RushAnswerSeconds) RushGiveUp(r.Step, "timeout");
+                break;
             case RushStage.Break:
                 if (r.Hurry || Time.time >= r.StageUntil) r.Stage = RushStage.Moving;
                 break;
@@ -542,6 +545,24 @@ public sealed partial class TowerManager
         r.Stage = RushStage.Break;
         Announce(Localization.MSG_TOWER_RUSH_REFUSED, def != null ? def.Boss.Name : "", reason ?? "");
         return true;
+    }
+
+    /// <summary>
+    ///     How long after its boss fell the rush waits for the server's answer at most: past the request's own timeout
+    ///     (100 s) and the fall. It never came once, and the rush stood on that part for hours.
+    /// </summary>
+    private const float RushAnswerSeconds = 150f;
+
+    // The win's answer never came, or handling it failed: the boss is left out and the rush goes on to the next, as after
+    // a refused clear, so it is never stuck waiting.
+    private void RushGiveUp(int step, string why)
+    {
+        var r = rush;
+        if (r == null || r.Step != step || r.Stage != RushStage.Saving) return;
+        Shinobytes.Debug.LogWarning("Tower: rush gave up on " + Tower.Short(step) + " (" + why + ").");
+        var def = Tower.Get(step);
+        if (clearing != null && clearing == r.Area) clearing = null;
+        RushRefused(step, def, why == "error" ? "something went wrong" : "no answer from the server");
     }
 
     // lost (Lost): one more try after the regroup, a second loss ends the rush

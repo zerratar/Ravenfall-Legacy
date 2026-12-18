@@ -177,6 +177,11 @@ public sealed partial class TowerManager : MonoBehaviour
     private static void Create()
     {
         if (!Application.isPlaying || Instance) return;
+        if (!watchingLoads)
+        {
+            watchingLoads = true;
+            SceneManager.sceneLoaded += WorldLoaded;
+        }
         var go = new GameObject("Tower Manager");
         DontDestroyOnLoad(go);
         Instance = go.AddComponent<TowerManager>();
@@ -186,6 +191,25 @@ public sealed partial class TowerManager : MonoBehaviour
         // the tower stands far out at sea, but its floors and towns have no sea: a camera anywhere near one (a wide
         // shot from outside its reach too) sees none
         Ocean.NoSeaAt = NearPlace;
+    }
+
+    private static bool watchingLoads;
+    // this one was replaced by a fresh one (WorldLoaded): it leaves the sea's check alone as it goes
+    private bool replaced;
+
+    // !reload (GameManager.SaveStateAndLoadScene) loads the world again in place of everything, and the tower's floors
+    // and town went with it. This manager stayed (DontDestroyOnLoad) with its parts, its boss rush, its fight and the
+    // panel it had put in the old world's status column, so the tower came back half there: no panel, and a rush that
+    // stood still until a restart (wcorbee on Discord, 2026-12-18). It starts over as it does when the game starts.
+    private static void WorldLoaded(Scene scene, LoadSceneMode mode)
+    {
+        var old = Instance;
+        if (mode != LoadSceneMode.Single || !old || (old.State == null && old.areas.Count == 0 && old.rush == null)) return;
+        Shinobytes.Debug.Log("Tower: the world was loaded again (" + scene.name + "), the tower starts over.");
+        old.replaced = true;
+        Instance = null;
+        Destroy(old.gameObject);
+        Create();
     }
 
     /// <summary>How far past a place's own reach the sea stays hidden: the islands are kilometres away.</summary>
@@ -230,7 +254,7 @@ public sealed partial class TowerManager : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
-        if (Ocean.NoSeaAt == (System.Func<Vector3, bool>)NearPlace) Ocean.NoSeaAt = null;
+        if (!replaced && Ocean.NoSeaAt == (System.Func<Vector3, bool>)NearPlace) Ocean.NoSeaAt = null;
         if (hazeMaterial) Destroy(hazeMaterial);
         if (hazeBand) Destroy(hazeBand);
     }
@@ -2551,7 +2575,27 @@ public sealed partial class TowerManager : MonoBehaviour
         return best;
     }
 
+    // The boss fell. An error anywhere in what follows (the rewards, the records, the drops) left the part marked as
+    // being wrapped up and a boss rush waiting for an answer it already had: nothing in the tower moved again until a
+    // restart (wcorbee's rush stopped after 6-7 on Discord, 2026-12-18). Now it is logged and the tower goes on.
     private async void Won(TowerFloorDefinition def, EnemyController boss)
+    {
+        var area = fightArea;
+        try
+        {
+            await WonAsync(def, boss);
+        }
+        catch (Exception exc)
+        {
+            Shinobytes.Debug.LogError("TowerManager.Won: " + exc);
+            if (!this) return;
+            if (area != null && clearing == area) clearing = null;
+            MovingToNewTown = false;
+            if (area != null) RushGiveUp(area.Step, "error");
+        }
+    }
+
+    private async System.Threading.Tasks.Task WonAsync(TowerFloorDefinition def, EnemyController boss)
     {
         var area = fightArea;
         var floorNumber = area.Step;
