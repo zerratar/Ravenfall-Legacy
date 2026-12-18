@@ -44,7 +44,20 @@ public sealed partial class TowerManager
         /// <summary>The part it is on: where !tower goes meanwhile.</summary>
         public Area Area { get; internal set; }
 
-        public RushStage Stage { get; internal set; }
+        public RushStage Stage
+        {
+            get => stage;
+            internal set
+            {
+                if (stage == value) return;
+                stage = value;
+                StageSince = Time.time;
+            }
+        }
+        private RushStage stage;
+
+        /// <summary>When the stage last changed (Time.time): the watchdog (TowerManager.RushWatchdog).</summary>
+        public float StageSince { get; private set; }
 
         /// <summary>Bosses beaten in it so far.</summary>
         public int Wins { get; internal set; }
@@ -78,6 +91,8 @@ public sealed partial class TowerManager
         internal float NextTry;
         // who goes to the first boss: the group and the town (not those resting or there by choice)
         internal List<PlayerController> FirstGroup;
+        // bosses the watchdog skipped one after another (a win sets it back to 0)
+        internal int Stuck;
     }
 
     private BossRush rush;
@@ -253,7 +268,8 @@ public sealed partial class TowerManager
         bossVoteStep = null;
         // the tower's own calls are off while it runs (TowerManager.Auto)
         AutoRushStarted();
-        rush = new BossRush { From = from, To = to, Cursor = from, StartedAt = Time.time, Stage = RushStage.Moving, FirstGroup = group };
+        rush = new BossRush { From = from, To = to, Cursor = from, StartedAt = Time.time, FirstGroup = group };
+        rush.Stage = RushStage.Moving;
         foreach (var s in TowerRush.Back(from, to, BossBackIn)) rush.Planned.Add(s);
         // everyone with !auto tower comes along, those who had left a finished tower too: with anyone still inside it never
         // emptied, and they stayed out of every rush after (Admiral_Ner on Discord, 2026-12-15). In a moment, when it has its part
@@ -393,6 +409,8 @@ public sealed partial class TowerManager
             }
         }
 
+        if (RushWatchdog(r)) return;
+
         switch (r.Stage)
         {
             case RushStage.Moving:
@@ -425,6 +443,56 @@ public sealed partial class TowerManager
                 }
                 break;
         }
+    }
+
+    /// <summary>
+    ///     The longest the rush may stand on its way to a boss or gathering for it (fights took up to 5:32, and another
+    ///     part's fight holds it up meanwhile). wcorbee's rush stood after 6-7 for seven hours with nothing in the log
+    ///     to say why (Discord, 2026-12-18).
+    /// </summary>
+    private const float RushStuckSeconds = 360f;
+
+    // Moving or gathering for longer than that: what it waits on goes in the log, the boss is left out and the rush goes
+    // on; three in a row and the rush ends, so it never stands still for good. True when it acted.
+    private bool RushWatchdog(BossRush r)
+    {
+        if (r.Stage != RushStage.Moving && r.Stage != RushStage.Gathering) return false;
+        if (Time.time - r.StageSince < RushStuckSeconds) return false;
+        var step = r.Stage == RushStage.Gathering && r.Area != null ? r.Area.Step : TowerRush.Next(r.From, r.To, r.Cursor, r.Done, BossBackIn);
+        var a = r.Area;
+        var sb = new System.Text.StringBuilder();
+        sb.Append("Tower: rush stuck ").Append((int)(Time.time - r.StageSince)).Append(" s in ").Append(r.Stage)
+            .Append(" for ").Append(step > 0 ? Tower.Short(step) : "-").Append(", step ").Append(r.Step)
+            .Append(", attempt ").Append(attempt).Append(fightArea != null ? " on " + Tower.Short(fightArea.Step) : "")
+            .Append(", clearing ").Append(clearing != null ? Tower.Short(clearing.Step) : "-")
+            .Append(", scene loading ").Append(sceneLoading).Append(", moving to town ").Append(MovingToNewTown)
+            .Append(", retry ").Append(RetrySecondsLeft.ToString("0", CultureInfo.InvariantCulture))
+            .Append(", not before ").Append((r.NotBefore - Time.time).ToString("0", CultureInfo.InvariantCulture))
+            .Append(", next try ").Append((r.NextTry - Time.time).ToString("0", CultureInfo.InvariantCulture))
+            .Append(", back in ").Append(step > 0 ? BossBackIn(step) : -1);
+        if (a != null)
+            sb.Append(", its part ").Append(Tower.Short(a.Step)).Append(" loading ").Append(a.Loading).Append(" floor ").Append(a.Floor ? "yes" : "no")
+                .Append(" on it ").Append(CountOn(a)).Append(" pending ").Append(a.Pending.Count).Append(" unloading ").Append(a.Unloading);
+        sb.Append(", areas:");
+        foreach (var x in areas)
+            sb.Append(' ').Append(Tower.Short(x.Step)).Append('[').Append(x.Loading ? "L" : "").Append(x.Unloading ? "U" : "").Append(x.Closing ? "C" : "")
+                .Append(x.Floor ? "" : "-").Append(CountOn(x)).Append('/').Append(x.Pending.Count).Append(" slot ").Append(x.Slot).Append(']');
+        Shinobytes.Debug.LogWarning(sb.ToString());
+
+        if (++r.Stuck >= 3 || step <= 0)
+        {
+            EndRush(RushEnd.Stopped);
+            return true;
+        }
+        var def = Tower.Get(step);
+        r.Done.Add(step);
+        r.Cursor = Mathf.Max(r.Cursor, step + 1);
+        r.Hurry = false;
+        // on at once (a short break first, so the stage's time starts again even when it was Moving)
+        r.Stage = RushStage.Break;
+        r.StageUntil = Time.time;
+        Announce(Localization.MSG_TOWER_RUSH_SKIPPED, def != null ? def.Boss.Name : Tower.Short(step));
+        return true;
     }
 
     // to the next boss's part: the group goes (on a part of rooms into the boss's room), or the rush is done
@@ -520,6 +588,7 @@ public sealed partial class TowerManager
         if (r == null || r.Step != step || r.Stage != RushStage.Saving) return false;
         r.Done.Add(step);
         r.Wins++;
+        r.Stuck = 0;
         r.Losses.Remove(step);
         r.Cursor = step + 1;
         var fall = def.IsFloorBoss ? FloorBossFallSeconds : BossFallSeconds;
