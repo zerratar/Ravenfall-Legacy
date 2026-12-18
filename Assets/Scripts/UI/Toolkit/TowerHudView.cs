@@ -824,6 +824,7 @@ namespace Shinobytes.UI
                     // the tower going on by itself: when everyone climbs on (TowerManager.Auto)
                     var climbIn = tower.AutoClimbSecondsLeft;
                     SetPhase(tower.AutoHeld ? string.Format(Localization.UI_TOWER_AUTO_CLIMB_HELD, stream.Floor, stream.Part)
+                        : climbIn >= 0f && tower.AutoWaitsForChat ? string.Format(Localization.UI_TOWER_AUTO_CLIMB_WAITING, stream.Floor, stream.Part, Clock(climbIn))
                         : climbIn >= 0f ? string.Format(Localization.UI_TOWER_AUTO_CLIMB, stream.Floor, stream.Part, Clock(climbIn))
                         : string.Format(Localization.UI_TOWER_NEXT_FLOOR, stream.Floor, stream.Part, stream.Name));
                     ShowJoin(true);

@@ -58,6 +58,13 @@ public sealed partial class TowerManager
     /// <summary>The streamer or a moderator holds the tower (!tower wait): nothing is called or climbed on its own.</summary>
     public bool AutoHeld => AutoOn && autoHeld;
 
+    // nobody in the tower typed a command lately (ActivePlayers): the timers stand still, and the HUD says why, or the
+    // town break's countdown just looked stuck (Admiral_Ner on Discord, 2026-12-16)
+    private bool autoNobodyHere;
+
+    /// <summary>The town break's countdown waits for someone in the tower to type a command.</summary>
+    public bool AutoWaitsForChat => AutoOn && autoClimbAt >= 0f && autoNobodyHere;
+
     /// <summary>Seconds until everyone in the town climbs on by themselves, -1 when no break counts.</summary>
     public float AutoClimbSecondsLeft => AutoOn && autoClimbAt >= 0f ? Mathf.Max(0f, autoClimbAt - Time.time) : -1f;
 
@@ -233,7 +240,8 @@ public sealed partial class TowerManager
         lastAutoLook = Time.time;
         nextAutoLook = Time.time + AutoLookSeconds;
         // a vote that is open, the tower held, nobody here: the timers stand still
-        var still = votes.Count > 0 || autoHeld || ActivePlayers() == 0;
+        autoNobodyHere = ActivePlayers() == 0;
+        var still = votes.Count > 0 || autoHeld || autoNobodyHere;
         UpdateAutoBoss(still, elapsed);
         UpdateAutoClimb(still, elapsed);
         UpdateRushHint();

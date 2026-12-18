@@ -3488,6 +3488,7 @@ public static class Localization
     public static string UI_TOWER_AUTO_PAUSED = "{0} waits for more players or !tower boss";
     public static string UI_TOWER_AUTO_HELD = "Held: {0} waits for !tower boss";
     public static string UI_TOWER_AUTO_CLIMB = "Up to floor {0}, part {1} in {2}";
+    public static string UI_TOWER_AUTO_CLIMB_WAITING = "Waiting for chat: up to floor {0}, part {1} in {2}";
     public static string UI_TOWER_AUTO_CLIMB_HELD = "Held: up to floor {0}, part {1} with !tower climb";
     public static string UI_TOWER_FLOOR_BOSS_READY = "Floor boss ready: {0}";
     public static string UI_TOWER_ROW_MINI_BOSS = "Mini boss: {0}";
