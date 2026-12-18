@@ -21,6 +21,7 @@ public sealed class BattlePetController : MonoBehaviour
     private const float SnapDistance = 14f;
     private const float FollowSlack = 0.6f;
     private const float RunSpeed = 4.5f;
+    private const float FightGrace = 2.5f;      // seconds it waits where an enemy fell for the next one
     private const float LeaveFightBeyond = 22f;  // a target this far from the owner is not the pet's business
 
     public PlayerController Owner { get; private set; }
@@ -245,6 +246,13 @@ public sealed class BattlePetController : MonoBehaviour
             goal = from + (away.sqrMagnitude > 0.0001f ? away.normalized : Vector3.forward) * standoff;
             slack = 0.4f;
         }
+        else if (Time.time - lastFight < FightGrace && (position - Owner.Position).sqrMagnitude < LeaveFightBeyond * LeaveFightBeyond)
+        {
+            // the enemy just fell: wait where it is for the owner's next one instead of running back to heel and out
+            // again (fast kills left a melee pet walking all the time, Admiral_Ner on Discord 2026-12-18)
+            goal = position;
+            slack = FollowSlack;
+        }
         else
         {
             goal = Owner.transform.TransformPoint(Heel);
@@ -265,10 +273,26 @@ public sealed class BattlePetController : MonoBehaviour
     /// <summary>Where it walks beside its owner: behind and to the left, a packmate to the right.</summary>
     private Vector3 Heel => new Vector3(IsTwin ? 0.9f : -0.9f, 0f, IsTwin ? -1.1f : -0.8f);
 
+    // the enemy its owner swings at in a gate, break or the tower: those set the owner's Target (a transform, through
+    // PlayerCombat.AttackEntity), not the island task's target that CombatTarget reads, so until 2026-12-18 pets only
+    // fought on islands and stood at heel everywhere else, with their skills never used (Spade, mikdawg on Discord)
+    private Transform swungAt;
+    private EnemyController swungAtEnemy;
+
     private EnemyController FightTarget()
     {
         if (Owner.Stats.IsDead) return null;
         var e = Owner.CombatTarget as EnemyController;
+        if (!e)
+        {
+            var t = Owner.Target;
+            if (t != swungAt)
+            {
+                swungAt = t;
+                swungAtEnemy = t ? t.GetComponent<EnemyController>() : null;
+            }
+            e = swungAtEnemy;
+        }
         if (!e || e.Stats == null || e.Stats.IsDead || e.Removed) return null;
         if ((e.Position - Owner.Position).sqrMagnitude > LeaveFightBeyond * LeaveFightBeyond) return null;
         return e;
@@ -283,7 +307,10 @@ public sealed class BattlePetController : MonoBehaviour
     private void Walk(Vector3 goal, float slack, EnemyController facing)
     {
         var dt = Mathf.Max(Time.deltaTime, 0.0001f);
-        if (!placed || (goal - position).sqrMagnitude > SnapDistance * SnapDistance)
+        // far from where it should be and from its owner (the owner warped to another floor or island): it comes along.
+        // Measured from the goal alone, a ranged owner's target (15 m off) put the goal past it and snapped the pet back
+        // to heel every frame.
+        if (!placed || ((goal - position).sqrMagnitude > SnapDistance * SnapDistance && (Owner.Position - position).sqrMagnitude > SnapDistance * SnapDistance))
         {
             position = Owner.transform.TransformPoint(Heel);
             rotation = Owner.transform.rotation;
