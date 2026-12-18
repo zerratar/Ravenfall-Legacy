@@ -1320,11 +1320,18 @@ public sealed partial class TowerManager : MonoBehaviour
             yield break;
         }
 
-        // everyone who asked while it loaded goes in now
+        // everyone who asked while it loaded goes in now; one knocked out meanwhile follows once up, or they stayed on
+        // their old part alone and died there over and over (a boss rush, Admiral_Ner on Discord 2026-12-17)
         var joined = 0;
+        List<PlayerController> down = null;
         foreach (var p in area.Pending.ToArray())
-            if (p && !p.isDestroyed && p.towerHandler != null && p.towerHandler.Enter(floor)) joined++;
+        {
+            if (!p || p.isDestroyed || p.towerHandler == null) continue;
+            if (p.towerHandler.Enter(floor)) joined++;
+            else if (p.Stats.IsDead && p.towerHandler.InTower && !p.towerHandler.InTown) (down ??= new List<PlayerController>()).Add(p);
+        }
         area.Pending.Clear();
+        if (down != null) StartCoroutine(FollowWhenUp(down, area));
         area.EmptySince = -1f;
         BeginStretch(area);
         var def = area.Definition;
