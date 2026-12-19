@@ -164,7 +164,7 @@ takes the first active one. Restoring a deleted character is never refused: with
 ## 5. Kick chat in the bot
 
 **Built 2026-12-19 (RavenNest 4d84215f, RavenBot d8ad9da), not deployed, not yet tried against real Kick chat.** As built:
-- RavenNest: `POST /api/kick/webhook` (KickController) checks Kick's signature (key from `/public/v1/public-key`, fetched again
+- RavenNest: `POST /api/kick` (KickController) checks Kick's signature (key from `/public/v1/public-key`, fetched again
   once if a check fails), drops repeated message ids, and only passes on `chat.message.sent` for a streamer who has Kick chat
   on and a running game. The streamer's token is refreshed when under 10 minutes are left; a refused refresh turns Kick chat
   off. Subscriptions use the app token (client credentials) and are checked at every game start (cached 30 minutes).
@@ -178,8 +178,8 @@ takes the first active one. Restoring a deleted character is never refused: with
   platform.
 - Tested locally: real public key and app token, signed fake webhooks through RavenNest into a stand-in bot listener (good,
   repeated, forged, other events, chat off), the page in the browser, and 7 ROBot unit tests with Kick's API faked.
-- **Owner to do before it works:** in the Kick developer settings of the Ravenfall app, enable webhooks with the URL
-  `https://www.ravenfall.stream/api/kick/webhook`, and make sure the app may ask for `chat:write` and `events:subscribe`.
+- Kick app settings (checked 2026-12-19): webhooks on with `https://www.ravenfall.stream/api/kick` (the server takes
+  `/api/kick/webhook` too), scopes user:read, chat:write and events:subscribe. Sign-in asks for exactly those.
 - Not built yet: the welcome line for new Kick viewers, the local bot, a platform mark in the game (section 6).
 
 - **Hosted bot (ROBot)** gets a Kick chat client next to the Twitch one: gets chat messages (below), sends replies through the
