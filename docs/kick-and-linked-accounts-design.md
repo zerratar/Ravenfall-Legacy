@@ -2,7 +2,7 @@
 
 Players have asked to play on Kick for a long time. Kick is not just another sign-in button: a person who already plays on
 Twitch must be able to keep playing the same characters from Kick, and a streamer may stream on Twitch and Kick at the same
-time from one game. This doc is the plan for that. Sections 1-4 are built (2026-12-19); Kick chat (5-7) is not started.
+time from one game. This doc is the plan for that. Sections 1-4 and the hosted bot's Kick chat (5) are built (2026-12-19); 6-7 are not started.
 
 ## Owner's calls so far (2026-12-19)
 
@@ -163,6 +163,25 @@ takes the first active one. Restoring a deleted character is never refused: with
 
 ## 5. Kick chat in the bot
 
+**Built 2026-12-19 (RavenNest 4d84215f, RavenBot d8ad9da), not deployed, not yet tried against real Kick chat.** As built:
+- RavenNest: `POST /api/kick/webhook` (KickController) checks Kick's signature (key from `/public/v1/public-key`, fetched again
+  once if a check fails), drops repeated message ids, and only passes on `chat.message.sent` for a streamer who has Kick chat
+  on and a running game. The streamer's token is refreshed when under 10 minutes are left; a refused refresh turns Kick chat
+  off. Subscriptions use the app token (client credentials) and are checked at every game start (cached 30 minutes).
+- Connected accounts: under the Kick row, **Kick chat in your stream**: "Allow on Kick" (Kick connect again, now asking for
+  `chat:write`), then Turn on / Turn off (user property `kick_chat`). Turning off removes the subscription.
+- ROBot: the `kickchat` packet (same TCP link as user settings) goes to `KickCommandClient`, which runs the Twitch command
+  handlers and posts answers as `type: bot`, replying to the player's message; game messages for Kick players and messages
+  for everyone go to Kick too. One message a second per channel, a 429 waits 5 s and tries again, a 401/403 stops posting until
+  the next message brings a fresh token. Game start also sends the token so game messages reach Kick before anyone typed.
+- ROBot no longer joins a Twitch channel for a streamer with only a Kick login, and a player name only matches on the same
+  platform.
+- Tested locally: real public key and app token, signed fake webhooks through RavenNest into a stand-in bot listener (good,
+  repeated, forged, other events, chat off), the page in the browser, and 7 ROBot unit tests with Kick's API faked.
+- **Owner to do before it works:** in the Kick developer settings of the Ravenfall app, enable webhooks with the URL
+  `https://www.ravenfall.stream/api/kick/webhook`, and make sure the app may ask for `chat:write` and `events:subscribe`.
+- Not built yet: the welcome line for new Kick viewers, the local bot, a platform mark in the game (section 6).
+
 - **Hosted bot (ROBot)** gets a Kick chat client next to the Twitch one: gets chat messages (below), sends replies through the
   public API, with its own pacer.
 
@@ -250,7 +269,7 @@ does not print points). Which events Kick sends for these is to be checked again
 1. Connected accounts and linking (section 1), including the Kick sign-in fix. No Kick chat yet, so people can link first. **Built.**
 2. Merging (2) together with active/stored characters (3), since a merge needs somewhere to put the 4th character. **Built.**
 3. Deleting characters (4). Helps everyone today, can go before 2 and 3. **Built and deployed 2026-12-19.**
-4. Kick chat in the hosted bot (5) and streamers connecting their Kick channel.
+4. Kick chat in the hosted bot (5) and streamers connecting their Kick channel. **Built, not deployed.**
 5. Both chats in one game (6): routing, the platform mark.
 6. Kick subs and tips (7). The local bot.
 
