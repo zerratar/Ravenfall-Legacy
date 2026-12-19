@@ -176,6 +176,16 @@ What the official API says (docs.kick.com, events/event-types, events/subscribe-
 checks the signature, drops repeats and hands the message to ROBot on the same machine; the bot logic stays in ROBot.
 Subscriptions are made when a streamer's game session starts and checked again then, so a lost subscription heals by itself.
 If Kick ships a websocket later, ROBot can switch to it and RavenNest stops relaying.
+
+The whole round trip: Kick posts the chat message to RavenNest, RavenNest hands it to ROBot, ROBot sends the command to the game
+as it does for Twitch, the game answers ROBot, and **ROBot posts the reply straight to Kick** (`POST /public/v1/chat`, type
+`bot`, `reply_to_message_id` set to the player's message so it shows as a reply, like the @name on Twitch). Replies go out
+from ROBot directly, not through RavenNest; only incoming chat needs RavenNest, because only that needs a public address.
+ROBot sends with the streamer's Kick token: RavenNest keeps it (the `UserAccess` row of the streamer's Kick login already has
+access and refresh token fields), refreshes it before it runs out, and hands ROBot a fresh one with the session. If a send is
+refused for the token (the streamer took the permission back), the bot stops posting there and the website asks the streamer
+to connect Kick again. To confirm in a first test: what name a `bot` message shows in the chat (we expect the bot account
+attached to our Kick app).
 - A **streamer connects their Kick channel** on the website (Connected accounts, plus "Use Kick chat for my stream"). When their
   game starts, the bot subscribes to their Kick chat as it joins their Twitch chat.
 - Moderators, VIPs, subscribers and the broadcaster come from Kick's own roles into the same flags the game already uses.
