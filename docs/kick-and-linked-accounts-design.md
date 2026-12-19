@@ -111,7 +111,9 @@ live game.
   hour after that (one setting, can change on feedback). A character in a running session cannot be stored until it leaves.
 - New characters are created active. If the active slots are full, `!join` answers as today ("store or delete one on the
   website").
-- Patron slots: Mithril +1, Rune +2, Dragon and up +3 (numbers to be decided). If a patron's tier drops, the characters over
+- Patron slots (decided 2026-12-19): Mithril and Rune 4 active, Dragon and Abraxas 5, Phantom 6. Kept modest on purpose:
+  every active character can be in a different stream at the same time, so each slot is more training time, not only
+  convenience. Phantom's 6 holds a full 3 + 3 merge. If a patron's tier drops, the characters over
   the new limit are made inactive (stored), the least recently played first. The player swaps which are active as usual.
 - Data: an `Active` flag (or `Stored` date) on `Character`. `MaxCharacterCount` becomes "active slots", from the account's
   tier.
@@ -226,7 +228,7 @@ Each step needs a server deploy; 5 and 6 need a game version and a ROBot deploy.
 
 ## Open questions for the owner
 
-1. Patron active slots: how many per tier?
+1. (Decided 2026-12-19) Patron active slots: Mithril/Rune 4, Dragon/Abraxas 5, Phantom 6.
 2. Deleted characters: do their hiscores go at once or after the 7 days?
 3. (Decided 2026-12-19) Kick chat goes with A: RavenNest takes the webhooks and hands them to ROBot. The 1,000 channel
    limit is far off (about 50 active game sessions on Twitch today), but apply for Kick app verification when we get the
