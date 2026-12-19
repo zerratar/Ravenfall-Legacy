@@ -120,16 +120,22 @@ live game.
 
 ## 4. Deleting a character
 
-- From the character page: **Delete character**. You confirm by typing the character's name.
-- Everything it carries goes to the **stash**: inventory, equipped gear, battle pets, gems in its gear, and its marketplace
-  listings (taken off the market first). Coins are per account and not touched.
-- It is **held for 7 days** and can be restored in that time (from the same page). After 7 days the server removes it for good.
-  The slot is free at once.
-- If it is in a running session it is taken out first. If it leads a clan, leadership passes to the next in rank, or you pick
-  who, before you can delete it.
-- Kept after deletion: its tower kill records and rush records (with its name), clan history lines. Its hiscores entries go.
-- Server: a `Deleted` date on `Character`; every place that lists or loads characters skips deleted ones; a daily job removes
-  ones past 7 days through `RemoveCharacter` (with the marketplace fix).
+**Built 2026-12-19 (RavenNest 0ef7dd4b), tested on the local server, not deployed.**
+
+- From the character page: **Delete character** at the bottom. It lists what happens (stack count, market listings, its
+  stream, its clan, Legendaries) and you confirm by typing the character's name.
+- Everything it carries goes to the **stash**: inventory, equipped gear (gems stay in their sockets), and its marketplace
+  listings (taken off the market first; if one cannot come back the delete stops). Coins are per account and not touched.
+  **Legendaries stay with the character** and are lost when it is removed for good; the page warns about them in red.
+- It is **held for 7 days** and can be restored from a "Deleted characters" box on the same page, if the account has a free
+  slot. It comes back with its skills and levels; what it carried stays in the stash. The slot is free at once; a new
+  character takes the lowest free slot, and a restored one gets its old slot back or the lowest free one.
+- If it is in a running session it is taken out first (a PlayerRemove event to the game). It leaves its clan. Clans are owned
+  by the account, not a character, so deleting never touches clan ownership.
+- Hiscores, search by name and every list treat it as gone at once; it shows again if restored.
+- Kept after deletion: its tower kill records and rush records (with its name), clan history lines.
+- Server: a `Deleted` date on `Character` (column added on start); GameData's character lookups skip deleted ones; an hourly
+  job (`DeletedCharacterWatcher`) removes ones past 7 days with their items, skills, quests and effects.
 
 ## 5. Kick chat in the bot
 
@@ -219,7 +225,7 @@ does not print points). Which events Kick sends for these is to be checked again
 
 1. Connected accounts and linking (section 1), including the Kick sign-in fix. No Kick chat yet, so people can link first.
 2. Merging (2) together with active/stored characters (3), since a merge needs somewhere to put the 4th character.
-3. Deleting characters (4). Helps everyone today, can go before 2 and 3.
+3. Deleting characters (4). Helps everyone today, can go before 2 and 3. **Built 2026-12-19.**
 4. Kick chat in the hosted bot (5) and streamers connecting their Kick channel.
 5. Both chats in one game (6): routing, the platform mark.
 6. Kick subs and tips (7). The local bot.
@@ -229,7 +235,7 @@ Each step needs a server deploy; 5 and 6 need a game version and a ROBot deploy.
 ## Open questions for the owner
 
 1. (Decided 2026-12-19) Patron active slots: Mithril/Rune 4, Dragon/Abraxas 5, Phantom 6.
-2. Deleted characters: do their hiscores go at once or after the 7 days?
+2. (Built 2026-12-19) Deleted characters leave the hiscores at once and come back if restored.
 3. (Decided 2026-12-19) Kick chat goes with A: RavenNest takes the webhooks and hands them to ROBot. The 1,000 channel
    limit is far off (about 50 active game sessions on Twitch today), but apply for Kick app verification when we get the
    chance.
