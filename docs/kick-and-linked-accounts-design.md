@@ -18,7 +18,19 @@ time from one game. This doc is the plan for that. Nothing here is built yet.
 - One game must take Twitch and Kick chat at the same time. The platform shows on the name tag and/or in the player list, and
   bot messages about a Kick player go to Kick, a Twitch player's to Twitch.
 
-Still open: see the end of the doc.
+Answers to the first open questions (2026-12-19):
+
+- Name tag: the platform's name with a Twitch or Kick mark.
+- A patron whose tier drops: the characters over the new limit are just made inactive (stored). They can swap which ones are
+  active like anyone else, so nothing is lost.
+- Swap cooldown: 5 minutes the first week after launch, 1 hour after that. Can be changed later on feedback.
+- Two clans: hard to get (each account would need its own Patreon to own a clan), so not worth much design. Two villages: the
+  player picks which to keep; the other village's resources and exp are lost, or merging would boost the main village.
+- Deleted characters: 7 days to restore.
+- Discord as a place to play: yes, later, not a priority. An early version worked on the Ravenfall server only (the bot was
+  not verified, so it made a channel per streamer). Unsolved: most streamers would stream the game on Discord and chat there.
+
+Still open: where Kick's chat events arrive (section 5), and the rest at the end of the doc.
 
 ## Today
 
@@ -81,8 +93,8 @@ right. The account you are signed in with is the one that stays.
 | Coins | Added up. |
 | Loyalty (per streamer) | Added up per streamer. Loyalty points stay one pot. |
 | Patreon | The higher tier stays (`MergeUserPatreonData` already does this). |
-| Clan owned | Own two clans: you pick which stays yours. The other passes to its best ranked member, or is closed if it has none. |
-| Village (streamers) | Own two: you pick which stays; the other is kept but not used, it can be swapped back later. |
+| Clan owned | Rare (each account would need its own Patreon). If it happens: you pick which stays yours; the other passes to its best ranked member, or is closed if it has none. |
+| Village (streamers) | Own two: you pick which stays. The other village's resources and exp are lost, so a merge cannot boost the kept one. |
 | Quests, achievements, titles | Kept on the characters they belong to. Account-level ones: the better of the two. |
 | Logins and settings | The other account's logins move over. Its settings and tokens are dropped and come back on the next sign-in. |
 | Running game sessions | Characters of the other account in a session are taken out of it first (like a kick), then merged. |
@@ -95,13 +107,12 @@ live game.
 - An account has **active** characters (3, more for patrons) and **stored** ones (no limit).
 - Only active characters can join a stream. `!join` with a stored character's alias answers "that character is stored, swap it
   in on the website".
-- The website's character page shows both, with **Make active** / **Store**. Swapping has a short cooldown (5 minutes?) and a
-  character in a running session cannot be stored until it leaves.
+- The website's character page shows both, with **Make active** / **Store**. Swapping has a cooldown: 5 minutes the first week after launch, 1
+  hour after that (one setting, can change on feedback). A character in a running session cannot be stored until it leaves.
 - New characters are created active. If the active slots are full, `!join` answers as today ("store or delete one on the
   website").
-- Patron slots: Mithril +1, Rune +2, Dragon and up +3 (to be decided). If a patron's tier drops, nothing is stored by force:
-  the extra characters stay active until the player stores one, they just cannot make new ones past the new limit.
-  (Or: the newest ones get stored. To decide.)
+- Patron slots: Mithril +1, Rune +2, Dragon and up +3 (numbers to be decided). If a patron's tier drops, the characters over
+  the new limit are made inactive (stored), the least recently played first. The player swaps which are active as usual.
 - Data: an `Active` flag (or `Stored` date) on `Character`. `MaxCharacterCount` becomes "active slots", from the account's
   tier.
 
@@ -120,9 +131,31 @@ live game.
 
 ## 5. Kick chat in the bot
 
-- **Hosted bot (ROBot)** gets a Kick chat client next to the Twitch one: receives `chat.message.sent` (webhook), sends replies
-  through the public API, with its own pacer. Webhooks need a public HTTPS endpoint: RavenNest can receive them and pass them to
-  ROBot over the connection they already have, or ROBot gets its own endpoint (to decide).
+- **Hosted bot (ROBot)** gets a Kick chat client next to the Twitch one: gets chat messages (below), sends replies through the
+  public API, with its own pacer.
+
+### How Kick chat reaches the bot
+
+On Twitch, ROBot opens the connection itself: it connects out to Twitch chat and messages come back down that connection.
+Nothing has to reach ROBot from outside, and RavenNest never sees chat. ROBot only calls RavenNest (for example
+`https://localhost:5001/api/robot/twitch-cheer`, they run on the same machine).
+
+Kick's official API works the other way round: Kick sends each chat message as a webhook, an HTTPS POST from Kick's servers to
+a URL we register for our Kick app. So something must answer on a public HTTPS address, all the time (Kick drops the
+subscription after about a day of failures). Choices:
+
+- **A. RavenNest takes the webhook and hands it to ROBot.** RavenNest is already public with a certificate. It checks Kick's
+  signature and passes the message to ROBot on the same machine. That hand-off is new (today only ROBot calls RavenNest), so
+  either ROBot listens on a local-only port that RavenNest posts to, or ROBot keeps a connection open to RavenNest that
+  messages are pushed down. RavenNest only relays; the bot logic stays in ROBot.
+- **B. ROBot gets its own public HTTPS endpoint.** A port opened on SERVER, a certificate for it, and ROBot running a small web
+  server. More to set up and keep alive; no RavenNest change.
+- **C. Kick's own website chat connection (unofficial).** Kick's web chat uses a websocket anyone can read public chat from,
+  and most Kick bots use it. It works like Twitch: ROBot connects out, no endpoint. But it is not part of the official API
+  and can change or break without warning, and sending still goes through the official API.
+
+To check first: whether Kick's official API offers a websocket for chat by now. If it does, ROBot connects out like it does to
+Twitch and none of the above is needed.
 - A **streamer connects their Kick channel** on the website (Connected accounts, plus "Use Kick chat for my stream"). When their
   game starts, the bot subscribes to their Kick chat as it joins their Twitch chat.
 - Moderators, VIPs, subscribers and the broadcaster come from Kick's own roles into the same flags the game already uses.
@@ -163,11 +196,7 @@ Each step needs a server deploy; 5 and 6 need a game version and a ROBot deploy.
 
 ## Open questions for the owner
 
-1. Name tag name: the platform's name with a mark (proposed), or always the account's main name?
-2. Patron active slots: how many per tier? And when a tier drops: keep extra characters active until stored (proposed), or
-   store the newest?
-3. Swap cooldown: 5 minutes? None?
-4. Merging two clans or two villages one person owns: pick one (proposed), or refuse the merge until they sort it out?
-5. Deleted characters: 7 days to restore (proposed)? Do their hiscores go at once or after the 7 days?
-6. Kick webhooks: received by RavenNest and passed to ROBot (proposed, RavenNest is already public), or ROBot's own endpoint?
-7. Does Discord get the same "play from here" later (the community bot as a chat), or is Discord a login only for now?
+1. Patron active slots: how many per tier?
+2. Deleted characters: do their hiscores go at once or after the 7 days?
+3. Kick chat: how the bot gets it (section 5, "How Kick chat reaches the bot").
+4. Discord as a place to play (later): how to handle streamers who stream on Discord and chat there.
