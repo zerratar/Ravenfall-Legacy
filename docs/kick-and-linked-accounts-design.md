@@ -2,7 +2,7 @@
 
 Players have asked to play on Kick for a long time. Kick is not just another sign-in button: a person who already plays on
 Twitch must be able to keep playing the same characters from Kick, and a streamer may stream on Twitch and Kick at the same
-time from one game. This doc is the plan for that. Nothing here is built yet.
+time from one game. This doc is the plan for that. Sections 1-4 are built (2026-12-19); Kick chat (5-7) is not started.
 
 ## Owner's calls so far (2026-12-19)
 
@@ -67,6 +67,16 @@ Most of the account side is already there. What is missing is the way to link, t
 
 ## 1. Linking logins (website)
 
+**Built 2026-12-19 (RavenNest 526a257e), tested on the local server, not deployed.** As built:
+- The page is **Connected accounts** (`/connections`) in the dashboard's Account menu: Twitch, Kick and Discord rows with
+  Connect and Disconnect (two steps, with a warning). Discord shows "Playing from Discord comes later" and cannot be connected.
+- Kick sign-in only signs in a Kick login that is already connected. An unknown one makes no account and says: sign in with
+  Twitch, then connect Kick under Connected accounts.
+- The account name follows its first login (Twitch if it has one); a rename on another platform only updates that login.
+- Accounts made from Kick used to get a fake Twitch login with the Kick id (the old `User.UserId` field and a startup
+  migration). Fixed at the source, and the server removes those at start (2 on the dev copy).
+- Not built: the "Play on Kick too?" dashboard note.
+
 A **Connected accounts** section on the account page: Twitch, Kick, Discord (and Patreon, which already has its own page).
 
 - **Connect** runs that platform's OAuth while you are signed in. If the login has no account yet, a `UserAccess` row is added
@@ -82,6 +92,15 @@ A **Connected accounts** section on the account page: Twitch, Kick, Discord (and
   type `!join` on Kick.
 
 ## 2. Merging two accounts
+
+**Built 2026-12-19 (526a257e), tested through the page on the local server, not deployed.** Differences from the plan below:
+- Nothing is deleted. What is not taken stays on the old account, which keeps no logins: the village not chosen, logins of
+  a platform you already have, settings. Both accounts get a `merged_into` / `merged_from` property and one log line.
+- Refused while either account has a running game session (instead of taking characters out), and when both own a clan
+  (rare; "check again" after one is handed over).
+- Achievements and unlocks (streamer unlocks, boat looks): both sets are kept.
+- Each part runs on its own, so one that fails is logged and the rest (logins last) still happen.
+- A numeric alias on a merged character is cleared, so `!join 2` keeps meaning slot 2.
 
 Done once, by server code, written to a merge log (both account ids, what moved where) so a mistake can be traced and put
 right. The account you are signed in with is the one that stays.
@@ -104,6 +123,11 @@ live game.
 
 ## 3. Active and stored characters
 
+**Built 2026-12-19 (526a257e), tested on the local server, not deployed.** As built: a `Stored` date on `Character` (column
+added on start). Store / Make active on the character page with the reason when it cannot; swap cooldown 5 minutes until
+2026-12-27, then 1 hour (`character_swap` user property), only on Make active. A plain `!join` whose usual character is stored
+takes the first active one. Restoring a deleted character is never refused: with no free slot it comes back stored.
+
 - An account has **active** characters (3, more for patrons) and **stored** ones (no limit).
 - Only active characters can join a stream. `!join` with a stored character's alias answers "that character is stored, swap it
   in on the website".
@@ -120,7 +144,7 @@ live game.
 
 ## 4. Deleting a character
 
-**Built 2026-12-19 (RavenNest 0ef7dd4b), tested on the local server, not deployed.**
+**Built 2026-12-19 (RavenNest 0ef7dd4b), tested on the local server, deployed 2026-12-19.**
 
 - From the character page: **Delete character** at the bottom. It lists what happens (stack count, market listings, its
   stream, its clan, Legendaries) and you confirm by typing the character's name.
@@ -223,9 +247,9 @@ does not print points). Which events Kick sends for these is to be checked again
 
 ## Order
 
-1. Connected accounts and linking (section 1), including the Kick sign-in fix. No Kick chat yet, so people can link first.
-2. Merging (2) together with active/stored characters (3), since a merge needs somewhere to put the 4th character.
-3. Deleting characters (4). Helps everyone today, can go before 2 and 3. **Built 2026-12-19.**
+1. Connected accounts and linking (section 1), including the Kick sign-in fix. No Kick chat yet, so people can link first. **Built.**
+2. Merging (2) together with active/stored characters (3), since a merge needs somewhere to put the 4th character. **Built.**
+3. Deleting characters (4). Helps everyone today, can go before 2 and 3. **Built and deployed 2026-12-19.**
 4. Kick chat in the hosted bot (5) and streamers connecting their Kick channel.
 5. Both chats in one game (6): routing, the platform mark.
 6. Kick subs and tips (7). The local bot.
