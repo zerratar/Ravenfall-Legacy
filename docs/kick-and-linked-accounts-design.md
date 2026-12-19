@@ -154,8 +154,28 @@ subscription after about a day of failures). Choices:
   and most Kick bots use it. It works like Twitch: ROBot connects out, no endpoint. But it is not part of the official API
   and can change or break without warning, and sending still goes through the official API.
 
-To check first: whether Kick's official API offers a websocket for chat by now. If it does, ROBot connects out like it does to
-Twitch and none of the above is needed.
+**Checked 2026-12-19: Kick has no official websocket.** The official docs deliver chat only by webhook (docs.kick.com,
+events/introduction). A websocket is a feature request on their GitHub (KickEngineering/KickDevDocs issue 20, "Websocket-based
+events"), labeled planned, "on our roadmap but no timelines", moved to Backlog in November 2025. The `ws.kick.com` endpoint
+people use is the unofficial one (C).
+
+What the official API says (docs.kick.com, events/event-types, events/subscribe-to-events, events/webhook-security, apis/chat):
+
+- Receive: subscribe to `chat.message.sent` per channel (`POST /public/v1/events/subscriptions`, method webhook). One webhook
+  URL per app, public HTTPS (localhost does not work). Each delivery is signed (RSA SHA-256 over message id, timestamp and body;
+  key from `/public/v1/public-key`, may rotate, never hard-code). A message id header makes repeats safe to drop. Over a day of
+  failures and Kick unsubscribes that event; we must subscribe again.
+- **Limit: 1,000 `chat.message.sent` subscriptions for an unverified app** (10,000 per event type otherwise). One per streamer
+  channel, so past 1,000 Kick streamers we need Kick to verify the app.
+- Send: `POST /public/v1/chat` with `chat:write`, max 500 characters, type `user` or `bot`. A `bot` message always goes to the
+  channel the token belongs to. So (as we read it) the streamer authorizes our app on their own Kick account (`chat:write`,
+  `events:subscribe`) when they connect Kick on the website, and the bot replies into their chat with their token. Not one bot
+  account that joins channels like on Twitch. No numbers for send rate limits, only a 429 answer: the pacer must back off on it.
+
+**Proposed: A.** One webhook address for the whole app suits RavenNest (public, has a certificate, already keeps tokens). It
+checks the signature, drops repeats and hands the message to ROBot on the same machine; the bot logic stays in ROBot.
+Subscriptions are made when a streamer's game session starts and checked again then, so a lost subscription heals by itself.
+If Kick ships a websocket later, ROBot can switch to it and RavenNest stops relaying.
 - A **streamer connects their Kick channel** on the website (Connected accounts, plus "Use Kick chat for my stream"). When their
   game starts, the bot subscribes to their Kick chat as it joins their Twitch chat.
 - Moderators, VIPs, subscribers and the broadcaster come from Kick's own roles into the same flags the game already uses.
@@ -198,5 +218,6 @@ Each step needs a server deploy; 5 and 6 need a game version and a ROBot deploy.
 
 1. Patron active slots: how many per tier?
 2. Deleted characters: do their hiscores go at once or after the 7 days?
-3. Kick chat: how the bot gets it (section 5, "How Kick chat reaches the bot").
+3. Kick chat: A, RavenNest takes the webhooks and hands them to ROBot (proposed, section 5)? And apply for Kick app
+   verification early (the 1,000 channel limit)?
 4. Discord as a place to play (later): how to handle streamers who stream on Discord and chat there.
