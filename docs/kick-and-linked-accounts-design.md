@@ -172,7 +172,7 @@ What the official API says (docs.kick.com, events/event-types, events/subscribe-
   `events:subscribe`) when they connect Kick on the website, and the bot replies into their chat with their token. Not one bot
   account that joins channels like on Twitch. No numbers for send rate limits, only a 429 answer: the pacer must back off on it.
 
-**Proposed: A.** One webhook address for the whole app suits RavenNest (public, has a certificate, already keeps tokens). It
+**Decided (owner, 2026-12-19): A.** One webhook address for the whole app suits RavenNest (public, has a certificate, already keeps tokens). It
 checks the signature, drops repeats and hands the message to ROBot on the same machine; the bot logic stays in ROBot.
 Subscriptions are made when a streamer's game session starts and checked again then, so a lost subscription heals by itself.
 If Kick ships a websocket later, ROBot can switch to it and RavenNest stops relaying.
@@ -228,6 +228,7 @@ Each step needs a server deploy; 5 and 6 need a game version and a ROBot deploy.
 
 1. Patron active slots: how many per tier?
 2. Deleted characters: do their hiscores go at once or after the 7 days?
-3. Kick chat: A, RavenNest takes the webhooks and hands them to ROBot (proposed, section 5)? And apply for Kick app
-   verification early (the 1,000 channel limit)?
+3. (Decided 2026-12-19) Kick chat goes with A: RavenNest takes the webhooks and hands them to ROBot. The 1,000 channel
+   limit is far off (about 50 active game sessions on Twitch today), but apply for Kick app verification when we get the
+   chance.
 4. Discord as a place to play (later): how to handle streamers who stream on Discord and chat there.
