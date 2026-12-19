@@ -195,13 +195,25 @@ public sealed class BreakRun
         var part = Gate.Part;
         if (part.Enemies.Length == 0) return;
         var p = TowerPressure.Of(Mathf.Max(1, raid.Raiders.Count), 1.0);
+        var mask = NavMeshHelper.AreaMaskAt(around);
+        var hasCentre = UnityEngine.AI.NavMesh.SamplePosition(around, out var centre, 6f, mask);
+        var path = new UnityEngine.AI.NavMeshPath();
         for (var i = 0; i < count; i++)
         {
             var kind = part.Enemies[(horde.Count + i) % part.Enemies.Length];
-            var angle = (i + 0.5f) / count * Mathf.PI * 2f + UnityEngine.Random.Range(-0.3f, 0.3f);
-            var radius = UnityEngine.Random.Range(5f, 11f);
-            var at = around + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
-            if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 6f, UnityEngine.AI.NavMesh.AllAreas)) at = hit.position;
+            var at = hasCentre ? centre.position : around;
+            // somewhere round it players can walk to: the nearest navmesh alone stood them on rock tops and scraps
+            // joined to nothing, out of reach (wcorbee's break on Discord, 2026-12-18)
+            for (var tryAt = 0; tryAt < 6; tryAt++)
+            {
+                var angle = (i + 0.5f) / count * Mathf.PI * 2f + UnityEngine.Random.Range(-0.3f, 0.3f) + tryAt * 0.9f;
+                var radius = UnityEngine.Random.Range(5f, 11f) * (1f - tryAt * 0.12f);
+                var want = around + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius;
+                if (!UnityEngine.AI.NavMesh.SamplePosition(want, out var hit, 6f, mask)) continue;
+                if (hasCentre && (!UnityEngine.AI.NavMesh.CalculatePath(centre.position, hit.position, mask, path) || path.status != UnityEngine.AI.NavMeshPathStatus.PathComplete)) continue;
+                at = hit.position;
+                break;
+            }
             var enemy = kit.Make(kind.Model, at, Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f), kind.Scale > 0 ? kind.Scale : 1f, root.transform);
             if (!enemy) continue;
             enemy.Island = island;
