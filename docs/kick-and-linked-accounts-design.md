@@ -67,7 +67,7 @@ Most of the account side is already there. What is missing is the way to link, t
 
 ## 1. Linking logins (website)
 
-**Built 2026-12-19 (RavenNest 526a257e), tested on the local server, not deployed.** As built:
+**Built 2026-12-19 (RavenNest 526a257e), deployed 2026-12-19.** As built:
 - The page is **Connected accounts** (`/connections`) in the dashboard's Account menu: Twitch, Kick and Discord rows with
   Connect and Disconnect (two steps, with a warning). Discord shows "Playing from Discord comes later" and cannot be connected.
 - Kick sign-in only signs in a Kick login that is already connected. An unknown one makes no account and says: sign in with
@@ -93,7 +93,7 @@ A **Connected accounts** section on the account page: Twitch, Kick, Discord (and
 
 ## 2. Merging two accounts
 
-**Built 2026-12-19 (526a257e), tested through the page on the local server, not deployed.** Differences from the plan below:
+**Built 2026-12-19 (526a257e), deployed 2026-12-19.** Differences from the plan below:
 - Nothing is deleted. What is not taken stays on the old account, which keeps no logins: the village not chosen, logins of
   a platform you already have, settings. Both accounts get a `merged_into` / `merged_from` property and one log line.
 - Refused while either account has a running game session (instead of taking characters out), and when both own a clan
@@ -123,7 +123,7 @@ live game.
 
 ## 3. Active and stored characters
 
-**Built 2026-12-19 (526a257e), tested on the local server, not deployed.** As built: a `Stored` date on `Character` (column
+**Built 2026-12-19 (526a257e), deployed 2026-12-19.** As built: a `Stored` date on `Character` (column
 added on start). Store / Make active on the character page with the reason when it cannot; swap cooldown 5 minutes until
 2026-12-27, then 1 hour (`character_swap` user property), only on Make active. A plain `!join` whose usual character is stored
 takes the first active one. Restoring a deleted character is never refused: with no free slot it comes back stored.
@@ -163,7 +163,7 @@ takes the first active one. Restoring a deleted character is never refused: with
 
 ## 5. Kick chat in the bot
 
-**Built 2026-12-19 (RavenNest 4d84215f, RavenBot d8ad9da), not deployed, not yet tried against real Kick chat.** As built:
+**Built and deployed 2026-12-19 (RavenNest 4d84215f + 730c8e51, RavenBot d8ad9da), not yet tried against real Kick chat.** As built:
 - RavenNest: `POST /api/kick` (KickController) checks Kick's signature (key from `/public/v1/public-key`, fetched again
   once if a check fails), drops repeated message ids, and only passes on `chat.message.sent` for a streamer who has Kick chat
   on and a running game. The streamer's token is refreshed when under 10 minutes are left; a refused refresh turns Kick chat
@@ -269,7 +269,7 @@ does not print points). Which events Kick sends for these is to be checked again
 1. Connected accounts and linking (section 1), including the Kick sign-in fix. No Kick chat yet, so people can link first. **Built.**
 2. Merging (2) together with active/stored characters (3), since a merge needs somewhere to put the 4th character. **Built.**
 3. Deleting characters (4). Helps everyone today, can go before 2 and 3. **Built and deployed 2026-12-19.**
-4. Kick chat in the hosted bot (5) and streamers connecting their Kick channel. **Built, not deployed.**
+4. Kick chat in the hosted bot (5) and streamers connecting their Kick channel. **Built and deployed.**
 5. Both chats in one game (6): routing, the platform mark.
 6. Kick subs and tips (7). The local bot.
 
