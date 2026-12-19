@@ -180,6 +180,11 @@ takes the first active one. Restoring a deleted character is never refused: with
   repeated, forged, other events, chat off), the page in the browser, and 7 ROBot unit tests with Kick's API faked.
 - Kick app settings (checked 2026-12-19): webhooks on with `https://www.ravenfall.stream/api/kick` (the server takes
   `/api/kick/webhook` too), scopes user:read, chat:write and events:subscribe. Sign-in asks for exactly those.
+- Kick chat is on by default once the streamer has given the chat permission (property `kick_chat` is only "0" when they
+  turned it off), so nobody has to find the switch (owner 2026-12-19).
+- Kick sign in with the same email as one account (RavenNest a2551e79, deployed 2026-12-19): never signed in by the email
+  alone. The page names the account and offers Sign in with Twitch or with its password; that sign in, from the same
+  browser within 15 minutes, connects Kick. The password way is for people who lost their Twitch login (a Twitch ban).
 - Not built yet: the welcome line for new Kick viewers, the local bot, a platform mark in the game (section 6).
 
 - **Hosted bot (ROBot)** gets a Kick chat client next to the Twitch one: gets chat messages (below), sends replies through the
