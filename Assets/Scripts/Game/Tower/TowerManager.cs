@@ -2926,7 +2926,11 @@ public sealed partial class TowerManager : MonoBehaviour
             if (!await Game.RavenNest.Tower.SetCombatStyleAsync(player.Id, skill.HasValue ? (int)skill.Value : -1)) return false;
             player.TowerSkill = skill;
             // on a floor at once; the tower town keeps its own training (TowerHandler.EnterPlace)
-            if (skill.HasValue && player.towerHandler != null && player.towerHandler.InTower && player.towerHandler.Floor) player.SetTaskBySkillSilently(skill.Value);
+            if (skill.HasValue && player.towerHandler != null && player.towerHandler.InTower && player.towerHandler.Floor)
+            {
+                player.SetTaskBySkillSilently(skill.Value);
+                player.Outfits.LookAgain();
+            }
             return true;
         }
         catch (Exception exc)
@@ -2950,7 +2954,11 @@ public sealed partial class TowerManager : MonoBehaviour
             if (p.TowerSkill == skill) continue;
             var wasUnknown = p.TowerSkill == null;
             p.TowerSkill = skill;
-            if (wasUnknown && skill.HasValue && p.towerHandler != null && p.towerHandler.InTower && p.towerHandler.Floor) p.SetTaskBySkillSilently(skill.Value);
+            if (wasUnknown && skill.HasValue && p.towerHandler != null && p.towerHandler.InTower && p.towerHandler.Floor)
+            {
+                p.SetTaskBySkillSilently(skill.Value);
+                p.Outfits.LookAgain();
+            }
         }
     }
 

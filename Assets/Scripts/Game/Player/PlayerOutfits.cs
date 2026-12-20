@@ -32,6 +32,7 @@ public sealed class PlayerOutfits
     private bool seen;
     private Skill seenTrained = Skill.None;
     private bool seenFighting;
+    private int seenFight;
 
     private bool asking;
     private float nextLook;
@@ -60,6 +61,19 @@ public sealed class PlayerOutfits
         && ((owner.raidHandler != null && owner.raidHandler.InRaid)
         || (owner.dungeonHandler != null && owner.dungeonHandler.InDungeon)
         || (owner.towerHandler != null && owner.towerHandler.InTower && !owner.towerHandler.InTown));
+
+    // which kind of fight: 1 raid, 2 dungeon, 3 tower floor (0 none). Going from one straight into another (a raid
+    // that ends into !auto tower within the same second) is a new fight, not the middle of the old one.
+    private int FightKind => !owner ? 0
+        : owner.raidHandler != null && owner.raidHandler.InRaid ? 1
+        : owner.dungeonHandler != null && owner.dungeonHandler.InDungeon ? 2
+        : owner.towerHandler != null && owner.towerHandler.InTower && !owner.towerHandler.InTown ? 3 : 0;
+
+    /// <summary>
+    ///     The game itself changed what is trained for the fight (!tower skill applied on a floor): looked at afresh,
+    ///     so the outfit follows even in the middle of a fight. A player's own !train there still keeps the outfit.
+    /// </summary>
+    public void LookAgain() => seen = false;
 
     /// <summary>A real player whose inventory the server feeds: bots and games without the feed have no outfits.</summary>
     public bool Active => owner && !owner.IsBot && owner.Inventory && owner.Inventory.FedByServer;
@@ -122,11 +136,12 @@ public sealed class PlayerOutfits
         var trained = Trained;
         if (trained == Skill.None) return;
         var fighting = Fighting;
-        if (seen && trained == seenTrained && fighting == seenFighting) return;
+        var fight = FightKind;
+        if (seen && trained == seenTrained && fighting == seenFighting && fight == seenFight) return;
 
         // never in the middle of a fight: someone who picks another skill while the raid, dungeon or floor goes on
         // keeps what they wear until it is over (!outfit (skill) changes it at once, for those who mean it)
-        if (seen && seenFighting && fighting) return;
+        if (seen && seenFighting && fighting && fight == seenFight) return;
 
         // an outfit is on from the first moment: before the server kept anything it is the one of what was trained
         // until now, and the server is told so when it is first asked
@@ -135,21 +150,22 @@ public sealed class PlayerOutfits
 
         if ((!seen && nothingKept) || !OutfitRules.NeedsAsking(state, trained, fighting, worn))
         {
-            Settle(trained, fighting);
+            Settle(trained, fighting, fight);
             return;
         }
 
-        Follow(trained, fighting);
+        Follow(trained, fighting, fight);
     }
 
-    private void Settle(Skill trained, bool fighting)
+    private void Settle(Skill trained, bool fighting, int fight)
     {
         seen = true;
         seenTrained = trained;
         seenFighting = fighting;
+        seenFight = fight;
     }
 
-    private async void Follow(Skill trained, bool fighting)
+    private async void Follow(Skill trained, bool fighting, int fight)
     {
         asking = true;
         try
@@ -163,7 +179,7 @@ public sealed class PlayerOutfits
                 return;
             }
             Apply(result, true);
-            Settle(trained, fighting);
+            Settle(trained, fighting, fight);
         }
         catch (Exception exc)
         {
