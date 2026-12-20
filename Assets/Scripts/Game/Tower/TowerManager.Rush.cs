@@ -56,8 +56,11 @@ public sealed partial class TowerManager
         }
         private RushStage stage;
 
-        /// <summary>When the stage last changed (Time.time): the watchdog (TowerManager.RushWatchdog).</summary>
-        public float StageSince { get; private set; }
+        /// <summary>
+        ///     When the stage last changed (Time.time): the watchdog (TowerManager.RushWatchdog). Starts with the rush: at 0
+        ///     the first boss of every rush counted as stuck since the game started and was skipped at once.
+        /// </summary>
+        public float StageSince { get; private set; } = Time.time;
 
         /// <summary>Bosses beaten in it so far.</summary>
         public int Wins { get; internal set; }
