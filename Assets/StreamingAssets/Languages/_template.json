@@ -4455,6 +4455,7 @@
     "UI_TOWER_AUTO_BOSS_NEEDS": "{0} is called with {1} players here",
     "UI_TOWER_AUTO_CLIMB": "Up to floor {0}, part {1} in {2}",
     "UI_TOWER_AUTO_CLIMB_HELD": "Held: up to floor {0}, part {1} with !tower climb",
+    "UI_TOWER_AUTO_CLIMB_WAITING": "Waiting for chat: up to floor {0}, part {1} in {2}",
     "UI_TOWER_AUTO_HELD": "Held: {0} waits for !tower boss",
     "UI_TOWER_AUTO_PAUSED": "{0} waits for more players or !tower boss",
     "UI_TOWER_BACK_IN": "Back in the fight",
