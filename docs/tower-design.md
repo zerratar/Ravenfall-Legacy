@@ -944,7 +944,7 @@ TowerManager.Rush, the timers in TowerManager.Auto.
   it holds (30 s after a lost attempt's regroup). Two losses in a row pause it until the part has a quarter more
   players (at least two) or someone calls the boss. After a clear everyone in the town climbs on after 3 minutes (5
   after a floor boss), counted after the arrival's fly-over; players resting by the campfire stay. Open votes and
-  nobody having typed a command for a while stop the clocks. !tower wait adds 5 minutes once per timer; the streamer
+  nobody having typed a command for a while stop the clocks (someone inside with !auto tower on counts as there). !tower wait adds 5 minutes once per timer; the streamer
   or a moderator's !tower wait holds everything until a boss or climb by hand, or !tower wait off. A boss rush turns
   the timers off while it runs. With every floor cleared chat hears about !tower rush now and then (every 30 minutes,
   when a boss is back).
