@@ -298,7 +298,6 @@ public class PetController : MonoBehaviour
     private const float TurnDegrees = 420f;      // a second
     private const float MovingSpeed = 0.3f;      // walking for the animator and for waking up
     private const float GroundEvery = 0.25f;
-    private const int GroundLayers = 25556799;   // what the navmesh is baked from: the ground people walk on
 
     private Vector3 worldPosition, lastPlayerPosition, wanderOffset;
     private Quaternion worldRotation;
@@ -338,8 +337,7 @@ public class PetController : MonoBehaviour
         if (GameTime.time >= nextGround)
         {
             nextGround = GameTime.time + GroundEvery;
-            groundOffset = Physics.Raycast(spot + Vector3.up * 3f, Vector3.down, out var hit, 8f, GroundLayers, QueryTriggerInteraction.Ignore)
-                ? hit.point.y - playerPosition.y : 0f;
+            groundOffset = PetGround.Find(spot + Vector3.up * 3f, 8f, out var groundY) ? groundY - playerPosition.y : 0f;
         }
         spot.y = playerPosition.y + offsetPosition.y + groundOffset;
 

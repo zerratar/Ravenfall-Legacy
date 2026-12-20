@@ -17,7 +17,6 @@ using UnityEngine;
 /// </summary>
 public sealed class BattlePetController : MonoBehaviour
 {
-    private const int GroundLayers = 25556799;   // what the navmesh is baked from (as PetController)
     private const float SnapDistance = 14f;
     private const float FollowSlack = 0.6f;
     private const float RunSpeed = 4.5f;
@@ -329,7 +328,7 @@ public sealed class BattlePetController : MonoBehaviour
         if (Time.time >= nextGround)
         {
             nextGround = Time.time + 0.25f;
-            groundY = Physics.Raycast(position + Vector3.up * 3f, Vector3.down, out var hit, 8f, GroundLayers, QueryTriggerInteraction.Ignore) ? hit.point.y : Owner.Position.y;
+            groundY = PetGround.Find(position + Vector3.up * 3f, 8f, out var y) ? y : Owner.Position.y;
         }
         position.y = Mathf.Lerp(position.y, groundY, 10f * dt);
 
