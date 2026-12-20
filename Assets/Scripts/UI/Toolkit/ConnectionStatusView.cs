@@ -189,9 +189,9 @@ namespace Shinobytes.UI
             chip.EnableInClassList("rf-conn__chip--connecting", status == Status.BotConnecting);
             chip.EnableInClassList("rf-conn__chip--chat", status == Status.NotInChat);
 
-            // the robot for the bot, the Twitch glitch for the channel
-            icon.text = status == Status.NotInChat ? "\uf1e8" : "\uf544";
-            icon.EnableInClassList("rf-icon--brand", status == Status.NotInChat);
+            // the robot for the bot, a crossed out speech bubble for chat: the chat can be Twitch, Kick or both
+            icon.text = status == Status.NotInChat ? "\uf4b3" : "\uf544";
+            icon.EnableInClassList("rf-icon--brand", false);
             text.text = Title(status);
             if (status == Status.Fine) tooltip?.Hide();
         }

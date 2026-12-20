@@ -354,10 +354,22 @@ public class PlayerManager : MonoBehaviour
 
     public PlayerController GetPlayer(User user)
     {
-        var player = user.Id != Guid.Empty ? GetPlayerById(user.Id) : null;
+        var player = user.CharacterId != Guid.Empty ? GetPlayerById(user.CharacterId) : null;
+        if ((!player || player == null) && user.Id != Guid.Empty)
+        {
+            player = GetPlayerById(user.Id);
+        }
+
         if (!player || player == null)
         {
             player = GetPlayerByPlatformId(user.PlatformId, user.Platform);
+        }
+
+        // User.Id is the Ravenfall account: a character that joined through Twitch is the same player when its owner
+        // types on Kick (another platform id and name), so !leave and !sail no longer say "not playing" there
+        if ((!player || player == null) && user.Id != Guid.Empty)
+        {
+            player = GetPlayerByUserId(user.Id);
         }
 
         if (!player || player == null)

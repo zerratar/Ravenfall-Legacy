@@ -3744,10 +3744,10 @@ public static class Localization
     public static string UI_CONN_BOT_OFFLINE = "Bot offline";
     public static string UI_CONN_BOT_CONNECTING = "Connecting to the bot";
     public static string UI_CONN_NOT_IN_CHAT = "Not in your chat";
-    public static string UI_CONN_BOT_OFFLINE_NOTE = "The game cannot reach the bot that reads your Twitch chat, so chat commands do nothing for now. It keeps trying on its own. Click to check the bot connection in the settings.";
-    public static string UI_CONN_BOT_CONNECTING_NOTE = "Reaching the bot that reads your Twitch chat. This usually takes a few seconds.";
-    public static string UI_CONN_NOT_IN_CHAT_SIGN_IN_NOTE = "The bot is connected, and joins your Twitch channel once you are signed in.";
-    public static string UI_CONN_NOT_IN_CHAT_NOTE = "The bot is connected but has not joined your Twitch channel, so it cannot see chat. It usually joins within a few seconds. Click to check the bot settings if it does not.";
+    public static string UI_CONN_BOT_OFFLINE_NOTE = "The game cannot reach the bot that reads your chat, so chat commands do nothing for now. It keeps trying on its own. Click to check the bot connection in the settings.";
+    public static string UI_CONN_BOT_CONNECTING_NOTE = "Reaching the bot that reads your chat. This usually takes a few seconds.";
+    public static string UI_CONN_NOT_IN_CHAT_SIGN_IN_NOTE = "The bot is connected, and reads your Twitch or Kick chat once you are signed in.";
+    public static string UI_CONN_NOT_IN_CHAT_NOTE = "The bot is connected but cannot see your chat yet: it has not joined your Twitch channel, and Kick chat is not on. Twitch usually joins within a few seconds. For Kick, connect Kick and turn Kick chat on under Connections on the website, or type a command in Kick chat. Click to check the bot settings.";
     public static string UI_CONN_SERVER_LOST = "Connection to the server lost";
     public static string UI_CONN_SERVER_LOST_NOTE = "Keep the game running. It reconnects on its own and nothing is lost, but restarting now could lose progress.";
     public static string UI_CONN_OUTDATED = "This version of Ravenfall is out of date";

@@ -11,7 +11,24 @@ public class RavenBot : System.IDisposable
 
     public BotState State { get; set; }
 
-    public bool HasJoinedChannel { get; set; }
+    /// <summary>The bot is in the streamer's Twitch chat.</summary>
+    public bool InTwitchChat { get; set; }
+
+    /// <summary>Kick chat reaches the game (the streamer has it on and the bot has their Kick token).</summary>
+    public bool InKickChat { get; set; }
+
+    /// <summary>Some chat reaches the game: Twitch, Kick or both. Setting it sets Twitch, as the bot used to say only that.</summary>
+    public bool HasJoinedChannel
+    {
+        get => InTwitchChat || InKickChat;
+        set => InTwitchChat = value;
+    }
+
+    public void SetInChat(string platform, bool inChat)
+    {
+        if (string.Equals(platform, "kick", System.StringComparison.OrdinalIgnoreCase)) InKickChat = inChat;
+        else InTwitchChat = inChat;
+    }
 
     public RavenBot(RavenNest.SDK.ILogger logger, RavenNestClient ravenNest, GameManager gameManager)
     {

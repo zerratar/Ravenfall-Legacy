@@ -12,10 +12,12 @@
             return;
         }
 
+        var platform = data.GetArg<string>(0);
         var channelName = data.GetArg<string>(1);
         var inChannel = data.GetArg<bool>(2);
 
-        Game.RavenBotController.HasJoinedChannel = inChannel;
+        // one state per platform: Kick chat working while the Twitch join fails (a suspended channel) is not "not in chat"
+        Game.RavenBotController.SetInChat(platform, inChannel);
 
         //if (!inChannel)
         //{
