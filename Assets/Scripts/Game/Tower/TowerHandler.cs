@@ -52,6 +52,8 @@ public class TowerHandler : IAwayHandler
     /// <summary>How many times this player was put back at the arrival for having no way to anything (the tests).</summary>
     public int Rescues { get; private set; }
 
+    private readonly CutOffCheck cutOff = new CutOffCheck();
+
     // no monster to go for this frame
     private void NothingToFight()
     {
@@ -673,6 +675,21 @@ public class TowerHandler : IAwayHandler
         {
             // the floor (or town) went away under the player (unloaded): back to the world
             Exit("its place went away");
+            return;
+        }
+
+        // up on a doorway or a ledge no way leads off: set down beside it, whatever they were fighting from there
+        if (cutOff.IsCutOff(player, floor.Spawn, enemyTarget ? enemyTarget.Position : (Vector3?)null, out var ground))
+        {
+            Shinobytes.Debug.LogWarning("Tower: " + player.Name + " stood cut off at " + (player.Position - floor.Spawn).ToString("0.0")
+                + " from the arrival" + (floor.Definition != null ? " of " + TowerWords.Floor(floor.Definition.Number) + "-" + TowerWords.Part(floor.Definition.Number) : "")
+                + ", set down at " + (ground - floor.Spawn).ToString("0.0") + ".");
+            noWay.Clear();
+            enemyTarget = null;
+            player.InterruptAction();
+            player.teleportHandler.Teleport(ground, true);
+            player.Movement.Unlock();
+            Rescues++;
             return;
         }
 

@@ -170,6 +170,8 @@ public class DungeonHandler : IAwayHandler
                 return;
             }
 
+            if (SetDownFromLedge(gate)) return;
+
             if (!enemyTarget) return;
             AttackTarget();
             return;
@@ -206,6 +208,21 @@ public class DungeonHandler : IAwayHandler
             return;
 
         AttackTarget();
+    }
+
+    private readonly CutOffCheck cutOff = new CutOffCheck();
+
+    // up on a doorway or a ledge no way leads off (a gate's place is a tower's): set down beside it
+    private bool SetDownFromLedge(GateRun gate)
+    {
+        if (!gate.Floor || !cutOff.IsCutOff(player, gate.StartingPoint, enemyTarget ? enemyTarget.Position : (Vector3?)null, out var ground)) return false;
+        Shinobytes.Debug.LogWarning("Gate: " + player.Name + " stood cut off at " + (player.Position - gate.StartingPoint).ToString("0.0")
+            + " from the arrival, set down at " + (ground - gate.StartingPoint).ToString("0.0") + ".");
+        enemyTarget = null;
+        player.InterruptAction();
+        player.teleportHandler.Teleport(ground, true);
+        player.Movement.Unlock();
+        return true;
     }
 
     public void OnEnter()
