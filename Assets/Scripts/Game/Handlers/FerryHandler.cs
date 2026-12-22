@@ -48,6 +48,14 @@ public class FerryHandler : MonoBehaviour
     public bool HasOwnBoat => player && player.Inventory != null && player.Inventory.GetEquipmentBySlot(ItemSlot.Boat) != null && SeaChart.Ready;
 
     private OwnBoat ownBoat;
+    private float boatMayComeUntil;
+
+    /// <summary>Back at sea after a restart: on their own boat, or on the ferry until it turns out they have one.</summary>
+    public void RestoreAtSea()
+    {
+        AddPlayerToFerry();
+        boatMayComeUntil = ownBoat ? 0f : Time.time + 120f;
+    }
 
     private float expTime = 2.5f;
     private float expTimer = 2.5f;
@@ -102,6 +110,14 @@ public class FerryHandler : MonoBehaviour
         {
             PollGuest();
             return;
+        }
+
+        // put back at sea by a restart before their boat was equipped (the inventory is put right a moment after they
+        // join): off the ferry and aboard, where they lay
+        if (OnFerry && !destination && Time.time < boatMayComeUntil && HasOwnBoat)
+        {
+            boatMayComeUntil = 0f;
+            if (OwnBoatLog.TryGet(player.Id, out _) && LaunchOwnBoatAtSea()) return;
         }
 
         if (OnFerry)
@@ -635,6 +651,8 @@ public class FerryHandler : MonoBehaviour
             // back in (SeaFishing.IsFishing), rather than wandering off
             ownBoat.Anchor();
             seaFishTimer = 1f;
+            // a restart in the middle of a raid or the tower saved the skill they fought with: at anchor they fish
+            if (player.GetTask() != TaskType.Fishing) player.SetTaskBySkillSilently(RavenNest.Models.Skill.Fishing);
         }
         else
         {

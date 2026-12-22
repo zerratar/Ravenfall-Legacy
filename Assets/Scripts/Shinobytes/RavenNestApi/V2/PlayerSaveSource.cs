@@ -113,6 +113,14 @@ public static class PlayerSaveSource
             island = away.Return.Island.Island;
         }
 
+        // from the sea (the ferry or an own boat): no island, which a restart takes as back at sea (PlayerController's
+        // SetPlayer), not where the raid is. Not Ferry: the server gives a player on the ferry Sailing and no rest
+        else if ((away != null && away.Return.Ferry.OnFerry)
+            || (raidHandler.InRaid && raidHandler.ferryState.OnFerry))
+        {
+            island = Island.None;
+        }
+
         // same with raid, in case we were not on the ferry.
         if (raidHandler.InRaid && raidHandler.PreviousIsland != null && !raidHandler.ferryState.OnFerry)
         {

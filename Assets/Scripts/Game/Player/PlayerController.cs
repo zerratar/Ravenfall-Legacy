@@ -1740,7 +1740,17 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
                     inOnsen = true;
                 }
 
-                if (!string.IsNullOrEmpty(player.State.Island) && player.State.X != null)
+                // fishing over the side of their own boat is saved as the island "Sea", which is no island here: they were
+                // put down on the sea floor and left the boat behind (Eric_The_Blue on Discord, 2026-12-21)
+                var atSea = string.IsNullOrEmpty(player.State.Island)
+                    || string.Equals(player.State.Island, "Sea", StringComparison.OrdinalIgnoreCase)
+                    || player.State.Island == ((int)SeaFishing.Island).ToString()
+                    // no island: away from the sea in the tower, a dungeon or a raid when the game went down
+                    || (string.Equals(player.State.Island, "None", StringComparison.OrdinalIgnoreCase)
+                        && (player.State.InRaid || player.State.InDungeon || !GameManager.Islands.FindIsland(new Vector3(
+                            (float)player.State.X.GetValueOrDefault(), (float)player.State.Y.GetValueOrDefault(), (float)player.State.Z.GetValueOrDefault()))));
+
+                if (!atSea && player.State.X != null)
                 {
                     this.Island = GameManager.Islands.Find(player.State.Island);
                     if (player.State.InDungeon)
@@ -1791,7 +1801,7 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
                 // could it be? are we on the ferry??
                 // ... Let scheck?
 
-                if (string.IsNullOrEmpty(player.State.Island) && (
+                if (atSea && (
                     Mathf.Abs((float)player.State.X.GetValueOrDefault()) > 0.01 ||
                     Mathf.Abs((float)player.State.Y.GetValueOrDefault()) > 0.01 ||
                     Mathf.Abs((float)player.State.Z.GetValueOrDefault()) > 0.01))
@@ -1845,7 +1855,7 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
             if (joinFerryAfterInitialize)
             {
                 Movement.Lock();
-                ferryHandler.AddPlayerToFerry();
+                ferryHandler.RestoreAtSea();
             }
 
             // check if the player object has a full body skin assigned or not
