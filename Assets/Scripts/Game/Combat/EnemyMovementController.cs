@@ -118,6 +118,12 @@ public class EnemyMovementController : MonoBehaviour
         navMeshAgent = GetComponent<NavMeshAgent>();
         //}
 
+        // the agent moves a person's body, not its clips: with root motion on, the walk clip came on top of the agent's own
+        // pace, so an ambling boss shot past its spot and circled it, and every swing shoved a big one over a metre
+        // to and fro, the raid camera with it (the owner, 2026-12-22). Its death still falls by its clip
+        clipsMoveIt = animator && animator.isHuman && animator.applyRootMotion && navMeshAgent;
+        if (clipsMoveIt) animator.applyRootMotion = false;
+
         renderers = GetComponentsInChildren<Renderer>().Where(x => x.enabled && x.gameObject.activeInHierarchy).ToArray();
 
         lodGroup = GetComponent<LODGroup>();
@@ -139,6 +145,8 @@ public class EnemyMovementController : MonoBehaviour
         SetupAttackAnimation();
         //Lock();
     }
+
+    private bool clipsMoveIt;
 
     private bool IsMoving()
     {
@@ -382,6 +390,7 @@ public class EnemyMovementController : MonoBehaviour
         {
             var index = UnityEngine.Random.Range(0, deathAnimations.Length);
             deathAnimation = deathAnimations[index];
+            if (clipsMoveIt) animator.applyRootMotion = true;
             // the Humanoid Enemy controller's Die is a trigger: SetBool on it does nothing and the enemy just vanished
             if (IsTrigger(deathAnimation)) animator.SetTrigger(deathAnimation);
             else animator.SetBool(deathAnimation, true);
@@ -408,6 +417,7 @@ public class EnemyMovementController : MonoBehaviour
     /// <summary>Takes the death back: a trigger is reset, a bool cleared.</summary>
     private void ClearDeath()
     {
+        if (clipsMoveIt) animator.applyRootMotion = false;
         if (string.IsNullOrEmpty(deathAnimation)) return;
         if (IsTrigger(deathAnimation)) animator.ResetTrigger(deathAnimation);
         else animator.SetBool(deathAnimation, false);

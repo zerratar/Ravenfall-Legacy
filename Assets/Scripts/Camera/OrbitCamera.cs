@@ -109,7 +109,8 @@ public class OrbitCamera : MonoBehaviour
 
     private void UpdateFocusPoint()
     {
-        Vector3 targetPoint = TargetTransform.position;
+        // a boss without an attack clip leaps at its target and back: the camera keeps to where it stands
+        Vector3 targetPoint = TargetTransform.TryGetComponent<EnemyLunge>(out var lunge) ? lunge.Standing : TargetTransform.position;
         if (FocusRadius > 0f)
         {
 

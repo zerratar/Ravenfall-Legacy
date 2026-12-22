@@ -13,6 +13,9 @@ public sealed class EnemyLunge : MonoBehaviour
     private NavMeshAgent agent;
     private string pose;
     private Vector3 from;
+
+    /// <summary>Where it stands: during a lunge, where the lunge began (a camera on it stays still).</summary>
+    public Vector3 Standing => enabled && time < length ? from : transform.position;
     private Vector3 direction;
     private float reach;
     private float hop;

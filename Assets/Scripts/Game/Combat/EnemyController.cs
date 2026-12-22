@@ -294,6 +294,13 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
     public IslandController Island;
     /// <summary>The island was given in code before Start (BreakRun): Start keeps it instead of taking its parent's.</summary>
     [NonSerialized] public bool KeepIsland;
+
+    /// <summary>
+    ///     A break's guardian: it stands where it came out until it has someone to fight (as the classic raid boss does),
+    ///     and it walks at them for longer than 5 seconds before it gives up. It notices raiders 20 m off, and that far
+    ///     (or round a pier) took longer: it turned back, noticed them again and set off again, round and round.
+    /// </summary>
+    [NonSerialized] public bool StandsGuard;
     public IReadOnlyDictionary<string, float> Aggro => attackerAggro;
     [HideInInspector] public bool InCombat { get; set; }
 
@@ -680,7 +687,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
                 noDamageDropTargetTimer += GameTime.deltaTime;
             }
 
-            if (noDamageDropTargetTimer >= 5.0f && !Hunting)
+            if (noDamageDropTargetTimer >= (StandsGuard ? 15f : 5f) && !Hunting)
             {
                 noDamageDropTargetTimer = -1f;
                 ClearTarget();
@@ -833,7 +840,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
         if (wanderSpeed >= 0f && movement && movement.isMovingInternal && Time.time > ambleEnds) movement.Stop();
         if (Time.time < nextWander) return;
         nextWander = Time.time + UnityEngine.Random.Range(4f, 11f);
-        if (Hunting || IsRaidBoss || Stats == null || Stats.IsDead || !movement || !spawnPositionSet || Sought()) return;
+        if (Hunting || IsRaidBoss || StandsGuard || Stats == null || Stats.IsDead || !movement || !spawnPositionSet || Sought()) return;
         if (!GraphicsToggler.GraphicsEnabled || (game && game.PotatoMode)) return;
         var cam = Camera.main;
         if (cam && (cam.transform.position - spawnPoint).sqrMagnitude > WanderSightRange * WanderSightRange) return;

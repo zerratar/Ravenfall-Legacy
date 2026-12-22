@@ -158,6 +158,7 @@ public sealed class BreakRun
         }
         run.guardian.Island = island;
         run.guardian.KeepIsland = true;
+        run.guardian.StandsGuard = true;
         run.guardian.AutomaticRespawn = false;
         run.guardian.MergeDamage = true;
         run.guardian.TowerMonster = true;
