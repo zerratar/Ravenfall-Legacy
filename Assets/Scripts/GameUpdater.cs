@@ -110,6 +110,9 @@ public class GameUpdater : MonoBehaviour
     private GameUpdateHandler gameUpdater;
     private UpdateResult updateResult;
     private bool startingPatcher = false;
+    private bool patcherBlocked;
+    private Process patcher;
+    private float patcherCheckAt;
     private bool loadingScene;
     private int lastAcceptedVersion;
 
@@ -309,8 +312,15 @@ public class GameUpdater : MonoBehaviour
             return;
         }
 
+        if (patcherBlocked)
+        {
+            DisplayError_PatcherBlocked();
+            return;
+        }
+
         if (startingPatcher)
         {
+            CheckPatcher();
             return;
         }
 
@@ -390,9 +400,71 @@ public class GameUpdater : MonoBehaviour
         }
     }
 
+#if UNITY_STANDALONE_LINUX
+    private const string PatcherFile = "update.sh";
+#else
+    private const string PatcherFile = "RavenWeave.exe";
+#endif
+
+    /// <summary>
+    ///     The updater is gone or was not allowed to start (Malwarebytes takes RavenWeave.exe away for some players). The
+    ///     game closed itself without a word then, at every start.
+    /// </summary>
+    private void DisplayError_PatcherBlocked()
+    {
+        SetProgressVisible(false);
+        SetStatus(string.Format(System.Globalization.CultureInfo.InvariantCulture, Localization.UI_UPDATE_BLOCKED, PatcherFile, Ravenfall.Version));
+
+        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+        {
+            patcherBlocked = false;
+            StartPatcher();
+        }
+        else if (Input.GetKeyDown(KeyCode.Space))
+        {
+            Shinobytes.Debug.Log("Playing without the update, the updater could not start.");
+            patcherBlocked = false;
+            startingPatcher = false;
+            UpdateWasSkipped = true;
+            updateResult = UpdateResult.UpToDate;
+        }
+    }
+
+    private void PatcherFailed(string why)
+    {
+        Shinobytes.Debug.LogWarning(PatcherFile + " " + why + ". Unable to start the patcher.");
+        patcher = null;
+        patcherBlocked = true;
+    }
+
+    /// <summary>
+    ///     The updater waits for the game to close, so one that is gone after a moment was stopped by something; only an
+    ///     updater that runs gets to close the game.
+    /// </summary>
+    private void CheckPatcher()
+    {
+        if (Time.realtimeSinceStartup < patcherCheckAt) return;
+        try
+        {
+            if (patcher != null && patcher.HasExited)
+            {
+                PatcherFailed("closed right after it started");
+                return;
+            }
+        }
+        catch
+        {
+            // Windows does not say: it did start
+        }
+
+        patcherCheckAt = float.MaxValue;
+        Application.Quit();
+    }
+
     private void StartPatcher()
     {
         startingPatcher = true;
+        patcherCheckAt = float.MaxValue;
 
         CreateMetaDataFile();
 
@@ -418,7 +490,8 @@ public class GameUpdater : MonoBehaviour
         }
         else
         {
-            Shinobytes.Debug.LogWarning("update.sh could not be found. Unable to start the patcher.");
+            PatcherFailed("could not be found");
+            return;
         }
 #else
         if (File.Exists(Path.Combine(Path.GameFolder, "RavenWeave.exe")))
@@ -432,16 +505,25 @@ public class GameUpdater : MonoBehaviour
                 UseShellExecute = true,
             };
 
-            Process.Start(updater);
+            try
+            {
+                patcher = Process.Start(updater);
+            }
+            catch (Exception exc)
+            {
+                PatcherFailed("could not be started: " + exc.Message);
+                return;
+            }
         }
         else
         {
-            Shinobytes.Debug.LogWarning("RavenWeave.exe could not be found. Unable to start the patcher.");
+            PatcherFailed("could not be found");
+            return;
         }
 #endif
 
-        // 3. stop unity game
-        Application.Quit();
+        // 3. stop unity game, once the updater has shown it keeps running (CheckPatcher)
+        patcherCheckAt = Time.realtimeSinceStartup + 1.5f;
     }
 
     private void KillRavenBot()

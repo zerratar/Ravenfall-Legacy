@@ -3564,6 +3564,7 @@ public static class Localization
     public static string UI_UPDATE_NO_CONNECTION = "Unable to connect to the server. Please check your internet connection.";
     public static string UI_UPDATE_DOWNLOADING = "Downloading update {0}";
     public static string UI_UPDATE_INITIALIZING = "Initializing update.";
+    public static string UI_UPDATE_BLOCKED = "The update is downloaded, but the updater ({0}) is missing or could not start. Antivirus programs sometimes remove it by mistake.\n\nRestore it and allow the Ravenfall folder in your antivirus, then press Enter to try again.\n\nOr press Space to play v{1} for now.";
     public static string UI_SETTINGS_RESET_PAGE = "Reset page";
     public static string UI_SETTINGS_LANGUAGE = "Language";
     public static string UI_SETTINGS_LANGUAGE_HINT = "For the interface and the bot's messages in your chat. A few windows switch over when the game reloads.";

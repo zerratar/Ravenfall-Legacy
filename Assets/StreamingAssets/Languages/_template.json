@@ -4747,6 +4747,7 @@
     "UI_UNLOCK_TITLE_MONKEY_FRIEND": "the title the Monkey Friend",
     "UI_UNLOCK_TITLE_OF_RAVEBRIDGE": "the title of Ravebridge",
     "UI_UNLOCK_TITLE_RUNEBREAKER": "the title the Runebreaker",
+    "UI_UPDATE_BLOCKED": "The update is downloaded, but the updater ({0}) is missing or could not start. Antivirus programs sometimes remove it by mistake.\n\nRestore it and allow the Ravenfall folder in your antivirus, then press Enter to try again.\n\nOr press Space to play v{1} for now.",
     "UI_UPDATE_CARD_AUTO": "Restarting to update in {0} s.",
     "UI_UPDATE_CARD_AUTO_WAIT": "Installs by itself once the raid, dungeon or event is over.",
     "UI_UPDATE_CARD_BUTTON": "Update now",
