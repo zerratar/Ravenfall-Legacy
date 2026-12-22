@@ -186,12 +186,39 @@ public class PetController : MonoBehaviour
     }
 
 #endif
+    // a model whose controller has no Run (made for battle pets): its clips are played by name, as a battle pet's are
+    private PetClipPlayer clips;
+
+    /// <summary>
+    ///     A pet model made without this script (the winter festival's Frostwing and Gingerbread Man) gets it here. They
+    ///     stood right inside their player, who looked to be mounting the dragon (mikdawg on Discord, 2026-12-21).
+    /// </summary>
+    public static void EnsureOn(GameObject model)
+    {
+        if (!model || model.GetComponentInChildren<PetController>(true)) return;
+        var half = 0f;
+        foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            if (!(r is ParticleSystemRenderer)) half = Mathf.Max(half, r.localBounds.extents.x * r.transform.lossyScale.x);
+        // beside the player like the others, a wide one (wings) further out
+        model.AddComponent<PetController>().offsetPosition = new Vector3(Mathf.Clamp(half * 0.85f, 0.74f, 1.3f), 0f, -0.51f);
+    }
+
+    private static bool HasParameter(Animator animator, string name)
+    {
+        foreach (var p in animator.parameters) if (p.name == name) return true;
+        return false;
+    }
+
+    private void OnDestroy() => clips?.Dispose();
+
     void Start()
     {
         this._transform = this.transform;
         if (!gameManager) gameManager = FindAnyObjectByType<GameManager>();
         animator = GetComponent<Animator>();
         if (!animator) animator = GetComponentInChildren<Animator>();
+        if (animator && animator.runtimeAnimatorController && !HasParameter(animator, "Run") && !HasParameter(animator, "Walk"))
+            clips = new PetClipPlayer(animator, animator.runtimeAnimatorController.animationClips);
         player = GetComponentInParent<PlayerController>();
         lightSource = GetComponentInChildren<Light>();
     }
@@ -258,14 +285,14 @@ public class PetController : MonoBehaviour
                 if (isSleeping)
                 {
                     isSleeping = false;
-                    animator.SetBool("Sleeping", false);
+                    if (clips == null) animator.SetBool("Sleeping", false);
                 }
             }
 
             if (GameTime.time - lastPlayerMove > sleepTimer && !isSleeping)
             {
                 isSleeping = true;
-                animator.SetBool("Sleeping", true);
+                if (clips == null) animator.SetBool("Sleeping", true);
             }
 
             // if (!isSleeping && Energy)
@@ -304,6 +331,33 @@ public class PetController : MonoBehaviour
     private bool following;
     private float petSpeed, playerSpeed, groundOffset, nextGround, nextWander, playerStillSince;
 
+    private const float EdgeDrop = 1.2f;         // ground this far off its player's is past an edge (a pier, a cliff)
+    private Vector3 spotOffset;
+
+    /// <summary>
+    ///     Its place beside the player and the ground there. Past the edge of a pier it stood on the seabed under the
+    ///     planks, so there it takes the player's other side, or comes in close behind.
+    /// </summary>
+    private void FindSpot(Transform playerTransform, float playerY)
+    {
+        for (var i = 0; i < 4; ++i)
+        {
+            var o = i == 0 ? offsetPosition + wanderOffset
+                : i == 1 ? offsetPosition
+                : i == 2 ? new Vector3(-offsetPosition.x, offsetPosition.y, offsetPosition.z)
+                : new Vector3(0f, offsetPosition.y, -Mathf.Max(0.8f, offsetPosition.x));
+            var at = playerTransform.TransformPoint(o);
+            at.y = playerY;
+            if (!PetGround.Find(at + Vector3.up * 3f, 8f, out var y) || Mathf.Abs(y - playerY) > EdgeDrop) continue;
+            spotOffset = o;
+            groundOffset = y - playerY;
+            return;
+        }
+        // nothing but edges around it: at its player's height
+        spotOffset = offsetPosition;
+        groundOffset = 0f;
+    }
+
     private void LateUpdate()
     {
         if (GameCache.IsAwaitingGameRestore || !player || !_transform) return;
@@ -333,12 +387,12 @@ public class PetController : MonoBehaviour
             wanderOffset = UnityEngine.Random.value < 0.35f ? Vector3.zero : new Vector3(UnityEngine.Random.Range(-1.2f, 1.2f), 0f, UnityEngine.Random.Range(-1.2f, 1.2f));
         }
 
-        var spot = playerTransform.TransformPoint(offsetPosition + wanderOffset);
         if (GameTime.time >= nextGround)
         {
             nextGround = GameTime.time + GroundEvery;
-            groundOffset = PetGround.Find(spot + Vector3.up * 3f, 8f, out var groundY) ? groundY - playerPosition.y : 0f;
+            FindSpot(playerTransform, playerPosition.y);
         }
+        var spot = playerTransform.TransformPoint(spotOffset);
         spot.y = playerPosition.y + offsetPosition.y + groundOffset;
 
         var to = spot - worldPosition;
@@ -366,7 +420,9 @@ public class PetController : MonoBehaviour
                 worldRotation = Quaternion.RotateTowards(worldRotation, Quaternion.LookRotation(look), TurnDegrees * dt * (petSpeed > MovingSpeed ? 1f : 0.35f));
         }
 
-        _transform.SetPositionAndRotation(worldPosition, worldRotation);
+        // one with nothing to animate (a gingerbread man) hops along instead of gliding
+        var hop = !animator && petSpeed > MovingSpeed ? Mathf.Abs(Mathf.Sin(GameTime.time * 9f)) * 0.12f : 0f;
+        _transform.SetPositionAndRotation(worldPosition + Vector3.up * hop, worldRotation);
     }
 
     private void DisableChristmasEquipment()
@@ -432,6 +488,13 @@ public class PetController : MonoBehaviour
 
     private void UpdateAnimator(bool playerIsMoving)
     {
+        if (clips != null)
+        {
+            clips.Play(playerIsMoving ? PetClipPlayer.Kind.Move : isSleeping && clips.Has(PetClipPlayer.Kind.Sleep) ? PetClipPlayer.Kind.Sleep : PetClipPlayer.Kind.Idle);
+            clips.Tick();
+            return;
+        }
+
         if (playerWasMoving != playerIsMoving)
         {
             animator.SetFloat("Walk", playerIsMoving ? movementSpeed : 0);

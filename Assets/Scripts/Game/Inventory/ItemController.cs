@@ -234,6 +234,7 @@ public class ItemController : MonoBehaviour
             if (prefab)
             {
                 model = Instantiate(prefab, transform);
+                if (Category == ItemCategory.Pet) PetController.EnsureOn(model);
                 if (OffHand)
                 {
                     var t = model.transform;
