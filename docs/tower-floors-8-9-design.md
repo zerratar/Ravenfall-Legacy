@@ -1,6 +1,8 @@
 # Tower floors 8 and 9
 
-A proposal, 2026-12-26. Nothing here is built. The owner wants two more floors now, so that only floor 10 is left for v1.0.
+The owner agreed to both themes on 2026-12-26, and to the places being designed here rather than by Astra this time. Floor 8's
+rules are in the server (`Tower.cs`); concept pictures are in `docs/mockups/tower/band8` and `band9`, painted by
+`tools/tower/floor89-concepts.cs`. No place is built yet. The owner wants two more floors now, so that only floor 10 is left for v1.0.
 
 | | Floor 8 | Floor 9 |
 |---|---|---|
@@ -101,7 +103,7 @@ As floor 7 was, since that went well:
    editor open.)
 2. **Server side:** the parts, monsters, bosses, quests, sigils and town work. Simulated with groups of 35, with parts at 20
    to 30 minutes.
-3. **Places:** floor 8 first. The owner decides whether Astra designs the places again, as for floor 7.
+3. **Places:** floor 8 first, modeled from the concepts in Blender as floor 7's were.
 4. **Monsters, bosses and their moves, the towns and their people.**
 5. **Played through with a crowd**, icons, quest pictures, music, website pages.
 
@@ -109,5 +111,4 @@ Tower jewelry for a new floor needs `SetKeepsakeLevel(floor)`, or it has no sock
 
 ## Decisions for the owner
 
-1. **The two themes.**
-2. **Astra for the places again?**
+1. **Saltlantern:** `concept-town-a` (the lighthouse in the middle) or `concept-town-b` (terraces of a reef).
