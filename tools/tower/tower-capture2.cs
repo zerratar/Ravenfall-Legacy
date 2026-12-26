@@ -6,6 +6,7 @@ var path = System.IO.File.ReadAllText(System.IO.Path.Combine(tmp, "tower-capture
 var main = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
 var fog = UnityEngine.RenderSettings.fog; var fogColor = UnityEngine.RenderSettings.fogColor; var fogDensity = UnityEngine.RenderSettings.fogDensity; var fogMode = UnityEngine.RenderSettings.fogMode;
 var amb = UnityEngine.RenderSettings.ambientMode; var sky = UnityEngine.RenderSettings.ambientSkyColor; var eq = UnityEngine.RenderSettings.ambientEquatorColor; var gr = UnityEngine.RenderSettings.ambientGroundColor;
+var noSea = Ocean.NoSeaAt;
 var sun = UnityEngine.RenderSettings.sun;
 var sunRot = sun ? sun.transform.rotation : UnityEngine.Quaternion.identity; var sunColor = sun ? sun.color : UnityEngine.Color.white; var sunInt = sun ? sun.intensity : 1f;
 try
@@ -27,6 +28,19 @@ try
     var shotText = System.IO.File.ReadAllLines(System.IO.Path.Combine(tmp, "tower-shots.txt"));
     var shots = shotText.Where(l => l.Trim().Length > 0).Select(l => { var p = l.Split(' '); System.Func<int, float> f = i => float.Parse(p[i], System.Globalization.CultureInfo.InvariantCulture); return (name: p[0], pos: new UnityEngine.Vector3(f(1), f(2), f(3)), look: new UnityEngine.Vector3(f(4), f(5), f(6))); }).ToArray();
 
+    // monsters on their spots, for the scale (any file at %TEMP%/tower-capture-fill.txt; the scene is closed unsaved)
+    if (System.IO.File.Exists(System.IO.Path.Combine(tmp, "tower-capture-fill.txt")) && floor is TowerFloor filled && filled.Templates && filled.Spawns)
+        for (var i = 0; i < filled.Spawns.childCount * 2 && filled.Templates.childCount > 0; i++)
+        {
+            var spot = filled.Spawns.GetChild(i / 2);
+            var m = UnityEngine.Object.Instantiate(filled.Templates.GetChild(i / 2 % filled.Templates.childCount).gameObject, filled.transform);
+            m.transform.position = spot.position + spot.right * (i % 2 * 2.4f - 1.2f); m.transform.rotation = UnityEngine.Quaternion.Euler(0f, i * 77f, 0f);
+            var an = m.GetComponentInChildren<UnityEngine.Animator>(); if (an && an.runtimeAnimatorController) foreach (var clip in an.runtimeAnimatorController.animationClips) if (clip.name.Contains("Idle")) { clip.SampleAnimation(an.gameObject, clip.length * 0.3f); break; }
+        }
+    // a place under the sea: its whale and fish where they start (and the whale's shadow)
+    // and the world's ocean goes, as it does in the game at a tower place (Ocean.NoSeaAt)
+    Ocean.NoSeaAt = _ => true;
+    foreach (var sea in floor.GetComponentsInChildren<TowerSea>()) sea.Pose(0f);
     foreach (var s in shots)
     {
         cam.transform.position = o + s.pos;
@@ -47,6 +61,7 @@ try
     UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
 }
 catch (System.Exception e) { log.AppendLine("ERROR " + e); }
+Ocean.NoSeaAt = noSea;
 UnityEngine.RenderSettings.fog = fog; UnityEngine.RenderSettings.fogColor = fogColor; UnityEngine.RenderSettings.fogDensity = fogDensity; UnityEngine.RenderSettings.fogMode = fogMode;
 UnityEngine.RenderSettings.ambientMode = amb; UnityEngine.RenderSettings.ambientSkyColor = sky; UnityEngine.RenderSettings.ambientEquatorColor = eq; UnityEngine.RenderSettings.ambientGroundColor = gr;
 if (sun) { sun.transform.rotation = sunRot; sun.color = sunColor; sun.intensity = sunInt; }

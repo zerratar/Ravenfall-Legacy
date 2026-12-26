@@ -1,6 +1,6 @@
 // Run with: unity command eval_file --file tools/tower/tower-monsters.cs (edit mode, MainWorld open)
 //
-// Makes the monsters the tower's floors 5 and 6 need that the game did not have (docs/tower-floor5-handoff.md and
+// Makes the monsters the tower's floors 5 to 8 need that the game did not have (docs/tower-floor5-handoff.md and
 // docs/tower-floor6-handoff.md, "NEW models"): one prefab per kind in Assets/World/Enemies/Forge and
 // Assets/World/Enemies/Samurai, and one EnemyDefinitionAsset per kind in Assets/World/Enemies (the floors find their
 // templates by the definition's id, RavenNest.Combat.Tower's Model). Made the way the Dark Fortress ones are
@@ -20,6 +20,7 @@ var log = new System.Text.StringBuilder();
 var RV = "Assets/PolygonFantasyRivals/Prefabs/";
 var SE = "Assets/Synty/PolygonSamuraiEmpire/Prefabs/";
 var ER = "Assets/PolygonElvenRealm/Prefabs/";
+var PR = "Assets/Synty/PolygonPirateRealm/Prefabs/";
 // only the rows whose id starts with what %TEMP%/tower-monsters-only.txt says (e.g. "elf-"), all when there is none
 var onlyFile = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "tower-monsters-only.txt");
 var only = System.IO.File.Exists(onlyFile) ? System.IO.File.ReadAllText(onlyFile).Trim() : "";
@@ -41,6 +42,12 @@ var table = new[]
     "elf-rogue|Moonshade Rogue|Elven|" + ER + "Characters/SM_Chr_Rogue_Female_01.prefab|1|0|3.5|0|1|" + ER + "Weapons/SM_Wep_Dagger_08.prefab|forward|0.78 0.86 1.08",
     "elf-oracle|Starfall Oracle|Elven|" + ER + "Characters/SM_Chr_Priestess_Female_01.prefab|1|2|3.5|0.1|1|" + ER + "Weapons/SM_Wep_Staff_02.prefab|up|0.82 0.92 1.15",
     "elf-queen|Queen Ilyvaine|Elven|" + ER + "Characters/SM_Chr_Queen_Female_01.prefab|1|2|3.5|0.15|1.05|" + ER + "Weapons/SM_Wep_Staff_02.prefab|up|0.85 0.95 1.18",
+    // floor 8, the Sunken Fleet (docs/tower-floors-8-9-design.md): the Pirate Realm pack's crew, drowned (a green, cold tint)
+    "sea-sailor|Drowned Sailor|Sea|" + PR + "Characters/SM_Chr_Male_01.prefab|1|0|3.5|0.1|1|" + PR + "Weapons/SM_Wep_Sword_01.prefab|forward|0.34 0.90 0.95",
+    "sea-siren|Tideless Siren|Sea|" + PR + "Characters/SM_Chr_Creature_Female_01.prefab|1|2|3.5|0.1|1|" + PR + "Weapons/SM_Wep_Trident_01.prefab|up|-",
+    "sea-brute|Barnacle Brute|Sea|" + PR + "Characters/SM_Chr_Male_Large_01.prefab|1|0|3.5|0.3|1.1|" + PR + "Weapons/SM_Wep_Harpoon_01.prefab|up|0.50 0.92 0.92",
+    "sea-commodore|Commodore Eelbeard|Sea|" + PR + "Characters/SM_Chr_Captain_04.prefab|1|0|3.5|0.25|1|" + PR + "Weapons/SM_Wep_Sword_04.prefab|forward|0.80 0.98 0.98",
+    "sea-captain|Captain Fathom|Sea|" + PR + "Characters/SM_Chr_Captain_02.prefab|1|0|3.5|0.25|1|" + PR + "Weapons/SM_Wep_Sword_02.prefab|forward|-",
 };
 var main = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
 var all = UnityEngine.Object.FindObjectsByType<EnemyController>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None);
@@ -81,7 +88,7 @@ try
         UnityEngine.JsonUtility.FromJsonOverwrite(json, asset.Definition);
         asset.Definition.Id = id;
         asset.Definition.Name = c[1];
-        asset.Definition.Area = "Tower, " + (c[2] == "Forge" ? "the Emberforge Deeps" : c[2] == "Elven" ? "the Starfall Court" : "the Moonblossom Keep") + " (" + c[1] + ")";
+        asset.Definition.Area = "Tower, " + (c[2] == "Forge" ? "the Emberforge Deeps" : c[2] == "Elven" ? "the Starfall Court" : c[2] == "Sea" ? "the Sunken Fleet" : "the Moonblossom Keep") + " (" + c[1] + ")";
         asset.Definition.Family = (RavenNest.Combat.EnemyFamily)int.Parse(c[4]);
         asset.Definition.Style = (RavenNest.Combat.AttackStyle)int.Parse(c[5]);
         UnityEditor.EditorUtility.SetDirty(asset);
@@ -143,7 +150,7 @@ try
         if (c[9] != "-")
         {
             var weapon = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(c[9]);
-            var hand = Find(copy.transform, "Hand_R");
+            var hand = Find(copy.transform, "Hand_R"); if (!hand) hand = animator.avatar && animator.avatar.isHuman ? animator.GetBoneTransform(UnityEngine.HumanBodyBones.RightHand) : null; if (!hand) foreach (var t in copy.GetComponentsInChildren<UnityEngine.Transform>(true)) if (t.name.EndsWith("Hand_R")) { hand = t; break; }
             if (!weapon || !hand) log.AppendLine(id + ": no " + (weapon ? "right hand" : "weapon " + c[9]));
             else
             {

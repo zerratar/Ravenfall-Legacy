@@ -12,3 +12,5 @@ tools/release/windows/*.bat text eol=crlf
 Assets/World/Tower/Elven/Models/*.fbx filter=lfs diff=lfs merge=lfs -text
 # floor 7's own models, made from scratch by tools/tower/blender/astra
 Assets/World/Tower/Astra/Own/*.fbx filter=lfs diff=lfs merge=lfs -text
+# floor 8's own models, made from scratch by tools/tower/blender/sea
+Assets/World/Tower/Sea/Own/*.fbx filter=lfs diff=lfs merge=lfs -text

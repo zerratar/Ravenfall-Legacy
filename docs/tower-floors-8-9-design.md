@@ -111,4 +111,4 @@ Tower jewelry for a new floor needs `SetKeepsakeLevel(floor)`, or it has no sock
 
 ## Decisions for the owner
 
-1. **Saltlantern:** `concept-town-a` (the lighthouse in the middle) or `concept-town-b` (terraces of a reef).
+1. **Saltlantern:** decided 2026-12-26: `concept-town-a`, the lighthouse in the middle.
