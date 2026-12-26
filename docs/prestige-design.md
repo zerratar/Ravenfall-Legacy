@@ -11,6 +11,8 @@ open "Endgame" question in docs/quests-design.md.
 - **Prestige is a choice.** `!prestige attack` for one skill, `!prestige all` for every skill that stands at 999. Nobody is
   moved to a star by itself, not even those at 999 on the day it goes live.
 - **Only the star and the new level are shown**, never the 999 behind them.
+- **Everything gets a version for every star:** all the gear there is today, the recipes to craft it, the materials, and
+  the food and potions.
 - **Enchantments and gems stay on the old gear.** Giving them up is the price of changing, and keeping the old gear is fine.
 - **The first piece of a star is measured against the best gear of the star before it** (or today's best), never against
   the last bronze.
@@ -59,8 +61,7 @@ a long time, which is the opposite of a reward.
 
 - **A little strength for every prestige level.** A whole climb of 999 counts as about 100 normal levels: +10% damage,
   or health for Vitality. So every level up is worth something, and nobody jumps ahead at once.
-- **Prestige gear**, by star and prestige level: bronze at star 1 level 1, iron a bit later, and so on through the tiers.
-  Bronze is about +20% over the best gear of the star before.
+- **A full set of gear for each star**, bronze to Elder Atlarus, class gear, bows, staffs and jewelry (next section).
 - **Looks:** the star by the name tag and on the website, a title, an aura.
 - **Later:** new rows in the skill trees, and a small tree shared by the whole account (comfort, not damage).
 
@@ -75,11 +76,57 @@ an item requires: one enchantment per 50 levels (at least one), so bronze that r
 Sockets need level 25 for the first and 400 for all three, so it would have none.
 **Prestige gear counts as level 999 gear for enchantments and sockets.**
 
+## Every item, once per star
+
+Counted from the live item list, 2026-12-26: 1,640 items and 1,167 recipes. Of those, 1,139 are gear with stats (1,053 of
+them craftable), 101 food and potions, and 186 materials. One star is therefore about **1,400 new items and 1,150
+recipes**, and five stars about 7,000 items. That can only be made by a rule, not by hand:
+
+- **An item is made from the one it copies**, by the server at startup, as class gear and books are now. Each is an item of
+  its own with a fixed id, so the marketplace, trading, the clan bank, the stash and outfits work without changes.
+- **Requirements stay the same numbers**, read against the prestige level: Mithril needs level 30 today, so the first
+  star's Mithril needs one star and level 30.
+- **Recipes are copied** with every ingredient swapped for the same star's version, and need that star in Crafting,
+  Cooking or Alchemy.
+- **Materials come from gathering with a star**: the same trees, rocks and fish, at the same level numbers. This is the
+  reason to prestige the gathering skills, and those without the star can buy from those who have it.
+- **Looks:** the same model and icon with the star's color and a star mark. No new models.
+- **Names people can type in chat:** a word per star, not a symbol. Free today: Reborn, Radiant, Exalted, Mythic, Eternal.
+  So "Reborn Bronze Katana", up to "Eternal Elder Atlarus Katana".
+- **Left out:** pets, eggs, cosmetics, boats, tokens, tomes, quest items and burned food. Legendaries and tower jewelry need
+  their own answer: a Soulreaver has 918 power, and the first star's bronze katana about 1,000.
+
+### How strong an item is
+
+An item is not measured against itself but against **the best of its own kind before the star**. Bronze starts 20% above
+that, and the rest climbs evenly by level to the star's last tier:
+
+| Katana | Level | Power |
+|---|---|---|
+| Elder Atlarus, today's best | 999 | 834 |
+| Reborn Bronze | star 1, level 1 | about 1,000 |
+| Reborn Elder Bronze | star 1, level 500 | about 1,125 |
+| Reborn Elder Atlarus | star 1, level 999 | about 1,250 |
+
+"Its own kind" means the line: robes are measured against the best robe, plate against the best plate. Then a mage's cloth
+stays weaker than plate, as now.
+
+Food and potions follow the same steps. Those that give a percentage need a limit, so that five stars of them do not run
+away.
+
 ## How strong is too strong
 
-The big jump sits at the star: bronze +20%. The tiers after it are small, up to about +25% for the star's last one, and
-bring effects and looks. With +10% from levels a star, that is about 4.6 times today's strongest after all five stars.
-If the later tiers jump as today's do, it ends up far beyond that.
+A full ladder has 28 metal tiers, so the room between bronze and Elder Atlarus decides whether an upgrade can be felt:
+
+| The star's last tier, over the best before | One tier to the next | After five stars, with levels |
+|---|---|---|
+| +25% | 0.15%, nobody notices | 4.6 times |
+| +40% | 0.6% | 8 times |
+| **+50%** | 0.8% | 11 times |
+| +60% | 1.1% | 16 times |
+
+Recommended: **+50%**. Today's own ladder is much steeper, but that is what makes numbers run away. Eleven times sounds like
+a lot and is a very long way off; the later stars can be set when the first one has been played.
 
 - The tower's lower floors and the gates sync strong players down already, so those stay fair.
 - Raids and dungeons outside the gates need a check: a few star players must not make the boss too hard for the rest.
@@ -94,12 +141,13 @@ If the later tiers jump as today's do, it ends up far beyond that.
 
 ## Still open
 
-1. **Which skills first?** With nothing to lose, all can start at once. Combat has the gear to show for it. Gathering and
-   crafting need a reason: the materials and recipes for prestige gear.
-2. **How many gear tiers for one star,** and at which prestige levels?
+1. **+50% at the star's last tier?**
+2. **The words for the stars.**
+3. **Legendaries and tower jewelry:** a star version from the same boss at a higher strength, or an upgrade of the one owned?
 
 ## Order
 
 1. Stars and prestige levels on the server, in the game and on the website, with the strength per level.
-2. The first gear: bronze and iron.
-3. More tiers, tower floors past 10, tree rows, the account tree.
+2. The rule that makes a star's items, materials and recipes, for the first star only. Gathering, crafting, food, potions.
+3. Something to fight with it: tower floors past 10, stronger raids for those who want them.
+4. The next star's items when the first players get near it. Tree rows and the account tree.
