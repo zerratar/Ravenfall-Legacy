@@ -38,7 +38,7 @@ pk1 ee919b 0|pk2 e27f8b 0|ye1 f3c767 0|ye2 e6b553 0|bl1 7db1de 0|bl2 6a9dcb 0|gr
 te1 cb5e46 0|te2 b64f3c 0|te3 dc7455 0|sh1 3f846c 0|sh2 326a57 0|st1 8199a6 0|st2 6f8794 0|st3 96acb6 0|st4 5c7280 0|nv1 36559b 0|nv2 2b437c 0|pv1 8f9ea5 0|pv2 7d8c94 0|pv3 a0aeb2 0
 mz1 d3c9b2 0|mz2 6b8890 0|mz3 c79f55 0|mz4 4c8d9b 0|mz5 c2b79f 0|foam e4fbf7 55|foaml b5ecea 45|wt1 1d8a95 30|wt2 19767f 25|wt3 27a0a2 35|wt4 145f6d 20
 tn1 8d4a9e 0|tn2 723a88 0|tn3 a35fb4 0|tn4 5c2e72 0|sk1 f2b9c8 0|sk2 d88da6 0|car 8f2a3a 0|card 6f2030 0|carl aa3b48 0|pan1 35525a 0|pan2 2c454d 0
-pool 35d3c6 120|pooll 9ff5ea 160|spk 7a6a84 0|spkd 63556f 0|spkl 917f98 0|coin ffd24e 60|flame ffdc7a 255'''
+pool 1b9c97 14|pooll 9ff5ea 160|spk 7a6a84 0|spkd 63556f 0|spkl 917f98 0|coin ffd24e 60|flame ffdc7a 255'''
 cells = [c.split() for c in table.replace('\n','|').split('|')]; named = len(cells)
 cells += [['_%d'%i,'ff00ff','0'] for i in range(named,160)]   # room for more: a colour keeps its place when others are added
 C = {n:i for i,(n,_,_) in enumerate(cells)}
@@ -521,12 +521,12 @@ def jelly(k, s=1.0, seed=0):   # at its own origin, its bell up; the arms trail 
             prev = now
     for i in range(10): arm(i*tau/10, .8, r.uniform(1.7,2.7), .055, (jt,jb))
     for i in range(5): arm(i*tau/5+.3, .32, r.uniform(1.5,2.2), .17, (jl,jt))
-def arch(p, yaw, rx, rz, w=2.4, grow=True):   # a bridge of rock one walks under, thick with coral
+def arch(p, yaw, rx, rz, w=2.4, grow=1.0):   # a bridge of rock one walks under, thick with coral
     with at_frame(p, yaw):
         pts = [V(cos(a)*rx, .8*sin(a*2.3), sin(a)*rz) for a in [pi*i/19 for i in range(20)]]
         for i,q in enumerate(pts):
             f = 1.25-.38*sin(pi*i/19); blob(q+V(0,U(-.4,.4),0), V(w*f*U(.95,1.2),w*f*U(.95,1.25),w*f*U(.9,1.1)), [r4,r4,r1,r2,r3], 20)
-            if grow and 1 < i < 18:
+            if random.random() < grow and 1 < i < 18:
                 top = q+Z*w*f*.82
                 for _ in range(1+i%2): pick([coral,coral,pipes,table,tuft])(top+V(U(-.9,.9),U(-1,1),-.15), U(.8,1.4))
                 if i%4 == 1: barnacles(q-N*w*f*.95, (-N+Z*.1).normalized(), 9, 1.1, 1.5); barnacles(q+N*w*f*.95, (N+Z*.1).normalized(), 9, 1.1, 1.5)
@@ -900,6 +900,92 @@ def skull(p, yaw=0, s=1.0, hat=True, c=(bone,boned,barn)):   # its face toward -
         face(dark, V(-.12,-.89,.08), V(.12,-.89,.08), V(0,-.90,.32)); [box(V(-.33+.165*i,-.74,-.46), .13, .10, .30, c[2]) for i in range(5)]; [bar(V(-.25+.165*i,-.80,-.46), V(-.25+.165*i,-.80,-.18), .03, .03, dark, up=N) for i in range(4)]
         if hat:
             with at_frame(V(0,.05,.92), 0, -6): tricorn(1.15)
+
+# ---- rooms: the doors between them, and what smugglers and sailors leave lying about ----
+def disc(p, n_, r, c, sides=8, k=None):   # a flat round, its face along n_
+    e = n_.cross(E if abs(n_.x) < .8 else N).normalized(); f = n_.cross(e); face(c, *[p+(e*cos(b)+f*sin(b))*r for b in around(sides)], k=k)
+def leaves(half=1.8, h=4.0, wood=(w2,w1,w7), iron=i3, stud=gold):   # one gate's two leaves, each at its own hinge; the builder hangs them in every gate
+    global kind
+    for side,s in (('L',1),('R',-1)):
+        n = 4; w = half/n
+        with of_kind('Leaf%sSolid'%side):
+            for i in range(n): x = s*(i+.5)*w; bar(V(x,0,.08), V(x,0,h*(.90+.10*(i+1)/n)), w-.03, .16, pick(wood), up=N)
+            for z in (.7,h*.5,h-.75): bar(V(s*.03,-.11,z), V(s*(half-.06),-.11,z), .06, .26, iron); bar(V(s*.03,.11,z), V(s*(half-.06),.11,z), .06, .26, iron)
+            bar(V(s*.05,-.1,.8), V(s*(half-.1),-.1,h*.5-.1), .07, .18, w4)
+        with of_kind('Leaf%sLive'%side):
+            for z in (.7,h*.5,h-.75): [blob(V(s*half*q,-.15,z), V(.06,.05,.06), stud, 6) for q in (.2,.5,.8)]
+            path_tube([V(s*(half-.25),-.18,h*.42)+V(cos(b)*.16,-.03,sin(b)*.16) for b in [tau*q/8 for q in range(9)]], .035, stud, 5, caps=False)
+def gateway(p, yaw, half=1.8, h=4.0, fill=4.2, c=(w1,w4,w2), top=5.2):   # its frame; what is left of the opening beside it is boarded up. Records the gate; yaw looks toward the next room
+    record('gate', p, yaw, half, h)
+    with at_frame(p, yaw):
+        for s in (-1,1):
+            bar(V(s*(half+.28),0,-.6), V(s*(half+.28),0,h+.35), .56, .7, w4, up=N); bar(V(s*(half+.28),-.05,h-1.2), V(s*(half-.75),-.05,h+.3), .26, .3, w5)
+            x = half+.56; i = 0
+            while x < fill: w = U(.42,.6); bar(V(s*(x+w/2),U(-.05,.05),-.6), V(s*(x+w/2),U(-.05,.05),top-U(0,.7)), w-.04, .2, c[i%3], up=N); x += w; i += 1
+            for z in (1.0,3.2): bar(V(s*(half+.5),-.16,z), V(s*(fill+.1),-.16,z+U(-.2,.2)), .12, .3, w5)
+            with of_kind('Barrier'): box(V(s*(half+.1+(fill-half)/2+.3),0,-1), fill-half+.6, 1.0, 5, dark)
+            lantern(V(s*(half+1.0),-.75,h-1.0), .95, True, True, 10, 5); bar(V(s*(half+1.0),.1,h+.25), V(s*(half+1.0),-.85,h+.25), .16, .16, i3)
+        bar(V(-half-.9,0,h+.62), V(half+.9,0,h+.62), .8, .6, w4); face(pv2, V(-half,-.35,.03), V(half,-.35,.03), V(half,.35,.03), V(-half,.35,.03))
+def coins(p, r=1.6, h=.8, spill=30):   # a heap of gold with the odd jewel in it
+    n = 14; rs = [(1,0),(.80,.30),(.52,.66),(.24,.92),(.0,1.0)]; ring_ = [[p+V(cos(a)*r*q*(1+.10*sin(a*3+r)),sin(a)*r*q*(1+.10*cos(a*2)),h*z-.03) for a in around(n)] for q,z in rs[:-1]]
+    with of_kind('Live'):
+        for A,B in zip(ring_,ring_[1:]):
+            for i in range(n): face(pick([coin,gold,goldd,coin]), A[i-1], A[i], B[i], B[i-1])
+        for i in range(n): face(pick([coin,gold]), ring_[-1][i-1], ring_[-1][i], p+Z*h)
+        for i in range(spill):
+            a = U(0,tau); q = r*U(.25,1.5); z = h*max(0,1-q/r)*.95+.05; t = (V(cos(a),sin(a),0)*(.7 if q < r else .1)+V(U(-.4,.4),U(-.4,.4),1)).normalized(); disc(p+V(cos(a)*q,sin(a)*q,z+.03), t, U(.12,.19), pick([coin,coin,gold]), 7)
+        for i in range(2 if r > 1 else 0): a = U(0,tau); blob(p+V(cos(a)*r*.4,sin(a)*r*.4,h*.72), V(.16,.16,.2), pick([aqua,pink,blue]), 8)
+def sack(p, s=1.0, c=(sail,saild)): blob(p+Z*.42*s, V(.46,.42,.52)*s, list(c), 16, flat=0); tube(p+Z*.86*s, p+Z*1.12*s, .13*s, .24*s, c[1], 7); tube(p+Z*.86*s, p+Z*.92*s, .16*s, .16*s, rope, 7)
+def rope_coil(p, r=.8, turns=4, c=(rope,roped)): path_tube([p+V(cos(a)*(r-.03*a/tau),sin(a)*(r-.03*a/tau),.10+.14*a/tau) for a in [i*tau/12 for i in range(12*turns+1)]], .09, list(c), 5)
+def candle(p, h=.45, lit=True):
+    tube(p, p+Z*h, .07, .06, bone, 6)
+    if lit: blob(p+Z*(h+.13), V(.05,.05,.13), flame, 8, 'Live')
+def chandelier(p, r=1.7, drop=2.2, n=8, v=6):   # p: what it hangs from; its lit candles under the water are nobody's business
+    c = p-Z*drop; path_tube([c+D(a)*r for a in around(18)]+[c+V(r,0,0)], .16, [goldd,gold], 6, caps=False)
+    for a in around(4): chain([p+D(a)*.12, p.lerp(c+D(a)*r,.5), c+D(a)*r], .22, (goldd,gold)); bar(c+D(a)*r, c-D(a)*r, .12, .12, goldd)
+    for a in around(n): tube(c+D(a)*r+Z*.1, c+D(a)*r+Z*.24, .16, .2, gold, 6); candle(c+D(a)*r+Z*.22, U(.35,.5))
+    light(c-Z*.6, 'warm', 15, v)
+def massif(size=112, step=2.7, high=(8,13), start=.8, sheer=3.2, where=None):   # the rock the rooms are cut out of: rises steeply wherever `land` ends
+    n = int(size/step); H = {}; r_ = random.Random(5)
+    def v(i, j):
+        if (i,j) not in H:
+            x, y = (i+r_.uniform(-.28,.28))*step, (j+r_.uniform(-.28,.28))*step; o = -(where or land)(x,y)
+            t = .40*smooth(start, start+sheer*.5, o)+.60*smooth(start+sheer*1.05, start+sheer*1.8, o); lump = .5+.5*sin(x*.17+1.3)*cos(y*.15-.7)+.25*sin(x*.37-y*.29); top = high[0]+(high[1]-high[0])*clamp(lump)+r_.uniform(-.8,.8)+3.5*smooth(9,22,o)
+            H[i,j] = V(x, y, (-1.2 if o < start else 0)+top*t**.9+(r_.uniform(-.3,.5) if .2 < t < .9 else 0))
+        return H[i,j]
+    for i in range(-n,n):
+        for j in range(-n,n):
+            q = [v(i,j),v(i+1,j),v(i+1,j+1),v(i,j+1)]; m = sum(q,V(0,0))/4
+            if m.xy.length > size or max(p.z for p in q) < 0: continue
+            group('Rock_%d_%d'%(i//14,j//14)); cs = [r1,r2,r1,r3,r4]
+            if r_.random() < .5: face(r_.choice(cs), q[0], q[1], q[2]); face(r_.choice(cs), q[0], q[2], q[3])
+            else: face(r_.choice(cs), q[0], q[1], q[3]); face(r_.choice(cs), q[1], q[2], q[3])
+    def top(x, y):   # how high the rock stands there
+        i, j = int(math.floor(x/step)), int(math.floor(y/step)); f, g = x/step-i, y/step-j; return (v(i,j).z*(1-f)+v(i+1,j).z*f)*(1-g)+(v(i,j+1).z*(1-f)+v(i+1,j+1).z*f)*g
+    return top
+def spike(p, h=5.0, r=1.0):   # a tooth of purple rock
+    m = V(U(-.12,.12)*h,U(-.12,.12)*h,h); n = 6; q = [[p+m*t+D(a+t)*r*w-Z*(.4 if t == 0 else 0) for a in around(n)] for t,w in ((0,1.15),(.35,.78),(.7,.40))]
+    for A,B in zip(q,q[1:]): join(A, B, [spk,spkd,spk,spkl]);
+    for i in range(n): face([spk,spkd,spkl][i%3], q[-1][i-1], q[-1][i], p+m)
+    barrier(p, r*1.1, 3, 6)
+def planks(a, b, w, sag=0.0, rails=True, lamps=(0,), posts=5, legs=0.0, deck=True):   # a walk of boards from a to b, hanging if it sags, ropes along both sides; it can be walked on
+    d = b-a; L = d.xy.length; f = V(d.x,d.y).normalized(); s = V(f.y,-f.x); n = max(2,int(L/.58)); P = lambda t, o=0.0, z=0.0: a.lerp(b,t)+s*o+Z*(z-sag*4*t*(1-t))
+    for i in range(n): t = (i+.5)/n; e = U(-.012,.012); ww = w/2+U(-.05,.22); bar(P(t+e,-ww,-.09), P(t-e,ww,-.09+U(-.03,.03)), .53, .15, pick([w3,w6,w2,w7,w3]))
+    for o in (-w*.34,w*.34): path_tube([P(i/8,o,-.26) for i in range(9)], .15, [w4,w5], 5)
+    m = max(2,int(L/2.2)); [walk(P(i/m,-w/2+.25), P(i/m,w/2-.25), P((i+1)/m,w/2-.25), P((i+1)/m,-w/2+.25)) for i in range(m)]
+    for o in (-w/2-.02,w/2+.02):
+        if not rails: break
+        for i in range(posts):
+            t = i/(posts-1); q = P(t,o); bar(q-Z*(legs+.5), q+Z*1.5+s*U(-.05,.05), .26, .26, w4, up=N); cyl(q+Z*1.15, .22, .2, rope, n=6)
+            if i in lamps: lantern(q+Z*1.5, .85, True, False, 10, 4.5)
+        for i in range(posts-1):
+            for h in (1.25,.7): path_tube([P(i/(posts-1),o,h).lerp(P((i+1)/(posts-1),o,h),u)-Z*.25*sin(u*pi) for u in (0,.25,.5,.75,1)], .06, rope, 4, caps=False)
+            fence(P(i/(posts-1),o), P((i+1)/(posts-1),o))
+def cove_dressing(p, yaw, r, what):   # what is kept in a hollow of the rock; -Y of its yaw is the way out
+    with at_frame(p, yaw):
+        if what == 'gold': coins(V(0,.6,0), r*.62, r*.42, 46); chest(V(-r*.30,-.2,r*.12), 25, 1.25); chest(V(r*.42,.3,.0), -30, 1.0); [barrel(V(s*r*.62,.9,0), 10) for s in (-1,1)]
+        elif what == 'stores': [crate(V(x*r,y*r,z), yaw_, 1.35) for x,y,z,yaw_ in ((-.45,.35,0,8),(-.12,.45,0,-6),(-.32,.42,1.36,20),(.34,.4,0,14))]; [barrel(V(x*r,y*r,0), 0) for x,y in ((.62,.05),(.52,.62))]; [sack(V(x*r,y*r,0)) for x,y in ((-.66,-.1),(-.42,-.12))]
+        else: wheel_ = V(0,.75,1.9); path_tube([wheel_+V(cos(a)*1.5,0,sin(a)*1.5) for a in around(14)]+[wheel_+V(1.5,0,0)], .15, [w2,w3], 5, caps=False); [bar(wheel_, wheel_+V(cos(a)*2.0,0,sin(a)*2.0), .16, .16, w6, up=N) for a in around(8)]; crate(V(r*.5,.4,0), 12, 1.2); rope_coil(V(-r*.5,0,0)); barrel(V(-r*.45,.9,0), 0)
 
 taken = []
 def free(x, y, r): return all(math.hypot(x-a,y-b) > r+c for a,b,c in taken)

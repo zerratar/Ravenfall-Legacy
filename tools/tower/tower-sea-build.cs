@@ -14,7 +14,7 @@ System.IO.File.WriteAllText(tmp + "tower-sea-build.txt", "running");
 try
 {
     var key = System.IO.File.ReadAllText(tmp + "tower-sea-key.txt").Trim();
-    var title = key == "ShipGraveyard" ? "The Ship Graveyard" : key == "KelpForest" ? "The Kelp Forest" : key == "SunkenPort" ? "The Sunken Port" : key == "Maelstrom" ? "The Maelstrom" : null;
+    var title = key == "ShipGraveyard" ? "The Ship Graveyard" : key == "KelpForest" ? "The Kelp Forest" : key == "SunkenPort" ? "The Sunken Port" : key == "Maelstrom" ? "The Maelstrom" : key == "SmugglersCave" ? "The Smugglers' Cave" : key == "Flagship" ? "The Flagship" : null;
     if (title == null) throw new System.Exception("unknown place " + key);
     var own = "Assets/World/Tower/Sea/Own/"; var sea = "Assets/World/Tower/Sea/";
     var sceneName = "Tower_" + key; var path = "Assets/Scenes/Tower/" + sceneName + ".unity"; var data = "Assets/Scenes/Tower/" + sceneName;
@@ -114,7 +114,7 @@ try
     var land = Child("Sea Floor", art); land.localRotation = turned;
     var walkable = Child("Walkable", root.transform); walkable.localRotation = turned;
     var swim = Child("Swimmers", art); var extras = new System.Collections.Generic.List<UnityEngine.GameObject>(); var swimmers = new System.Collections.Generic.SortedDictionary<string, UnityEngine.Transform>();
-    var tris = 0; var drawn = 0;
+    var tris = 0; var drawn = 0; var leafs = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<(UnityEngine.Mesh mesh, string kind)>>();
     foreach (var mf in UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(own + key + ".fbx").GetComponentsInChildren<UnityEngine.MeshFilter>())
     {
         var kind = mf.name.Split('_')[0];
@@ -123,6 +123,12 @@ try
             var c = Child(mf.name, walkable).gameObject; c.AddComponent<UnityEngine.MeshCollider>().sharedMesh = mf.sharedMesh;
             if (kind == "Barrier") { var mod = c.AddComponent<Unity.AI.Navigation.NavMeshModifier>(); mod.overrideArea = true; mod.area = 1; }
             continue;
+        }
+        if (kind.StartsWith("Leaf"))
+        {
+            // a gate's door leaf, its hinge at the origin: hung in every gate below (LeafL-Solid, LeafR-Live: the side, the material)
+            var side = kind.Substring(4, 1); if (!leafs.TryGetValue(side, out var list)) leafs[side] = list = new System.Collections.Generic.List<(UnityEngine.Mesh, string)>();
+            list.Add((mf.sharedMesh, kind.Substring(5))); continue;
         }
         var fish = kind.StartsWith("Fish"); var jelly = kind.StartsWith("Jelly"); var parent = land;
         if (fish || jelly || kind == "Whale") { parent = Child(kind, swim); swimmers[kind] = parent; }
@@ -143,6 +149,8 @@ try
     var sun = UnityEngine.Quaternion.Euler(floor.SunAngles); var rng = new System.Random(8); var lights = 0;
     var rounds = new System.Collections.Generic.List<TowerSea.Swimmer>();
     var cross = new System.Collections.Generic.List<UnityEngine.Vector3>(); var ways = new System.Collections.Generic.List<(string way, UnityEngine.Vector3 at)>();
+    // a place of rooms (TowerRoute): "zone" begins a room at its arrival, the spots after it are its own, "gate" is its way on
+    var zones = new System.Collections.Generic.List<TowerZone>(); UnityEngine.Transform zonesRoot = null, gatesRoot = null;
     foreach (var line in System.IO.File.ReadAllLines("tools/tower/blender/sea/" + key + ".txt"))
     {
         if (string.IsNullOrWhiteSpace(line)) continue;
@@ -153,7 +161,33 @@ try
             case "boss": boss.localPosition = p; break;
             case "cross": cross.Add(p); break;
             case "way": ways.Add((a[4], p)); break;
-            case "spot": var s = Child("Spot", spawns); s.localPosition = p; s.localRotation = UnityEngine.Quaternion.Euler(0f, rng.Next(360), 0f); break;
+            case "zone":
+                if (!zonesRoot) { zonesRoot = Child("Zones", root.transform); gatesRoot = Child("Gates", root.transform); }
+                var zt = Child("Zone " + zones.Count + " - " + a[4], zonesRoot); var zone = zt.gameObject.AddComponent<TowerZone>(); zone.Title = a[4];
+                zone.Entry = Child("Entry", zt); zone.Entry.localPosition = p; zone.Spawns = Child("Spawns", zt); zones.Add(zone); break;
+            case "gate":
+                // x, h, y, yaw (toward the next room), half the doorway's width, its height
+                var gt = Child("Gate " + (zones.Count - 1) + " (" + zones[zones.Count - 1].Title + ")", gatesRoot); gt.localPosition = p; gt.localRotation = UnityEngine.Quaternion.Euler(0f, -F(4), 0f);
+                var gate = gt.gameObject.AddComponent<TowerGate>(); var half = F(5); var high = F(6); var hinges = new System.Collections.Generic.List<UnityEngine.Transform>(); var opens = new System.Collections.Generic.List<float>();
+                foreach (var side in new[] { "L", "R" })
+                {
+                    var hinge = Child(side == "L" ? "Left Leaf" : "Right Leaf", gt); hinge.localPosition = new UnityEngine.Vector3(side == "L" ? -half : half, 0f, 0f);
+                    foreach (var (mesh, of) in leafs[side])
+                    {
+                        var lg = Child("Leaf " + of, hinge).gameObject; lg.transform.localRotation = turned; lg.AddComponent<UnityEngine.MeshFilter>().sharedMesh = mesh;
+                        var lm = lg.AddComponent<UnityEngine.MeshRenderer>(); lm.sharedMaterial = mats[of]; for (var i = 0; i < mesh.subMeshCount; i++) tris += (int)mesh.GetIndexCount(i) / 3; drawn++;
+                    }
+                    hinges.Add(hinge); opens.Add(side == "L" ? -100f : 100f);
+                }
+                gate.Leaves = hinges.ToArray(); gate.OpenYaw = opens.ToArray();
+                var seal = Child("Seal", gt); gate.Seal = seal.gameObject; var wardAt = Child("Ward", seal); wardAt.localPosition = new UnityEngine.Vector3(0f, 0.02f, -0.35f);
+                var ward = wardAt.gameObject.AddComponent<TowerWard>(); ward.Width = half * 2f - 0.1f; ward.Height = high; ward.Apron = 2.4f; ward.Tint = new UnityEngine.Color(0.30f, 0.95f, 1f, 0.6f);
+                var sl = Child("Seal Light", gt).gameObject.AddComponent<UnityEngine.Light>(); sl.transform.localPosition = new UnityEngine.Vector3(0f, 2f, -1.6f); sl.type = UnityEngine.LightType.Point; sl.color = new UnityEngine.Color(0.35f, 0.95f, 1f); sl.range = 9f; sl.intensity = 4f; sl.shadows = UnityEngine.LightShadows.None; gate.SealLight = sl; lights++;
+                var stop = gt.gameObject.AddComponent<UnityEngine.AI.NavMeshObstacle>(); stop.shape = UnityEngine.AI.NavMeshObstacleShape.Box; stop.size = new UnityEngine.Vector3(half * 2f, 3f, 1.2f); stop.center = new UnityEngine.Vector3(0f, 1.5f, 0f); stop.carving = true; stop.carveOnlyStationary = false; stop.enabled = false;
+                zones[zones.Count - 1].Exit = gate; break;
+            case "spot":
+                if (zones.Count > 0) { var own1 = Child("Spot", zones[zones.Count - 1].Spawns); own1.localPosition = p; own1.localRotation = UnityEngine.Quaternion.Euler(0f, rng.Next(360), 0f); }
+                var s = Child("Spot", spawns); s.localPosition = p; s.localRotation = UnityEngine.Quaternion.Euler(0f, rng.Next(360), 0f); break;
             case "warm": case "cold":
                 var l = Child(a[0] == "warm" ? "Lamp" : "Glow", lamps).gameObject.AddComponent<UnityEngine.Light>(); l.transform.localPosition = p; l.type = UnityEngine.LightType.Point; l.shadows = UnityEngine.LightShadows.None;
                 l.range = F(4); l.intensity = F(5); l.color = a[0] == "warm" ? new UnityEngine.Color(1f, 0.62f, 0.28f) : new UnityEngine.Color(0.30f, 0.92f, 1f); lights++; break;
@@ -185,6 +219,18 @@ try
     }
     boss.localRotation = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(spawn.localPosition.x - boss.localPosition.x, 0f, spawn.localPosition.z - boss.localPosition.z));
 
+    if (zones.Count > 0)
+    {
+        if (zones[zones.Count - 1].Exit || zones[zones.Count - 1].SpotCount > 0) throw new System.Exception("the last room is the boss's: no gate, no spots");
+        for (var i = 0; i < zones.Count; i++)
+        {
+            if (i < zones.Count - 1 && (!zones[i].Exit || zones[i].SpotCount == 0)) throw new System.Exception("room " + zones[i].Title + " wants a gate and spots");
+            var from = zones[i].Entry.localPosition; var to = i < zones.Count - 1 ? zones[i].Exit.transform.localPosition : boss.localPosition; to.y = from.y; zones[i].Entry.localRotation = UnityEngine.Quaternion.LookRotation(to - from);
+            log.AppendLine("room " + i + " " + zones[i].Title + ", spots " + zones[i].SpotCount);
+        }
+        var route = root.AddComponent<TowerRoute>(); route.Zones = zones.ToArray(); floor.Route = route;
+        var last = zones[zones.Count - 1].Entry.localPosition; boss.localRotation = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(last.x - boss.localPosition.x, 0f, last.z - boss.localPosition.z));
+    }
     if (rounds.Count != swimmers.Count) throw new System.Exception("a swimmer without a round");
     water.Swimmers = rounds.ToArray(); water.Extras = extras.ToArray(); water.Pose(0f);
 
