@@ -35,6 +35,9 @@ public sealed class PlayerBattlePets
     public PlayerBattlePets(PlayerController owner) => this.owner = owner;
 
     public IReadOnlyList<BattlePet> Stable => stable;
+
+    /// <summary>The pets in the pet home as the server last said; null before it said (they come with a command's answer, not with the player).</summary>
+    public IReadOnlyList<BattlePet> Home { get; private set; }
     public BattlePet Active => stable.FirstOrDefault(p => p.Active && !PetEggs.IsUnhatched(p.Level));
 
     /// <summary>The owner's clan's Rookery level as the game knows it (0 without a clan or the skill).</summary>
@@ -100,8 +103,9 @@ public sealed class PlayerBattlePets
     {
         if (result == null) return;
         if (result.StableSize > 0) ServerStableSize = result.StableSize;
+        if (result.Home != null) Home = result.Home;
         if (result.Pets != null) Load(result.Pets);
-        else if (result.Pet != null)
+        else if (result.Pet != null && !result.Pet.AtHome)
         {
             var i = stable.FindIndex(p => p.Id == result.Pet.Id);
             if (i >= 0) stable[i] = result.Pet; else stable.Add(result.Pet);

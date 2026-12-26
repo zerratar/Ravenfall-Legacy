@@ -175,6 +175,9 @@ namespace RavenNest.Protocol
         /// <summary>(Guid characterId, Guid petId) -> PetResult: let go for good</summary>
         public const string PetRelease = "pets.release";
 
+        /// <summary>(Guid characterId, Guid petId, bool home) -> PetResult: to the pet home, or back to the stable</summary>
+        public const string PetHome = "pets.home";
+
         /// <summary>(Guid characterId, Guid petId, double experience) -> PetResult: what the pet earned while out</summary>
         public const string PetExperience = "pets.exp";
         public const string PetHatch = "pets.hatch";

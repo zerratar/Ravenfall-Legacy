@@ -1205,6 +1205,7 @@ public class GameManager : MonoBehaviour, IGameManager
             return;
         }
 
+        EnchantReminder.Update(this); // "you can enchant again", in chat
         AutoUseManager.Update(this); // !auto use: the next scroll when nothing runs, the next potion when one runs out
 
         //if (Input.GetKeyDown(KeyCode.L))

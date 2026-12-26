@@ -31,6 +31,7 @@
         }
 
         var cooldownExpires = result.Cooldown.GetValueOrDefault();
+        EnchantReminder.Set(player, result.Cooldown);
 
         if (cooldownExpires <= now)
         {

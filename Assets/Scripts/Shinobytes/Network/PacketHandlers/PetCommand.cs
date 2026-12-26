@@ -9,7 +9,8 @@ using RavenNest.Models;
 ///     Battle pets from chat (docs/battle-pets-design.md). !pet stays the cosmetic pet; the bot sends "pet_command" for
 ///     !pets with the action first: !pets (the pet that is out), !pets stable, !pets use (name or number), !pets away,
 ///     !pets rename (name), !pets skills, !pets slot 2 howl, !pets evolve, !pets wake (a pet item you have; the one you
-///     wear when left out), !pets hatch (egg), !pets release (name) confirm, !pets about (kind). The server keeps the
+///     wear when left out), !pets hatch (egg), !pets home (who lives in the pet home), !pets home (name), !pets fetch
+///     (name), !pets release (name) confirm, !pets about (kind). The server keeps the
 ///     stable; the answer brings it back and the pet in the world follows.
 /// </summary>
 public class PetCommand : ChatBotCommandHandler<string>
@@ -83,6 +84,16 @@ public class PetCommand : ChatBotCommandHandler<string>
                 case "awaken":
                     await Wake(player, rest, gm, client);
                     return;
+                case "home":
+                case "store":
+                case "storage":
+                    await Home(player, rest, gm, client);
+                    return;
+                case "fetch":
+                case "bring":
+                case "back":
+                    await Fetch(player, rest, gm, client);
+                    return;
                 case "release":
                 case "free":
                     await Release(player, rest, gm, client);
@@ -119,9 +130,10 @@ public class PetCommand : ChatBotCommandHandler<string>
     public static string Role(PetSpecies s) => s == null ? "" : (s.IsRare ? BattlePets.RarityName(s.Rarity) + " " : "") + Role(s.Role);
     private static string Pct(double v) => (v * 100).ToString(v * 100 < 10 ? "0.#" : "0", CultureInfo.InvariantCulture) + "%";
 
-    private static BattlePet Find(PlayerController player, string name)
+    private static BattlePet Find(PlayerController player, string name) => Find(player.BattlePets.Stable, name);
+
+    private static BattlePet Find(System.Collections.Generic.IReadOnlyList<BattlePet> stable, string name)
     {
-        var stable = player.BattlePets.Stable;
         if (string.IsNullOrWhiteSpace(name)) return null;
         if (int.TryParse(name, out var n) && n >= 1 && n <= stable.Count) return stable[n - 1];
         return stable.FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase))
@@ -173,7 +185,12 @@ public class PetCommand : ChatBotCommandHandler<string>
     private void Stable(PlayerController player, GameMessage gm, GameClient client)
     {
         var pets = player.BattlePets;
-        if (pets.Stable.Count == 0) { client.SendReply(gm, Localization.MSG_PET_NONE); return; }
+        if (pets.Stable.Count == 0)
+        {
+            if (pets.Home != null && pets.Home.Count > 0) client.SendReply(gm, Localization.MSG_PET_HOME, pets.Home.Count, BattlePets.HomePlaces, HomeList(pets.Home));
+            else client.SendReply(gm, Localization.MSG_PET_NONE);
+            return;
+        }
         var size = pets.ServerStableSize > 0 ? pets.ServerStableSize : BattlePets.StableSize(player.Stats.Taming.Level);
         client.SendReply(gm, Localization.MSG_PET_STABLE, pets.Stable.Count, size, List(player));
     }
@@ -181,11 +198,59 @@ public class PetCommand : ChatBotCommandHandler<string>
     private async Task Use(PlayerController player, string name, GameMessage gm, GameClient client)
     {
         if (Which(player, name, "use", gm, client)) return;
-        var pet = Find(player, name);
+        // one from the pet home comes straight out when the stable has a place
+        var pet = Find(player, name) ?? Find(await AtHome(player), name);
         if (pet == null) { client.SendReply(gm, Localization.MSG_PET_NOT_FOUND, name); return; }
         if (PetEggs.IsUnhatched(pet.Level)) { client.SendReply(gm, Localization.MSG_PET_NOT_HATCHED, pet.Name, player.BattlePets.MinutesLeft(pet)); return; }
         var result = await Game.RavenNest.Players.PetUseAsync(player.Id, pet.Id);
         await Result(player, gm, client, result, r => client.SendReply(gm, Localization.MSG_PET_OUT, r.Pet?.Name ?? pet.Name));
+    }
+
+    // ---------------------------------------------------------------- the pet home (docs/pet-home-design.md)
+
+    /// <summary>Who lives in the pet home; the server is asked the first time.</summary>
+    private async Task<System.Collections.Generic.IReadOnlyList<BattlePet>> AtHome(PlayerController player)
+    {
+        if (player.BattlePets.Home == null) player.BattlePets.Apply(await Game.RavenNest.Players.PetListAsync(player.Id));
+        return player.BattlePets.Home ?? Array.Empty<BattlePet>();
+    }
+
+    private static string HomeList(System.Collections.Generic.IReadOnlyList<BattlePet> home) =>
+        string.Join(", ", home.Select((p, i) => (i + 1) + ". " + p.Name + " (" + (BattlePets.GetSpecies(p.Species)?.NameAt(p.Stage) ?? p.Species) + ", " + string.Format(Localization.MSG_PET_LIST_LEVEL, p.Level) + ")"));
+
+    /// <summary>!pets home: who lives there; with a name, that pet moves in.</summary>
+    private async Task Home(PlayerController player, string name, GameMessage gm, GameClient client)
+    {
+        var home = await AtHome(player);
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            if (home.Count == 0) client.SendReply(gm, Localization.MSG_PET_HOME_EMPTY, BattlePets.HomePlaces);
+            else client.SendReply(gm, Localization.MSG_PET_HOME, home.Count, BattlePets.HomePlaces, HomeList(home));
+            return;
+        }
+        var pet = Find(player, name);
+        if (pet == null)
+        {
+            var there = Find(home, name);
+            if (there != null) client.SendReply(gm, Localization.MSG_PET_HOME_ALREADY, there.Name);
+            else client.SendReply(gm, Localization.MSG_PET_NOT_FOUND, name);
+            return;
+        }
+        if (PetEggs.IsUnhatched(pet.Level)) { client.SendReply(gm, Localization.MSG_PET_HOME_EGG, pet.Name); return; }
+        var result = await Game.RavenNest.Players.PetHomeAsync(player.Id, pet.Id, true);
+        await Result(player, gm, client, result, r => client.SendReply(gm, Localization.MSG_PET_HOME_SENT, pet.Name));
+    }
+
+    /// <summary>!pets fetch (name): back from the pet home into the stable.</summary>
+    private async Task Fetch(PlayerController player, string name, GameMessage gm, GameClient client)
+    {
+        var home = await AtHome(player);
+        if (home.Count == 0) { client.SendReply(gm, Localization.MSG_PET_HOME_EMPTY, BattlePets.HomePlaces); return; }
+        if (string.IsNullOrWhiteSpace(name)) { client.SendReply(gm, Localization.MSG_PET_WHICH, "fetch", HomeList(home)); return; }
+        var pet = Find(home, name);
+        if (pet == null) { client.SendReply(gm, Localization.MSG_PET_NOT_FOUND, name); return; }
+        var result = await Game.RavenNest.Players.PetHomeAsync(player.Id, pet.Id, false);
+        await Result(player, gm, client, result, r => client.SendReply(gm, Localization.MSG_PET_FETCHED, pet.Name));
     }
 
     private async Task Rename(PlayerController player, string name, GameMessage gm, GameClient client)
@@ -271,6 +336,14 @@ public class PetCommand : ChatBotCommandHandler<string>
         var result = await Game.RavenNest.Players.PetWakeAsync(player.Id, item.Item.Id);
         // the shared answer for a full stable is the taming one ("You could have tamed a , but...")
         if (result != null && result.Status == PetResultStatus.StableFull) { client.SendReply(gm, Localization.MSG_PET_FULL, result.Missing, player.BattlePets.NextPlaceText()); return; }
+        // woken before and living in the pet home now: back out
+        if (result != null && result.Status == PetResultStatus.AlreadyAwake && result.Pet != null && result.Pet.AtHome)
+        {
+            var name2 = result.Pet.Name;
+            result = await Game.RavenNest.Players.PetUseAsync(player.Id, result.Pet.Id);
+            await Result(player, gm, client, result, r => client.SendReply(gm, Localization.MSG_PET_OUT, name2));
+            return;
+        }
         if (result != null && result.Status == PetResultStatus.Ok && result.Pet != null && !result.Pet.Active)
         {
             // woken pets go straight out
@@ -285,7 +358,7 @@ public class PetCommand : ChatBotCommandHandler<string>
         var confirm = rest.EndsWith(" confirm", StringComparison.OrdinalIgnoreCase);
         var name = confirm ? rest.Substring(0, rest.Length - 8).Trim() : rest;
         if (Which(player, name, "release", gm, client)) return;
-        var pet = Find(player, name);
+        var pet = Find(player, name) ?? Find(await AtHome(player), name);
         if (pet == null) { client.SendReply(gm, Localization.MSG_PET_NOT_FOUND, name); return; }
         var egg = PetEggs.IsUnhatched(pet.Level);
         if (!confirm && !egg) { client.SendReply(gm, Localization.MSG_PET_RELEASE_CONFIRM, pet.Name); return; }
@@ -361,6 +434,7 @@ public class PetCommand : ChatBotCommandHandler<string>
             case PetResultStatus.NoSuchItem: client.SendReply(gm, Localization.MSG_PET_NO_ITEM, name); break;
             case PetResultStatus.NotAPetItem: client.SendReply(gm, Localization.MSG_PET_NOT_A_PET, name); break;
             case PetResultStatus.StableFull: client.SendReply(gm, Localization.MSG_PET_FULL, result.Missing, player.BattlePets.NextPlaceText()); break;
+            case PetResultStatus.HomeFull: client.SendReply(gm, Localization.MSG_PET_HOME_FULL, result.Missing); break;
             case PetResultStatus.BadName: client.SendReply(gm, Localization.MSG_PET_BAD_NAME); break;
             case PetResultStatus.NoSuchSkill: client.SendReply(gm, Localization.MSG_PET_NO_SKILL, player.BattlePets.Active?.Name ?? "Your pet", "that"); break;
             case PetResultStatus.NotLearned:

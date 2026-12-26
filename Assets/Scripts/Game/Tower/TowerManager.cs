@@ -2598,6 +2598,34 @@ public sealed partial class TowerManager : MonoBehaviour
         }
     }
 
+    /// <summary>How long a win is tried again while the server does not answer: longer than one of its restarts takes.</summary>
+    private const float SaveClearSeconds = 180f;
+    private const float SaveClearAgainSeconds = 10f;
+
+    // The win to the server, again and again while it does not answer: a restart of the server at the wrong moment cost
+    // five streams' rushes a boss (2026-12-26). The report's id is the same every time, so it is paid once.
+    private async System.Threading.Tasks.Task<TowerClearResult> SaveClear(GameManager g, int step, TowerClearReport report)
+    {
+        var until = Time.realtimeSinceStartup + SaveClearSeconds;
+        for (var tries = 1; ; ++tries)
+        {
+            try
+            {
+                var result = await g.RavenNest.Tower.ClearedAsync(step, report);
+                if (result != null) return result;
+            }
+            catch (Exception exc)
+            {
+                Shinobytes.Debug.LogError("TowerManager.Cleared: " + exc.Message);
+            }
+            if (!this || Time.realtimeSinceStartup + SaveClearAgainSeconds > until) return null;
+            Shinobytes.Debug.LogWarning("Tower: no answer to the clear of " + Tower.Short(step) + " (try " + tries + "), again in " + SaveClearAgainSeconds + " s.");
+            if (tries == 1) Announce(Localization.MSG_TOWER_CLEAR_WAITING);
+            await System.Threading.Tasks.Task.Delay((int)(SaveClearAgainSeconds * 1000));
+            if (!this) return null;
+        }
+    }
+
     private async System.Threading.Tasks.Task WonAsync(TowerFloorDefinition def, EnemyController boss)
     {
         var area = fightArea;
@@ -2622,7 +2650,7 @@ public sealed partial class TowerManager : MonoBehaviour
             .Where(e => e != null && ids.Contains(e.PlayerId))
             .Select(e => new TowerFighterReport { CharacterId = e.PlayerId, Damage = e.Damage, Healing = e.Healing, Taken = e.Taken })
             .ToArray();
-        var report = new TowerClearReport { Characters = ids, LastHits = LastBlows(), Strength = fightStrength, Seconds = Math.Round(seconds, 1), Fighters = fighters };
+        var report = new TowerClearReport { Id = Guid.NewGuid(), Characters = ids, LastHits = LastBlows(), Strength = fightStrength, Seconds = Math.Round(seconds, 1), Fighters = fighters };
         // the part is wrapped up: nobody new comes onto it, and it stays loaded until everyone is in the town
         clearing = area;
         LastLoss = null;
@@ -2654,15 +2682,8 @@ public sealed partial class TowerManager : MonoBehaviour
         }
 
         var g = Game;
-        TowerClearResult result = null;
-        try
-        {
-            result = await g.RavenNest.Tower.ClearedAsync(floorNumber, report);
-        }
-        catch (Exception exc)
-        {
-            Shinobytes.Debug.LogError("TowerManager.Cleared: " + exc.Message);
-        }
+        var result = await SaveClear(g, floorNumber, report);
+        if (!this) return;
 
         if (result == null || !result.Success)
         {

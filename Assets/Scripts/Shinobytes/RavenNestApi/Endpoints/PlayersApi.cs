@@ -268,6 +268,10 @@ namespace RavenNest.SDK.Endpoints
         public Task<PetResult> PetEvolveAsync(Guid characterId, Guid petId) =>
             client.UseV2 ? client.V2.Commands.CallAsync<PetResult>(Commands.PetEvolve, CommandArgs.Pack(characterId, petId)) : Task.FromResult<PetResult>(null);
 
+        /// <summary>A pet to the pet home, or back to the stable.</summary>
+        public Task<PetResult> PetHomeAsync(Guid characterId, Guid petId, bool home) =>
+            client.UseV2 ? client.V2.Commands.CallAsync<PetResult>(Commands.PetHome, CommandArgs.Pack(characterId, petId, home)) : Task.FromResult<PetResult>(null);
+
         public Task<PetResult> PetReleaseAsync(Guid characterId, Guid petId) =>
             client.UseV2 ? client.V2.Commands.CallAsync<PetResult>(Commands.PetRelease, CommandArgs.Pack(characterId, petId)) : Task.FromResult<PetResult>(null);
 

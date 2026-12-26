@@ -436,7 +436,7 @@ public static class Localization
     public static string UI_CHAIN_KENNEL_2 = "'Good. Now keep it at your side and let it learn. A pet that walks with you grows with you.'";
     public static string UI_CHAIN_KENNEL_3 = "'Treats. A tamer without treats is just a stranger in a field. Bring shrimp. Raw. They can tell.'";
     public static string UI_CHAIN_KENNEL_4 = "'What is the first rule of taming?' 1) Show no fear 2) Bring snacks 3) Let it think it tamed you";
-    public static string UI_CHAIN_KENNEL_5 = "'Now you have it. One friend is a pet. Three more is a pack. Go and tame them.' (A full stable? !pets release frees a place.)";
+    public static string UI_CHAIN_KENNEL_5 = "'Now you have it. One friend is a pet. Three more is a pack. Go and tame them.' (A full stable? !pets home sends one home and frees a place.)";
     public static string UI_CHAIN_KENNEL_6 = "'A pack has to run. Take them out and show them the world. The parts with teeth.'";
     public static string UI_CHAIN_KENNEL_7 = "'Last lesson: patience. Keep taming, keep walking. Come back when you both know more.'";
     public static string UI_CHAIN_KENNEL_END = "The kennel master hands you a warm egg wrapped in a scarf. 'Found it in the hay. It growls. Should suit you.' The Wolf Pup Egg is yours: !pets hatch.";
@@ -2410,6 +2410,7 @@ public static class Localization
     public static string MSG_SUBSTITUTION_GEM_PART = "{0} found a {1}, a gem that can't be made: in armor it slips its wearer out of a boss's slam or spit as a shadow";
     public static string MSG_TOWER_BOSS_LOST_TIME = Meta("tower", "fail") + "Time is up and {boss} still stands. Regroup and try again in {seconds} seconds.";
     public static string MSG_TOWER_BOSS_LOST_FALLEN = Meta("tower", "fail") + "Everyone fell to {boss}. Regroup and try again in {seconds} seconds.";
+    public static string MSG_TOWER_CLEAR_WAITING = Meta("tower", "info") + "The boss fell, but the server is not answering. Saving the win is tried again for a few minutes.";
     public static string MSG_TOWER_CLEAR_FAILED = Meta("tower", "fail") + "The boss fell, but the clear could not be saved: {reason}. It can be tried again with !tower boss.";
     public static string MSG_TOWER_BOSS_ADDS = Meta("tower", "info") + "{boss} calls for help! {count} more join the fight ({monster}). Deal with them first!";
     public static string MSG_TOWER_BOSS_ENRAGED = Meta("tower", "info") + "{boss} is enraged! It strikes faster and harder now. Finish it!";
@@ -2479,7 +2480,7 @@ public static class Localization
     public static string MSG_GEM_SHADOWSTONE_INFO = Meta("gems") + "Shadowstone: a gem that is only found. In armor, Substitution: a chance to escape a boss's slam or spit as a shadow ({chipped} for Chipped, {perfect} for Perfect). It always comes back when taken out.";
 
     // battle pets (docs/battle-pets-design.md)
-    public static string MSG_PET_USAGE = Meta("pets", "fail") + "Get a battle pet: !pets starter fox, bear or fawn; !pets wake (a pet item you own); !tame (creature); !pets hatch (egg). Then: !pets (the one out), !pets stable, !pets use (name), !pets away, !pets rename (new name, for the one out), !pets skills, !pets slot 2 howl, !pets evolve, !pets release (name), !pets about (kind).";
+    public static string MSG_PET_USAGE = Meta("pets", "fail") + "Get a battle pet: !pets starter fox, bear or fawn; !pets wake (a pet item you own); !tame (creature); !pets hatch (egg). Then: !pets (the one out), !pets stable, !pets use (name), !pets away, !pets rename (new name, for the one out), !pets skills, !pets slot 2 howl, !pets evolve, !pets home (name), !pets fetch (name), !pets release (name), !pets about (kind).";
     public static string MSG_PET_NEXT_EVOLVE_GEMS = "Evolves into {0} at level {1} (Taming {2}) for {3}.";
     public static string MSG_PET_EGGS = Meta("pets") + "Eggs in your bag: {eggs}. !pets hatch (egg) puts one in your stable to warm while you play.";
     public static string MSG_PET_NO_EGGS = Meta("pets", "fail") + "You have no pet eggs. They turn up now and then in dungeons, raids, tower chests, quests, play streaks and island events, and while gathering once you have learned Nest Finder.";
@@ -2491,8 +2492,15 @@ public static class Localization
     public static string MSG_STREAM_QUEST_EGG = Meta("quests", "egg") + "{player} added the most to the stream's quest and found a {egg}!";
     public static string MSG_PET_HATCHED = Meta("pets") + "{player}'s {egg} hatched into a {kind}!";
     public static string MSG_PET_HATCH_TAMING = Meta("pets", "fail") + "A {egg} needs Taming {level} to hatch. Taming trains while a battle pet is out with you; keep the egg until then.";
-    public static string MSG_PET_HATCH_FULL = Meta("pets", "fail") + "Your stable is full ({size}), and an egg takes a place too. !pets release (name) frees a place.{next}";
-    public static string MSG_PET_FULL = Meta("pets", "fail") + "Your stable is full ({size}). !pets release (name) frees a place.{next}";
+    public static string MSG_PET_HATCH_FULL = Meta("pets", "fail") + "Your stable is full ({size}), and an egg takes a place too. !pets home (name) sends a pet to the pet home and frees one.{next}";
+    public static string MSG_PET_FULL = Meta("pets", "fail") + "Your stable is full ({size}). !pets home (name) sends a pet to the pet home and frees a place.{next}";
+    public static string MSG_PET_HOME = Meta("pets") + "In the pet home ({count} of {size}): {pets}. !pets fetch (name) brings one back.";
+    public static string MSG_PET_HOME_EMPTY = Meta("pets") + "Nobody lives in your pet home yet. !pets home (name) sends a pet there: it keeps its level and skills, and takes no place in the stable. There is room for {size}.";
+    public static string MSG_PET_HOME_SENT = Meta("pets") + "{name} went home for a long nap. !pets fetch {name} brings it back.";
+    public static string MSG_PET_HOME_ALREADY = Meta("pets", "fail") + "{name} is at home already. !pets fetch {name} brings it back.";
+    public static string MSG_PET_HOME_EGG = Meta("pets", "fail") + "{name} has to hatch first: the pet home is no place to warm an egg. !pets release {name} puts it back in your bag.";
+    public static string MSG_PET_HOME_FULL = Meta("pets", "fail") + "Your pet home is full ({size}). !pets fetch (name) brings a pet back to the stable.";
+    public static string MSG_PET_FETCHED = Meta("pets") + "{name} is back in the stable. !pets use {name} sends it out.";
     public static string MSG_PET_NEXT_PLACE = " Your next place opens at Taming {0}.";
     public static string MSG_PET_WHICH = Meta("pets", "fail") + "Which pet? !pets {action} (name or number): {pets}.";
     public static string MSG_PET_WAKE_NOT_WORN = Meta("pets", "fail") + "You are not wearing a pet. !pets wake (pet name) wakes one from your bag, for example !pets wake raven.";
@@ -2531,7 +2539,7 @@ public static class Localization
     public static string MSG_PET_NOT_LEARNED = Meta("pets", "fail") + "{name} learns {skill} at level {level}.";
     public static string MSG_PET_NO_SLOT = Meta("pets", "fail") + "{name} has {count} skill slots.";
     public static string MSG_PET_BAD_NAME = Meta("pets", "fail") + "That name will not do: letters, numbers and spaces only.";
-    public static string MSG_PET_RELEASE_CONFIRM = Meta("pets", "fail") + "Letting {name} go is for good. !pets release {name} confirm, if you are sure.";
+    public static string MSG_PET_RELEASE_CONFIRM = Meta("pets", "fail") + "Letting {name} go is for good (!pets home {name} keeps it without a place in the stable). !pets release {name} confirm, if you are sure.";
     public static string MSG_PET_RELEASED = Meta("pets") + "{name} went back to the wild. It looked back once.";
     public static string MSG_PET_ABOUT = Meta("pets") + "{kind} ({role}, {element}, {strike}): {blurb} {how} Stages: {stages}.";
     public static string MSG_PET_ABOUT_TAME = "Tame it with !tame {2} at Taming {0} (each one you defeat is a try); it loves {1}.";
@@ -2543,7 +2551,7 @@ public static class Localization
     public static string MSG_PET_STARTER_HAVE = Meta("pets", "fail") + "Starter pets are for an empty stable, and yours has pets in it already. !pets stable lists them.";
     public static string MSG_PET_ERROR = Meta("pets", "fail") + "Your pet did not hear you. Try again in a moment.";
     public static string MSG_PET_TAMED = Meta("pets") + "{player} tamed a {kind}! Taming stops with a tame: !tame {creature} again for another.";
-    public static string MSG_PET_STABLE_FULL = Meta("pets", "fail") + "You could have tamed a {kind}, but your stable is full ({size}), so taming has stopped. !pets release (name) frees a place.{next}";
+    public static string MSG_PET_STABLE_FULL = Meta("pets", "fail") + "You could have tamed a {kind}, but your stable is full ({size}), so taming has stopped. !pets home (name) sends a pet to the pet home and frees a place.{next}";
     public static string MSG_PET_KNOCKED_OUT_SHORT = "Knocked out!";
     public static string MSG_PET_LEVEL_SHORT = "Level {0}!";
     public static string MSG_TAME_STARTED = Meta("pets") + "Taming {kind}: each one you defeat is a try ({chance} each, Taming {level}), and every try trains Taming. It stops when you tame one; !tame {kind2} again for another. {treat}";
@@ -3924,6 +3932,8 @@ public static class Localization
     public static string UI_SETTINGS_BOT_RAID = "Raid results";
     public static string UI_SETTINGS_MILESTONE_AURAS = "Milestone auras";
     public static string UI_SETTINGS_MILESTONE_AURAS_HINT = "A ring of light at the feet of characters with a combat skill at 250 (bronze), 500 (silver), 750 (gold) or 999. Off in potato mode.";
+    public static string UI_SETTINGS_BOT_ENCHANT = "Ready to enchant";
+    public static string UI_SETTINGS_BOT_ENCHANT_HINT = "Tells players in chat when their enchanting cooldown is over. Several at about the same time share one message.";
     public static string UI_SETTINGS_BOT_ACHIEVEMENTS = "Achievements";
     public static string UI_SETTINGS_BOT_ACHIEVEMENTS_HINT = "A chat message when a player earns an achievement. Off: they still earn it and its title, and see it with !achievements.";
     public static string UI_SETTINGS_BOT_ITEMS = "Loot announcements";
@@ -4709,6 +4719,10 @@ public static class Localization
     public static string MSG_ENCHANT_COOLDOWN_UNAVAILABLE = Meta("enchanting", "fail", "cooldown") + "Unable to get cooldown from the server right now. Please try again later.";
     public static string MSG_ENCHANT_NO_COOLDOWN = Meta("enchanting", "info", "cooldown") + "You do not have any cooldown.";
     public static string MSG_ENCHANT_COOLDOWN_CLEAR_INFO = Meta("enchanting", "info", "cooldown") + "You have to wait {timeLeft} before you can try to enchant something again. If you want to clear this cooldown, use !enchant clear cooldown, this will cost {pricePerSecond} coins per second. ~Total {totalCost} coins";
+
+    // EnchantReminder
+    public static string MSG_ENCHANT_READY = Meta("enchanting", "info", "cooldown") + "You can enchant again!";
+    public static string MSG_ENCHANT_READY_MANY = Meta("enchanting", "info", "cooldown") + "Ready to enchant again: {players}.";
 
     // the {timeLeft} above, built in the game, so {0} style
     public static string MSG_ENCHANT_TIME_ONE_HOUR = "1 hour";

@@ -37,6 +37,7 @@ public class ClearEnchantmentCooldown : ChatBotCommandHandler
             if (result != null && result.Success)
             {
                 var totalCost = result.TotalCost;
+                EnchantReminder.Forget(player.Id);
                 client.SendReply(gm, Localization.MSG_ENCHANT_COOLDOWN_CLEARED, totalCost);
                 return;
             }

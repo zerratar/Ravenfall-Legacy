@@ -112,6 +112,9 @@ public class EnchantItem : ChatBotCommandHandler<string>
             return;
         }
 
+        // when it is ready again (EnchantReminder); an item that cannot be enchanted starts no cooldown
+        if (result.Cooldown != null) EnchantReminder.Set(player, result.Cooldown);
+
         var cooldown = result.Cooldown.GetValueOrDefault() - System.DateTime.UtcNow;
         var cooldownString = GetCooldownString(cooldown);
         if (!result.Success)

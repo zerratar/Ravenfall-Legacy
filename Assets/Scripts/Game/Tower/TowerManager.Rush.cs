@@ -620,10 +620,10 @@ public sealed partial class TowerManager
     }
 
     /// <summary>
-    ///     How long after its boss fell the rush waits for the server's answer at most: past the request's own timeout
-    ///     (100 s) and the fall. It never came once, and the rush stood on that part for hours.
+    ///     How long after its boss fell the rush waits for the server's answer at most: past all the tries (SaveClear), the
+    ///     last one's own timeout (100 s) and the fall. It never came once, and the rush stood on that part for hours.
     /// </summary>
-    private const float RushAnswerSeconds = 150f;
+    private const float RushAnswerSeconds = SaveClearSeconds + 120f;
 
     // The win's answer never came, or handling it failed: the boss is left out and the rush goes on to the next, as after
     // a refused clear, so it is never stuck waiting.
