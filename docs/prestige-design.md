@@ -79,20 +79,31 @@ Sockets need level 25 for the first and 400 for all three, so it would have none
 ## Every item, once per star
 
 Counted from the live item list, 2026-12-26: 1,640 items and 1,167 recipes. Of those, 1,139 are gear with stats (1,053 of
-them craftable), 101 food and potions, and 186 materials. One star is therefore about **1,400 new items and 1,150
-recipes**, and five stars about 7,000 items. That can only be made by a rule, not by hand:
+them craftable), 101 food and potions, and 186 materials. Written out, that is about
+1,400 more items and 1,150 more recipes a star. **None of them are stored.** One item stays one item, and the star is a
+number on it:
 
-- **An item is made from the one it copies**, by the server at startup, as class gear and books are now. Each is an item of
-  its own with a fixed id, so the marketplace, trading, the clan bank, the stash and outfits work without changes.
+- **The star is part of the item's id.** "Bronze Katana with one star" has an id worked out from the Bronze Katana's id and
+  the star, and the same way back. Whoever asks for it gets the bronze katana with its values raised by the rule below,
+  worked out once and kept in memory. Nothing is added to the item table, nor to what the game downloads.
+- **Why in the id, and not a star column on the player's item:** 23 kinds of records point at an item (inventory, stash,
+  clan bank, marketplace, vendor, trades, drops, recipes, streamer shop and more). They carry the id along already. With a
+  column, each of them and every place that moves an item has to carry the star too, and the first one forgotten turns
+  somebody's star gear into plain bronze.
+- **Few places to change:** the server looks an item up in `GameData.GetItem` and the game in `ItemManager.Get`. The same
+  shared code (RavenNest.Combat) does the rule in both. The 28 places on the server that go through the whole item list
+  need a look one by one (item search, marketplace, website lists).
+- **A fix to the bronze katana fixes all its stars**, and changing the rule changes every star item at once.
+- **An older game does not know these ids**, so the server leaves star items out for it, like other new things.
 - **Requirements stay the same numbers**, read against the prestige level: Mithril needs level 30 today, so the first
   star's Mithril needs one star and level 30.
-- **Recipes are copied** with every ingredient swapped for the same star's version, and need that star in Crafting,
-  Cooking or Alchemy.
+- **Recipes work the same way:** the recipe there is, with every ingredient as the same star's version, and that star needed
+  in Crafting, Cooking or Alchemy.
 - **Materials come from gathering with a star**: the same trees, rocks and fish, at the same level numbers. This is the
   reason to prestige the gathering skills, and those without the star can buy from those who have it.
 - **Looks:** the same model and icon with the star's color and a star mark. No new models.
 - **Names people can type in chat:** a word per star, not a symbol. Free today: Reborn, Radiant, Exalted, Mythic, Eternal.
-  So "Reborn Bronze Katana", up to "Eternal Elder Atlarus Katana".
+  So "Reborn Bronze Katana", up to "Eternal Elder Atlarus Katana". The word is read first, then the item is searched as today.
 - **Left out:** pets, eggs, cosmetics, boats, tokens, tomes, quest items and burned food. Legendaries and tower jewelry need
   their own answer: a Soulreaver has 918 power, and the first star's bronze katana about 1,000.
 
@@ -148,6 +159,6 @@ a lot and is a very long way off; the later stars can be set when the first one 
 ## Order
 
 1. Stars and prestige levels on the server, in the game and on the website, with the strength per level.
-2. The rule that makes a star's items, materials and recipes, for the first star only. Gathering, crafting, food, potions.
+2. The star in the item id and the rule for its values and recipes, open for the first star only. Gathering, crafting, food, potions.
 3. Something to fight with it: tower floors past 10, stronger raids for those who want them.
-4. The next star's items when the first players get near it. Tree rows and the account tree.
+4. The next star opened when the first players get near it. Tree rows and the account tree.
