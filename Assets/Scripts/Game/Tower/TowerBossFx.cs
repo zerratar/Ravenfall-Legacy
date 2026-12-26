@@ -27,6 +27,8 @@ public static class TowerBossFx
     /// </summary>
     public static Color DustColor(string biome) => biome == "ice" || biome == "elven"
         ? new Color(0.56f, 0.64f, 0.74f, 0.85f)
+        // sand off a sea floor
+        : biome == "sea" ? new Color(0.66f, 0.60f, 0.47f, 0.85f)
         : new Color(0.5f, 0.45f, 0.38f, 0.85f);
 
     /// <summary>A spit's colour by the boss's element: poison green, ice blue, lightning yellow, fire orange; muck else.</summary>
@@ -66,6 +68,19 @@ public static class TowerBossFx
         renderer.receiveShadows = false;
         go.transform.SetPositionAndRotation(Ground(centre) + Vector3.up * 0.07f, Quaternion.Euler(90f, 0f, 0f));
         go.transform.localScale = new Vector3(radius * 2f, radius * 2f, 1f);
+        return go;
+    }
+
+    /// <summary>A line on the ground from <paramref name="from"/> to <paramref name="to"/> that fills from its start on (<see cref="Fill"/>).</summary>
+    public static GameObject TelegraphLine(Vector3 from, Vector3 to, float width, Color color, out Material material)
+    {
+        var go = Telegraph((from + to) * 0.5f, 1f, color, out material);
+        if (!go) return null;
+        material.SetFloat(LineId, 1f);
+        var along = to - from;
+        along.y = 0f;
+        go.transform.rotation = Quaternion.LookRotation(along.normalized) * Quaternion.Euler(90f, 0f, 0f);
+        go.transform.localScale = new Vector3(width, along.magnitude, 1f);
         return go;
     }
 
@@ -246,6 +261,42 @@ public static class TowerBossFx
         FadeOut(drops);
         Emit(drops, 34);
         DustRing(ground, radius, new Color(color.r * 0.8f, color.g * 0.8f, color.b * 0.8f, 0.5f), 30, 0.45f, 0.7f);
+    }
+
+    // ---- The kraken's arms -------------------------------------------------------------------------------------
+
+    /// <summary>An arm breaks out of the sand.</summary>
+    public static void ArmBurst(Vector3 at)
+    {
+        var ground = Ground(at);
+        GameSounds.Play(SoundKind.RockDebris, ground, 0.7f, 0.1f);
+        if (SettingsApplier.BossEffects) DustRing(ground, 3.4f, DustColor("sea"), 26, 0.7f, 1.1f);
+    }
+
+    /// <summary>An arm comes down along its line: sand thrown up all the way, a thud, and the camera shakes a little.</summary>
+    public static void ArmImpact(Vector3 from, Vector3 to, float halfWidth)
+    {
+        var middle = Ground((from + to) * 0.5f);
+        GameSounds.Play(SoundKind.RockImpact, middle, 0.8f, 0.08f);
+        ShakeCamera(middle, 0.12f, 0.3f);
+        if (!SettingsApplier.BossEffects) return;
+        var along = to - from;
+        along.y = 0f;
+        var sand = Burst("Tower Arm Dust", middle + Vector3.up * 0.3f, Dust(), 1.4f);
+        sand.transform.rotation = Quaternion.LookRotation(along.normalized);
+        var main = sand.main;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.6f, 1f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, 3.4f);
+        main.startSize = new ParticleSystem.MinMaxCurve(halfWidth * 0.5f, halfWidth * 1.1f);
+        main.startColor = DustColor("sea");
+        main.gravityModifier = -0.02f;
+        var shape = sand.shape;
+        shape.shapeType = ParticleSystemShapeType.Box;
+        shape.scale = new Vector3(halfWidth * 2f, 0.2f, along.magnitude);
+        shape.randomDirectionAmount = 1f;
+        Grow(sand, 1.6f);
+        FadeOut(sand);
+        Emit(sand, Mathf.Clamp(Mathf.RoundToInt(along.magnitude * 2f), 20, 60));
     }
 
     // ---- Knockback ----------------------------------------------------------------------------------------------

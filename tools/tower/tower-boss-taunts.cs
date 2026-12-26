@@ -59,6 +59,14 @@ var entries = new (string Model, UnityEngine.AnimationClip Clip, float Speed)[]
     ("elf-rogue", cheer2, 1.05f),
     ("elf-oracle", cheer2, 0.85f),
     ("elf-queen", cheer2, 0.7f),
+    // the Sunken Fleet (floor 8): the crew and the officers cheer, the siren and the captain raise their arms; the crab,
+    // the cow, the bunny and the jelly have rigs of their own and wind up their attack
+    ("sea-sailor", cheer1, 0.9f),
+    ("sea-siren", cheer2, 0.85f),
+    ("sea-brute", cheer3, 0.85f),
+    ("sea-figurehead", cheer3, 0.75f),
+    ("sea-commodore", cheer1, 0.9f),
+    ("sea-captain", cheer2, 0.7f),
 };
 if (!UnityEditor.AssetDatabase.IsValidFolder("Assets/Resources/Tower")) UnityEditor.AssetDatabase.CreateFolder("Assets/Resources", "Tower");
 var path = "Assets/Resources/Tower/Boss Taunts.asset";

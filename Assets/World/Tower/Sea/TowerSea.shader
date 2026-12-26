@@ -51,7 +51,9 @@ Shader "Ravenfall/Tower Sea"
     float4 _SeaWhaleSize;
     float4 _SeaLook;
 
-    void SeeThrough(float3 world, float2 pixel)
+    // front: whether this is the face's outside. The camera can end up inside a lighthouse or a rock (someone stands right
+    // behind it): the insides of solid things (the ones with growth on top) open in a much wider hole than the rest
+    void SeeThrough(float3 world, float2 pixel, bool front)
     {
         if (_SeaLook.w <= 0 || _Stays > 0 || world.y < _SeaLook.y + 0.5) return;
         float3 axis = _SeaLook.xyz - _WorldSpaceCameraPos;
@@ -60,6 +62,8 @@ Shader "Ravenfall/Tower Sea"
         if (t > 0.96) return;
         // a cone from the eye: the same round hole on the screen however near the thing in the way is
         float off = length(to - axis * t) / max(7.5 * t, 0.6);
+        // and what hangs right before the lens (a leaf of kelp) opens as wide
+        off /= !front && _Growth > 0 && dot(to, to) < 576 ? 3.5 : 1 + 2.5 * (1 - smoothstep(6, 15, length(to)));
         float open = (1 - smoothstep(0.62, 1.0, off)) * _SeaLook.w * 0.93;
         clip(frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715)))) - open);
     }
@@ -142,7 +146,7 @@ Shader "Ravenfall/Tower Sea"
             half4 Fragment(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                SeeThrough(input.positionWS, input.positionCS.xy);
+                SeeThrough(input.positionWS, input.positionCS.xy, front);
                 half4 texel = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
                 float3 world = input.positionWS;
                 half3 normal = normalize(input.normalWS);
@@ -292,9 +296,9 @@ Shader "Ravenfall/Tower Sea"
                 return output;
             }
 
-            half DepthFragment(DepthVaryings input) : SV_Target
+            half DepthFragment(DepthVaryings input, bool front : SV_IsFrontFace) : SV_Target
             {
-                SeeThrough(input.positionWS, input.positionCS.xy);
+                SeeThrough(input.positionWS, input.positionCS.xy, front);
                 return input.positionCS.z;
             }
             ENDHLSL
@@ -332,7 +336,7 @@ Shader "Ravenfall/Tower Sea"
 
             half4 NormalsFragment(NormalsVaryings input, bool front : SV_IsFrontFace) : SV_Target
             {
-                SeeThrough(input.positionWS, input.positionCS.xy);
+                SeeThrough(input.positionWS, input.positionCS.xy, front);
                 half3 normalWS = normalize(input.normalWS) * (front ? 1 : -1);
             #if defined(_GBUFFER_NORMALS_OCT)
                 float2 octNormalWS = PackNormalOctQuadEncode(normalWS);

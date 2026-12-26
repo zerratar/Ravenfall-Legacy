@@ -117,6 +117,19 @@ try
     var sky = root.AddComponent<TowerSky>();
     sky.Horizon = floor.FogColor; sky.Zenith = new UnityEngine.Color(0.16f, 0.72f, 0.74f);
     var water = root.AddComponent<TowerSea>();
+    if (key == "Maelstrom")   // the kraken's arm Captain Fathom calls down (TowerBossArms), bent by the game: the mesh must be readable
+    {
+        var af = own + "KrakenArm.fbx"; UnityEditor.AssetDatabase.ImportAsset(af, UnityEditor.ImportAssetOptions.ForceSynchronousImport);
+        var am = (UnityEditor.ModelImporter)UnityEditor.AssetImporter.GetAtPath(af);
+        if (!am.isReadable || am.materialImportMode != UnityEditor.ModelImporterMaterialImportMode.None || am.importNormals != UnityEditor.ModelImporterNormals.Import)
+        {
+            am.isReadable = true; am.materialImportMode = UnityEditor.ModelImporterMaterialImportMode.None; am.importAnimation = false; am.importCameras = false; am.importLights = false;
+            am.animationType = UnityEditor.ModelImporterAnimationType.None; am.importNormals = UnityEditor.ModelImporterNormals.Import; am.importTangents = UnityEditor.ModelImporterTangents.None; am.swapUVChannels = false; am.SaveAndReimport();
+        }
+        water.Arm = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>(af).GetComponentInChildren<UnityEngine.MeshFilter>().sharedMesh;
+        water.ArmMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(sea + "Sea Live.mat");
+        if (!water.Arm || !water.ArmMaterial) log.AppendLine("ERROR no kraken arm");
+    }
 
     var art = Child("Sunken Fleet", root.transform);
     var turned = UnityEngine.Quaternion.Euler(0f, 180f, 0f);   // Blender's FBX faces the other way

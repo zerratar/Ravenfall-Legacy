@@ -157,6 +157,8 @@ public sealed partial class TowerManager : MonoBehaviour
     private float nextSpit;
     private float spitAt = -1f;
     private Vector3 spitSpot;
+    // instead of the spit, for a boss with helpers from below
+    private readonly TowerBossArms arms = new TowerBossArms();
     private int addsCalled;
     private bool addsSaid;
     private bool enraged;
@@ -2287,7 +2289,7 @@ public sealed partial class TowerManager : MonoBehaviour
         // a jump), then the blow: dust to the ring's edge, the ground shakes, everyone inside is hit and pushed back.
         // Not while a spit is on its way (one move at a time reads better)
         var radius = SlamRadius(boss);
-        if (slamAt < 0f && spitAt < 0f && Time.time >= nextSlam)
+        if (slamAt < 0f && spitAt < 0f && !arms.Active && Time.time >= nextSlam)
         {
             slamAt = Time.time + SlamWarning;
             slamFrom = Time.time;
@@ -2493,6 +2495,11 @@ public sealed partial class TowerManager : MonoBehaviour
         }
 
         if (kit.SpitEvery <= 0) return;
+        if (kit.Arms > 0)
+        {
+            UpdateArms(boss, def);
+            return;
+        }
         if (spitAt < 0f && slamAt < 0f && Time.time >= nextSpit)
         {
             var target = SpitTarget(boss);
@@ -2556,6 +2563,45 @@ public sealed partial class TowerManager : MonoBehaviour
                 damage = Mathf.Max(1, (int)RavenNest.Combat.TowerPressure.AreaBlow(damage, p.Stats.Health.MaxValue / p.SyncHealthScale, kit.SpitShare));
                 p.TakeDamage(boss, damage);
             }
+        }
+    }
+
+    // the arms of something bigger, on lines shown on the ground first (TowerBossArms); the boss calls them and stands
+    private void UpdateArms(EnemyController boss, TowerFloorDefinition def)
+    {
+        if (!arms.Active)
+        {
+            if (slamAt >= 0f || Time.time < nextSpit) return;
+            var target = SpitTarget(boss);
+            if (!target) target = boss.TargetPlayer;
+            if (!target)
+            {
+                nextSpit = Time.time + 2f;
+                return;
+            }
+            arms.Begin(boss, fightArea.Floor, def.Boss.Arms, target, participants.Where(p => p && p.towerHandler.InTower && !fallen.Contains(p)));
+            boss.StunnedUntil = Mathf.Max(boss.StunnedUntil, Time.time + 1.2f);
+            if (fightMovement)
+            {
+                fightMovement.Stop();
+                fightMovement.PlaySwing(true);
+            }
+            return;
+        }
+        if (!arms.Update()) return;
+        nextSpit = Time.time + SpitInterval(boss);
+        nextSlam = Mathf.Max(nextSlam, Time.time + 1.5f);
+        var share = def.Boss.SpitShare;
+        var group = participants.ToList();
+        foreach (var p in group)
+        {
+            if (!p || p.isDestroyed || p.Stats.IsDead || !p.towerHandler.InTower || fallen.Contains(p)) continue;
+            if (!arms.Hits(p.Position, out var under)) continue;
+            if (Substitutions.TryEscape(p, under, TowerBossArms.HalfWidth, group)) continue;
+            var damage = Mathf.Max(1, (int)(GameMath.CalculateMeleeDamage(boss, p) * (float)share));
+            damage = Mathf.Max(1, (int)RavenNest.Combat.TowerPressure.AreaBlow(damage, p.Stats.Health.MaxValue / p.SyncHealthScale, share));
+            p.TakeDamage(boss, damage);
+            if (!p.Stats.IsDead) TowerBossFx.Knock(p, under, SlamKnockback);
         }
     }
 
@@ -3346,6 +3392,7 @@ public sealed partial class TowerManager : MonoBehaviour
     {
         ClearMark(ref slamRing, ref slamMark);
         ClearMark(ref spitRing, ref spitMark);
+        arms.Clear();
         slamAt = -1f;
         spitAt = -1f;
         fightMovement = null;

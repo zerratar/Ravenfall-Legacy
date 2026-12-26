@@ -28,6 +28,7 @@ public sealed class BossKit
     private float nextSpit, spitAt = -1f, spitFrom;
     private bool spitSwung, spitThrown;
     private Vector3 spitSpot;
+    private readonly TowerBossArms arms = new TowerBossArms();
     private int addsCalled;
     private bool addsSaid;
     private bool enraged;
@@ -88,7 +89,7 @@ public sealed class BossKit
     private void UpdateSlam()
     {
         var radius = TowerManager.SlamRadius(boss);
-        if (slamAt < 0f && spitAt < 0f && Time.time >= nextSlam)
+        if (slamAt < 0f && spitAt < 0f && !arms.Active && Time.time >= nextSlam)
         {
             slamAt = Time.time + TowerManager.SlamWarning;
             slamFrom = Time.time;
@@ -137,6 +138,7 @@ public sealed class BossKit
     {
         var kit = def.Boss;
         if (kit.SpitEvery <= 0) return;
+        if (kit.Arms > 0) { UpdateArms(); return; }
         if (spitAt < 0f && slamAt < 0f && Time.time >= nextSpit)
         {
             var target = SpitTarget();
@@ -197,6 +199,36 @@ public sealed class BossKit
         }
     }
 
+    // arms from below instead of a spit (TowerBossArms), as in the tower's own fight
+    private void UpdateArms()
+    {
+        var kit = def.Boss;
+        var group = fighters();
+        if (!arms.Active)
+        {
+            if (slamAt >= 0f || Time.time < nextSpit) return;
+            var target = SpitTarget();
+            if (!target) target = boss.TargetPlayer;
+            if (!target) { nextSpit = Time.time + 2f; return; }
+            arms.Begin(boss, floor, kit.Arms, target, group);
+            boss.StunnedUntil = Mathf.Max(boss.StunnedUntil, Time.time + 1.2f);
+            if (movement) { movement.Stop(); movement.PlaySwing(true); }
+            return;
+        }
+        if (!arms.Update()) return;
+        nextSpit = Time.time + SpitInterval();
+        nextSlam = Mathf.Max(nextSlam, Time.time + 1.5f);
+        foreach (var p in group)
+        {
+            if (!p || p.isDestroyed || p.Stats.IsDead || !arms.Hits(p.Position, out var under)) continue;
+            if (Substitutions.TryEscape(p, under, TowerBossArms.HalfWidth, group)) continue;
+            var damage = Mathf.Max(1, (int)(GameMath.CalculateMeleeDamage(boss, p) * (float)kit.SpitShare));
+            damage = Mathf.Max(1, (int)RavenNest.Combat.TowerPressure.AreaBlow(damage, p.Stats.Health.MaxValue / p.SyncHealthScale, kit.SpitShare));
+            p.TakeDamage(boss, damage);
+            if (!p.Stats.IsDead) TowerBossFx.Knock(p, under, TowerManager.SlamKnockback);
+        }
+    }
+
     // the one standing farthest from it who is not holding it (healers stand back)
     private PlayerController SpitTarget()
     {
@@ -224,6 +256,7 @@ public sealed class BossKit
     {
         Clear(ref slamRing, ref slamMark);
         Clear(ref spitRing, ref spitMark);
+        arms.Clear();
         slamAt = spitAt = -1f;
     }
 }

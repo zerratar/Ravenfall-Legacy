@@ -346,6 +346,8 @@ public class MusicManager : MonoBehaviour
             case "mistwillow": context = MusicContext.Night; return true;
             // Glimmerroot (floor 7): the night's song until it has its own lullaby
             case "glimmerroot": context = MusicContext.Night; return true;
+            // Saltlantern (floor 8): the night's too, a lighthouse song would suit it one day
+            case "saltlantern": context = MusicContext.Night; return true;
             default: context = MusicContext.Day; return false;
         }
     }

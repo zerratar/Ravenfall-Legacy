@@ -40,6 +40,10 @@ public sealed class TowerSea : MonoBehaviour
     /// <summary>Off in potato mode: the bubbles, the shafts of light, the surface.</summary>
     public GameObject[] Extras = Array.Empty<GameObject>();
 
+    /// <summary>The kraken's arm, laid out straight, and what it is drawn with (<see cref="TowerBossArms"/>): only where it helps the boss.</summary>
+    public Mesh Arm;
+    public Material ArmMaterial;
+
     /// <summary>The camera's reach round the place inside which the swimmers move.</summary>
     public float CameraRadius = 260f;
 
