@@ -35,7 +35,10 @@ wh1 2f5d77 0|wh2 3b6f8a 0|wh3 afcbd1 0|eye 101820 0|fg f8b740 0|fo f58446 0|fb 5
 jb c3a5f5 95|jl eadcff 150|jd 9678e6 80|jt dba6f7 110|fan f07a9a 0|fand dc5b82 0|fanl f9a3b4 0|bra e8738a 0|brad b5405f 0|gk1 2f7d40 0|gk2 4fa044 0|gk3 cf9f2b 0|gk4 f0cd4a 0|gk5 235536 0
 cin ffb9b4 75|cinl ffd9a0 150|cind e08aa6 45|cout f3d9cb 0|coutd d9aaa0 0
 pk1 ee919b 0|pk2 e27f8b 0|ye1 f3c767 0|ye2 e6b553 0|bl1 7db1de 0|bl2 6a9dcb 0|gr1 a9cfa0 0|gr2 97bd90 0|tr1 f1e8d8 0|tr2 ddd1bd 0
-te1 cb5e46 0|te2 b64f3c 0|te3 dc7455 0|sh1 3f846c 0|sh2 326a57 0|st1 8199a6 0|st2 6f8794 0|st3 96acb6 0|st4 5c7280 0|nv1 36559b 0|nv2 2b437c 0|pv1 8f9ea5 0|pv2 7d8c94 0|pv3 a0aeb2 0'''
+te1 cb5e46 0|te2 b64f3c 0|te3 dc7455 0|sh1 3f846c 0|sh2 326a57 0|st1 8199a6 0|st2 6f8794 0|st3 96acb6 0|st4 5c7280 0|nv1 36559b 0|nv2 2b437c 0|pv1 8f9ea5 0|pv2 7d8c94 0|pv3 a0aeb2 0
+mz1 d3c9b2 0|mz2 6b8890 0|mz3 c79f55 0|mz4 4c8d9b 0|mz5 c2b79f 0|foam e4fbf7 55|foaml b5ecea 45|wt1 1d8a95 30|wt2 19767f 25|wt3 27a0a2 35|wt4 145f6d 20
+tn1 8d4a9e 0|tn2 723a88 0|tn3 a35fb4 0|tn4 5c2e72 0|sk1 f2b9c8 0|sk2 d88da6 0|car 8f2a3a 0|card 6f2030 0|carl aa3b48 0|pan1 35525a 0|pan2 2c454d 0
+pool 35d3c6 120|pooll 9ff5ea 160|spk 7a6a84 0|spkd 63556f 0|spkl 917f98 0|coin ffd24e 60|flame ffdc7a 255'''
 cells = [c.split() for c in table.replace('\n','|').split('|')]; named = len(cells)
 cells += [['_%d'%i,'ff00ff','0'] for i in range(named,160)]   # room for more: a colour keeps its place when others are added
 C = {n:i for i,(n,_,_) in enumerate(cells)}
@@ -838,6 +841,65 @@ def tower_wall():   # the tower the sea stands in; call it with the kind Far
         face(s1, P(-W/2,-8), P(W/2,-8), P(W/2,top_+2), P(-W/2,top_+2)); bar(P(-W/2,30.4,2.4), P(W/2,30.4,2.4), 4.6, 1.1, s4); bar(P(-W/2,32.8,4.2), P(W/2,32.8,4.2), .7, .5, s4)
         for j in range(8): x = -W/2+(j+.5)*W/8; bar(P(x,30.9,4.2), P(x,32.8,4.2), .55, .55, s2, up=d)
         if i%2 == 0: lantern(P(-W/2,20,4.4), 3.4, False, True)
+
+# ---- the whirlpool's own ----
+def whirlpool(mid, R0, R1, h=50, waves=9, pitch=15.0, n=84):   # walls of water going round and up in long slanting waves, standing still; Far
+    prof = [(0,.0,wt4),(.16,.5,wt2),(.36,.6,wt1),(.56,.1,wt3),(.74,-1.4,wt1),(.87,-3.6,foaml),(.95,-5.4,foam),(1.0,-4.9,foam),(1.03,-2.4,foaml),(1.0,.0,wt4)]
+    def P(i, q, v, o): 
+        a = tau*i/n; z = -9+(q+v+waves*i/n)*pitch+1.1*sin(a*7+q*2); t = clamp((z+9)/(h+9)); k_ = .55+.6*t+.25*sin(a*5+q*1.7)
+        return mid+D(a)*(R0+(R1-R0)*t**.85+o*k_)+Z*z
+    for q in range(-waves,6):
+        for i in range(n):
+            if not -9 < P(i+.5,q,.5,0).z < h+4: continue
+            group('Water%d'%(i*6//n))
+            for (v0,o0,c0),(v1,o1,c1) in zip(prof,prof[1:]):
+                A, B, C2, D2 = P(i,q,v0,o0), P(i,q,v1,o1), P(i+1,q,v1,o1), P(i+1,q,v0,o0); c = c1 if v1 > .8 else pick([c0,c1,c1]); face(c, A, B, C2); face(c if v1 > .8 else pick([c0,c1,c1]), A, C2, D2)
+            if random.random() < .55:   # spray torn off the crest
+                e = P(i+random.random(),q,1.0,-5.6)
+                for _ in range(random.randint(1,4)): blob(e+V(U(-1.6,1.6),U(-1.6,1.6),U(-.6,2.4)), V(1,1,.8)*U(.18,.75), foam, 8)
+def tentacle(p, yaw, L=20.0, r=1.9, curl=1.0, n=22, up=100, cs=(tn1,tn2,tn3,tn1,tn2,tn4,tn4,tn2)):   # an arm of the kraken, out of the sand at p, curling over toward -Y of its yaw
+    with at_frame(p, yaw):
+        q = V(0,0,-2.5); th = math.radians(up); pts = []; dirs = []; ph = U(0,tau); ds = (L+2.5)/n
+        for i in range(n+1):
+            s = i/n; pts.append(q.copy()); d = V(0,-cos(th),sin(th)); dirs.append(d); q = q+d*ds*(1 if s < .6 else 1-.55*(s-.6)/.4); th -= curl*(.02+.10*smooth(.15,.5,s)+.50*smooth(.55,.92,s))
+        rad = [max(.10, r*(1-.9*(i/n)**.85)) for i in range(n+1)]; k_ = 8
+        sw = lambda i: (.55*(i/n)**2, ph-i*.16)
+        ringp = [[pts[i]+(E*cos(a)+dirs[i].cross(E)*sin(a))*rad[i] for a in around(k_)] for i in range(n+1)]
+        for i in range(n):
+            for j in range(k_): a, b = ringp[i], ringp[i+1]; face(cs[(j+(i//3))%len(cs)], a[j-1], a[j], b[j], b[j-1], k='Sway', sway=[sw(i),sw(i),sw(i+1),sw(i+1)])
+        face(tn3, *ringp[-1], k='Sway', sway=[sw(n)]*k_)
+        i = 2.6
+        while i < n-1:   # two rows of suckers on the side it curls toward
+            a = int(i); f = i-a; c = pts[a].lerp(pts[a+1],f); d = dirs[a]; o = -(E.cross(d)).normalized(); o = o if o.y*-1 > 0 or o.z < 0 else o; o = -dirs[a].cross(E) if dirs[a].cross(E).dot(V(0,1,0)*dirs[a].z-Z*dirs[a].y) > 0 else dirs[a].cross(E); rr = rad[a]*(1-f)+rad[a+1]*f; s = rr*.40
+            for x in (-1,1):
+                nrm = (o*.88+E*x*.48).normalized(); c2 = c+nrm*rr*.93; e1 = d; e2 = nrm.cross(d).normalized(); mk = lambda q_,h_: [c2+nrm*h_+(e1*cos(b)+e2*sin(b))*q_ for b in around(8)]; A, B, C2, D2 = mk(s*1.05,0), mk(s,s*.30), mk(s*.55,s*.30), mk(s*.45,s*.05); w = sw(i)
+                for u,v,cc in ((A,B,sk2),(B,C2,sk1),(C2,D2,sk2)): [face(cc, u[j-1], u[j], v[j], v[j-1], k='Sway', sway=[w]*4) for j in range(8)]
+                face(tn4, *D2, k='Sway', sway=[w]*8)
+            i += max(.55, s*2.3/ds)
+        for j in range(7): a = tau*j/7; g = D(a)*(r+U(.4,1.0)); blob(V(g.x,g.y,.1), V(U(.5,1),U(.5,1),U(.3,.7)), [r1,r2,r3], 10)
+        barrier(V(0,0,0), r*1.25, 4)
+def ruin(p, yaw=0, w=4.2, h=9.0, whole=True):   # two pillars of something older, an arch between them if it is still there
+    with at_frame(p, yaw, U(-1.5,1.5), U(-2,2)):
+        for x,hh in ((-w/2,h),(w/2,h*(1 if whole else U(.4,.7)))):
+            box(V(x,0,-1), 1.9, 1.9, 1.8, [st1,st2,st3]); box(V(x,0,.8), 1.35, 1.35, hh-1.6, [st1,st1,st2,st3]); [bar(V(x-.7,0,z), V(x+.7,0,z), 1.42, .10, st4) for z in [2.3+1.5*i for i in range(int((hh-2.5)/1.5))]]
+            if whole or hh == h: box(V(x,0,hh-.8), 1.9, 1.9, .5, tr2); box(V(x,0,hh-.3), 2.2, 2.2, .45, tr1)
+            barrier(V(x,0,0), 1.1, 3, 6); barnacles(V(x,-.7,hh*.4), -N, 5, .5, 1.1)
+        if whole:
+            for i in range(7):
+                a0, a1 = pi*i/7, pi*(i+1)/7; q = lambda a,rr,y: V(-cos(a)*rr,y,h+.1+sin(a)*rr*.72); ra, rb = w/2-.55, w/2+.75; A = [q(a0,ra,-.7),q(a1,ra,-.7),q(a1,rb,-.7),q(a0,rb,-.7)]; B = [v+N*1.4 for v in A]; join(B, A, [tr2,st1,st1,st2]); face(pick([st1,st3]), *A); face(st2, *reversed(B))
+            drape(V(0,-.75,h+w*.30), -N, 4.5, 6, 2.2)
+def tricorn(s=1.0, c=(nv2,dark), trim_=gold):   # a captain's hat at the origin, its front toward -Y
+    n = 18; rim = lambda a,rr,hh: V(cos(a)*rr*1.25, sin(a)*rr, hh)*s
+    up = lambda a: .22+.62*abs(sin(1.5*(a+pi/2)))**1.4
+    A = [rim(a,.62,0) for a in around(n)]; B = [rim(a,1.0+.12*cos(3*(a+pi/2)),up(a)) for a in around(n)]; T = [rim(a,.52,.62) for a in around(n)]
+    join(A, B, list(c)[0]); join([v*.985 for v in B], [v*.95+Z*.02*s for v in A], c[1]); path_tube(B+B[:1], .055*s, trim_, 5, caps=False); join([v+Z*.05*s for v in A], T, c[1]); face(c[0], *T)
+def skull(p, yaw=0, s=1.0, hat=True, c=(bone,boned,barn)):   # its face toward -Y
+    with at_frame(p, yaw, scale=s):
+        blob(V(0,0,.55), V(.82,.86,.78), list(c), 24, seed=3); box(V(0,-.42,-.42), .92, .6, .62, [c[0],c[1]])
+        for x in (-1,1): blob(V(x*.34,-.74,.50), V(.25,.17,.27), dark, 12, seed=4); blob(V(x*.34,-.82,.50), V(.07,.06,.07), aqua, 8, 'Live'); blob(V(x*.62,-.52,.18), V(.2,.2,.16), c[0], 10, seed=5)
+        face(dark, V(-.12,-.89,.08), V(.12,-.89,.08), V(0,-.90,.32)); [box(V(-.33+.165*i,-.74,-.46), .13, .10, .30, c[2]) for i in range(5)]; [bar(V(-.25+.165*i,-.80,-.46), V(-.25+.165*i,-.80,-.18), .03, .03, dark, up=N) for i in range(4)]
+        if hat:
+            with at_frame(V(0,.05,.92), 0, -6): tricorn(1.15)
 
 taken = []
 def free(x, y, r): return all(math.hypot(x-a,y-b) > r+c for a,b,c in taken)
