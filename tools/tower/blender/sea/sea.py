@@ -33,7 +33,9 @@ lamp ffd98a 255|window ffc25e 190|window2 ee8a35 150|aqua 86f5e8 190|blue 5cc8ff
 s1 6796a5 0|s2 7dabb7 0|s3 517b8b 0|s4 93bfc8 0|glass 86e6ea 110
 wh1 2f5d77 0|wh2 3b6f8a 0|wh3 afcbd1 0|eye 101820 0|fg f8b740 0|fo f58446 0|fb 5bb6d8 0|fw f3efe2 0|red b8443c 0|redd 8d322f 0|teal 2f7f86 0|teald 235f69 0
 jb c3a5f5 95|jl eadcff 150|jd 9678e6 80|jt dba6f7 110|fan f07a9a 0|fand dc5b82 0|fanl f9a3b4 0|bra e8738a 0|brad b5405f 0|gk1 2f7d40 0|gk2 4fa044 0|gk3 cf9f2b 0|gk4 f0cd4a 0|gk5 235536 0
-cin ffb9b4 75|cinl ffd9a0 150|cind e08aa6 45|cout f3d9cb 0|coutd d9aaa0 0'''
+cin ffb9b4 75|cinl ffd9a0 150|cind e08aa6 45|cout f3d9cb 0|coutd d9aaa0 0
+pk1 ee919b 0|pk2 e27f8b 0|ye1 f3c767 0|ye2 e6b553 0|bl1 7db1de 0|bl2 6a9dcb 0|gr1 a9cfa0 0|gr2 97bd90 0|tr1 f1e8d8 0|tr2 ddd1bd 0
+te1 cb5e46 0|te2 b64f3c 0|te3 dc7455 0|sh1 3f846c 0|sh2 326a57 0|st1 8199a6 0|st2 6f8794 0|st3 96acb6 0|st4 5c7280 0|nv1 36559b 0|nv2 2b437c 0|pv1 8f9ea5 0|pv2 7d8c94 0|pv3 a0aeb2 0'''
 cells = [c.split() for c in table.replace('\n','|').split('|')]; named = len(cells)
 cells += [['_%d'%i,'ff00ff','0'] for i in range(named,160)]   # room for more: a colour keeps its place when others are added
 C = {n:i for i,(n,_,_) in enumerate(cells)}
@@ -551,6 +553,187 @@ def whelk(p, yaw=0, s=5.0):   # a giant sea snail's shell lying on its side, its
         for f,back,cc in ((.95,.06,[cin,rose]),(.86,.42,[cind,rose]),(.74,.85,[purpled,cind]),(.60,1.3,[dark,purpled]),(.50,1.6,dark)): now = [c+(q-c)*f-v*back+E*0 for q in last]; join(prev, now, cc, 'Live'); prev = now
         face(hole, *prev, k='Live'); w = world(c+v*.25-Z*.15); q = c-o*0+Z*.86; tube(q, q-Z*.16, .012, .012, rope, 4); lantern(q-Z*.47, .30, False, False)
     records.append('warm|%.3f|%.3f|%.3f|16|9'%(w.x,w.z,w.y)); return world
+# ---- the port's own ----
+def arched(P, x0, x1, z0, z1, cx, hw, zs, c, trim=None, depth=.35, n=8):   # a wall from x0 to x1 with an arch cut in it; P(x, z, in) is a point on it
+    arc = [(cx-hw,z0),(cx-hw,zs)]+[(cx-hw*cos(pi*i/n),zs+hw*sin(pi*i/n)) for i in range(1,n)]+[(cx+hw,zs),(cx+hw,z0)]
+    for a,b in ((x0,cx-hw),(cx+hw,x1)):
+        if b-a > .01: face(pick(c), P(a,z0,0), P(b,z0,0), P(b,z1,0), P(a,z1,0))
+    for (a,h),(b,g) in zip(arc[1:-1],arc[2:-1]): face(pick(c), P(a,h,0), P(b,g,0), P(b,z1,0), P(a,z1,0))
+    for (a,h),(b,g) in zip(arc,arc[1:]): face(tr2 if trim else c[-1], P(a,h,0), P(a,h,depth), P(b,g,depth), P(b,g,0))
+    if trim:
+        o = [(cx+(a-cx)*(1+.20/hw*1.2), h if h <= zs else zs+(h-zs)*(1+.24/hw)) for a,h in arc]
+        for i,((a,h),(b,g),(e,f),(u,v)) in enumerate(zip(arc,arc[1:],o,o[1:])): face(trim[i%2], P(a,h,-.09), P(b,g,-.09), P(u,v,-.09), P(e,f,-.09)); face(trim[1], P(e,f,-.09), P(u,v,-.09), P(u,v,0), P(e,f,0)); face(trim[1], P(a,h,-.09), P(a,h,0), P(b,g,0), P(b,g,-.09))
+    return arc
+def window_at(P, x, z, w, h, lit=True, shutters=(sh1,sh2), arch_=False, sill=True):
+    top = [(x+w/2*cos(a),z+h/2-(w/2 if arch_ else 0)+(w/2*sin(a) if arch_ else 0)) for a in [pi*i/6 for i in range(7)]] if arch_ else [(x+w/2,z+h/2),(x-w/2,z+h/2)]
+    face(window if lit else r4, *[P(a,b,-.03) for a,b in [(x-w/2,z-h/2),(x+w/2,z-h/2)]+top], k='Live')
+    def b_(x0,z0,x1,z1,o0,o1,c): q = [P(x0,z0,o0),P(x1,z0,o0),P(x1,z1,o0),P(x0,z1,o0)]; r = [P(x0,z0,o1),P(x1,z0,o1),P(x1,z1,o1),P(x0,z1,o1)]; join(r, q, c); face(c, *q)
+    t = .13
+    for a in (x-w/2-t/2,x+w/2+t/2): b_(a-t/2,z-h/2-t,a+t/2,z+h/2-(w/2 if arch_ else 0)+t,-.12,0,tr1)
+    if arch_:
+        for (a,b),(c,d) in zip(top,top[1:]): u = [(q[0]+(q[0]-x)*2*t/w,q[1]+(q[1]-(z+h/2-w/2))*2*t/w) for q in ((a,b),(c,d))]; face(tr1, P(a,b,-.12), P(c,d,-.12), P(*u[1],-.12), P(*u[0],-.12)); face(tr2, P(*u[0],-.12), P(*u[1],-.12), P(*u[1],0), P(*u[0],0))
+    else: b_(x-w/2-t,z+h/2,x+w/2+t,z+h/2+t*1.3,-.14,0,tr1)
+    if sill: b_(x-w/2-t*1.6,z-h/2-t*1.5,x+w/2+t*1.6,z-h/2,-.24,0,tr1)
+    b_(x-.04,z-h/2,x+.04,z+h/2,-.08,-.03,w4); b_(x-w/2,z-.04+h*.08,x+w/2,z+.04+h*.08,-.08,-.03,w4)
+    if shutters:
+        for s in (-1,1):
+            a0, a1 = x+s*(w/2+t), x+s*(w/2+t+w*.50); o1 = -.08-U(0,.22); q = [(a0,z-h/2,-.05),(a1,z-h/2,o1),(a1,z+h/2-(w*.2 if arch_ else 0),o1),(a0,z+h/2-(w*.2 if arch_ else 0),-.05)]; f = [P(*v) for v in q]; bb = [P(v[0],v[1],v[2]-.07) for v in q]; join(f, bb, shutters[1]); face(shutters[0], *bb)
+            for j in range(5): zz = z-h/2+h*(j+.6)/5.6; face(shutters[1], P(a0+(a1-a0)*.14,zz,-.05+(o1+.05)*.14-.085), P(a0+(a1-a0)*.86,zz,-.05+(o1+.05)*.86-.085), P(a0+(a1-a0)*.86,zz+h*.07,-.05+(o1+.05)*.86-.085), P(a0+(a1-a0)*.14,zz+h*.07,-.05+(o1+.05)*.14-.085))
+def tiles(a, b, c, d, rows=6, w=.55, cs=(te1,te1,te2,te3)):   # a tiled slope: eave a-b, ridge d-c
+    n = max(3, round((b-a).length/w)); up = (b-a).cross(d-a).normalized(); up = up if up.z > 0 else -up
+    for j in range(rows):
+        t0, t1 = j/rows, (j+1)/rows
+        for i in range(n):
+            u, v = i/n, (i+1)/n; m = (u+v)/2; f = lambda x,t,h: (a.lerp(b,x)).lerp(d.lerp(c,x),t)+up*h; cc = pick(cs)
+            face(cc, f(u,t0,.05), f(m,t0,.19), f(m,t1,.12), f(u,t1,0)); face(cc, f(m,t0,.19), f(v,t0,.05), f(v,t1,0), f(m,t1,.12)); face(te2, f(u,t0,.05), f(v,t0,.05), f(m,t0,.19))
+    face(w5, a-up*.06, d-up*.06, c-up*.06, b-up*.06); tube(d+up*.05, c+up*.05, .16, .16, [te1,te2], 6)
+def drape(p, d, l, n=5, w=.9, c=((k1,k2),(gk1,gk2),(k2,k4))):   # weed hanging from an edge
+    e = Z.cross(d)
+    for i in range(n):
+        q = p+e*w*(i/(max(1,n-1))-.5); m = 5; ph = U(0,tau); prev = None; L = l*U(.55,1.1); cc = pick(c); b = U(.10,.2)
+        for j in range(m+1):
+            t = j/m; r = q+d*(.10+.12*sin(t*5+ph))-Z*L*t; ww = b*(1-.7*t); s = (.10*L*t*t, ph+t*2); now = (r-e*ww, r+e*ww, s)
+            if prev: face(cc[j%2], prev[0], prev[1], now[1], now[0], k='Sway', sway=[prev[2],prev[2],s,s])
+            prev = now
+def wall_lamp(p, d, s=1.0, lit=True):   # an iron arm on a wall with a lantern on it
+    q = p+d*.95*s; path_tube([p,p+d*.45*s+Z*.28*s,q+Z*.12*s], .05*s, i3, 5, caps=False); bar(p-Z*.3*s, p+Z*.35*s, .16, .08, i3, up=d); lantern(q-Z*1.05*s, .85*s, lit, True, 12, 5)
+def house(p, yaw, w, d, c, floors=1, ground='arcade', top='gable', bays=3, balcony=False, wear=1.0, lit=.6, lamp=True):
+    # a painted town house; its front looks toward -Y of its yaw; ground: arcade, door, shop; top: gable, curved, eaves
+    with at_frame(p, yaw, U(-1.0,1.0), U(-1.6,1.6)):
+        G, F = 3.7, 3.2; H = G+F*floors; hw, hd = w/2, d/2; b = w/bays
+        def side(o, u):   # points on a wall whose middle is o, going along u, inward -normal
+            nrm = V(u.y,-u.x); return lambda x, z, i=0.0: o+u*x+Z*z-nrm*i
+        front = side(V(0,-hd),E)
+        dark_ = {c[0]:c[1]}.get(c[0], c[1])
+        # the ground floor
+        for i in range(bays):
+            x0 = -hw+b*i; cx = x0+b/2; is_door = ground != 'arcade' and i == (bays//2)
+            if ground == 'arcade':
+                arched(front, x0, x0+b, -.6, G, cx, b*.34, G*.52, c, (tr1,tr2), 1.0)
+                arched(lambda x,z,o=0: front(x,z,2.6+o), x0, x0+b, -.6, G, cx, .52, 1.75, (c[1],c[1]), (tr1,tr2), .2) if i%2 else [face(c[1], front(x0,-.6,2.6), front(x0+b,-.6,2.6), front(x0+b,G,2.6), front(x0,G,2.6)), window_at(lambda x,z,o=0: front(x,z,2.6+o), cx, 1.75, .85, 1.1, True, None)]
+                if i%2: face(w4, front(cx-.52,-.6,2.75), front(cx+.52,-.6,2.75), front(cx+.52,2.3,2.75), front(cx-.52,2.3,2.75)); [bar(front(cx-.52+.26*j,-.3,2.72), front(cx-.52+.26*j,2.1,2.72), .04, .04, w5, up=N) for j in range(1,4)]
+            elif is_door:
+                arched(front, x0, x0+b, -.6, G, cx, .72, 1.95, c, (tr1,tr2), .3); face(sh2 if ground == 'shop' else w4, front(cx-.72,-.6,.3), front(cx+.72,-.6,.3), front(cx+.72,2.2,.3), front(cx-.72,2.2,.3)); face(window, *[front(cx-.72*cos(pi*j/6),2.2+.46*sin(pi*j/6),.28) for j in range(7)], k='Live')
+                for j in range(1,5): bar(front(cx-.72+.288*j,-.3,.27), front(cx-.72+.288*j,2.15,.27), .035, .05, w5, up=N)
+                blob(front(cx+.48,1.05,.2), V(.07,.07,.07), gold, 8); box(front(cx,-.62,-.55), 2.0, .9, .72, tr2)
+            else: face(pick(c), front(x0,-.6), front(x0+b,-.6), front(x0+b,G), front(x0,G)); window_at(front, cx, 1.75, min(1.5,b*.5), 1.5, random.random() < lit+.2, None if ground == 'shop' else (sh1,sh2), ground != 'shop')
+        if ground == 'arcade':
+            for x in (-hw,hw): face(c[1], V(x,-hd,-.6), V(x,-hd+2.6,-.6), V(x,-hd+2.6,G), V(x,-hd,G))
+            face(w5, front(-hw,G-.05,0), front(hw,G-.05,0), front(hw,G-.05,2.6), front(-hw,G-.05,2.6)); face(pv2, front(-hw,.06,-.35), front(hw,.06,-.35), front(hw,.06,2.6), front(-hw,.06,2.6)); face(tr2, front(-hw,-.9,-.35), front(hw,-.9,-.35), front(hw,.06,-.35), front(-hw,.06,-.35)); [face(tr2, front(x,-.9,-.35), front(x,-.9,.3), front(x,.06,.3), front(x,.06,-.35)) for x in (-hw,hw)]; [barrel(front(-hw+b*(k+.5)+U(-.4,.4),.06,2.0), U(0,90)) for k in range(bays) if k%2 == 0 and random.random() < .6]; light(front(0,2.3,1.4), 'warm', 9, 4)
+        # the floors over it
+        for f in range(floors):
+            z0 = G+F*f
+            for i in range(bays):
+                x0 = -hw+b*i; face(pick(c), front(x0,z0), front(x0+b,z0), front(x0+b,z0+F), front(x0,z0+F))
+                window_at(front, x0+b/2, z0+F*(.50 if not (balcony and f == 0) else .42), min(1.15,b*.42), 1.75 if not (balcony and f == 0) else 2.15, random.random() < lit, None if balcony and f == 0 else (sh1,sh2), balcony and f == 0)
+            bar(front(-hw-.12,z0,-.08), front(hw+.12,z0,-.08), .34, .26, tr1)
+        if balcony:
+            z0 = G+.05; bw = hw*.92; box(front(0,z0,-.75), bw*2, 1.5, .22, tr1)
+            for s in (-1,0,1): bar(front(s*bw*.8,z0-.7,-.05), front(s*bw*.8,z0,-1.1), .22, .24, tr2)
+            for i in range(int(bw*2/.34)+1): x = -bw+.1+i*(2*bw-.2)/int(bw*2/.34); tube(front(x,z0+.2,-1.38), front(x,z0+1.0,-1.38), .075, .06, tr1, 5, caps=False)
+            for s in (-1,1):
+                for j in range(4): tube(front(s*(bw-.1),z0+.2,-.2-j*.33), front(s*(bw-.1),z0+1.0,-.2-j*.33), .07, .06, tr1, 5, caps=False)
+                bar(front(s*(bw-.1),z0+1.05,0), front(s*(bw-.1),z0+1.05,-1.5), .2, .14, tr1); bar(front(s*(bw-.1),z0+.1,-1.38), front(s*(bw-.1),z0+1.3,-1.38), .26, .26, tr1, up=N)
+            bar(front(-bw,z0+1.05,-1.38), front(bw,z0+1.05,-1.38), .22, .14, tr1); drape(front(U(-bw*.6,bw*.6),z0,-1.5), -N, 2.4, 5, 1.2)
+        # corners, sides and back
+        for x in (-hw,hw):
+            for j in range(int((H+.4)/.62)): zz = -.4+j*.62; o = .30 if j%2 else .2; box(V(x,-hd,zz), o*2, o*2, .54, [tr1,tr2][j%2])
+        for x,s in ((-hw,-1),(hw,1)):
+            y0 = -hd+(2.6 if ground == 'arcade' else 0); sd = side(V(x,0),N*s)
+            face(c[0], V(x,y0,-.6), V(x,hd,-.6), V(x,hd,G), V(x,y0,G)); face(c[1], V(x,-hd,G), V(x,hd,G), V(x,hd,H), V(x,-hd,H))
+            for f in range(floors): window_at(sd, U(-.2,.2)*d, G+F*(f+.5), .9, 1.3, random.random() < lit, (sh1,sh2))
+        face(c[1], V(-hw,hd,-.6), V(hw,hd,-.6), V(hw,hd,H), V(-hw,hd,H))
+        # the top
+        rh = w*.34; e = .55
+        if top == 'eaves':
+            tiles(V(-hw-e,-hd-e,H-.2), V(hw+e,-hd-e,H-.2), V(hw+e,0,H+d*.30), V(-hw-e,0,H+d*.30), 5); tiles(V(hw+e,hd+e,H-.2), V(-hw-e,hd+e,H-.2), V(-hw-e,0,H+d*.30), V(hw+e,0,H+d*.30), 4, .8)
+            for x in (-hw,hw): face(c[0], V(x,-hd,H), V(x,hd,H), V(x,0,H+d*.29))
+            for i in range(int(w/.9)): x = -hw+.4+i*.9; bar(V(x,-hd-.45,H-.28), V(x,-hd+.3,H-.05), .16, .2, w4)
+        else:
+            for s in (-1,1): tiles(V(s*(hw+e),-hd-(.35 if top == 'gable' else -.25),H-.25), V(s*(hw+e),hd+.3,H-.25), V(0,hd+.3,H+rh), V(0,-hd-(.35 if top == 'gable' else -.25),H+rh), 5, .7)
+            face(c[1], V(-hw,hd,H), V(hw,hd,H), V(0,hd,H+rh-.1))
+            if top == 'gable':
+                face(c[0], V(-hw,-hd,H), V(hw,-hd,H), V(0,-hd,H+rh-.1)); window_at(front, 0, H+rh*.36, .8, .95, random.random() < lit, (sh1,sh2) if w > 7 else None)
+                for s in (-1,1): bar(V(s*(hw+e),-hd-.3,H-.32), V(0,-hd-.3,H+rh-.05), .2, .34, w4)
+            else:   # a scalloped parapet with a shell on it
+                hh = rh+1.3; pr = [(-1,0),(-1.03,.18),(-.92,.30),(-.80,.33),(-.72,.52),(-.60,.66),(-.46,.70),(-.40,.84),(-.22,.97),(0,1.02)]; pr = pr+[(-x,z) for x,z in reversed(pr[:-1])]
+                pts = [(x*hw,H+z*hh) for x,z in pr]; face(c[0], *[front(x,z,-.02) for x,z in reversed(pts)]); face(c[1], *[front(x,z,.5) for x,z in pts])
+                for (a,h),(b2,g) in zip(pts,pts[1:]): bar(front(a,h,.22), front(b2,g,.22), .72, .26, tr1)
+                bar(front(-hw-.1,H,-.1), front(hw+.1,H,-.1), .36, .3, tr1); m = front(0,H+hh*.40,-.1)
+                for i in range(9):
+                    a0, a1 = pi*(-.06+1.12*i/9), pi*(-.06+1.12*(i+1)/9); q = lambda a,r,o: m+V(cos(a)*r,-o,sin(a)*r); r = hh*.36; am = (a0+a1)/2; face(tr1, q(0,0,.12)-Z*r*.35, q(a0,r*.94,.05), q(am,r*1.04,.30)); face(tr2, q(0,0,.12)-Z*r*.35, q(am,r*1.04,.30), q(a1,r*.94,.05))
+        # what a hundred years on the bottom of the sea did to it
+        for _ in range(int(3*wear)): x = pick([-hw,hw])*U(.86,1.0); z = U(.4,H*.8); barnacles(front(x,z,-.12), (-N+E*U(-.2,.2)).normalized(), pick([5,7,9]), .75, 1.1)
+        if wear > .5: drape(front(pick([-1,1])*hw*U(.5,.95),H-.1,-.25), -N, U(2.2,4.4), 7, 1.6); pick([coral,coral,pipes])(V(U(-.5,.5)*hw,U(-.3,.3)*d,H+(rh*.75 if top != 'eaves' else d*.18)), U(1.0,1.7))
+        if lamp: wall_lamp(front(pick([-1,1])*hw*.98,3.0,-.2), -N, 1.05)
+        with of_kind('Barrier'): box(V(0,(2.7/2 if ground == 'arcade' else 0),-1), w+.3, d+.3-(2.7 if ground == 'arcade' else 0), 6, dark)
+        if ground == 'arcade':
+            for i in range(bays+1): box(V(-hw+b*i,-hd+.5,-1), .9 if 0 < i < bays else .7, 1.3, 5, dark, 'Barrier')
+def stall(p, yaw=0, w=4.2, c=(red,sail), goods='none', roof='cloth'):   # a market table under a striped cloth or a small tiled roof
+    with at_frame(p, yaw):
+        for x in (-w/2,w/2):
+            for y,h in ((-1.1,2.5),(1.1,3.2)): bar(V(x,y,-.5), V(x,y,h), .2, .2, w4, up=N)
+        if roof == 'cloth':
+            n = int(w/.55)
+            for i in range(n):
+                x0, x1 = -w/2-.3+(w+.6)*i/n, -w/2-.3+(w+.6)*(i+1)/n; q = [(1.4,3.3),(.2,2.95),(-1.5,2.45),(-1.62,2.05)]
+                for (a,h),(b,g) in zip(q,q[1:]): face(c[i%2], V(x0,a,h), V(x1,a,h), V(x1,b,g), V(x0,b,g), k='Sway', sway=[(.0,0),(.0,0),(.05 if g < 2.2 else .02,x1),(.05 if g < 2.2 else .02,x0)])
+        else: tiles(V(-w/2-.4,-1.7,2.35), V(w/2+.4,-1.7,2.35), V(w/2+.4,1.5,3.45), V(-w/2-.4,1.5,3.45), 4, .6)
+        box(V(0,-.5,.82), w, 1.3, .12, [w3,w6]); box(V(0,-.5,0), w-.3, 1.0, .82, [w2,w1,w7]); barrier(V(-w/4,-.3,0), 1.1, 2); barrier(V(w/4,-.3,0), 1.1, 2)
+        for x in [-w/2+.6+i*1.05 for i in range(int((w-.6)/1.05)+0)]:
+            with at_frame(V(x,-.55,.94), U(-6,6), 14):
+                box(V(0,0,0), .9, .8, .22, [w4,w5]); face(fw if goods == 'ice' else roped, V(-.4,-.35,.24), V(.4,-.35,.24), V(.4,.35,.24), V(-.4,.35,.24))
+                if goods == 'shells': [scallop(V(U(-.25,.25),U(-.2,.2),.26), .16, U(0,360), 10) for _ in range(4)]
+def crane_(p, yaw=0, h=12.0, reach=9.0, load='net'):   # a harbor crane of timbers, rope and a wheel somebody used to walk in
+    with at_frame(p, yaw, U(-1.5,1.5), U(-2.5,2.5)):
+        for x in (-1.6,1.6):
+            for y in (-1.6,1.6): bar(V(x*1.25,y*1.25,-1), V(x*.6,y*.6,h*.72), .55, .55, w4, up=N)
+            bar(V(x*1.1,-1.9,h*.2), V(x*.8,1.4,h*.5), .28, .28, w5); bar(V(-1.7,x*1.05,h*.22), V(1.3,x*.8,h*.52), .28, .28, w5)
+        for z,s in ((h*.36,1.55),(h*.72,1.15)): [bar(V(-s,y,z), V(s,y,z), .34, .34, w1) for y in (-s,s)]; [bar(V(x,-s,z), V(x,s,z), .34, .34, w1) for x in (-s,s)]
+        bar(V(0,3.2,h*.70), V(0,-reach,h*1.02), .7, .75, [w1,w2]); bar(V(0,.2,h*.74), V(0,-reach*.6,h*.93), .4, .4, w4); bar(V(0,0,h*.7), V(0,0,h*1.08), .5, .5, w4, up=N)
+        for a in (V(0,3.0,h*.72),V(0,-reach*.9,h*1.0)): tube(V(0,0,h*1.07), a, .07, .07, rope, 5, caps=False)
+        t = V(0,-reach+.2,h*1.0); L = h*.52; tube(t, t-Z*L, .07, .07, rope, 5, caps=False); tube(t+E*.25, t-E*.25, .42, .42, i3, 9)
+        with at_frame(V(1.9,.4,h*.36)): [bar(V(.2,cos(a)*1.5,sin(a)*1.5), V(.2,cos(a+tau/12)*1.5,sin(a+tau/12)*1.5), .7, .14, w3, up=E) for a in around(12)]; [bar(V(.2,cos(a)*1.5,sin(a)*1.5), V(.2,-cos(a)*1.5,-sin(a)*1.5), .14, .14, w5) for a in (0,pi/3,2*pi/3)]
+        q = t-Z*L
+        if load == 'crate':
+            with at_frame(q-Z*2.0, 20): box(V(0,0,0), 1.5, 1.5, 1.4, [w2,w3,w7]); [tube(V(x*.7,y*.7,1.4), V(0,0,2.0), .04, .04, rope, 4, caps=False) for x in (-1,1) for y in (-1,1)]; [bar(V(x*.72,y*.72,0), V(x*.72,y*.72,1.4), .16, .16, w4, up=N) for x in (-1,1) for y in (-1,1)]
+        else: lantern(q-Z*1.7, 1.4, True, True, 16, 7)
+        lantern(V(0,-reach*.55,h*.92-1.9), 1.1, True, True, 13, 5); drape(V(0,-reach*.35,h*.84), E, 3.2, 6, 1.4); barrier(V(0,0,0), 2.5, 5)
+def net(a, b, drop, sag=.5):   # a fishing net hung between two points
+    n, m = 9, 5; P = lambda i,j: a.lerp(b,i/n)-Z*(drop*(j/m)*(1-.25*sin(i*1.3))+sag*sin(pi*i/n)*(1-j/m*.4))+(b-a).normalized().cross(Z)*.15*sin(i*.9+j)
+    for i in range(n):
+        for j in range(m): tube(P(i,j), P(i+1,j+1), .025, .025, rope, 3, caps=False, k='Sway'); tube(P(i+1,j), P(i,j+1), .025, .025, rope, 3, caps=False, k='Sway')
+    path_tube([P(i,0) for i in range(n+1)], .05, rope, 4, caps=False)
+def dolphins(p, s=1.0):   # two of them, up on their tails
+    def one(q, yaw, s_):
+        with at_frame(q, yaw, scale=s_):
+            sp = [V(0,.50,.16),V(0,.74,.42),V(0,.82,.82),V(0,.70,1.26),V(0,.40,1.64),V(0,.0,1.84),V(0,-.40,1.80),V(0,-.70,1.62),V(0,-.86,1.50),V(0,-1.16,1.34),V(0,-1.30,1.27)]
+            path_tube(sp, [.07,.12,.21,.30,.36,.37,.33,.26,.13,.09,.04], [tr1,tr2,tr1,tr1,tr2,tr1], 10)
+            f = sp[4]+V(0,.26,.24); g = sp[4]+V(0,.62,.60)   # the fin on its back
+            for x in (-1,1): tri = (f+V(x*.06,-.24,.10), f+V(x*.06,.12,-.18), g); face(tr2, *(tri if x > 0 else tri[::-1]))
+            for x in (-1,1):
+                a, b = sp[5]+V(x*.28,-.05,-.16), sp[4]+V(x*.28,-.02,-.14); c = sp[4]+V(x*.80,.06,-.62); face(tr1, a, b, c); face(tr2, b, a, c)   # flippers
+                a, b, c = sp[0]+V(x*.04,.06,.06), sp[0]+V(x*.10,-.16,-.02), sp[0]+V(x*.58,-.34,.10); face(tr1, a, b, c); face(tr2, b, a, c)   # flukes
+                blob(sp[7]+V(x*.235,-.02,.06), V(.045,.045,.045), st4, 6)
+            bar(V(0,.52,-.1), V(0,.50,.3), .3, .3, tr2, up=N)
+    one(p+V(.35,.1,0)*s, 24, s); one(p+V(-.62,-.35,0)*s, -30, s*.62)
+def fountain(p, s=1.0):
+    with at_frame(p, scale=s):
+        n = 16
+        for (r0,z0),(r1,z1),c in (((4.0,-.3),(3.9,.95),(st1,st2,st3)),((3.9,.95),(4.15,1.0),(tr2,)),((4.15,1.0),(4.15,1.22),(tr1,)),((4.15,1.22),(3.35,1.22),(tr1,tr2)),((3.35,1.22),(3.3,.25),(st2,st4))): join([D(a)*r0+Z*z0 for a in around(n)], [D(a)*r1+Z*z1 for a in around(n)], list(c))
+        face(sand, *[D(a)*3.34+Z*.50 for a in around(n)])   # no water in it, of course: sand, and the coins of people who wished to be dry
+        for _ in range(34): a = U(0,tau); q = D(a)*U(1.05,3.1)+Z*(.52+U(0,.05)); t = V(U(-.3,.3),U(-.3,.3),1).normalized(); e = t.cross(E).normalized(); f = t.cross(e); face(pick([gold,yellow,gold,goldd]), *[q+(e*cos(b)+f*sin(b))*.13 for b in around(8)], k='Live')
+        for (r0,z0),(r1,z1) in (((.95,.2),(.75,.7)),((.75,.7),(.42,1.2)),((.42,1.2),(.55,2.1)),((.55,2.1),(1.9,2.75)),((1.9,2.75),(1.95,3.0)),((1.95,3.0),(1.5,2.9)),((1.5,2.9),(.3,2.8))): join([D(a)*r0+Z*z0 for a in around(12)], [D(a)*r1+Z*z1 for a in around(12)], [tr1,tr1,tr2])
+        dolphins(V(0,0,3.05), 1.15); barrier(V(0,0,0), 4.3, 3, 14); light(V(0,-2.4,2.4), 'cold', 11, 5)
+        for a in (.6,2.4,4.4): drape(D(a)*4.2+Z*1.1, D(a), 1.0, 5, 1.0); barnacles(D(a+.5)*4.02+Z*.5, D(a+.5), 7, .5, 1.1)
+def paving(p, r0, r1, gap=.12, w=1.5, miss=.06, cs=(pv1,pv2,pv3,pv1)):   # rings of flat stones round a point
+    r = r0
+    while r < r1:
+        n = max(6, int(tau*r/w)); t = U(0,1); rr = min(r+w*.62, r1)
+        for i in range(n):
+            if random.random() < miss+(.25 if r > r1-w else 0): continue
+            a, b = tau*(i+t)/n+gap/r, tau*(i+1+t)/n-gap/r; q = [on(p.x+cos(x)*y,p.y+sin(x)*y,.05) for x,y in ((a,r+.06),(b,r+.06),(b,rr-.06),((a+b)/2,rr-.03),(a,rr-.06))]; c = pick(cs); face(c, *q); join([v-Z*.2 for v in q], q, pv2)
+        r = rr
 # ---- whole things the places share (height, land and on are the place's own) ----
 def seg(x, y, a, b):
     dx, dy = b[0]-a[0], b[1]-a[1]; l = dx*dx+dy*dy; t = clamp(((x-a[0])*dx+(y-a[1])*dy)/l) if l else 0
@@ -776,4 +959,6 @@ def build():
     (here/(place+'.txt')).write_text('\n'.join(records)+'\n', encoding='utf-8')
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete()
 exec(compile((here/(place+'.py')).read_text(encoding='utf-8'), place+'.py', 'exec'))
+lost = [n for n in C if globals().get(n) != C[n] and not callable(globals().get(n))]
+if lost: raise SystemExit('Error: %s uses the names of colors for something else: %s'%(place, ' '.join(lost)))
 build()
