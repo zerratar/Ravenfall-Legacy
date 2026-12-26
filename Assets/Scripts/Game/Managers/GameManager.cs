@@ -1638,6 +1638,7 @@ public class GameManager : MonoBehaviour, IGameManager
             player.Island = null;
 
             player.Removed = true;
+            AwayTaskLog.Remove(player.Id); // off to another stream or done for the day: what the server has counts
             playerList.RemovePlayer(player);
             playerManager.Remove(player);
 

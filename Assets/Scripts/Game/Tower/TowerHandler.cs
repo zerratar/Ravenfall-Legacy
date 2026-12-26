@@ -259,6 +259,7 @@ public class TowerHandler : IAwayHandler
         if (moving && (place == floor || place == town)) return false;
 
         if (!moving) back.Leave(player);
+        else AwayTaskLog.Set(player, back.Task, back.TaskArgument); // still away: kept fresh for a restart
         heldSince = -1f;
         var fromTown = moving && town;
         if (!moving) hasTownTask = false;
@@ -312,6 +313,23 @@ public class TowerHandler : IAwayHandler
         var arg = hasTownTask ? townTaskArgument : back.TaskArgument;
         if (task == TaskType.None) return;
         player.SetTask(task, arg, true);
+    }
+
+    /// <summary>
+    ///     Somebody picked their training here (!train, !farm and so on). It used to last until they left: outside, what they
+    ///     trained before they went in came back (Lenszel on Discord, 2026-12-23: Farming was All again every day). Only a
+    ///     combat skill picked on a floor by somebody with a !tower skill stays there: it stands in for that skill.
+    /// </summary>
+    public void TaskPicked(TaskType task, string argument, bool combat)
+    {
+        if (!InTower || task == TaskType.None) return;
+        if (!town && combat && player.TowerSkill.HasValue) return;
+        back.Task = task;
+        back.TaskArgument = argument;
+        AwayTaskLog.Set(player, task, argument);
+        if (!hasTownTask) return;
+        townTask = task;
+        townTaskArgument = argument;
     }
 
     public void Exit(string why = null)

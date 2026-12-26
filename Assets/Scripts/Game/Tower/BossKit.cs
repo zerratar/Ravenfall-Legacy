@@ -29,6 +29,7 @@ public sealed class BossKit
     private bool spitSwung, spitThrown;
     private Vector3 spitSpot;
     private int addsCalled;
+    private bool addsSaid;
     private bool enraged;
 
     /// <param name="fighters">The players in the fight who stand now (not knocked out, in the place).</param>
@@ -64,7 +65,12 @@ public sealed class BossKit
         {
             addsCalled++;
             var made = floor ? floor.SpawnAdds(kit.AddsCount) : 0;
-            if (made > 0 && def.Enemies.Length > 0) announce?.Invoke(Localization.MSG_TOWER_BOSS_ADDS, new object[] { kit.Name, made, def.Enemies[0].Name });
+            // said the first time only: every call read as the same line over and over (Admiral_Ner on Discord, 2026-12-20)
+            if (made > 0 && def.Enemies.Length > 0 && !addsSaid)
+            {
+                addsSaid = true;
+                announce?.Invoke(Localization.MSG_TOWER_BOSS_ADDS, new object[] { kit.Name, made, def.Enemies[0].Name });
+            }
         }
 
         if (!enraged && kit.EnrageSeconds > 0 && Seconds >= kit.EnrageSeconds)

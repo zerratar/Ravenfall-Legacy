@@ -1847,7 +1847,12 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
             //    GameManager.Onsen.Join(this);
             //}
 
-            if (setTask && !string.IsNullOrEmpty(player.State.Task))
+            if (AwayTaskLog.Take(Id, out var trained) && setTask)
+            {
+                // the game went down while they were in the tower or a dungeon: what they trained outside, not its skill
+                SetTask(trained.Task, trained.Argument, true);
+            }
+            else if (setTask && !string.IsNullOrEmpty(player.State.Task))
             {
                 SetTask(player.State.Task, player.State.TaskArgument ?? player.State.Task);
             }
@@ -2046,6 +2051,8 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
         currentTask = type;
         CurrentTaskName = currentTask.ToString();
         SetTaskArgument(args);
+
+        if (!silent && towerHandler != null) towerHandler.TaskPicked(type, GetTaskArgument(), isCombatSkill || type == TaskType.Fighting);
 
         if (raidHandler.InRaid || IsAway)
         {

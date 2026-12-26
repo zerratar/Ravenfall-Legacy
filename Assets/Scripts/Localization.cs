@@ -17,10 +17,12 @@ public static class Localization
     public static string MSG_QUEST_NONE = Meta("tavern", "quest", "info") + "I have no tasks to give to you at this time. Quests are coming in a future update!";
     public static string MSG_QUEST_LIST = Meta("quest", "info") + "Your quests: {active}. Today's offers: {offers}. Weekly: {weekly}. Daily streak: {streak}. Take one with !quest accept 1 (or weekly). Stories: !quest chains.";
     public static string MSG_QUEST_ACCEPTED = Meta("quest", "accept") + "Quest taken: {quest}. Reward: {reward}.";
+    public static string MSG_QUEST_ACCEPTED_ALL = Meta("quest", "accept") + "Quests taken ({count}): {quests}.";
+    public static string MSG_QUEST_ACCEPT_ALL_NONE = Meta("quest", "fail") + "You have taken everything there is today. New quests come tomorrow.";
     public static string MSG_QUEST_ABANDONED = Meta("quest", "abandon") + "You gave up on: {quest}.";
     public static string MSG_QUEST_COMPLETED = Meta("quest", "complete") + "Quest done: {quest}! You got {reward}. Daily streak: {streak}.";
     public static string MSG_QUEST_WEEKLY_COMPLETED = Meta("quest", "complete") + "Weekly quest done: {quest}! You got {reward}.";
-    public static string MSG_QUEST_USAGE = Meta("quest", "info") + "Use !quest to see your quests, !quest accept 1 to take today's first offer (or weekly, or seasonal), !quest chains for the stories, !quest deliver to hand in items for a story step, and !quest abandon 1 to give one up.";
+    public static string MSG_QUEST_USAGE = Meta("quest", "info") + "Use !quest to see your quests, !quest accept 1 to take today's first offer (or weekly, seasonal or all), !quest chains for the stories, !quest deliver to hand in items for a story step, and !quest abandon 1 to give one up.";
     public static string MSG_QUEST_ABANDON_USAGE = Meta("quest", "info") + "Give up a quest with !quest abandon and its number in !quest.";
     public static string MSG_QUEST_FULL = Meta("quest", "fail") + "You already have three quests. Finish one or give one up with !quest abandon 1.";
     public static string MSG_QUEST_TAKEN = Meta("quest", "fail") + "You have already taken that quest.";

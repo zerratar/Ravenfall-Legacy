@@ -92,6 +92,7 @@ public static class QuestChat
                 case "start":
                     {
                         int slot;
+                        if (argument == "all" || argument == "everything") { await AcceptAllAsync(game, player, gm, client); return; }
                         if (argument == "weekly" || argument == "w" || argument == "week") slot = -1;
                         else if (argument == "seasonal" || argument == "season" || argument == "halloween" || argument == "christmas") slot = -2;
                         else if (int.TryParse(argument, out var number) && number >= 1 && number <= 3) slot = number - 1;
@@ -1107,6 +1108,38 @@ public static class QuestChat
     }
 
     private static string Number(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    ///     !quest accept all: today's offers, the weekly and the seasonal quest that are still open, with one answer
+    ///     (Admiral_Ner on Discord, 2026-12-21).
+    /// </summary>
+    private static async System.Threading.Tasks.Task AcceptAllAsync(GameManager game, PlayerController player, GameMessage gm, GameClient client)
+    {
+        var api = game.RavenNest.Quests;
+        var list = await api.GetAsync(player.Id);
+        if (list == null) { client.SendReply(gm, Localization.MSG_QUEST_FAILED); return; }
+
+        var slots = new List<int>();
+        foreach (var q in list.Offers ?? Array.Empty<RavenNest.Models.QuestInfo>()) if (q.State == 0) slots.Add(q.Slot);
+        if (list.Weekly != null && list.Weekly.State == 0) slots.Add(-1);
+        if (list.Seasonal != null && list.Seasonal.State == 0) slots.Add(-2);
+        if (slots.Count == 0) { client.SendReply(gm, Localization.MSG_QUEST_ACCEPT_ALL_NONE); return; }
+
+        var taken = new List<string>();
+        string error = null;
+        foreach (var slot in slots)
+        {
+            // (three dailies at most: the weekly and the seasonal quest may still go when those are full)
+            var result = await api.AcceptAsync(player.Id, slot);
+            if (result != null && result.Ok) taken.Add(Text(result.Quest));
+            else if (error == null) error = result?.Error ?? "";
+        }
+
+        if (taken.Count == 0) { client.SendReply(gm, ErrorText(error)); return; }
+        client.SendReply(gm, Localization.MSG_QUEST_ACCEPTED_ALL, taken.Count, string.Join(", ", taken));
+        if (error == "full") client.SendReply(gm, Localization.MSG_QUEST_FULL);
+        Say(game, player, Localization.UI_TAVERN_QUEST_ACCEPTED);
+    }
 
     private static string ErrorText(string error)
     {

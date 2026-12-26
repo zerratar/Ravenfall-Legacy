@@ -158,6 +158,7 @@ public sealed partial class TowerManager : MonoBehaviour
     private float spitAt = -1f;
     private Vector3 spitSpot;
     private int addsCalled;
+    private bool addsSaid;
     private bool enraged;
     private float fightStarted;
 
@@ -2232,6 +2233,7 @@ public sealed partial class TowerManager : MonoBehaviour
         nextSpit = Time.time + SpitInterval(boss) * 0.5f;
         spitAt = -1f;
         addsCalled = 0;
+        addsSaid = false;
         enraged = false;
         // a humanoid guardian stands ready for the whole fight, never back in its plain idle between swings
         fightMovement = boss.GetComponent<EnemyMovementController>();
@@ -2478,7 +2480,8 @@ public sealed partial class TowerManager : MonoBehaviour
         {
             addsCalled++;
             var made = floor.SpawnAdds(kit.AddsCount);
-            if (made > 0) Announce(Localization.MSG_TOWER_BOSS_ADDS, kit.Name, made, def.Enemies[0].Name);
+            // said the first time only: every call read as the same line over and over (Admiral_Ner on Discord, 2026-12-20)
+            if (made > 0 && !addsSaid) { addsSaid = true; Announce(Localization.MSG_TOWER_BOSS_ADDS, kit.Name, made, def.Enemies[0].Name); }
         }
 
         if (!enraged && kit.EnrageSeconds > 0 && Time.time - fightStarted >= kit.EnrageSeconds)

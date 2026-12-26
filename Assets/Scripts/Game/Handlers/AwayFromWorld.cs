@@ -54,6 +54,7 @@ public sealed class WorldReturn
 
         Task = player.GetTask();
         TaskArgument = player.GetTaskArgument();
+        AwayTaskLog.Set(player, Task, TaskArgument);
 
         Ferry = new()
         {
@@ -100,6 +101,7 @@ public sealed class WorldReturn
         {
             player.SetTask(Task, TaskArgument, true);
         }
+        AwayTaskLog.Remove(player.Id);
         player.taskTarget = null;
 
         if (Ferry.OnFerry)
