@@ -34,6 +34,7 @@ Material:
     - _Growth: 0.6
     - _Ripple: 0
     - _Smoothness: 0.14
+    - _Stays: 0
     - _SwayRate: 0
     m_Colors:
     - _GrowthColor: {r: 0.3, g: 0.46, b: 0.24, a: 1}

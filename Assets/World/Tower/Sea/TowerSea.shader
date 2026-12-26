@@ -8,6 +8,8 @@
 //   - a sway from the mesh's second uv: x how far a vertex moves (m), y its phase (in the sand x is how much silt lies on it). Kelp, sails, fish and the whale's tail
 //     are the same movement along other axes.
 // _SeaCalm (TowerSea sets it, 1 in potato mode) leaves the net of light and the ripples out.
+// _SeaLook (TowerSea too: xyz whom the camera follows, w how open, 0 to 1): whatever stands between the camera and them opens in a
+// round hole of dots, so tall kelp, a house front or a hull never hides the fight. Its shadow stays.
 Shader "Ravenfall/Tower Sea"
 {
     Properties
@@ -21,6 +23,7 @@ Shader "Ravenfall/Tower Sea"
         _GrowthColor("Growth colour", Color) = (0.27, 0.42, 0.22, 1)
         _SwayAxis("Sway along", Vector) = (0, 0, 0, 0)
         _SwayAcross("Sway across", Vector) = (0, 0, 0, 0)
+        _Stays ("Never opened by the hole before the camera (a monster)", Float) = 0
         _SwayRate("Sway rate", Float) = 1
     }
 
@@ -40,11 +43,26 @@ Shader "Ravenfall/Tower Sea"
         float4 _SwayAxis;
         float4 _SwayAcross;
         float _SwayRate;
+        float _Stays;
     CBUFFER_END
 
     float _SeaCalm;
     float4 _SeaWhale;
     float4 _SeaWhaleSize;
+    float4 _SeaLook;
+
+    void SeeThrough(float3 world, float2 pixel)
+    {
+        if (_SeaLook.w <= 0 || _Stays > 0 || world.y < _SeaLook.y + 0.5) return;
+        float3 axis = _SeaLook.xyz - _WorldSpaceCameraPos;
+        float3 to = world - _WorldSpaceCameraPos;
+        float t = dot(to, axis) / max(dot(axis, axis), 1);
+        if (t > 0.96) return;
+        // a cone from the eye: the same round hole on the screen however near the thing in the way is
+        float off = length(to - axis * t) / max(7.5 * t, 0.6);
+        float open = (1 - smoothstep(0.62, 1.0, off)) * _SeaLook.w * 0.93;
+        clip(frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715)))) - open);
+    }
 
     struct Attributes
     {
@@ -124,6 +142,7 @@ Shader "Ravenfall/Tower Sea"
             half4 Fragment(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
+                SeeThrough(input.positionWS, input.positionCS.xy);
                 half4 texel = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
                 float3 world = input.positionWS;
                 half3 normal = normalize(input.normalWS);
@@ -258,13 +277,26 @@ Shader "Ravenfall/Tower Sea"
             #pragma fragment DepthFragment
             #pragma multi_compile_instancing
 
-            float4 DepthVertex(Attributes input) : SV_POSITION
+            struct DepthVaryings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+            };
+
+            DepthVaryings DepthVertex(Attributes input)
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                return TransformWorldToHClip(Sway(input));
+                DepthVaryings output;
+                output.positionWS = Sway(input);
+                output.positionCS = TransformWorldToHClip(output.positionWS);
+                return output;
             }
 
-            half DepthFragment(float4 positionCS : SV_POSITION) : SV_Target { return positionCS.z; }
+            half DepthFragment(DepthVaryings input) : SV_Target
+            {
+                SeeThrough(input.positionWS, input.positionCS.xy);
+                return input.positionCS.z;
+            }
             ENDHLSL
         }
 
@@ -285,19 +317,22 @@ Shader "Ravenfall/Tower Sea"
             {
                 float4 positionCS : SV_POSITION;
                 float3 normalWS : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
             };
 
             NormalsVaryings NormalsVertex(Attributes input)
             {
                 NormalsVaryings output = (NormalsVaryings)0;
                 UNITY_SETUP_INSTANCE_ID(input);
-                output.positionCS = TransformWorldToHClip(Sway(input));
+                output.positionWS = Sway(input);
+                output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 return output;
             }
 
             half4 NormalsFragment(NormalsVaryings input, bool front : SV_IsFrontFace) : SV_Target
             {
+                SeeThrough(input.positionWS, input.positionCS.xy);
                 half3 normalWS = normalize(input.normalWS) * (front ? 1 : -1);
             #if defined(_GBUFFER_NORMALS_OCT)
                 float2 octNormalWS = PackNormalOctQuadEncode(normalWS);

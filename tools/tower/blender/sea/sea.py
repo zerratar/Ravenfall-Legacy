@@ -5,7 +5,7 @@
 #   Assets/World/Tower/Sea/Own/Swatches.png  the colours, one cell each; alpha is how much a colour glows by itself
 #   tools/tower/blender/sea/<Place>.txt      lights, spots, arrival, boss, shafts of light, bubbles (x|height|y in Unity's axes)
 # Kinds: Sand, Solid (wood, stone, iron: grows green on top), Live (coral, shells, lamps), Sway (kelp, sails), Far (no shadow),
-# Walk and Barrier (colliders only), Surface (the sea overhead), Whale, Fish<n> (at their own origin, swum by TowerSea).
+# Walk and Barrier (colliders only), Surface (the sea overhead), Whale, Fish<n>, Jelly<n> (at their own origin, swum by TowerSea).
 import bpy, bmesh, sys, math, random, struct, zlib, pathlib
 from math import sin, cos, pi, tau, sqrt, exp
 from mathutils import Vector, Matrix, Euler
@@ -29,10 +29,13 @@ k1 6c9a2f 0|k2 88b63b 0|k3 4b7a2c 0|k4 abd24e 0|grass 3f8f5a 0|grassl 5fb56b 0
 i1 5a596a 0|i2 6d6c7e 0|i3 444353 0|i4 82818f 0|rust 8f5b45 0
 rope c9a56e 0|roped 9a7a4e 0|barn dcd6c6 0|barnd 76695f 0|hole 2b2726 0|sail e6dfce 0|saild c6bda9 0|gold eabb4b 0|goldd b8882e 0
 sand d9c19d 0|sandl e6d1b0 0|sandd b99a74 0|bone e8e0cf 0|boned bfb39d 0
-lamp ffd98a 255|window ffc25e 190|window2 ee8a35 150|aqua 86f5e8 190|blue 5cc8ff 200|pearl fff0ea 70|star ff8b47 0|shell f1cbc2 0|shelld d79c9c 0
+lamp ffd98a 255|window ffc25e 190|window2 ee8a35 150|aqua 86f5e8 190|blue 5cc8ff 200|pearl fbe6ea 45|star ff8b47 0|shell f1cbc2 0|shelld d79c9c 0
 s1 6796a5 0|s2 7dabb7 0|s3 517b8b 0|s4 93bfc8 0|glass 86e6ea 110
-wh1 2f5d77 0|wh2 3b6f8a 0|wh3 afcbd1 0|eye 101820 0|fg f8b740 0|fo f58446 0|fb 5bb6d8 0|fw f3efe2 0|red b8443c 0|redd 8d322f 0|teal 2f7f86 0|teald 235f69 0'''
-cells = [c.split() for c in table.replace('\n','|').split('|')]
+wh1 2f5d77 0|wh2 3b6f8a 0|wh3 afcbd1 0|eye 101820 0|fg f8b740 0|fo f58446 0|fb 5bb6d8 0|fw f3efe2 0|red b8443c 0|redd 8d322f 0|teal 2f7f86 0|teald 235f69 0
+jb c3a5f5 95|jl eadcff 150|jd 9678e6 80|jt dba6f7 110|fan f07a9a 0|fand dc5b82 0|fanl f9a3b4 0|bra e8738a 0|brad b5405f 0|gk1 2f7d40 0|gk2 4fa044 0|gk3 cf9f2b 0|gk4 f0cd4a 0|gk5 235536 0
+cin ffb9b4 75|cinl ffd9a0 150|cind e08aa6 45|cout f3d9cb 0|coutd d9aaa0 0'''
+cells = [c.split() for c in table.replace('\n','|').split('|')]; named = len(cells)
+cells += [['_%d'%i,'ff00ff','0'] for i in range(named,160)]   # room for more: a colour keeps its place when others are added
 C = {n:i for i,(n,_,_) in enumerate(cells)}
 globals().update(C)
 def swatches():
@@ -66,7 +69,7 @@ def group(z):
     zone = z
 def put(k, pts, colour, sway=None):
     m = frames[-1]
-    name = k if k[0] in 'WBF' and (k in ('Walk','Barrier','Whale') or k.startswith('Fish')) else k+'_'+zone
+    name = k if k[0] == 'J' or k[0] in 'WBF' and (k in ('Walk','Barrier','Whale') or k.startswith('Fish')) else k+'_'+zone
     bins = groups.setdefault(name, [([],[],[],[])])
     if len(bins[-1][0]) > 60000: bins.append(([],[],[],[]))
     vs, fs, cs, sw = bins[-1]
@@ -201,11 +204,11 @@ def kelp(p, h=9.0, s=1.0, strands=3):   # a stem with long blades up it, each st
             face(k3, A-e*w, A+e*w, B+e*w, B-e*w, k='Sway', sway=[sw(t),sw(t),sw(T),sw(T)])
             l = s*(1.75-.95*t)*U(.85,1.15); b = .25*s*(1.15-.4*t); M = A+d*l*.45+Z*l*.42; K = A+d*l*.95+Z*l*(.55+.5*t); c = cs[i%2] if t < .8 else k4
             face(c, A, M-e*b, K, k='Sway', sway=[sw(t),sw(t,.05),sw(t,.14)]); face(cs[(i+1)%2], A, K, M+e*b, k='Sway', sway=[sw(t),sw(t,.14),sw(t,.05)])
-def starfish(p, up=Z, s=.6, c=star):
+def starfish(p, up=Z, s=.6, c=star, k='Live'):
     x, y = axes(up); t = U(0,tau); o = p+up*.17*s
     for i in range(5):
         a = t+i*tau/5; tip = p+(x*cos(a)+y*sin(a))*s; l, r = [p+(x*cos(b)+y*sin(b))*s*.36 for b in (a-.63,a+.63)]
-        face(c, o, l, tip, k='Live'); face(oranged if c == star else c, o, tip, r, k='Live')
+        face(c, o, l, tip, k=k); face(oranged if c == star else c, o, tip, r, k=k)
 def scallop(p, s=.5, yaw=0, tilt=28, c=(shell,shelld)):
     with at_frame(p, yaw, tilt):
         rim = [V(cos(a)*s, sin(a)*s*1.05, .05) for a in [pi*(i/10)*1.16-.08*pi for i in range(11)]]; hinge = V(0,-.32*s,.05)
@@ -434,7 +437,270 @@ class Hull:
         for i in range(lanterns):
             t = (i+.5)/lanterns if lanterns > 1 else .5; p = P[round(t*m)]; ls = 1.1+1.2*k; cyl(p, .12+.1*k, .6+k, goldd, n=6); lantern(p+Z*(.6+k), ls, True, False, 10+9*k, 6)
 
+# ---- the kelp forest's own ----
+def ribbon(p, d, l, w, c, sw, up=1.0, k='Sway'):   # one long broad blade, folded along its middle, winding as it goes up and out
+    n = 7; e = Z.cross(d); prev = None; t0 = U(0,tau); wind = U(.10,.17)*pick([-1,1]); curl = U(-.5,.5)
+    for i in range(n+1):
+        t = i/n; q = p+d*l*(.62*t+.07*sin(t*6.5+t0)*t)+e*l*wind*(sin(t*5.2+t0)-sin(t0))+Z*l*up*(.95*t-.62*t**2.6)
+        a = curl+.75*sin(t*4.6+t0); ww = w*(.30+.70*sin(pi*min(1,.10+t*.80)))*(1 if t < .8 else 1-(t-.8)/.2*.97); x = (e*cos(a)+(Z*.85-d*.45)*sin(a))*ww*.5; m = q-(d*.5+Z*.5)*ww*.16; s = sw(t); now = (q-x, m, q+x, s)
+        if prev: face(c[0], prev[0], prev[1], now[1], now[0], k=k, sway=[prev[3],prev[3],s,s]); face(c[1], prev[1], prev[2], now[2], now[1], k=k, sway=[prev[3],prev[3],s,s])
+        prev = now
+def giant_kelp(p, h=20.0, s=1.0, stems=4):   # towering, broad gold and green ribbons all the way up
+    for j in range(stems):
+        a0 = j*tau/stems+U(-.5,.5); q = p+D(a0)*(.5+.5*s)*(j > 0); ph = U(0,tau); hh = h*U(.65,1.05); lean = D(U(0,tau))*U(.02,.09)*hh; tw = U(0,tau); n = max(5, int(hh/2.1))
+        def mid(t): return q+lean*t*t+D(tw+t*5)*.5*s*sin(t*pi)+Z*(hh*t-.4)
+        def sw(t): return (.05*hh*t**1.4, ph+t*3)
+        for i in range(n):
+            t, T = i/n, (i+1)/n; A, B = mid(t), mid(T); d = D(tw+i*2.4); e = Z.cross(d); w = .16*s*(1.15-.6*t); f = d*w
+            face(gk5, A-e*w, A+f, B+f, B-e*w, k='Sway', sway=[sw(t),sw(t),sw(T),sw(T)]); face(gk1, A+f, A+e*w, B+e*w, B+f, k='Sway', sway=[sw(t),sw(t),sw(T),sw(T)]); face(gk5, A+e*w, A-e*w, B-e*w, B+e*w, k='Sway', sway=[sw(t),sw(t),sw(T),sw(T)])
+            m, r = sw(t); l = s*(8.2-3.4*t)*U(.75,1.15); c = pick([(gk3,gk4),(gk3,gk4),(gk1,gk2),(gk5,gk1),(gk1,gk2)])
+            ribbon(A, d, l, s*U(1.0,1.5)*(1.1-.3*t), c, lambda u: (m+.07*l*u*u, r+u*1.8), U(.65,1.15))
+def fan(p, s=2.0, yaw=0.0, c=None):   # a sea fan: a pleated half disc on a short stem
+    a, b, l = c or pick([(fan_,fand,fanl)]*5+[(purple,purpled,jt)])
+    with at_frame(p, yaw, U(-8,8), U(-8,8)):
+        n = 28; ph = U(0,tau); base = Z*.42*s; tube(V(0,0,-.2), base, .10*s, .13*s, b, 6, k='Live')
+        def P(i, r):   # the ribs fold it a little; its edge goes in and out in lobes
+            t = -1.8+3.6*i/n; lobe = abs(sin(t*2.6+ph)); w = (.86+.17*lobe**.6+.03*(i%2))*(1-.12*abs(t/1.8)**3); return base+V(sin(t)*r*w, (.035 if i%2 else -.035)*r+.20*r*r*cos(ph+t*.8), cos(t)*r*w)*s
+        def S(r): return (.05*s*r*r, ph+r)
+        for i in range(n):
+            for (r0,r1),cc in zip(((.0,.30),(.30,.58),(.58,.82),(.82,1.0)), ((b,b),(a,b),(a,a),(l,a))):
+                q = [P(i,r0),P(i+1,r0),P(i+1,r1),P(i,r1)] if r0 else [base,P(i+1,r1),P(i,r1)]; face(cc[(i//2)%2], *q, k='Sway', sway=[S(r0)]*(2 if r0 else 1)+[S(r1)]*2)
+        for i in range(2,n,4): path_tube([base,P(i,.35)-N*.04*s,P(i,.7)-N*.04*s,P(i,.93)-N*.04*s], [.05*s,.04*s,.03*s,.015*s], b, 4, 'Live', caps=False)
+fan_ = C['fan']   # the colour; the shape has its name now
+def great_brain(p, s=3.0, c=None):   # a boulder of brain coral, winding ridges deep enough to see from above
+    a, b = c or (C['bra'],C['brad']); rows, n = int(12+s*5.5), int(30+s*17); o = V(U(0,50),U(0,50),U(0,50))
+    def f(v): q = v*s+o; w = q.x+.62*sin(q.y*1.25+.7*sin(q.z*1.1))+.42*sin(q.z*1.9+q.x*.6)+.8*sin(q.y*.45+q.z*.5); return sin(w*4.3+1.6*sin(q.y*1.7+q.z*.8))
+    def P(j, i): t = j/rows*1.72; v = V(sin(t)*cos(i*tau/n), sin(t)*sin(i*tau/n), cos(t)); g = smooth(-.55,.25,f(v)); return p+V(v.x*s,v.y*s,v.z*s*.86+.10*s)+v*(.30*g-.15)*min(1.7,s**.5), g
+    g = [[P(j,i) for i in range(n)] for j in range(rows+1)]
+    for j in range(rows):
+        for i in range(n):
+            q = [g[j][i-1],g[j+1][i-1],g[j+1][i],g[j][i]]; m = sum(v[1] for v in q)/4; q = q[1:] if j == 0 else q
+            if m > .75 or m < .25: face(a if m > .5 else b, *[v[0] for v in q], k='Live')
+            else:
+                for tri in ((q[0],q[1],q[2]),(q[0],q[2],q[3])) if len(q) == 4 else (q,): face(a if sum(v[1] for v in tri)/3 > .5 else b, *[v[0] for v in tri], k='Live')
+    barrier(p, s*.95, s*.8, 10)
+def pearl_clam(p, yaw=0, s=1.0):   # as wide as a house, open round its pearl; faces -Y of its yaw
+    with at_frame(p, yaw, scale=s):
+        n = 44; ribs = 7
+        def lid(inner, up):
+            def P(i, r):
+                t = -1.42+2.84*i/n; rib = cos(t/1.42*pi*ribs); w = 1+.055*rib-.10*(1-cos(t))+.03; e = 3.35*w*r; dish = .95*(1-(r-.12)**2)+.16*rib*r+(-.13 if inner else .05)
+                return V(sin(t)*e*1.12, -cos(t)*e, -dish if up < 0 else dish)   # the hinge at the origin, the fan toward -Y
+            return P
+        for sg,pit,h in ((-1,4,1.05),(1,-68,1.25)):
+            with at_frame(V(0,1.7,h), 0, pit):
+                I, O = lid(True, sg), lid(False, sg); rs = [.06,.3,.55,.78,1.0]
+                for i in range(n):
+                    for q,(a,b) in enumerate(zip(rs,rs[1:])):
+                        band = [cinl,cin,cin,cind][q]; face(band if i%2 or q < 1 else [cinl,cinl,cin,cin][q], I(i,a), I(i+1,a), I(i+1,b), I(i,b), k='Live')
+                        face([cout,coutd][(i//3)%2] if q < 3 else cout, O(i,a), O(i+1,a), O(i+1,b), O(i,b), k='Live')
+                    face(barn, I(i,1), I(i+1,1), O(i+1,1), O(i,1), k='Live')
+                for i in (0,n): face(coutd, I(i,.06), I(i,1), O(i,1), O(i,.06), k='Live')
+        blob(V(0,2.0,.9), V(1.5,.9,.95), [r1,r2,r3], 20)
+        for f in icosphere(V(0,-.35,1.55), 1.02): face(pearl, *f, k='Live')
+        barrier(V(0,-.6,0), 3.5, 3, 10); light(V(0,-1.9,2.5), 'warm', 9*s, 7); light(V(0,1.0,3.2), 'warm', 5*s, 3)
+def icosphere(p, r, sub=2):
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r); o = [[p+v.co for v in f.verts] for f in bm.faces]; bm.free(); return o
+def jelly(k, s=1.0, seed=0):   # at its own origin, its bell up; the arms trail below
+    r = random.Random(seed); n = 14; prof = [(0,1.02),(.42,.90),(.78,.62),(1.0,.22),(1.08,-.14),(.98,-.30)]
+    rg = [[V(cos(a)*q*s*(1+.05*(i%2)*(z < .1)), sin(a)*q*s*(1+.05*(i%2)*(z < .1)), (z-.10*(i%2)*(z < -.2))*s) for i,a in enumerate(around(n))] for q,z in prof if q]
+    for i in range(n): face(jl, V(0,0,prof[0][1]*s), rg[0][i-1], rg[0][i], k=k)
+    for j,(a,b) in enumerate(zip(rg,rg[1:])):
+        for i in range(n): face([jl,jb,jb,jd][j] if i%2 else [jb,jb,jd,jb][j], a[i-1], b[i-1], b[i], a[i], k=k)
+    face(lamp, *[v*.86+Z*.04*s for v in reversed(rg[-1])], k=k)
+    def arm(a, d, l, w, c):
+        m = 7; e = D(a+pi/2); ph = r.uniform(0,tau); prev = None
+        for i in range(m+1):
+            t = i/m; q = D(a)*d*s*(1-.25*t)+Z*(-.2-l*t)*s; x = (e*cos(t*3+ph)+D(a)*sin(t*3+ph))*w*s*(1-.75*t); now = (q-x, q+x, (.24*s*l*.5*t*t+.02, ph+t*4))
+            if prev: face(c[i%2], prev[0], prev[1], now[1], now[0], k=k, sway=[prev[2],prev[2],now[2],now[2]])
+            prev = now
+    for i in range(10): arm(i*tau/10, .8, r.uniform(1.7,2.7), .055, (jt,jb))
+    for i in range(5): arm(i*tau/5+.3, .32, r.uniform(1.5,2.2), .17, (jl,jt))
+def arch(p, yaw, rx, rz, w=2.4, grow=True):   # a bridge of rock one walks under, thick with coral
+    with at_frame(p, yaw):
+        pts = [V(cos(a)*rx, .8*sin(a*2.3), sin(a)*rz) for a in [pi*i/19 for i in range(20)]]
+        for i,q in enumerate(pts):
+            f = 1.25-.38*sin(pi*i/19); blob(q+V(0,U(-.4,.4),0), V(w*f*U(.95,1.2),w*f*U(.95,1.25),w*f*U(.9,1.1)), [r4,r4,r1,r2,r3], 20)
+            if grow and 1 < i < 18:
+                top = q+Z*w*f*.82
+                for _ in range(1+i%2): pick([coral,coral,pipes,table,tuft])(top+V(U(-.9,.9),U(-1,1),-.15), U(.8,1.4))
+                if i%4 == 1: barnacles(q-N*w*f*.95, (-N+Z*.1).normalized(), 9, 1.1, 1.5); barnacles(q+N*w*f*.95, (N+Z*.1).normalized(), 9, 1.1, 1.5)
+        for sg in (-1,1): barrier(V(sg*rx,0,0), w*1.35, 4); blob(V(sg*(rx+w*.8),U(-1,1),.2), V(w*1.3,w*1.5,w*1.2), [r4,r1,r2,r3], 20); barrier(V(sg*(rx+w*.8),0,0), w*1.4, 3)
+        c = pts[10]-Z*(w*.78); tube(c, c-Z*1.1, .06, .06, rope, 4); lantern(c-Z*2.5, 1.35, True, True, 14, 6)
+def vent(p, s=1.0, on_=True):   # a chimney of rock the bubbles come out of, blue at the bottom of it
+    n = 9; pr = [(0,1.15),(.5,.8),(1.0,.55),(1.35,.62),(1.38,.40),(1.0,.30)]; rg = [[p+D(a)*r*s*(1+.12*sin(i*2.3+z*4))+Z*(z*s-.1) for i,a in enumerate(around(n))] for z,r in pr]
+    for j,(a,b) in enumerate(zip(rg,rg[1:])): join(a, b, [r1,r2,r1,r4,r3] if j < 3 else r4)
+    face(aqua, *rg[-1], k='Live'); barrier(p, .95*s, 1.4)
+    for _ in range(3): a = U(0,tau); pick([pipes,tuft,coral])(p+D(a)*1.25*s, U(.5,.8))
+    light(p+Z*1.9*s, 'cold', 7, 3.5); record('bubbles', p+Z*1.3*s)
+def whelk(p, yaw=0, s=5.0):   # a giant sea snail's shell lying on its side, its mouth toward -Y and lit inside; s: the mouth's radius
+    with at_frame(p, yaw, scale=s):
+        ax = V(.93,0,.36).normalized(); v = -N; u = ax.cross(v).normalized(); u = u if u.z < 0 else -u; R, H, turns, per, n = .92, 2.5, 5, 20, 16; prev = None; m = turns*per
+        def ring_at(i, grow=1.0, back=0.0):
+            t = i*tau/per; k_ = .575**(turns-i/per); o = u*cos(t)+v*sin(t); c = ax*(H*(1-k_)-1.0)+o*R*k_+Z*(R+1.0)
+            return c-v*back, o, k_, [c-v*back+(o*cos(a)*(1.0+.05*cos(a*5))+ax*sin(a)*1.18)*k_*grow for a in around(n)]
+        for i in range(m+1):
+            c, o, k_, now = ring_at(i)
+            if prev:
+                for j in range(n):
+                    band = [cout,cout,orange if i%5 < 3 else coutd,cout,shell,cout,coutd,cout,cout,orange if i%7 < 4 else coutd,cout,shell,cout,coutd,cout,cout][j]; face(band, prev[j-1], prev[j], now[j], now[j-1], k='Live')
+            if i%3 == 0 and i > per: d = (o*.80+ax*.66).normalized(); q = c+d*k_*1.02; tube(q-d*.08*k_, q+d*.34*k_, .17*k_, .015, shell, 6, k='Live')
+            prev = now
+        c, o, k_, last = ring_at(m); lip = [c+(q-c)*1.26+v*.16 for q in last]; prev = last
+        join(last, lip, [cout,shell], 'Live'); prev = lip
+        for f,back,cc in ((.95,.06,[cin,rose]),(.86,.42,[cind,rose]),(.74,.85,[purpled,cind]),(.60,1.3,[dark,purpled]),(.50,1.6,dark)): now = [c+(q-c)*f-v*back+E*0 for q in last]; join(prev, now, cc, 'Live'); prev = now
+        face(hole, *prev, k='Live'); w = world(c+v*.25-Z*.15); q = c-o*0+Z*.86; tube(q, q-Z*.16, .012, .012, rope, 4); lantern(q-Z*.47, .30, False, False)
+    records.append('warm|%.3f|%.3f|%.3f|16|9'%(w.x,w.z,w.y)); return world
+# ---- whole things the places share (height, land and on are the place's own) ----
+def seg(x, y, a, b):
+    dx, dy = b[0]-a[0], b[1]-a[1]; l = dx*dx+dy*dy; t = clamp(((x-a[0])*dx+(y-a[1])*dy)/l) if l else 0
+    return math.hypot(x-a[0]-dx*t, y-a[1]-dy*t)
+def solid_hull(s, t0, t1, top, n=8, extra=.4):
+    with of_kind('Barrier'):
+        for i in range(n):
+            a, b = t0+(t1-t0)*i/n, t0+(t1-t0)*(i+1)/n; w = 2*max(s.half(a),s.half(b))+extra
+            bar(V(0,(a-.5)*s.L,top/2-2), V(0,(b-.5)*s.L,top/2-2), w, top+4, dark)
+def castle(s, t0, t1, h, body=(w2,w3,w7), windows=4, trim=gold):
+    # a house on the deck at the stern: boards on its sides, a lit front, a railed roof with lanterns
+    n = max(2, round((t1-t0)*s.L/2.2)); rr = s.r
+    def P(t, side, z): q = s.p(t,1,side,.25); return V(q.x*(1-.03*z/h), q.y, q.z+z)
+    for side in (-1,1):
+        for i in range(n):
+            a, b = t0+(t1-t0)*i/n, t0+(t1-t0)*(i+1)/n
+            for j in range(4):
+                za, zb = h*j/4+.04, h*(j+1)/4-.04; pts = [P(a,side,za),P(b,side,za),P(b,side,zb),P(a,side,zb)]; face(rr.choice(body), *pts)
+            bar(P(a,side,0), P(a,side,h), .4, .4, w4, up=N)
+            bar(P(a,side,h+.1), P(b,side,h+.1), .6, .32, trim if i%1 == 0 else w4); bar(P(a,side,h+1.35), P(b,side,h+1.35), .36, .24, w4); bar(P(a,side,h), P(a,side,h+1.4), .22, .22, w5, up=N)
+            if i%2 == 1:
+                q = (P(a,side,h*.55)+P(b,side,h*.55))/2+E*side*.1; d = (P(b,side,0)-P(a,side,0)).normalized()
+                face(window, *[q+d*x+Z*z for x,z in ((-.55,-.6),(.55,-.6),(.55,.4),(0,.8),(-.55,.4))], k='Live')
+                for x in (-.6,0,.6): bar(q+d*x-Z*.75, q+d*x+Z*.8, .14, .16, w5, up=N)
+        bar(P(t1,side,0), P(t1,side,h+1.5), .5, .5, trim, up=N)
+    a, b = P(t1,-1,0), P(t1,1,0); y = a.y; W = b.x-a.x; z0 = a.z-1.5
+    for j in range(6): z = z0+(h+1.5)*j/6; face(rr.choice(body), V(a.x,y,z+.03), V(b.x,y,z+.03), V(b.x,y,z+(h+1.5)/6-.03), V(a.x,y,z+(h+1.5)/6-.03))
+    for i in range(windows):
+        x = a.x+W*(i+.5)/windows; z = a.z+h*.42
+        face(window, *[V(x+u,y+.1,z+v) for u,v in ((-.6,-.7),(.6,-.7),(.6,.5),(0,.95),(-.6,.5))], k='Live')
+        for u in (-.68,0,.68): bar(V(x+u,y+.16,z-.85), V(x+u,y+.16,z+.9), .16, .16, w5, up=N)
+        bar(V(x-.7,y+.16,z-.05), V(x+.7,y+.16,z-.05), .14, .14, w5)
+    light(V(0,y+3,a.z+2), 'warm', 14, 6)
+    for z,c in ((a.z+h+.1,trim),(a.z+h+1.35,w4)): bar(V(a.x,y,z), V(b.x,y,z), .4, .3, c)
+    for i in range(9): bar(V(a.x+W*i/8,y,a.z+h), V(a.x+W*i/8,y,a.z+h+1.4), .2, .2, w5, up=N)
+    roof = [P(t0+(t1-t0)*i/n,1,h) for i in range(n+1)]
+    for p,q in zip(roof,roof[1:]):
+        k = 12
+        for i in range(k): u, v = -1+2*i/k+.01, -1+2*(i+1)/k-.01; face(rr.choice([w3,w6,w2,w7]), V(p.x*u,p.y,p.z), V(p.x*v,p.y,p.z), V(q.x*v,q.y,q.z), V(q.x*u,q.y,q.z))
+def curve(ps, n=10):
+    o = []
+    for i in range(len(ps)-1):
+        a, b, c, d = ps[max(0,i-1)], ps[i], ps[i+1], ps[min(len(ps)-1,i+2)]
+        for j in range(n): t = j/n; o.append(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3))
+    return o+[ps[-1]]
+def deck_bridge(x, y0, y1, w, z0, rise):
+    n = int((y1-y0)/.62)
+    def P(y, dx=0, z=0): t = (y-y0)/(y1-y0); return V(x+dx, y, z0+rise*sin(t*pi)+z)
+    for sx in (-w*.34,w*.34):
+        path_tube([P(y0-6,sx*1.25,-.9),P(y0,sx,-.55),P((y0+y1)/2,sx,-.6),P(y1,sx,-.55),P(y1+(9 if sx > 0 else 4),sx*1.4,-.6)], [.62,.66,.6,.5,.32], [w1,w2,w4,w2], 8)
+        for t in (.1,.3,.5,.7,.9): y = y0+(y1-y0)*t; tube(P(y,sx,-.56)-N*.35, P(y,sx,-.56)+N*.35, .8, .8, rope, 8)
+    for i in range(n):
+        y = y0+(i+.5)*(y1-y0)/n; a = U(-.03,.03); ww = w/2+U(-.25,.3); bar(P(y+a,-ww,-.09), P(y-a,ww,-.09+U(-.02,.03)), .56, .16, pick([w3,w6,w2,w7,w3]))
+    m = 8
+    for i in range(m): a, b = y0-.6+(y1-y0+1.2)*i/m, y0-.6+(y1-y0+1.2)*(i+1)/m; walk(P(a,-w/2+.3), P(a,w/2-.3), P(b,w/2-.3), P(b,-w/2+.3))
+    for s in (-1,1):
+        posts = [y0+.4+(y1-y0-.8)*i/6 for i in range(7)]
+        for i,y in enumerate(posts):
+            q = P(y,s*(w/2+.05)); bar(q-Z*.6, q+Z*1.7+E*s*U(-.05,.15), .26, .26, w4, up=N); cyl(q+Z*1.35, .24, .22, rope, n=6)
+            if i in (0,3,6): lantern(q+Z*1.75, .85, True, False, 10, 4.5)
+        for a,b in zip(posts,posts[1:]):
+            for h in (1.45,.8): pts = [P(a,s*(w/2+.05),h).lerp(P(b,s*(w/2+.05),h),t)-Z*.28*sin(t*pi) for t in (0,.25,.5,.75,1)]; path_tube(pts, .07, rope, 4, caps=False)
+            fence(P(a,s*(w/2+.05)), P(b,s*(w/2+.05)))
+def ramp(p, q, w):
+    d = (q-p).normalized(); f = V(d.x,d.y).normalized(); s = f.cross(Z); n = int((q-p).length/.6)
+    walk(p-s*w/2-f*.8-Z*.25, p+s*w/2-f*.8-Z*.25, p+s*w/2, p-s*w/2); walk(p-s*w/2, p+s*w/2, q+s*w/2+f*1.0, q-s*w/2+f*1.0)
+    for o in (-w*.36,0,w*.36): bar(p+s*o-Z*.5, q+s*o-Z*.42, .5, .5, w4)
+    for i in range(n): c = p.lerp(q,(i+.5)/n)-Z*.08; ww = w/2+U(-.2,.25); bar(c-s*ww, c+s*ww+Z*U(-.03,.03), .54, .16, pick([w3,w6,w2,w7,w3]))
+    for o in (-1,1):
+        for t in (.02,.35,.68,.98):
+            c = p.lerp(q,t)+s*o*(w/2+.1); g = height(c.x,c.y); bar(V(c.x,c.y,min(g,c.z)-1), c+Z*1.5, .3, .3, w5, up=N); cyl(c-Z*.35, .34, .34, rope, n=6)
+        path_tube([p.lerp(q,t)+s*o*(w/2+.1)+Z*(1.35-.3*abs(sin(t*pi*3))) for t in [i/18 for i in range(19)]], .075, rope, 4, caps=False)
+        fence(p+s*o*(w/2+.25), q+s*o*(w/2+.25), .5, 2)
+        for t in (.25,.5,.75,1): c = p.lerp(q,t); fence(V(c.x,c.y,-.5)+s*o*(w/2+.1)-f*.8, V(c.x,c.y,-.5)+s*o*(w/2+.1)+f*.8, .6, max(.6,c.z-.6)) if c.z > 2.6 else None
+def rowboat(p, yaw, roll):   # someone rowed down here once
+    r = Hull(7.5, 3, 1.7, keel=-.4, strakes=5, seed=33)
+    with at_frame(p, yaw, 4, roll):
+        r.skin(0,1, miss=.02, seglen=2.4, thick=.08); r.ribs(.08,.9, step=1.1, w=.12, inset=.08); r.rails(0,1,w5,cap=.18)
+        for t in (.3,.55,.75): bar(V(-r.half(t)*.95,(t-.5)*7.5,.72), V(r.half(t)*.95,(t-.5)*7.5,.72), .5, .1, w3)
+        face(w2, *[r.p(0,u,s) for s,u in ((-1,1),(-1,.6),(-1,.2),(1,.2),(1,.6),(1,1))]); lantern(V(0,3.0,1.35), .9, True, False, 11, 5)
+        bar(V(-1.7,-1.5,1.35), V(2.4,1.0,1.2), .1, .1, w6); barrier(V(0,-1.6,0), 1.5, 2); barrier(V(0,1.6,0), 1.4, 2)
+def far_wreck(p, yaw, pitch, roll, L, seed, t0=0, t1=1):
+    s = Hull(L, L*.24, L*.17, keel=-L*.04, strakes=10, seed=seed)
+    with at_frame(p, yaw, pitch, roll):
+        s.skin(t0,t1, miss=.13, seglen=4.5, lo=True, ragged=.09); s.ribs(max(0,t0-.05),min(1,t1+.05), step=5, w=.55); s.deck(t0+.03,t1-.03,w=1.6); s.rails(t0+.03,t1-.03)
+        for t,h in ((.3,.55),(.62,.5)):
+            if t0 < t < t1: mast(V(0,(t-.5)*L,s.deck_z(t)), V(U(-.1,.1)*L,(t-.5)*L+U(-.06,.06)*L,s.deck_z(t)+h*L), .6, yaw=U(-15,15), yards=((.55,.24*L,.13*L),(.82,.16*L,.09*L)))
+        if t0 == 0: s.transom(rows=((.78,4),), lanterns=0)
+def tower_wall():   # the tower the sea stands in; call it with the kind Far
+    R, bays, top_ = 156, 36, 46
+    for i in range(bays):
+        group('Wall%d'%(i//9)); a = i*tau/bays; d = D(a); s = Z.cross(d); c = d*R; W = 2*R*sin(pi/bays)
+        def P(x, z, o=0): return c+s*x-d*o+Z*z
+        for x in (-W/2,):   # a pier with its buttress
+            for w,z0,z1,o,cc in ((4.6,-6,6,2.6,s3),(3.6,6,30,2.0,s1),(4.2,30,32,2.5,s4),(3.0,32,top_+1,1.7,s2)): bar(P(x,z0,o), P(x,z1,o), w, w, [cc,cc,s3,cc], up=d)
+        for z0,z1,w in ((3,27,7.6),(33.5,43.5,5.6)):   # tall windows with the sea's light behind them
+            arc = [(-w,z0),(w,z0),(w,z1-6*(w/7.6)),(w*.8,z1-3*(w/7.6)),(w*.42,z1-1),(0,z1),(-w*.42,z1-1),(-w*.8,z1-3*(w/7.6)),(-w,z1-6*(w/7.6))]
+            face(glass, *[P(x,z,.1) for x,z in arc]); ot = [(x*1.17,z+(.9 if z > z0 else -.9)) for x,z in arc]
+            for (p,q),(e,f) in zip(zip(arc,arc[1:]+arc[:1]),zip(ot,ot[1:]+ot[:1])): face(s4, P(*p,1.3), P(*q,1.3), P(*f,1.3), P(*e,1.3)); face(s3, P(*p,.1), P(*q,.1), P(*q,1.3), P(*p,1.3)); face(s2, P(*e,1.3), P(*f,1.3), P(*f,0), P(*e,0))
+            for x in (-w/3,w/3): bar(P(x,z0,.4), P(x,z1-2.2*(w/7.6),.4), .7, .7, s3, up=d)
+            bar(P(-w,(z0+z1)/2,.4), P(w,(z0+z1)/2,.4), .6, .6, s3)
+        face(s1, P(-W/2,-8), P(W/2,-8), P(W/2,top_+2), P(-W/2,top_+2)); bar(P(-W/2,30.4,2.4), P(W/2,30.4,2.4), 4.6, 1.1, s4); bar(P(-W/2,32.8,4.2), P(W/2,32.8,4.2), .7, .5, s4)
+        for j in range(8): x = -W/2+(j+.5)*W/8; bar(P(x,30.9,4.2), P(x,32.8,4.2), .55, .55, s2, up=d)
+        if i%2 == 0: lantern(P(-W/2,20,4.4), 3.4, False, True)
+
+taken = []
+def free(x, y, r): return all(math.hypot(x-a,y-b) > r+c for a,b,c in taken)
+def take(x, y, r): taken.append((x,y,r))
+hues2 = [(pink,rose),(orange,yellow),(purple,rose),(mint,barn),(yellow,oranged),(purple,purpled)]
+def ledges(x, y, R, h, blocked, fine=True, zone_=None, grows=(coral,coral,pipes,table,brain), tops=True):
+    # ledges of rock leaning on each other, tall in the middle and stepping down, one or two kinds of coral grown over them
+    group(zone_ or 'Reef_%s%s'%('S' if y < -40 else 'M' if y < 30 else 'N', 'W' if x < 0 else 'E')); g = height(x,y); kinds = random.sample(list(grows), 2); hues = random.sample(hues2, 2)
+    for a,b,r,t in [(x,y,R*.62,h)]+[(x+cos(a)*R*.62,y+sin(a)*R*.62,R*U(.36,.5),h*U(.3,.72)) for a in [U(0,.6)+i*tau/6 for i in range(6)]]:
+        z = min(g,height(a,b)); blob(V(a,b,z+t*.18), V(r*U(1.05,1.25),r*U(1.0,1.2),t*1.35), [r4,r4,r1,r2,r3], 22, flat=.60); barrier(V(a,b,z), r*1.02, t); tz = z+t*.18+t*1.35*.61
+        if not fine: continue
+        for _ in range(2 if r > 1.6 else 1): q = random.randrange(2); kinds[q](V(a+U(-.45,.45)*r,b+U(-.45,.45)*r,tz-.1), U(.8,1.35), hues[q])
+        if random.random() < .5: q = U(0,tau); barnacles(V(a,b,z+t*.62)+D(q)*r*.98, (D(q)+Z*.35).normalized(), 9, 1.0, 1.4)
+    if fine:
+        for i in range(int(R*3.2)):   # its foot, thick with it
+            a = U(0,tau); d = R*U(.98,1.32); p = on(x+cos(a)*d,y+sin(a)*d); q = random.randrange(2)
+            if blocked(p.x,p.y,1): continue
+            if random.random() < .22: tuft(p, U(1,1.6))
+            elif random.random() < .2: rock(p, U(.5,1.1), .7, False, False)
+            else: kinds[q](p-Z*.05, U(.6,1.25), hues[q])
+    take(x,y,R*1.05)
+def reef_edge(blocked, extent=(-88,88,-124,116), low=(1.6,3.6), extra=None, back=(8,19)):
+    # low ledges side by side along the edge of the walked sand, higher ones in the dark behind; extra(x,y,R,h,front) grows more there
+    pts = []; x0,x1,y0,y1 = extent
+    for front,tries in ((True,24000),(False,6000)):
+        for _ in range(tries):
+            x, y = U(x0-(0 if front else 12),x1+(0 if front else 12)), U(y0-(0 if front else 12),y1+(0 if front else 12)); o = -land(x,y); R = U(3.0,5.2) if front else U(5.5,9)
+            if front and not R*1.02 < o < R*1.02+1.6 or not front and not 12 < o < 30 or blocked(x,y,R*1.15) or any(math.hypot(x-a,y-b) < (R+r)*(.70 if front else .92 if r < 5.4 else 1.25) for a,b,r in pts): continue
+            h = U(*low) if front else U(*back); rr = R if front else R*.8; ledges(x, y, rr, h, blocked, front or o < 18); pts.append((x,y,rr))
+            if extra: extra(x, y, rr, h, front)
+    return pts
+def scatter(count, box, clear, spots=()):   # small things on the open sand, nothing to trip on
+    group('Seabed')
+    for i in range(count):
+        x, y = U(*box[:2]), U(*box[2:])
+        if land(x,y) < .6 or not free(x,y,.7) or not clear(x,y): continue
+        r = random.random(); p = on(x,y); edge = land(x,y) < 4.5
+        if r < .22 or edge and r < .5: tuft(p, U(.6,1.1))
+        elif r < .55: blob(p-Z*.08, V(U(.18,.5),U(.18,.45),U(.14,.3)), [r1,r2,r3], 9)
+        elif r < .66: starfish(p+Z*.02, Z, U(.4,.75), pick([star,star,pink,purple]))
+        elif r < .80: scallop(p+Z*.02, U(.3,.6), U(0,360), 24, pick([(shell,shelld),(barn,rose),(yellow,barn)]))
+        elif r < .86 and edge: coral(p, U(.5,.8))
+
 # ---- swimmers, at their own origins, heading +Y ----
+def swim(name, middle, radii, seconds, start, bob, drifts=False):   # how a swimmer goes round (TowerSea.Swimmer)
+    records.append('swim|%.3f|%.3f|%.3f|%s|%s|%s|%s|%s|%s|%d'%(middle.x,middle.z,middle.y,name,radii[0],radii[1],seconds,start,bob,drifts))
 def whale():
     prof = [(-9,.12,.10,.2),(-7.4,.42,.55,.25),(-5.2,.9,1.05,.18),(-2.6,1.65,1.7,.05),(0,2.25,2.15,0),(2.6,2.5,2.3,0),(5,2.25,2.0,.02),(7,1.7,1.45,.12),(8.4,.95,.8,.2),(9.2,.2,.2,.25)]
     def sw(y): t = clamp((3-y)/12); return (1.15*t*t, y*.28)

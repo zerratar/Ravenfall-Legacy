@@ -4,6 +4,8 @@ using UnityEngine;
 /// <summary>
 ///     The sea over a place on the tower's floor 8 (the Sunken Fleet): a whale and schools of fish on slow rounds, the
 ///     whale's shadow on the ground (the camera looks down, so the shadow is what a stream sees of it), and the bubbles.
+///     It also tells the floor's shader whom the camera follows (<c>_SeaLook</c>): kelp, houses and hulls between the two
+///     open in a round hole, as tree tops do elsewhere (<see cref="TowerCanopyFade"/>, the same setting).
 ///     In potato mode the swimmers, the bubbles, the surface's net of light and the sand's ripples are off
 ///     (<c>_SeaCalm</c>, read by Ravenfall/Tower Sea).
 /// </summary>
@@ -25,6 +27,8 @@ public sealed class TowerSea : MonoBehaviour
         [Range(0f, 1f)] public float Start;
         /// <summary>How far it rises and sinks on the way (m).</summary>
         public float Bob = 1.5f;
+        /// <summary>Drifts upright instead of swimming nose first, and pulses: a jellyfish.</summary>
+        public bool Drifts;
     }
 
     public Swimmer[] Swimmers = Array.Empty<Swimmer>();
@@ -42,15 +46,21 @@ public sealed class TowerSea : MonoBehaviour
     private static readonly int CalmId = Shader.PropertyToID("_SeaCalm");
     private static readonly int WhaleId = Shader.PropertyToID("_SeaWhale");
     private static readonly int WhaleSizeId = Shader.PropertyToID("_SeaWhaleSize");
+    private static readonly int LookId = Shader.PropertyToID("_SeaLook");
 
     // several places of the floor can be loaded at once: the shadow is of the one the camera is at
     private static TowerSea casting;
     private bool shown = true;
+    private OrbitCamera orbit;
+    private Vector3 look;
+    private float open;
 
     private void OnDisable()
     {
         if (casting != this) return;
         casting = null;
+        open = 0f;
+        Shader.SetGlobalVector(LookId, Vector4.zero);
         Shader.SetGlobalVector(WhaleSizeId, Vector4.zero);
     }
 
@@ -76,6 +86,23 @@ public sealed class TowerSea : MonoBehaviour
             return;
         }
         Pose(Application.isPlaying ? Time.time : 0f);
+        if (Application.isPlaying) Look();
+    }
+
+    /// <summary>Whom the camera follows, for the hole in what stands before them; it glides from one player to the next.</summary>
+    private void Look()
+    {
+        var cam = Camera.main;
+        if (!orbit || !orbit.isActiveAndEnabled) orbit = cam ? cam.GetComponent<OrbitCamera>() : null;
+        var target = orbit && orbit.isActiveAndEnabled ? orbit.TargetTransform : null;
+        var on = target && SettingsApplier.TreeFade;
+        if (on)
+        {
+            var at = target.position + Vector3.up;
+            look = open <= 0f || (at - look).sqrMagnitude > 900f ? at : Vector3.Lerp(look, at, 1f - Mathf.Exp(-6f * Time.deltaTime));
+        }
+        open = Mathf.MoveTowards(open, on ? 1f : 0f, Time.deltaTime * 2.5f);
+        Shader.SetGlobalVector(LookId, new Vector4(look.x, look.y, look.z, open));
     }
 
     /// <summary>Puts every swimmer where it is at <paramref name="time"/>.</summary>
@@ -89,6 +116,13 @@ public sealed class TowerSea : MonoBehaviour
             var at = s.Middle + new Vector3(Mathf.Sin(a) * s.Radii.x, Mathf.Sin(a * 3f) * s.Bob, Mathf.Cos(a) * s.Radii.y);
             var turn = Mathf.Sign(s.Seconds);
             var heading = new Vector3(Mathf.Cos(a) * s.Radii.x * turn, Mathf.Cos(a * 3f) * 3f * s.Bob * turn, -Mathf.Sin(a) * s.Radii.y * turn).normalized;
+            if (s.Drifts)
+            {
+                var beat = Mathf.Sin(time * 1.5f + s.Start * 40f);
+                s.Body.SetLocalPositionAndRotation(at + new Vector3(0f, beat * 0.12f, 0f), Quaternion.Euler(4f * Mathf.Sin(a * 2f), s.Start * 360f + a * 20f, 5f * Mathf.Cos(a * 3f)));
+                s.Body.localScale = new Vector3(1f + beat * 0.06f, 1f - beat * 0.07f, 1f + beat * 0.06f);
+                continue;
+            }
             // leaning into the turn
             s.Body.SetLocalPositionAndRotation(at, Quaternion.LookRotation(heading) * Quaternion.Euler(0f, 0f, -8f * turn));
             if (i != 0 || ShadowLength <= 0f) continue;

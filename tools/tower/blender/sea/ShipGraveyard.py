@@ -5,9 +5,6 @@
 lands = [((0,-95),(0,-60),15), ((-4,-58),(6,-58),29), ((0,-44),(0,-4),12.5), ((-40,0),(44,-1),11), ((-38,41),(-30,44),12),
          ((-30,46),(30,48),13), ((0,66),(0,66),29), ((-40,58),(-46,60),11), ((30,62),(47,62),11),
          ((-30,28),(-30,40),9), ((30,-12),(30,-4),9)]   # the landings of the two crossings
-def seg(x, y, a, b):
-    dx, dy = b[0]-a[0], b[1]-a[1]; l = dx*dx+dy*dy; t = clamp(((x-a[0])*dx+(y-a[1])*dy)/l) if l else 0
-    return math.hypot(x-a[0]-dx*t, y-a[1]-dy*t)
 def land(x, y): return max(r-seg(x,y,a,b) for a,b,r in lands)+.9*sin(x*.31+y*.17)+.7*sin(y*.41-x*.13)
 def middle(x): return 22+5*sin(x*.045)
 def trench(x, y): return abs(y-middle(x))-(6.4+1.1*sin(x*.13))       # below 0: over it
@@ -31,41 +28,6 @@ def free(x, y, r): return all(math.hypot(x-a,y-b) > r+c for a,b,c in taken)
 def take(x, y, r): taken.append((x,y,r))
 
 # ---- the great ship, broken in two ----
-def solid_hull(s, t0, t1, top, n=8, extra=.4):
-    with of_kind('Barrier'):
-        for i in range(n):
-            a, b = t0+(t1-t0)*i/n, t0+(t1-t0)*(i+1)/n; w = 2*max(s.half(a),s.half(b))+extra
-            bar(V(0,(a-.5)*s.L,top/2-2), V(0,(b-.5)*s.L,top/2-2), w, top+4, dark)
-def castle(s, t0, t1, h, body=(w2,w3,w7), windows=4, trim=gold):
-    # a house on the deck at the stern: boards on its sides, a lit front, a railed roof with lanterns
-    n = max(2, round((t1-t0)*s.L/2.2)); rr = s.r
-    def P(t, side, z): q = s.p(t,1,side,.25); return V(q.x*(1-.03*z/h), q.y, q.z+z)
-    for side in (-1,1):
-        for i in range(n):
-            a, b = t0+(t1-t0)*i/n, t0+(t1-t0)*(i+1)/n
-            for j in range(4):
-                za, zb = h*j/4+.04, h*(j+1)/4-.04; pts = [P(a,side,za),P(b,side,za),P(b,side,zb),P(a,side,zb)]; face(rr.choice(body), *pts)
-            bar(P(a,side,0), P(a,side,h), .4, .4, w4, up=N)
-            bar(P(a,side,h+.1), P(b,side,h+.1), .6, .32, trim if i%1 == 0 else w4); bar(P(a,side,h+1.35), P(b,side,h+1.35), .36, .24, w4); bar(P(a,side,h), P(a,side,h+1.4), .22, .22, w5, up=N)
-            if i%2 == 1:
-                q = (P(a,side,h*.55)+P(b,side,h*.55))/2+E*side*.1; d = (P(b,side,0)-P(a,side,0)).normalized()
-                face(window, *[q+d*x+Z*z for x,z in ((-.55,-.6),(.55,-.6),(.55,.4),(0,.8),(-.55,.4))], k='Live')
-                for x in (-.6,0,.6): bar(q+d*x-Z*.75, q+d*x+Z*.8, .14, .16, w5, up=N)
-        bar(P(t1,side,0), P(t1,side,h+1.5), .5, .5, trim, up=N)
-    a, b = P(t1,-1,0), P(t1,1,0); y = a.y; W = b.x-a.x; z0 = a.z-1.5
-    for j in range(6): z = z0+(h+1.5)*j/6; face(rr.choice(body), V(a.x,y,z+.03), V(b.x,y,z+.03), V(b.x,y,z+(h+1.5)/6-.03), V(a.x,y,z+(h+1.5)/6-.03))
-    for i in range(windows):
-        x = a.x+W*(i+.5)/windows; z = a.z+h*.42
-        face(window, *[V(x+u,y+.1,z+v) for u,v in ((-.6,-.7),(.6,-.7),(.6,.5),(0,.95),(-.6,.5))], k='Live')
-        for u in (-.68,0,.68): bar(V(x+u,y+.16,z-.85), V(x+u,y+.16,z+.9), .16, .16, w5, up=N)
-        bar(V(x-.7,y+.16,z-.05), V(x+.7,y+.16,z-.05), .14, .14, w5)
-    light(V(0,y+3,a.z+2), 'warm', 14, 6)
-    for z,c in ((a.z+h+.1,trim),(a.z+h+1.35,w4)): bar(V(a.x,y,z), V(b.x,y,z), .4, .3, c)
-    for i in range(9): bar(V(a.x+W*i/8,y,a.z+h), V(a.x+W*i/8,y,a.z+h+1.4), .2, .2, w5, up=N)
-    roof = [P(t0+(t1-t0)*i/n,1,h) for i in range(n+1)]
-    for p,q in zip(roof,roof[1:]):
-        k = 12
-        for i in range(k): u, v = -1+2*i/k+.01, -1+2*(i+1)/k-.01; face(rr.choice([w3,w6,w2,w7]), V(p.x*u,p.y,p.z), V(p.x*v,p.y,p.z), V(q.x*v,q.y,q.z), V(q.x*u,q.y,q.z))
 big = Hull(104, 24, 14.5, keel=-4.6, strakes=25, seed=4)
 group('Stern_half')
 with at_frame(V(-4,-25,-.6), -86, 1.5, 9):
@@ -132,34 +94,10 @@ for t in (-6.5,-3.2,0,3.2,6.5): barrier(on(27,-59)+ax*t, 2.3, 5)
 take(27,-59,8.5)
 barnacles(on(27,-59,3.2)-N*1.2, V(0,-.8,.6), 11, 1.5, 2.2); barnacles(on(27,-59,1.6)+ax*4-N*1.0, V(0,-.7,.7), 9, 1.4, 2)
 line = [top, top+V(1.8,2.5,-5), V(31,-53,5.6), on(31.5,-49.5,.3), on(27,-46,.25), on(20,-44.5,.22), on(15,-41,.25), on(13.5,-36,.3), V(14.5,-31,3.4)]
-def curve(ps, n=10):
-    o = []
-    for i in range(len(ps)-1):
-        a, b, c, d = ps[max(0,i-1)], ps[i], ps[i+1], ps[min(len(ps)-1,i+2)]
-        for j in range(n): t = j/n; o.append(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3))
-    return o+[ps[-1]]
 chain(curve(line), 1.35)
 
 # ---- the ways over the trench ----
 group('Mast_bridge')
-def deck_bridge(x, y0, y1, w, z0, rise):
-    n = int((y1-y0)/.62)
-    def P(y, dx=0, z=0): t = (y-y0)/(y1-y0); return V(x+dx, y, z0+rise*sin(t*pi)+z)
-    for sx in (-w*.34,w*.34):
-        path_tube([P(y0-6,sx*1.25,-.9),P(y0,sx,-.55),P((y0+y1)/2,sx,-.6),P(y1,sx,-.55),P(y1+(9 if sx > 0 else 4),sx*1.4,-.6)], [.62,.66,.6,.5,.32], [w1,w2,w4,w2], 8)
-        for t in (.1,.3,.5,.7,.9): y = y0+(y1-y0)*t; tube(P(y,sx,-.56)-N*.35, P(y,sx,-.56)+N*.35, .8, .8, rope, 8)
-    for i in range(n):
-        y = y0+(i+.5)*(y1-y0)/n; a = U(-.03,.03); ww = w/2+U(-.25,.3); bar(P(y+a,-ww,-.09), P(y-a,ww,-.09+U(-.02,.03)), .56, .16, pick([w3,w6,w2,w7,w3]))
-    m = 8
-    for i in range(m): a, b = y0-.6+(y1-y0+1.2)*i/m, y0-.6+(y1-y0+1.2)*(i+1)/m; walk(P(a,-w/2+.3), P(a,w/2-.3), P(b,w/2-.3), P(b,-w/2+.3))
-    for s in (-1,1):
-        posts = [y0+.4+(y1-y0-.8)*i/6 for i in range(7)]
-        for i,y in enumerate(posts):
-            q = P(y,s*(w/2+.05)); bar(q-Z*.6, q+Z*1.7+E*s*U(-.05,.15), .26, .26, w4, up=N); cyl(q+Z*1.35, .24, .22, rope, n=6)
-            if i in (0,3,6): lantern(q+Z*1.75, .85, True, False, 10, 4.5)
-        for a,b in zip(posts,posts[1:]):
-            for h in (1.45,.8): pts = [P(a,s*(w/2+.05),h).lerp(P(b,s*(w/2+.05),h),t)-Z*.28*sin(t*pi) for t in (0,.25,.5,.75,1)]; path_tube(pts, .07, rope, 4, caps=False)
-            fence(P(a,s*(w/2+.05)), P(b,s*(w/2+.05)))
 deck_bridge(-30, 6.5, 28.2, 6.6, .42, .9)
 
 group('Wreck_bridge')
@@ -182,17 +120,6 @@ with at_frame(V(WX,WY,0)):
     barrier(V(0,8.6,mid.deck_z(.64)), 1.6, 1); light(V(0,8.6,mid.deck_z(.64)+1.4), 'cold', 9, 4)
     barrel(V(-4.2,-9,mid.deck_z(.35)), 20); barrel(V(-4.3,-7.4,mid.deck_z(.37)), 60); crate(V(4,4,mid.deck_z(.56)), 15, 1.3); cannon(V(4.3,-11,mid.deck_z(.32)), -90, -3, .9); cannon(V(-4.3,13,mid.deck_z(.71)), 90, -3, .9)
     for t,s in ((.18,-1),(.18,1),(.5,-1),(.5,1),(.83,-1),(.83,1)): q = mid.p(t,1,s); cyl(q, .13, .9, goldd, n=6); lantern(q+Z*.9, 1.0, True, False, 11, 5)
-def ramp(p, q, w):
-    d = (q-p).normalized(); f = V(d.x,d.y).normalized(); s = f.cross(Z); n = int((q-p).length/.6)
-    walk(p-s*w/2-f*.8-Z*.25, p+s*w/2-f*.8-Z*.25, p+s*w/2, p-s*w/2); walk(p-s*w/2, p+s*w/2, q+s*w/2+f*1.0, q-s*w/2+f*1.0)
-    for o in (-w*.36,0,w*.36): bar(p+s*o-Z*.5, q+s*o-Z*.42, .5, .5, w4)
-    for i in range(n): c = p.lerp(q,(i+.5)/n)-Z*.08; ww = w/2+U(-.2,.25); bar(c-s*ww, c+s*ww+Z*U(-.03,.03), .54, .16, pick([w3,w6,w2,w7,w3]))
-    for o in (-1,1):
-        for t in (.02,.35,.68,.98):
-            c = p.lerp(q,t)+s*o*(w/2+.1); g = height(c.x,c.y); bar(V(c.x,c.y,min(g,c.z)-1), c+Z*1.5, .3, .3, w5, up=N); cyl(c-Z*.35, .34, .34, rope, n=6)
-        path_tube([p.lerp(q,t)+s*o*(w/2+.1)+Z*(1.35-.3*abs(sin(t*pi*3))) for t in [i/18 for i in range(19)]], .075, rope, 4, caps=False)
-        fence(p+s*o*(w/2+.25), q+s*o*(w/2+.25), .5, 2)
-        for t in (.25,.5,.75,1): c = p.lerp(q,t); fence(V(c.x,c.y,-.5)+s*o*(w/2+.1)-f*.8, V(c.x,c.y,-.5)+s*o*(w/2+.1)+f*.8, .6, max(.6,c.z-.6)) if c.z > 2.6 else None
 za, zb = mid.deck_z(a), mid.deck_z(b)
 ramp(on(WX,-8.5,.08), V(WX,WY+(a-.5)*60+.4,za), 7.4); ramp(on(WX,64.5,.08), V(WX,WY+(b-.5)*60-.4,zb), 7.4)
 take(WX,-2,6); take(WX,6,6); take(WX,52,6); take(WX,60,6); take(-30,4,5); take(-30,31,5)
@@ -221,13 +148,6 @@ for x,y,r in ((51,60,25),(48.6,57.5,70),(-23.5,-74.6,15),(47,-5,30),(-47,4,55),(
 chest(on(49.5,65), 215, 1.35); take(49.5,65,1.8); light(on(48.4,63.6,1.6), 'warm', 9, 5)
 chest(on(-28,-70), -120, 1.15, False); take(-28,-70,1.6)
 for x,y,r in ((-34,-52,40),(-31,-56,65),(47,2,200),(-19,87,150),(22,86,215),(-13,-88,60)): cannon(on(x,y,-.25), r, U(-16,4)); take(x,y,2)
-def rowboat(p, yaw, roll):   # someone rowed down here once
-    r = Hull(7.5, 3, 1.7, keel=-.4, strakes=5, seed=33)
-    with at_frame(p, yaw, 4, roll):
-        r.skin(0,1, miss=.02, seglen=2.4, thick=.08); r.ribs(.08,.9, step=1.1, w=.12, inset=.08); r.rails(0,1,w5,cap=.18)
-        for t in (.3,.55,.75): bar(V(-r.half(t)*.95,(t-.5)*7.5,.72), V(r.half(t)*.95,(t-.5)*7.5,.72), .5, .1, w3)
-        face(w2, *[r.p(0,u,s) for s,u in ((-1,1),(-1,.6),(-1,.2),(1,.2),(1,.6),(1,1))]); lantern(V(0,3.0,1.35), .9, True, False, 11, 5)
-        bar(V(-1.7,-1.5,1.35), V(2.4,1.0,1.2), .1, .1, w6); barrier(V(0,-1.6,0), 1.5, 2); barrier(V(0,1.6,0), 1.4, 2)
 rowboat(on(-9.5,-93,.2), 28, 14); take(-9.5,-93,4)
 for x,y,r in ((6.2,-84,200),(-13,-70,20),(-9.5,-46,150),(9,-45,220),(-20,6.5,160),(8,8.5,180),(-22,33.5,10),(13,34,-20),(-26,72,60),(27,74,-60),(-13,91,30),(14,91,-30),(-40,48,40)):
     lamp_post(on(x,y), r); take(x,y,1.2)
@@ -320,37 +240,18 @@ for i in range(420):
     elif r < .9: d = D(U(0,tau)); path_tube([p-d*.6+Z*.08,p+Z*.1,p+d*.6+Z*.08], [.05,.09,.05], bone, 5)
 
 # ---- far away: other wrecks, and the wall of the tower the sea stands in ----
-def far_wreck(p, yaw, pitch, roll, L, seed, t0=0, t1=1):
-    s = Hull(L, L*.24, L*.17, keel=-L*.04, strakes=10, seed=seed)
-    with at_frame(p, yaw, pitch, roll):
-        s.skin(t0,t1, miss=.13, seglen=4.5, lo=True, ragged=.09); s.ribs(max(0,t0-.05),min(1,t1+.05), step=5, w=.55); s.deck(t0+.03,t1-.03,w=1.6); s.rails(t0+.03,t1-.03)
-        for t,h in ((.3,.55),(.62,.5)):
-            if t0 < t < t1: mast(V(0,(t-.5)*L,s.deck_z(t)), V(U(-.1,.1)*L,(t-.5)*L+U(-.06,.06)*L,s.deck_z(t)+h*L), .6, yaw=U(-15,15), yards=((.55,.24*L,.13*L),(.82,.16*L,.09*L)))
-        if t0 == 0: s.transom(rows=((.78,4),), lanterns=0)
 with of_kind('Far'):
     for i,(x,y,yaw,pi_,ro,L,t0,t1) in enumerate([(-92,-62,35,6,14,58,0,.7),(94,-34,-60,-5,-12,62,0,1),(-88,58,160,9,-20,54,0,.8),(92,74,205,4,16,58,0,1),(-58,-122,-30,-8,10,46,.2,1),(62,-116,70,7,-15,50,0,.75),(-54,122,100,5,12,50,0,1),(62,120,20,-6,-9,46,0,.8)]):
         group('Wreck%d'%i); far_wreck(on(x,y,-.8), yaw, pi_, ro, L, 50+i, t0, t1)
-    R, bays, top_ = 156, 36, 46
-    for i in range(bays):
-        group('Wall%d'%(i//9)); a = i*tau/bays; d = D(a); s = Z.cross(d); c = d*R; W = 2*R*sin(pi/bays)
-        def P(x, z, o=0): return c+s*x-d*o+Z*z
-        for x in (-W/2,):   # a pier with its buttress
-            for w,z0,z1,o,cc in ((4.6,-6,6,2.6,s3),(3.6,6,30,2.0,s1),(4.2,30,32,2.5,s4),(3.0,32,top_+1,1.7,s2)): bar(P(x,z0,o), P(x,z1,o), w, w, [cc,cc,s3,cc], up=d)
-        for z0,z1,w in ((3,27,7.6),(33.5,43.5,5.6)):   # tall windows with the sea's light behind them
-            arc = [(-w,z0),(w,z0),(w,z1-6*(w/7.6)),(w*.8,z1-3*(w/7.6)),(w*.42,z1-1),(0,z1),(-w*.42,z1-1),(-w*.8,z1-3*(w/7.6)),(-w,z1-6*(w/7.6))]
-            face(glass, *[P(x,z,.1) for x,z in arc]); ot = [(x*1.17,z+(.9 if z > z0 else -.9)) for x,z in arc]
-            for (p,q),(e,f) in zip(zip(arc,arc[1:]+arc[:1]),zip(ot,ot[1:]+ot[:1])): face(s4, P(*p,1.3), P(*q,1.3), P(*f,1.3), P(*e,1.3)); face(s3, P(*p,.1), P(*q,.1), P(*q,1.3), P(*p,1.3)); face(s2, P(*e,1.3), P(*f,1.3), P(*f,0), P(*e,0))
-            for x in (-w/3,w/3): bar(P(x,z0,.4), P(x,z1-2.2*(w/7.6),.4), .7, .7, s3, up=d)
-            bar(P(-w,(z0+z1)/2,.4), P(w,(z0+z1)/2,.4), .6, .6, s3)
-        face(s1, P(-W/2,-8), P(W/2,-8), P(W/2,top_+2), P(-W/2,top_+2)); bar(P(-W/2,30.4,2.4), P(W/2,30.4,2.4), 4.6, 1.1, s4); bar(P(-W/2,32.8,4.2), P(W/2,32.8,4.2), .7, .5, s4)
-        for j in range(8): x = -W/2+(j+.5)*W/8; bar(P(x,30.9,4.2), P(x,32.8,4.2), .55, .55, s2, up=d)
-        if i%2 == 0: lantern(P(-W/2,20,4.4), 3.4, False, True)
+    tower_wall()
 surface()
 
 # ---- swimmers ----
 frames[:] = [Matrix()]
 with of_kind('Whale'): whale()
 school('Fish1', 46, [(fg,fw),(fo,fg)]); school('Fish2', 60, [(fb,fw),(fb,wh3)], .45, (5,9,1.6)); school('Fish3', 34, [(pink,fw),(purple,rose)], .5, (4,6,1.2))
+
+swim('Whale', V(4,-6,33), (30,62), 105, .79, 2.2); swim('Fish1', V(-2,-62,6), (33,23), 46, .1, 1.2); swim('Fish2', V(0,24,8), (52,9), -70, .4, 1.6); swim('Fish3', V(0,66,7), (33,27), 52, .7, 1.4)
 
 # ---- for the scene ----
 for x,y in ((-30,3),(-30,17),(-30,32),(WX+3,-9),(WX+3,2),(WX+3,27),(WX+3,54),(WX+3,65)): record('cross', on(x,y))   # both ways over must work by themselves

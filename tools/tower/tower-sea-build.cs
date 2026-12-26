@@ -9,6 +9,7 @@ var inv = System.Globalization.CultureInfo.InvariantCulture;
 var main = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
 if (UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode || UnityEngine.SceneManagement.SceneManager.sceneCount != 1 || main.name != "MainWorld") { System.IO.File.WriteAllText(tmp + "tower-sea-build.txt", "ERROR needs only MainWorld, in edit mode"); return null; }
 UnityEngine.SceneManagement.Scene scene = default;
+var watch = System.Diagnostics.Stopwatch.StartNew(); void Lap(string what) { log.AppendLine("took " + what + " " + (watch.ElapsedMilliseconds / 1000f).ToString("0.0", inv) + " s"); watch.Restart(); }
 System.IO.File.WriteAllText(tmp + "tower-sea-build.txt", "running");
 try
 {
@@ -21,7 +22,12 @@ try
     var sync = UnityEditor.ImportAssetOptions.ForceSynchronousImport;
 
     // ---- the models and the swatches (and the shaders, with the light they share) ----
-    foreach (var f in new[] { "SeaLight.hlsl", "TowerSea.shader", "TowerSeaSurface.shader" }) UnityEditor.AssetDatabase.ImportAsset(sea + f, sync);
+    foreach (var f in new[] { "SeaLight.hlsl", "TowerSea.shader", "TowerSeaSurface.shader" })
+    {
+        // only when they changed: every import compiles all their variants again, which takes a minute
+        var stamp = System.IO.File.GetLastWriteTimeUtc(sea + f).Ticks.ToString(); if (UnityEditor.SessionState.GetString("TowerSea " + f, "") == stamp) continue;
+        UnityEditor.AssetDatabase.ImportAsset(sea + f, sync); UnityEditor.SessionState.SetString("TowerSea " + f, stamp);
+    }
     UnityEditor.AssetDatabase.ImportAsset(own + "Swatches.png", sync);
     var ti = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(own + "Swatches.png");
     if (ti.mipmapEnabled || ti.textureCompression != UnityEditor.TextureImporterCompression.Uncompressed || ti.npotScale != UnityEditor.TextureImporterNPOTScale.None)
@@ -37,6 +43,7 @@ try
         mi.animationType = UnityEditor.ModelImporterAnimationType.None; mi.importNormals = UnityEditor.ModelImporterNormals.Import; mi.importTangents = UnityEditor.ModelImporterTangents.None;
         mi.indexFormat = UnityEditor.ModelImporterIndexFormat.UInt32; mi.swapUVChannels = false; mi.generateSecondaryUV = false; mi.SaveAndReimport();
     }
+    Lap("import");
     var swatches = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Texture2D>(own + "Swatches.png");
 
     // ---- one material per kind, shared by all the floor's places ----
@@ -58,6 +65,7 @@ try
         ["Far"] = Mat("Far", "Ravenfall/Tower Sea", m => Look(m, 0f, 0f, 0f, 0.05f)),
         ["Whale"] = Mat("Whale", "Ravenfall/Tower Sea", m => { Look(m, 0.8f, 0f, 0f, 0.25f); Swim(m, UnityEngine.Vector3.up, UnityEngine.Vector3.zero, 0.9f); }),
         ["Fish"] = Mat("Fish", "Ravenfall/Tower Sea", m => { Look(m, 0.3f, 0f, 0f, 0.4f); Swim(m, UnityEngine.Vector3.right, UnityEngine.Vector3.zero, 6.5f); }),
+        ["Jelly"] = Mat("Jelly", "Ravenfall/Tower Sea", m => { Look(m, 0f, 0f, 0f, 0.3f); m.SetFloat("_Glow", 1.5f); Swim(m, UnityEngine.Vector3.right, UnityEngine.Vector3.forward, 1.6f); }),
         ["Surface"] = Mat("Surface", "Ravenfall/Tower Sea Surface", m => { }),
     };
     // a bubble: a thin bright ring with a glint, made here
@@ -116,11 +124,11 @@ try
             if (kind == "Barrier") { var mod = c.AddComponent<Unity.AI.Navigation.NavMeshModifier>(); mod.overrideArea = true; mod.area = 1; }
             continue;
         }
-        var fish = kind.StartsWith("Fish"); var parent = land;
-        if (fish || kind == "Whale") { parent = Child(kind, swim); swimmers[kind == "Whale" ? "A" : kind] = parent; }
+        var fish = kind.StartsWith("Fish"); var jelly = kind.StartsWith("Jelly"); var parent = land;
+        if (fish || jelly || kind == "Whale") { parent = Child(kind, swim); swimmers[kind] = parent; }
         var go = Child(mf.name, parent).gameObject; if (parent != land) go.transform.localRotation = turned;
         go.AddComponent<UnityEngine.MeshFilter>().sharedMesh = mf.sharedMesh;
-        var r = go.AddComponent<UnityEngine.MeshRenderer>(); r.sharedMaterial = mats[fish ? "Fish" : kind];
+        var r = go.AddComponent<UnityEngine.MeshRenderer>(); r.sharedMaterial = mats[fish ? "Fish" : jelly ? "Jelly" : kind];
         var casts = kind == "Solid" || kind == "Live" || kind == "Sway"; if (mf.name.Contains("Wreck") && !mf.name.Contains("Wreck_bridge") || mf.name.Contains("Wall")) casts = false;
         r.shadowCastingMode = casts ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
         if (kind == "Surface" || kind == "Far") r.receiveShadows = false;
@@ -133,7 +141,8 @@ try
     var spawn = Child("Spawn Point", root.transform); floor.SpawnPoint = spawn; var boss = Child("Boss Point", root.transform); floor.BossPoint = boss;
     var lamps = Child("Lanterns", art); var shafts = Child("Shafts", art); var bubbles = Child("Bubbles", art); extras.Add(bubbles.gameObject);
     var sun = UnityEngine.Quaternion.Euler(floor.SunAngles); var rng = new System.Random(8); var lights = 0;
-    var cross = new System.Collections.Generic.List<UnityEngine.Vector3>();
+    var rounds = new System.Collections.Generic.List<TowerSea.Swimmer>();
+    var cross = new System.Collections.Generic.List<UnityEngine.Vector3>(); var ways = new System.Collections.Generic.List<(string way, UnityEngine.Vector3 at)>();
     foreach (var line in System.IO.File.ReadAllLines("tools/tower/blender/sea/" + key + ".txt"))
     {
         if (string.IsNullOrWhiteSpace(line)) continue;
@@ -143,6 +152,7 @@ try
             case "spawn": spawn.localPosition = p; break;
             case "boss": boss.localPosition = p; break;
             case "cross": cross.Add(p); break;
+            case "way": ways.Add((a[4], p)); break;
             case "spot": var s = Child("Spot", spawns); s.localPosition = p; s.localRotation = UnityEngine.Quaternion.Euler(0f, rng.Next(360), 0f); break;
             case "warm": case "cold":
                 var l = Child(a[0] == "warm" ? "Lamp" : "Glow", lamps).gameObject.AddComponent<UnityEngine.Light>(); l.transform.localPosition = p; l.type = UnityEngine.LightType.Point; l.shadows = UnityEngine.LightShadows.None;
@@ -152,6 +162,16 @@ try
                 var h = Child("Shaft", shafts); var down = sun * UnityEngine.Vector3.forward; h.localRotation = sun;
                 h.localPosition = new UnityEngine.Vector3(p.x, 1f, p.z) - down * (40f / -down.y);
                 var ls = h.gameObject.AddComponent<TowerLightShaft>(); ls.Width = F(4); ls.Height = F(4) * 0.55f; ls.Length = 40f / -down.y; ls.Spread = 1.7f; ls.Tint = new UnityEngine.Color(0.62f, 1f, 0.94f, 0.055f); break;
+            case "swim":
+                // the whale and the schools on their rounds, the jellies drifting with their own light
+                if (!swimmers.TryGetValue(a[4], out var body)) throw new System.Exception("no swimmer " + a[4]);
+                rounds.Add(new TowerSea.Swimmer { Body = body, Middle = p, Radii = new UnityEngine.Vector2(F(5), F(6)), Seconds = F(7), Start = F(8), Bob = F(9), Drifts = a[10] == "1" });
+                if (a[10] == "1")
+                {
+                    var g = Child("Glow", body).gameObject.AddComponent<UnityEngine.Light>(); g.transform.localPosition = new UnityEngine.Vector3(0f, -0.8f, 0f); g.type = UnityEngine.LightType.Point; g.shadows = UnityEngine.LightShadows.None;
+                    g.range = 11f; g.intensity = 4f; g.color = new UnityEngine.Color(0.72f, 0.55f, 1f); lights++;
+                }
+                break;
             case "bubbles":
                 var b = Child("Bubbles", bubbles); b.localPosition = p; b.localRotation = UnityEngine.Quaternion.Euler(-90f, 0f, 0f);
                 var ps = b.gameObject.AddComponent<UnityEngine.ParticleSystem>(); var pm = ps.main; pm.startLifetime = new UnityEngine.ParticleSystem.MinMaxCurve(6f, 9f); pm.startSpeed = new UnityEngine.ParticleSystem.MinMaxCurve(1.3f, 2.4f);
@@ -165,35 +185,27 @@ try
     }
     boss.localRotation = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(spawn.localPosition.x - boss.localPosition.x, 0f, spawn.localPosition.z - boss.localPosition.z));
 
-    // ---- the whale and the schools ----
-    var rounds = new System.Collections.Generic.List<TowerSea.Swimmer>(); var n = 0;
-    foreach (var kv in swimmers)
-    {
-        var sw = kv.Key == "A" ? new TowerSea.Swimmer { Middle = new UnityEngine.Vector3(4f, 33f, -6f), Radii = new UnityEngine.Vector2(30f, 62f), Seconds = 105f, Start = 0.79f, Bob = 2.2f }
-            : n % 3 == 1 ? new TowerSea.Swimmer { Middle = new UnityEngine.Vector3(-2f, 6f, -62f), Radii = new UnityEngine.Vector2(33f, 23f), Seconds = 46f, Start = 0.1f, Bob = 1.2f }
-            : n % 3 == 2 ? new TowerSea.Swimmer { Middle = new UnityEngine.Vector3(0f, 8f, 24f), Radii = new UnityEngine.Vector2(52f, 9f), Seconds = -70f, Start = 0.4f, Bob = 1.6f }
-            : new TowerSea.Swimmer { Middle = new UnityEngine.Vector3(0f, 7f, 66f), Radii = new UnityEngine.Vector2(33f, 27f), Seconds = 52f, Start = 0.7f, Bob = 1.4f };
-        sw.Body = kv.Value; rounds.Add(sw); n++;
-    }
+    if (rounds.Count != swimmers.Count) throw new System.Exception("a swimmer without a round");
     water.Swimmers = rounds.ToArray(); water.Extras = extras.ToArray(); water.Pose(0f);
 
     // ---- hidden monsters to copy: every model of the floor ----
     var templates = Child("Templates", root.transform); templates.gameObject.SetActive(false); floor.Templates = templates;
     var all = UnityEngine.Object.FindObjectsByType<EnemyController>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None);
-    foreach (var id in new[] { "ravebridge-skeleton", "home-cow", "home-bunny" })
+    foreach (var id in new[] { "ravebridge-skeleton" })
     {
         var source = all.FirstOrDefault(e => e.gameObject.scene == main && e.Definition && e.Definition.Definition != null && e.Definition.Definition.Id == id && !e.IsRaidBoss && !e.IsDungeonBoss);
         if (!source) { log.AppendLine("no enemy for " + id); continue; }
         var copy = UnityEngine.Object.Instantiate(source.gameObject); copy.name = id; UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(copy, scene);
         copy.transform.SetParent(templates, false); copy.transform.localPosition = UnityEngine.Vector3.zero; copy.transform.localRotation = UnityEngine.Quaternion.identity; copy.SetActive(true); copy.GetComponent<EnemyController>().Island = null;
     }
-    foreach (var id in new[] { "sea-sailor", "sea-crab", "sea-jelly", "sea-siren", "sea-brute", "sea-figurehead", "sea-commodore", "sea-captain" })
+    foreach (var id in new[] { "sea-sailor", "sea-crab", "sea-jelly", "sea-siren", "sea-brute", "sea-figurehead", "sea-commodore", "sea-captain", "sea-cow", "sea-bunny" })
     {
         var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/World/Enemies/Sea/" + id + ".prefab");
         if (!prefab) { log.AppendLine("no prefab yet for " + id); continue; }
         var pc = (UnityEngine.GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(prefab, scene); pc.name = id; pc.transform.SetParent(templates, false); pc.transform.localPosition = UnityEngine.Vector3.zero; pc.transform.localRotation = UnityEngine.Quaternion.identity;
     }
 
+    Lap("scene");
     // ---- where one can walk ----
     var surface = root.AddComponent<Unity.AI.Navigation.NavMeshSurface>(); surface.agentTypeID = 0; surface.collectObjects = Unity.AI.Navigation.CollectObjects.Children;
     surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders; surface.layerMask = ~0; surface.defaultArea = 0;
@@ -206,7 +218,8 @@ try
         surface.RemoveData(); surface.navMeshData = old; surface.AddData(); UnityEngine.Object.DestroyImmediate(fresh);
     }
     else UnityEditor.AssetDatabase.CreateAsset(surface.navMeshData, navPath);
-    var audit = TowerAudit.Run(scene).Report(); log.AppendLine(audit);
+    Lap("navmesh");
+    var audit = TowerAudit.Run(scene).Report(); log.AppendLine(audit); Lap("walk check");
     // every way over by itself (the audit is happy with one): points one after another, straight along the crossing
     UnityEngine.Vector3 Ground(UnityEngine.Vector3 p) { var from = root.transform.TransformPoint(new UnityEngine.Vector3(p.x, 6.5f, p.z)); return UnityEngine.AI.NavMesh.SamplePosition(UnityEngine.Physics.Raycast(from, UnityEngine.Vector3.down, out var hit, 40f) ? hit.point : from, out var at, 2f, UnityEngine.AI.NavMesh.AllAreas) ? at.position : from; }
     var blocked = 0;
@@ -218,6 +231,15 @@ try
         var ok = way.status == UnityEngine.AI.NavMeshPathStatus.PathComplete && length < UnityEngine.Vector3.Distance(a, b) * 1.5f + 2f; if (!ok) blocked++;
         log.AppendLine((ok ? "crossing ok " : "crossing BLOCKED ") + cross[i - 1] + " to " + cross[i] + " " + way.status + " " + length.ToString("0.0"));
     }
+    for (var i = 1; i < ways.Count; i++)
+    {
+        // the ways round something in the middle: each open by itself, from one point to the next without a detour
+        if (ways[i].way != ways[i - 1].way) continue;
+        UnityEngine.Vector3 a = Ground(ways[i - 1].at), b = Ground(ways[i].at); var way = new UnityEngine.AI.NavMeshPath(); UnityEngine.AI.NavMesh.CalculatePath(a, b, UnityEngine.AI.NavMesh.AllAreas, way);
+        var length = 0f; for (var k = 1; k < way.corners.Length; k++) length += UnityEngine.Vector3.Distance(way.corners[k - 1], way.corners[k]);
+        if (way.status == UnityEngine.AI.NavMeshPathStatus.PathComplete && length < UnityEngine.Vector3.Distance(a, b) * 1.6f + 3f) continue;
+        blocked++; log.AppendLine("way " + ways[i].way + " BLOCKED " + ways[i - 1].at + " to " + ways[i].at + " " + way.status + " " + length.ToString("0.0"));
+    }
     if (blocked > 0 && !System.IO.File.Exists(tmp + "tower-sea-force.txt")) throw new System.Exception("a crossing is blocked, nothing saved");
     log.AppendLine("drawn " + drawn + ", triangles " + tris + ", lights " + lights + ", spots " + spawns.childCount);
     if (!audit.Contains("problems 0") && !System.IO.File.Exists(tmp + "tower-sea-force.txt")) throw new System.Exception("the walk check failed, nothing saved");
@@ -225,7 +247,7 @@ try
     UnityEditor.AssetDatabase.SaveAssetIfDirty(UnityEditor.AssetDatabase.LoadMainAssetAtPath(navPath));
     foreach (var m in mats.Values) UnityEditor.AssetDatabase.SaveAssetIfDirty(m); UnityEditor.AssetDatabase.SaveAssetIfDirty(bubbleMat);
     if (!UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, path)) throw new System.Exception("the scene did not save");
-    log.AppendLine("saved " + path);
+    Lap("saving"); log.AppendLine("saved " + path);
 }
 catch (System.Exception e) { log.AppendLine("ERROR " + e); }
 finally { if (scene.IsValid()) UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true); UnityEngine.SceneManagement.SceneManager.SetActiveScene(main); }
