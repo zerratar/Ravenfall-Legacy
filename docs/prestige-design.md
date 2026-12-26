@@ -8,6 +8,11 @@ open "Endgame" question in docs/quests-design.md.
 - **A star never makes a character weaker, and never takes gear away.** One star stands for full 999 stats. Everything
   that could be worn before can still be worn, also after taking it off.
 - **Prestige gear is stronger than today's best**, starting with bronze and iron for one star.
+- **Prestige is a choice.** `!prestige attack` for one skill, `!prestige all` for every skill that stands at 999. Nobody is
+  moved to a star by itself, not even those at 999 on the day it goes live.
+- **Only the star and the new level are shown**, never the 999 behind them.
+- **The first piece of a star is measured against the best gear of the star before it** (or today's best), never against
+  the last bronze.
 - **Every star is a longer road than the last:** the experience bonus shrinks from +50% to +10%.
 
 ## How: two numbers per skill
@@ -17,9 +22,13 @@ count a second level beside it.
 
 - **The level stays 999.** Damage, health, gear, islands, the tower, raids and ferries keep reading it, as today.
 - **The prestige level** starts at 1 when the skill gets its star, and climbs to 999. At 999 comes the next star, and it
-  starts at 1 again. Shown as "Attack 999, star 1, level 37".
+  can be taken.
 
-Nothing is lost, so there is nothing to choose or confirm: the star comes by itself at 999.
+Shown as the star and the level: "Attack (star) 1, 37", with a star picture. A star says "999 and beyond" by itself. Where
+a requirement asks for a level (an old weapon, an island), a star always passes.
+
+`!prestige` alone lists the skills that are ready. Nothing is lost, so there is no confirm step. A skill left at 999 gains
+no experience, as today, so chat says it once when a skill gets there.
 
 ### Experience works by itself
 
@@ -50,15 +59,27 @@ a long time, which is the opposite of a reward.
 - **A little strength for every prestige level.** A whole climb of 999 counts as about 100 normal levels: +10% damage,
   or health for Vitality. So every level up is worth something, and nobody jumps ahead at once.
 - **Prestige gear**, by star and prestige level: bronze at star 1 level 1, iron a bit later, and so on through the tiers.
-  The first piece is a small step above today's best.
+  Bronze is about +20% over the best gear of the star before.
 - **Looks:** the star by the name tag and on the website, a title, an aura.
 - **Later:** new rows in the skill trees, and a small tree shared by the whole account (comfort, not damage).
 
+## The enchantment trap
+
+A new bronze piece has to win over **enchanted** old gear, or nobody wears it. Two things in today's rules would stop it:
+
+- An enchantment gives up to +20% power, and up to +25% of a skill on top. A well enchanted old weapon beats a plain
+  bronze one that is 20% better.
+- An item takes one enchantment per 50 levels it requires (`GetMaxEnchantingAttributeCount`). Bronze that requires level 1
+  would get **one**, where level 999 gear has room for up to 19 (at least 10 are allowed, more with the clan's level).
+
+So prestige gear counts as level 999 gear for enchanting, and **the enchantments of the old piece can be moved to the new
+one** in the same slot. Then the new piece is always the better one, and years of enchanting are not thrown away.
+
 ## How strong is too strong
 
-About **+20% a star**, half from levels and half from gear. That is about 2.5 times today's strongest after all five
-stars. Big enough to feel, small enough that a stream with one five-star player still has a fight. The gear has to follow
-that: if every prestige tier jumps as far as today's tiers do, five stars end up many times stronger.
+The big jump sits at the star: bronze +20%. The tiers after it are small, up to about +25% for the star's last one, and
+bring effects and looks. With +10% from levels a star, that is about 4.6 times today's strongest after all five stars.
+If the later tiers jump as today's do, it ends up far beyond that.
 
 - The tower's lower floors and the gates sync strong players down already, so those stay fair.
 - Raids and dungeons outside the gates need a check: a few star players must not make the boss too hard for the rest.
@@ -73,12 +94,10 @@ that: if every prestige tier jumps as far as today's tiers do, five stars end up
 
 ## Still open
 
-1. **Power:** is about +20% a star right?
-2. **Those at 999 today:** all of them get their first star on the day it goes live. Experience earned past 999 is not
-   counted, as it was never saved.
-3. **Which skills first?** With nothing to lose, all can start at once. Combat has the gear to show for it. Gathering and
+1. **Moving enchantments** from the old piece to the new one: yes, and free or for a price?
+2. **Which skills first?** With nothing to lose, all can start at once. Combat has the gear to show for it. Gathering and
    crafting need a reason: the materials and recipes for prestige gear.
-4. **How many gear tiers for one star,** and at which prestige levels?
+3. **How many gear tiers for one star,** and at which prestige levels?
 
 ## Order
 
