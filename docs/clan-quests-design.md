@@ -1,6 +1,7 @@
 # Clan quests
 
-A proposal, 2026-12-26, second version the same day after counting the real clans. Nothing here is built. From a Discord
+A design, 2026-12-26, agreed with the owner the same day: points for everything with a weekly theme, clans of one or two get
+everything too, and rewards that vary. Step 1, the quiet counting, is built (`ClanQuestManager`, `ClanActivity`). From a Discord
 suggestion: quests for the whole clan, paying coins, clan skill experience and a buff for the month.
 
 ## What the live game says
@@ -57,16 +58,39 @@ nobody. Then the fair week is set so that about 60 to 70% of clans make it.
 
 | When | Who | What |
 |---|---|---|
-| The goal is reached | everyone with at least a tenth of a fair week | coins, and a small experience book of the theme's kind |
+| The goal is reached | everyone with at least a tenth of a fair week | coins, and the week's prize |
 | 150% of the goal | the same | half as many coins again |
-| Three goals in a month | the clan | **+5% experience for all members the next month** |
+| Three goals in a month | the clan | **a blessing for all members, the whole next month** |
 | Every goal | the clan | experience for the clan skill Fellowship |
+
+**Rewards change** (the owner, 2026-12-26: "doesnt have to be a fixed reward everytime"). They are drawn from lists, so new ones can
+be added at any time.
+
+**The week's prize**, shown with the three themes, so it is part of the choice: an experience book of the theme's kind, a gem,
+a raid or dungeon scroll, a stack of food and potions, a small chance of a pet egg for everyone, or materials for the clan
+bank.
+
+**The month's blessing**: the clan picks one of three drawn from this list, never the one it has now.
+
+| Blessing | What it does |
+|---|---|
+| Scholars | +5% experience |
+| Fortune | +5% better drop chances (a 2% chance becomes 2.1%) |
+| Both worlds | +3% experience and +3% drop chances |
+| Hunters | +10% Slayer experience and coins from raids and dungeons |
+| Hearth | +10% experience in gathering, crafting, cooking and alchemy |
+| Kennel | +10% pet experience, eggs hatch faster |
+| Runes | a shorter wait between enchants |
+| Thrift | a small chance to keep the materials when crafting |
+| Wind | faster sailing |
+
+First numbers, about equal in worth, to be checked with what each really gives.
 
 Rewards are the same for every size of clan, since the goal is already sized to it. A clan of one gets the buff too: it did
 the work of two for three weeks.
 
 **Fellowship** would be the third clan skill, beside Enchanting and the Rookery. It only grows by reaching goals, and raises
-the monthly buff slowly, from +5% to +8%.
+the blessings slowly, by up to about half (+5% becomes +8%).
 
 ## Not in it, and why
 
@@ -85,13 +109,9 @@ the monthly buff slowly, from +5% to +8%.
 
 ## Order
 
-1. Count points quietly. A server deploy only, and the numbers for everything else.
+1. Count quietly. Built 2026-12-26: a row per player, clan and week with what was gathered, defeated, made, raids, dungeons
+   and tower bosses. No points are stored, so their worth can be set from the numbers. Items made need care: some are made a
+   hundred at a time.
 2. Goals, themes, coins and books, with the clan page.
 3. `!clan quest` in the game and both bots.
-4. The monthly buff and Fellowship.
-
-## Decisions for the owner
-
-1. **Points for everything, with a weekly theme,** rather than one fixed task?
-2. **Do clans of one or two get everything,** the monthly buff too? Proposed yes.
-3. **The buff:** +5% experience for a month?
+4. The blessings and Fellowship.
