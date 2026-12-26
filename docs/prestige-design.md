@@ -18,8 +18,21 @@ road. Doing the full road over and over is not something to ask of anyone.
 **One skill at a time, by choice.** `!prestige attack` on a skill at 999, with a confirm. The skill goes back to level 1
 and gets a star. Nothing else on the character changes.
 
-**The road gets shorter.** Each star gives that skill +50% experience for good, up to 5 stars. Without this, the second
-star takes as long as the first 999 did.
+**Every star is a longer road than the last** (the owner, 2026-12-26). The climb after a prestige gets an experience
+bonus in that skill, and the bonus shrinks with every star. All five climbs stay a little faster than the first 999.
+
+| Climb back to 999 with | Bonus | Time, against the first 999 |
+|---|---|---|
+| 1 star | +50% | 67% |
+| 2 stars | +40% | 71% |
+| 3 stars | +30% | 77% |
+| 4 stars | +20% | 83% |
+| 5 stars | +10% | 91% |
+
+All five together are about 3.9 times the first road. The bonus is the current one only, they do not add up. It
+multiplies the experience after every other boost, so it is worth the same during a big multiplier event.
+
+A star is given at the reset, not at 999 again, because prestige gear needs level 1 and one star.
 
 **What stays:** worn gear stays on and keeps working (but once taken off, it needs its level again), the inventory,
 enchantments, pets, quests, titles, recipes known, and the skill tree's points.
