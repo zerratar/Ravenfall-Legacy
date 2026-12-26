@@ -24,6 +24,14 @@ seabed(height, inside, silt=silt)
 def deck_at(y): return CZ if y > CY else 0.0
 def floor_(x, y, up=0): return on(x,y,up) if y < -62 else V(x, y, deck_at(y)+up)
 
+def carriage(p, yaw, s=1.35):   # a ship's gun on its wooden carriage, its muzzle toward +Y of its yaw
+    cannon(p+Z*.92, yaw, 1, s)
+    with at_frame(p, yaw, scale=s):
+        for x in (-1,1):
+            for i,(a,b,h) in enumerate(((-1.35,-.75,.55),(-.75,-.1,.82),(-.1,.75,1.02))): bar(V(x*.42,a,.22+h/2), V(x*.42,b,.22+h/2), .17, h, [w3,w6,w3][i])
+            for y in (-.95,.40): tube(V(x*.50,y,.30), V(x*.74,y,.30), .32, .32, [w4,w5], 10); tube(V(x*.74,y,.30), V(x*.78,y,.30), .12, .12, goldd, 6)
+        for y in (-.95,.40): bar(V(-.6,y,.30), V(.6,y,.30), .16, .16, w5)
+        bar(V(-.4,-.5,.4), V(.4,-.5,.4), .8, .12, w4)
 # ---- her sides: planks in and out, ribs, ports ----
 ports_ = [(-49+5.6*i,1.9) for i in range(6)]; holes = [(-79+12.0*i,7.0) for i in range(14)]
 def gone(y, z, s): return z > 10.4+1.1*sin(y*.23+s*1.9)+.8*sin(y*.71+s) or (y < -76 and z < 7.8 and random.random() < .5)
@@ -59,7 +67,7 @@ for s in (-1,1):
     group('Guns')
     for y,z in ports_:   # the gunports and their guns, run out at nobody
         c = side(y,z,s,.1); face(aqua, *[c+V(0,a,b) for a,b in ((-.95,-.75),(.95,-.75),(.95,.8),(-.95,.8))][::-s], k='Live'); [bar(side(y,z+o_,s,-.2)-N*1.2, side(y,z+o_,s,-.2)+N*1.2, .4, .24, goldd) for o_ in (-.85,.9)]; [bar(V(side(y,z,s,-.2).x,y+a,z-.8), V(side(y,z,s,-.2).x,y+a,z+.85), .4, .24, goldd, up=N) for a in (-1.08,1.08)]
-        g = V(s*(W(y)-2.3), y, .02); cannon(g, -90*s, 0, 1.5); barrier(g, 1.7, 3); barrier(g+E*s*1.6, 1.6, 3); light(c-E*s*1.6, 'cold', 7, 3)
+        g = V(s*(W(y)-2.3), y, .02); carriage(g, -90*s); barrier(g, 1.7, 3); barrier(g+E*s*1.6, 1.6, 3); light(c-E*s*1.6, 'cold', 7, 3)
         for k,(a,b) in enumerate(((0,0),(.42,0),(.21,.36),(.21,.12))): blob(V(s*(W(y)-1.2)+a*s*-1, y+2.1+b, .24+(.34 if k == 3 else 0)), V(.24,.24,.24), [i1,i3,i2], 12, seed=2)
         tube(V(s*(W(y)-1.0),y-1.9,.1), V(s*(W(y)-.6),y-1.9,3.2), .05, .05, w6, 5); blob(V(s*(W(y)-1.0),y-1.9,.25), V(.14,.14,.26), saild, 8)
     with of_kind('Barrier'):
@@ -86,7 +94,8 @@ def deck_boards(y0, y1, z, wmul=1.0, ragged=0.0, w_=.86):
             y = e
     m = max(1,int((y1-y0)/3))
     for i in range(m): a, b = y0+(y1-y0)*i/m, y0+(y1-y0)*(i+1)/m; walk(V(-W(a)+.5,a,z), V(W(a)-.5,a,z), V(W(b)-.5,b,z), V(-W(b)+.5,b,z))
-deck_boards(-61, CY-3.4, 0, ragged=3.4); deck_boards(CY, 87.4, CZ)
+deck_boards(-61, CY-3.4, 0, ragged=3.4); 
+with of_kind('Live'): deck_boards(CY, 87.4, CZ)   # scrubbed every day
 walk(V(-W(-60)+1,-61,.0), V(W(-60)-1,-61,.0), V(W(-60)-1,-57,.0), V(-W(-60)+1,-57,.0)); walk(*[on(x,y) for x,y in ((-W(-64)+1.4,-64.5),(W(-64)-1.4,-64.5))], V(W(-60)-1,-60.6,.0), V(-W(-60)+1,-60.6,.0))
 group('Stair')
 for i in range(6):   # up to the great cabin, all across but for the ends
