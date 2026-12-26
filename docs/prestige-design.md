@@ -21,8 +21,8 @@ The question was what happens to experience and islands when nothing is reset. T
 count a second level beside it.
 
 - **The level stays 999.** Damage, health, gear, islands, the tower, raids and ferries keep reading it, as today.
-- **The prestige level** starts at 1 when the skill gets its star, and climbs to 999. At 999 comes the next star, and it
-  can be taken.
+- **The prestige level** starts at 1 when the skill gets its star, and climbs to 999. There the next star can be taken,
+  and it starts at 1 again.
 
 Shown as the star and the level: "Attack (star) 1, 37", with a star picture. A star says "999 and beyond" by itself. Where
 a requirement asks for a level (an old weapon, an island), a star always passes.
