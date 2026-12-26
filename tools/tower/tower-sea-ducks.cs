@@ -55,6 +55,8 @@ foreach (var key in System.IO.File.ReadAllText(System.IO.Path.Combine(System.IO.
             part.AddComponent<UnityEngine.MeshRenderer>().sharedMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(sea + "Sea Live.mat");
         }
         foreach (var c in help) UnityEngine.Object.DestroyImmediate(c); help.Clear();
+        // the script's own work, not a hand edit (Ravenfall > Tower Places)
+        TowerPlaceEdits.Stamp(scene, "tower-sea-ducks.cs");
         log.AppendLine(key + " at " + duck.transform.localPosition.ToString("0.00") + " saved " + UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene));
     }
     finally { foreach (var c in help) if (c) UnityEngine.Object.DestroyImmediate(c); UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true); }
