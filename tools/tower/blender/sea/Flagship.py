@@ -143,8 +143,8 @@ for s in (-1,1):
 for x,y,s in ((-9.5,-73,1.9),(9.8,-76,1.7),(-11.5,-64,1.6),(12.2,-63,1.8),(-4.2,-79,.9)): rock(on(x,y), s, .75); take(x,y,s*1.5); [pick([coral,coral,pipes,brain,table])(on(x+cos(a)*s*1.1,y+sin(a)*s*1.1), U(.8,1.4)) for a in (U(0,2),U(2,4),U(4,6))]
 barrel(on(6.6,-65.4), 20, True, 1.3); take(6.6,-65.4,1.6); barrel(on(8.6,-68), 0, False, 1.3); take(8.6,-68,1.5); rope_coil(on(5.2,-68.2,.02), 1.0); crate(on(-7.6,-59.4,.1), 14, 1.5); take(-7.6,-59.4,1.5); bar(on(-3,-69,.15), on(3.6,-72.4,.3), .7, .24, w2); bar(on(-9,-79,.1), on(-3.4,-75.4,.2), .6, .2, w1)
 sg_ = V(0,-95.6,0)   # her figurehead's empty place, and the anchor
-with at_frame(on(11.5,-96), 30, 62, 20): anchor(.62)
-barrier(on(11.5,-96), 2, 4); take(11.5,-96,4)
+with at_frame(on(11.5,-96,.6), 30, 58, 20, .52): anchor()
+barrier(on(11.5,-96), 3, 4); barrier(on(8.8,-92.6), 1.6, 3); take(11.5,-96,4)
 
 # ---- the Gun Deck ----
 group('GunDeck')

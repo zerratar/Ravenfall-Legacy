@@ -14,7 +14,8 @@ System.IO.File.WriteAllText(tmp + "tower-sea-build.txt", "running");
 try
 {
     var key = System.IO.File.ReadAllText(tmp + "tower-sea-key.txt").Trim();
-    var title = key == "ShipGraveyard" ? "The Ship Graveyard" : key == "KelpForest" ? "The Kelp Forest" : key == "SunkenPort" ? "The Sunken Port" : key == "Maelstrom" ? "The Maelstrom" : key == "SmugglersCave" ? "The Smugglers' Cave" : key == "Flagship" ? "The Flagship" : null;
+    var title = key == "ShipGraveyard" ? "The Ship Graveyard" : key == "KelpForest" ? "The Kelp Forest" : key == "SunkenPort" ? "The Sunken Port" : key == "Maelstrom" ? "The Maelstrom" : key == "SmugglersCave" ? "The Smugglers' Cave" : key == "Flagship" ? "The Flagship" : key == "Saltlantern" ? "Saltlantern" : null;
+    var isTown = key == "Saltlantern";   // a town: people, work places and a cutscene instead of monsters
     if (title == null) throw new System.Exception("unknown place " + key);
     var own = "Assets/World/Tower/Sea/Own/"; var sea = "Assets/World/Tower/Sea/";
     var sceneName = "Tower_" + key; var path = "Assets/Scenes/Tower/" + sceneName + ".unity"; var data = "Assets/Scenes/Tower/" + sceneName;
@@ -92,11 +93,11 @@ try
 
     // ---- the floor ----
     scene = UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene, UnityEditor.SceneManagement.NewSceneMode.Additive);
-    var root = new UnityEngine.GameObject("Tower Floor - " + title); UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, scene);
-    root.transform.position = new UnityEngine.Vector3(0f, 0f, -6000f);
+    var root = new UnityEngine.GameObject((isTown ? "Tower Town - " : "Tower Floor - ") + title); UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, scene);
+    root.transform.position = new UnityEngine.Vector3(isTown ? 4800f : 0f, 0f, -6000f);
     UnityEngine.Transform Child(string n, UnityEngine.Transform parent) { var g = new UnityEngine.GameObject(n); UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(g, scene); g.transform.SetParent(parent, false); return g.transform; }
-    var floor = root.AddComponent<TowerFloor>();
-    floor.Radius = 135f;
+    var fights = isTown ? null : root.AddComponent<TowerFloor>(); var town = isTown ? root.AddComponent<TowerTown>() : null; TowerPlace floor = isTown ? (TowerPlace)town : fights;
+    floor.Radius = isTown ? 95f : 135f;
     floor.SkyAmbient = new UnityEngine.Color(0.40f, 0.70f, 0.80f);
     floor.EquatorAmbient = new UnityEngine.Color(0.30f, 0.52f, 0.58f);
     floor.GroundAmbient = new UnityEngine.Color(0.24f, 0.29f, 0.30f);
@@ -105,6 +106,14 @@ try
     floor.SunColor = new UnityEngine.Color(1f, 0.96f, 0.88f);
     floor.SunIntensity = 1.08f;
     floor.SunAngles = new UnityEngine.Vector3(60f, -28f, 0f);
+    UnityEngine.Transform townPeople = null, arrival = null;
+    if (isTown)
+    {
+        town.Key = "saltlantern"; town.TitleColor = new UnityEngine.Color(1f, 0.83f, 0.45f); town.TitleOutline = new UnityEngine.Color(0.03f, 0.20f, 0.27f);
+        floor.EquatorAmbient = new UnityEngine.Color(0.40f, 0.52f, 0.55f); floor.GroundAmbient = new UnityEngine.Color(0.33f, 0.29f, 0.26f); floor.FogDensity = 0.0062f; floor.SunIntensity = 1.12f;
+        town.Strolls = Child("Strolls", root.transform); town.RestSpots = Child("Resting Place", root.transform); town.Work = Child("Work", root.transform);
+        town.Cutscene = Child("Cutscene", root.transform); arrival = Child("Arrival", town.Cutscene); townPeople = Child("People Marks", root.transform);
+    }
     var sky = root.AddComponent<TowerSky>();
     sky.Horizon = floor.FogColor; sky.Zenith = new UnityEngine.Color(0.16f, 0.72f, 0.74f);
     var water = root.AddComponent<TowerSea>();
@@ -143,8 +152,8 @@ try
     }
 
     // ---- what the layout wrote down ----
-    var spawns = Child("Spawns", root.transform); floor.Spawns = spawns;
-    var spawn = Child("Spawn Point", root.transform); floor.SpawnPoint = spawn; var boss = Child("Boss Point", root.transform); floor.BossPoint = boss;
+    var spawns = Child("Spawns", root.transform); if (fights) fights.Spawns = spawns;
+    var spawn = Child("Spawn Point", root.transform); floor.SpawnPoint = spawn; var boss = Child("Boss Point", root.transform); if (fights) fights.BossPoint = boss;
     var lamps = Child("Lanterns", art); var shafts = Child("Shafts", art); var bubbles = Child("Bubbles", art); extras.Add(bubbles.gameObject);
     var sun = UnityEngine.Quaternion.Euler(floor.SunAngles); var rng = new System.Random(8); var lights = 0;
     var rounds = new System.Collections.Generic.List<TowerSea.Swimmer>();
@@ -159,6 +168,24 @@ try
         {
             case "spawn": spawn.localPosition = p; break;
             case "boss": boss.localPosition = p; break;
+            case "beam":
+                // the lighthouse's: two shafts of light going round, for nobody
+                var lampAt = Child("Lamp Beam", art); lampAt.localPosition = p; lampAt.gameObject.AddComponent<AutoRotate>().rotationSpeed = new UnityEngine.Vector3(0f, 14f, 0f); extras.Add(lampAt.gameObject);
+                foreach (var way1 in new[] { 0f, 180f })
+                {
+                    var ray = Child("Ray", lampAt); ray.localRotation = UnityEngine.Quaternion.Euler(3f, way1, 0f); ray.localPosition = ray.localRotation * UnityEngine.Vector3.forward * 2.2f;
+                    var rs = ray.gameObject.AddComponent<TowerLightShaft>(); rs.Width = 2.0f; rs.Height = 2.2f; rs.Length = 62f; rs.Spread = 4.2f; rs.Tint = new UnityEngine.Color(1f, 0.86f, 0.52f, 0.13f);
+                }
+                break;
+            case "mark": case "shot": case "stroll": case "rest": case "work":
+                // where, what it looks at, and (all but shots and strolls) its name
+                UnityEngine.Transform mk;
+                if (a[0] == "mark") mk = a[7] == "spawn" ? spawn : Child(a[7], townPeople);
+                else if (a[0] == "shot") mk = Child("Shot " + (arrival.childCount + 1), arrival);
+                else if (a[0] == "stroll") mk = Child("Stroll", town.Strolls);
+                else if (a[0] == "rest") mk = Child(a[7] + " " + (town.RestSpots.childCount + 1), town.RestSpots);
+                else { var kindOf = town.Work.Find(a[7]); if (!kindOf) kindOf = Child(a[7], town.Work); mk = Child("Stand " + (kindOf.childCount + 1), kindOf); }
+                mk.localPosition = p; var looks = new UnityEngine.Vector3(F(4), F(5), F(6)) - p; if (a[0] != "shot") looks.y = 0f; mk.localRotation = UnityEngine.Quaternion.LookRotation(looks); break;
             case "cross": cross.Add(p); break;
             case "way": ways.Add((a[4], p)); break;
             case "zone":
@@ -217,7 +244,7 @@ try
             default: throw new System.Exception("unknown line " + line);
         }
     }
-    boss.localRotation = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(spawn.localPosition.x - boss.localPosition.x, 0f, spawn.localPosition.z - boss.localPosition.z));
+    if (!isTown) boss.localRotation = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(spawn.localPosition.x - boss.localPosition.x, 0f, spawn.localPosition.z - boss.localPosition.z));
 
     if (zones.Count > 0)
     {
@@ -228,14 +255,16 @@ try
             var from = zones[i].Entry.localPosition; var to = i < zones.Count - 1 ? zones[i].Exit.transform.localPosition : boss.localPosition; to.y = from.y; zones[i].Entry.localRotation = UnityEngine.Quaternion.LookRotation(to - from);
             log.AppendLine("room " + i + " " + zones[i].Title + ", spots " + zones[i].SpotCount);
         }
-        var route = root.AddComponent<TowerRoute>(); route.Zones = zones.ToArray(); floor.Route = route;
+        var route = root.AddComponent<TowerRoute>(); route.Zones = zones.ToArray(); fights.Route = route;
         var last = zones[zones.Count - 1].Entry.localPosition; boss.localRotation = UnityEngine.Quaternion.LookRotation(new UnityEngine.Vector3(last.x - boss.localPosition.x, 0f, last.z - boss.localPosition.z));
     }
     if (rounds.Count != swimmers.Count) throw new System.Exception("a swimmer without a round");
     water.Swimmers = rounds.ToArray(); water.Extras = extras.ToArray(); water.Pose(0f);
 
+    if (!isTown)
+    {
     // ---- hidden monsters to copy: every model of the floor ----
-    var templates = Child("Templates", root.transform); templates.gameObject.SetActive(false); floor.Templates = templates;
+    var templates = Child("Templates", root.transform); templates.gameObject.SetActive(false); fights.Templates = templates;
     var all = UnityEngine.Object.FindObjectsByType<EnemyController>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None);
     foreach (var id in new[] { "ravebridge-skeleton" })
     {
@@ -251,6 +280,8 @@ try
         var pc = (UnityEngine.GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(prefab, scene); pc.name = id; pc.transform.SetParent(templates, false); pc.transform.localPosition = UnityEngine.Vector3.zero; pc.transform.localRotation = UnityEngine.Quaternion.identity;
     }
 
+    }
+    else { UnityEngine.Object.DestroyImmediate(spawns.gameObject); UnityEngine.Object.DestroyImmediate(boss.gameObject); }
     Lap("scene");
     // ---- where one can walk ----
     var surface = root.AddComponent<Unity.AI.Navigation.NavMeshSurface>(); surface.agentTypeID = 0; surface.collectObjects = Unity.AI.Navigation.CollectObjects.Children;
@@ -286,8 +317,23 @@ try
         if (way.status == UnityEngine.AI.NavMeshPathStatus.PathComplete && length < UnityEngine.Vector3.Distance(a, b) * 1.6f + 3f) continue;
         blocked++; log.AppendLine("way " + ways[i].way + " BLOCKED " + ways[i - 1].at + " to " + ways[i].at + " " + way.status + " " + length.ToString("0.0"));
     }
+    if (isTown)
+    {
+        // everybody can be reached and has room before them; every stand, stroll and rest spot is on the walked ground
+        var hour = new UnityEngine.AI.NavMeshPath();
+        foreach (var t in root.GetComponentsInChildren<UnityEngine.Transform>())
+        {
+            var who = t.parent == townPeople; if (!who && t.parent != town.Strolls && t.parent != town.RestSpots && !t.name.StartsWith("Stand ")) continue;
+            if (!UnityEngine.AI.NavMesh.SamplePosition(t.position, out var hit, 0.45f, UnityEngine.AI.NavMesh.AllAreas)) { log.AppendLine("off the ground: " + t.parent.name + "/" + t.name + " " + t.localPosition); blocked++; continue; }
+            UnityEngine.AI.NavMesh.CalculatePath(town.Spawn, hit.position, UnityEngine.AI.NavMesh.AllAreas, hour);
+            if (hour.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) { log.AppendLine("no way to " + t.parent.name + "/" + t.name + " " + t.localPosition); blocked++; continue; }
+            if (who && UnityEngine.AI.NavMesh.Raycast(hit.position, hit.position + t.forward * 2.5f, out _, UnityEngine.AI.NavMesh.AllAreas)) { log.AppendLine("no room before " + t.name); blocked++; }
+        }
+        log.AppendLine("work " + town.Work.childCount + ", people " + townPeople.childCount + ", strolls " + town.Strolls.childCount + ", rest " + town.RestSpots.childCount + ", shots " + arrival.childCount);
+        if (town.Work.childCount != 14 || townPeople.childCount != 4 || arrival.childCount != 5) throw new System.Exception("something of the town is missing");
+    }
     if (blocked > 0 && !System.IO.File.Exists(tmp + "tower-sea-force.txt")) throw new System.Exception("a crossing is blocked, nothing saved");
-    log.AppendLine("drawn " + drawn + ", triangles " + tris + ", lights " + lights + ", spots " + spawns.childCount);
+    log.AppendLine("drawn " + drawn + ", triangles " + tris + ", lights " + lights + ", spots " + (isTown ? 0 : spawns.childCount));
     if (!audit.Contains("problems 0") && !System.IO.File.Exists(tmp + "tower-sea-force.txt")) throw new System.Exception("the walk check failed, nothing saved");
     TowerPlaceEdits.AfterBuild(scene, path, log);
     UnityEditor.AssetDatabase.SaveAssetIfDirty(UnityEditor.AssetDatabase.LoadMainAssetAtPath(navPath));
