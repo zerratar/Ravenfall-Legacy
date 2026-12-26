@@ -11,6 +11,7 @@ open "Endgame" question in docs/quests-design.md.
 - **Prestige is a choice.** `!prestige attack` for one skill, `!prestige all` for every skill that stands at 999. Nobody is
   moved to a star by itself, not even those at 999 on the day it goes live.
 - **Only the star and the new level are shown**, never the 999 behind them.
+- **Enchantments and gems stay on the old gear.** Giving them up is the price of changing, and keeping the old gear is fine.
 - **The first piece of a star is measured against the best gear of the star before it** (or today's best), never against
   the last bronze.
 - **Every star is a longer road than the last:** the experience bonus shrinks from +50% to +10%.
@@ -63,17 +64,16 @@ a long time, which is the opposite of a reward.
 - **Looks:** the star by the name tag and on the website, a title, an aura.
 - **Later:** new rows in the skill trees, and a small tree shared by the whole account (comfort, not damage).
 
-## The enchantment trap
+## New gear or the old enchanted piece
 
-A new bronze piece has to win over **enchanted** old gear, or nobody wears it. Two things in today's rules would stop it:
+Old gear with good enchantments and gems can be better than a plain new bronze piece, and that is intended (the owner,
+2026-12-26). Changing is a choice with a price: bronze has to be a nice upgrade by itself, and the player decides whether
+it is worth giving up the enchantments and sockets of the old piece. Nothing is moved over.
 
-- An enchantment gives up to +20% power, and up to +25% of a skill on top. A well enchanted old weapon beats a plain
-  bronze one that is 20% better.
-- An item takes one enchantment per 50 levels it requires (`GetMaxEnchantingAttributeCount`). Bronze that requires level 1
-  would get **one**, where level 999 gear has room for up to 19 (at least 10 are allowed, more with the clan's level).
-
-So prestige gear counts as level 999 gear for enchanting, and **the enchantments of the old piece can be moved to the new
-one** in the same slot. Then the new piece is always the better one, and years of enchanting are not thrown away.
+For the choice to pay off in time, the new piece must be able to grow as far as the old one. Today's rules go by the level
+an item requires: one enchantment per 50 levels (at least one), so bronze that requires level 1 would only ever get one.
+Sockets need level 25 for the first and 400 for all three, so it would have none.
+**Prestige gear counts as level 999 gear for enchantments and sockets.**
 
 ## How strong is too strong
 
@@ -94,10 +94,9 @@ If the later tiers jump as today's do, it ends up far beyond that.
 
 ## Still open
 
-1. **Moving enchantments** from the old piece to the new one: yes, and free or for a price?
-2. **Which skills first?** With nothing to lose, all can start at once. Combat has the gear to show for it. Gathering and
+1. **Which skills first?** With nothing to lose, all can start at once. Combat has the gear to show for it. Gathering and
    crafting need a reason: the materials and recipes for prestige gear.
-3. **How many gear tiers for one star,** and at which prestige levels?
+2. **How many gear tiers for one star,** and at which prestige levels?
 
 ## Order
 
