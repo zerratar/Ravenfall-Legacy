@@ -75,6 +75,20 @@ places' own models (`tools/tower/blender/astra`), so not `WorldGag`s and always 
 | The Star Library | reading at the west desk of the boss room (-19.5, 6) |
 | Glimmerroot | wearing a fallen star, in the sailboat by the pier, in the end nearest the shore |
 
+**The ducks of the Sunken Fleet (floor 8, since 2026-12-26).** The same duck, in a brass diving helmet with a hose that goes
+nowhere: one in every place and one in the town, put in by `tools/tower/tower-sea-ducks.cs` (model:
+`tools/tower/blender/sea/DiverDuck.py`):
+
+| Place | Where |
+|---|---|
+| The Ship Graveyard | in the rowboat by the arrival (-9, -92) |
+| The Kelp Forest | on the pearl of the great clam (20, 24) |
+| The Skull Cave | on a bench in the Song Cave (9, 70): the siren has one listener |
+| The Sunken Port | in the dry fountain (-2, -11) |
+| The Flagship | in a red chair at the captain's table (5, 80): the only guest who came |
+| The Maelstrom | on the hat of the great skull over the captain's door |
+| Saltlantern | afloat in the last puddle (31, -26) |
+
 **The community's own in the tower towns.** People in the town scenes (the build scripts' `Person` lines, added to the
 built scenes by `tools/tower/tower-add-tributes.cs`; `TowerNpc`s in `RavenNest.Combat/Tower.cs`; talk lines
 `UI_TOWN_<KEY>_n`). Five have a quest chain (`QuestChains.cs`, `UI_CHAIN_<KEY>_*`) ending in a keepsake item and a
