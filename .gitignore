@@ -280,3 +280,7 @@ docs/wiki-import/
 # This repo is public, so they stay local like the packs themselves
 Assets/World/Tower/Elven/Models/*.fbx
 Assets/World/Tower/Elven/Frost/*.png
+
+# the birthday cake's sounds (ElevenLabs): in the game, not in the public repo
+Assets/World/Cake/Sounds/
+Assets/World/Cake/Sounds.meta

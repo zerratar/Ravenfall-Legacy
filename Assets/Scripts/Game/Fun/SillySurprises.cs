@@ -142,6 +142,7 @@ public sealed class SillySurprises : MonoBehaviour
     {
         if (Instance == this) Instance = null;
         foreach (var gag in gags) if (gag) Destroy(gag.gameObject);
+        BirthdayParty.Refresh(false, GagDay);
         RemoveHats();
     }
 
@@ -182,6 +183,7 @@ public sealed class SillySurprises : MonoBehaviour
         on = SettingsApplier.SillySurprises && GraphicsToggler.GraphicsEnabled;
         var day = GagDay;
         foreach (var gag in gags) if (gag) gag.Show((on || gag.Always) && gag.IsDay(day));
+        BirthdayParty.Refresh(on, day);
 
         var april = on && IsAprilFools;
         if (bigHeads && !april) GrowHeads(1f);

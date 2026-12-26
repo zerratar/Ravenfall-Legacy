@@ -197,6 +197,21 @@ By the streamer's own clock. All off with the setting.
   - Older: an empty "1st of April" season object in MainWorld's `SeasonEventManager`, free for more.
 - **Friday the 13th:** the black cat on the town hall square (above).
 - **September 19 (Talk Like a Pirate Day):** the `arr` moment joins the others.
+- **The birthday cake (since 2026-12-26, `BirthdayParty`, `BirthdayCake`):** the walking cake of the YouTube videos, before
+  the town hall.
+  - On the streamer's own birthday with their name on it. They set the day and month on the website's Town page; never a
+    year, and it is only sent to their own game. No date, no cake.
+  - On October 8 (the owner's) with ZERRATAR on it, in every game. A streamer born the same day gets their own instead.
+  - It is as big as the birthdays the Ravenfall account has seen (`BirthdayCalendar.FirstYear`, shared with the server):
+    a round for each year up to seven, then a little bigger each year. "Lv 365" times the year floats over it.
+  - The name is in icing on the lowest band, in the fifth year and from the seventh, drawn in the game
+    (`BirthdayParty.NameBand`, any script). The label over the cake has it every year.
+  - A big toot when it appears and a small one every 10 to 15 minutes, as loud as the raid horn is set. With three players
+    or more near it they wish it a happy birthday and blow the candles out. The last one comes back, always.
+  - It looks for free ground round the town hall, so it follows a moved hall and keeps off what the streamer has built.
+  - No reward and nothing in chat, the patch notes or the wiki: it is a surprise.
+  - Test: `SillySurprises.TestDay = new DateTime(2027, 10, 8)`, and `BirthdayParty.Instance.WishNow()` for the candles.
+    The prefab is made by Ravenfall's `BirthdayCakePrefab.Make`. Its sounds are not in the repository (ElevenLabs).
 - Older, scene objects (`SeasonEventManager`): Halloween (October, Home's graveyard, witches, scarecrows and pumpkins),
   Christmas and New Year groups.
 

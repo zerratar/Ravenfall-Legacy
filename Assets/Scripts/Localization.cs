@@ -4592,6 +4592,10 @@ public static class Localization
     public static string UI_FLOAT_ZZZ = "Zzz";
     public static string UI_FLOAT_BRRR = "Brrr!";
     public static string UI_FLOAT_ARR = "Arr!";
+    public static string UI_FLOAT_HAPPY_BIRTHDAY = "Happy birthday!";
+    public static string UI_FLOAT_HOORAY = "Hooray!";
+    public static string UI_BIRTHDAY_CAKE = "{0}'s Birthday Cake";
+    public static string UI_BIRTHDAY_CAKE_LEVEL = "Lv {0}";
     // the cow that gets around (SillySurprises, 2026-12-03): it moos, someone knows that judge's wig, it denies all
     public static string UI_FLOAT_MOO = "Moo.";
     public static string UI_FLOAT_RAVENMMO = "RavenMMO?";
