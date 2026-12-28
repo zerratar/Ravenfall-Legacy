@@ -26,6 +26,12 @@ public class OnsenHandler : MonoBehaviour
     /// </summary>
     private float autoRestHeldUntil;
 
+    /// <summary>Seconds until auto rest may take them again; 0 when nothing holds it.</summary>
+    public float AutoRestHeldFor => Mathf.Max(0f, autoRestHeldUntil - Time.time);
+
+    /// <summary>Whether auto rest is on (!auto rest 10 60).</summary>
+    public bool AutoRestOn => player.Rested.AutoRestTarget.GetValueOrDefault() > 0 && player.Rested.AutoRestStart.HasValue;
+
     /// <summary>Gives the player a few minutes to do something else before auto rest takes them again.</summary>
     public void HoldAutoRest(float seconds = 300f) => autoRestHeldUntil = Mathf.Max(autoRestHeldUntil, Time.time + seconds);
 
@@ -261,6 +267,7 @@ public class OnsenHandler : MonoBehaviour
         var rested = player.Rested;
         rested.AutoRestStart = autoRestStart;
         rested.AutoRestTarget = autoRestStop;
+        autoRestHeldUntil = 0f; // they just asked for it
         return true;
     }
 }

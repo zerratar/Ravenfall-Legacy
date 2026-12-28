@@ -340,6 +340,9 @@ public class TowerHandler : IAwayHandler
         if (why != null) Shinobytes.Debug.Log("Tower: " + player.Name + " back to the world (" + why + ")");
         player.Movement.EnableLocalAvoidance();
         Clear();
+        // auto rest decides when they rest, not that they rested on the way in: that put them straight back in the onsen
+        // past the hold above (Lenszel on Discord, 2026-12-24)
+        if (back.WasResting && player.onsenHandler.AutoRestOn) back.WasResting = false;
         back.Back(player, "the tower");
     }
 
@@ -628,8 +631,9 @@ public class TowerHandler : IAwayHandler
         EndWatching();
         floor = null;
         town = null;
-        // back on the island: a few minutes before auto rest takes them (they often come out to make quest items)
-        if (InTower && player.onsenHandler) player.onsenHandler.HoldAutoRest();
+        // back on the island: a moment before auto rest takes them (they often come out to make quest items, and making
+        // items holds it again). Five minutes was so long that they thought auto rest was broken (Discord, 2026-12-25)
+        if (InTower && player.onsenHandler) player.onsenHandler.HoldAutoRest(120f);
         InTower = false;
         player.attackTarget = null;
         player.taskTarget = null;

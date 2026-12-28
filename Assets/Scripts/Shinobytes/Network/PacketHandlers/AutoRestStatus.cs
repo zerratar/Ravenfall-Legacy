@@ -33,6 +33,14 @@
 
         var autoRestStopMinutes = (int)System.Math.Round(target.Value);
         var autoRestStartMinutesLeft = (int)System.Math.Round(start.Value);
+        // due, but waiting: they just left the tower or the onsen, or are making items
+        var held = plr.onsenHandler.AutoRestHeldFor;
+        if (held > 0f && !plr.onsenHandler.Resting && plr.Rested.RestedTime / 60 <= start.Value)
+        {
+            client.SendReply(gm, Localization.MSG_AUTOREST_HELD, UnityEngine.Mathf.CeilToInt(held), autoRestStopMinutes);
+            return;
+        }
+
         if (autoRestStartMinutesLeft == 0)
         {
             client.SendReply(gm, Localization.MSG_AUTOREST_ACTIVE_WHEN_OUT, autoRestStopMinutes);
