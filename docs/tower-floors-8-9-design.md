@@ -3,7 +3,8 @@
 The owner agreed to both themes on 2026-12-26, and to the places being designed here rather than by Astra this time. Floor 8's
 rules are in the server (`Tower.cs`); concept pictures are in `docs/mockups/tower/band8` and `band9`, painted by
 `tools/tower/floor89-concepts.cs`. **Floor 8 is built (2026-12-26)**: six places, Saltlantern with its people and three quest chains, the monsters, Captain
-Fathom's kraken arms (state and how to rebuild: `docs/tower-floor8-state.md`). Floor 9 is not started. The owner wants two more floors now, so that only floor 10 is left for v1.0.
+Fathom's kraken arms (state and how to rebuild: `docs/tower-floor8-state.md`). **Floor 9 is built (2026-12-28)**: six places, Longnoon with its people and three quest chains, the
+monsters, Emperor Solarius' falling sun and the evening after him (`docs/tower-floor9-state.md`). The owner wants two more floors now, so that only floor 10 is left for v1.0.
 
 | | Floor 8 | Floor 9 |
 |---|---|---|

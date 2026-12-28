@@ -52,10 +52,21 @@ try
         if (noon.Sun) noon.Sun.gameObject.SetActive(false); foreach (var c in noon.Chains) c.gameObject.SetActive(false); foreach (var l in noon.Lamps) l.intensity *= 1.6f;
     }
     else if (noon) foreach (var l in noon.Lamps) l.intensity *= noon.LampsAtNoon;
+    // the real sky behind it, as the game makes it (TowerSky.Make): it goes with the camera
+    UnityEngine.GameObject skyDome = null;
+    if (dome)
+    {
+        if (dusk) { dome.Zenith = noon.EveningZenith; dome.Horizon = noon.EveningHorizon; }
+        dome.ShootingStars = 0f;
+        var own = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        typeof(TowerSky).GetMethod("Make", own).Invoke(dome, null); skyDome = (UnityEngine.GameObject)typeof(TowerSky).GetField("dome", own).GetValue(dome);
+        skyDome.transform.localScale = UnityEngine.Vector3.one * UnityEngine.Mathf.Min(dome.DomeRadius, cam.farClipPlane * 0.97f);
+    }
     foreach (var s in shots)
     {
         cam.transform.position = o + s.pos;
         cam.transform.LookAt(o + s.look);
+        if (skyDome) skyDome.transform.position = cam.transform.position;
         cam.Render();
         UnityEngine.RenderTexture.active = rt;
         var tex = new UnityEngine.Texture2D(1600, 900, UnityEngine.TextureFormat.RGB24, false);
@@ -65,6 +76,7 @@ try
         UnityEngine.Object.DestroyImmediate(tex);
         log.AppendLine("shot " + s.name);
     }
+    if (skyDome) UnityEngine.Object.DestroyImmediate(skyDome);
     UnityEngine.RenderTexture.active = null;
     cam.targetTexture = null;
     UnityEngine.Object.DestroyImmediate(rt);
