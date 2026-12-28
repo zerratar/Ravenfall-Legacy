@@ -187,8 +187,10 @@ Shader "Ravenfall/Tower Noon"
                 }
 
                 SurfaceData surfaceData = (SurfaceData)0;
+                // gold let into the floor is worn: under a sun this high it would flare and hide whoever stands on it
+                half worn = _Gold * smoothstep(0.80, 0.97, normal.y);
                 surfaceData.albedo = albedo * (1 - 0.35 * _Gold);
-                surfaceData.specular = lerp(half3(0.04, 0.04, 0.04), albedo * 0.75, _Gold);
+                surfaceData.specular = lerp(half3(0.04, 0.04, 0.04), albedo * 0.75, _Gold * (1 - 0.9 * worn));
                 surfaceData.smoothness = _Smoothness;
                 surfaceData.normalTS = half3(0, 0, 1);
                 surfaceData.occlusion = 1;
@@ -197,7 +199,7 @@ Shader "Ravenfall/Tower Noon"
                 {
                     // a made-up sky in the gold: bright above, warm below, so that it never goes flat brown in the shade
                     half3 seen = reflect(-GetWorldSpaceNormalizeViewDir(world), normal);
-                    surfaceData.emission += albedo * _Gold * lerp(0.10, 0.55, smoothstep(-0.2, 0.9, seen.y)) * lerp(1, half3(0.75, 0.45, 0.35), _NoonEvening);
+                    surfaceData.emission += albedo * _Gold * lerp(0.10, lerp(0.55, 0.12, worn), smoothstep(-0.2, 0.9, seen.y)) * lerp(1, half3(0.75, 0.45, 0.35), _NoonEvening);
                 }
                 surfaceData.alpha = 1;
 
@@ -224,6 +226,7 @@ Shader "Ravenfall/Tower Noon"
 
                 // a cloud is lit through and through
                 if (_Soft > 0) color.rgb = lerp(color.rgb, texel.rgb * lerp(half3(0.90, 0.95, 1.02), half3(1.0, 0.62, 0.50), _NoonEvening) * (0.80 + 0.22 * normal.y), _Soft);
+                if (_Gold > 0) color.rgb = min(color.rgb, lerp(1.5, 0.95, worn));
                 color.rgb = BlendDistanceFog(color.rgb, input.positionCS);
                 color.a = 1;
                 return color;

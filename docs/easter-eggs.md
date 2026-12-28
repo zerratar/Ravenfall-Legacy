@@ -89,6 +89,26 @@ nowhere: one in every place and one in the town, put in by `tools/tower/tower-se
 | The Maelstrom | on the hat of the great skull over the captain's door |
 | Saltlantern | afloat in the last puddle (31, -26) |
 
+**The ducks of the Everlasting Noon (floor 9, since 2026-12-28).** The same duck on holiday: sunglasses, somebody's laurel
+wreath and a rubber ring. Put in by `tools/tower/tower-noon-ducks.cs` (model: `tools/tower/blender/noon/Duck.py`):
+
+| Place | Where |
+|---|---|
+| The Sun Steps | afloat in the fountain by the feast (23, -42) |
+| The Vineyards | on the scarecrow's helmet (33, -74): it has stopped trying |
+| The Baths | in the Quiet Pool (-3, 39), being quiet |
+| The Forum | among the noses on the nose stall (39, -42), not for sale |
+| The Senate | in a senator's empty seat in the chamber (15, 23) |
+| The Colosseum | in the second row (33, 21): the only one who is not clapping |
+| Longnoon | in a hammock (13, -33) |
+
+**More of floor 9.** The scarecrow in the Vineyards wears a legionary's armor and has been promoted twice. Nine cups have been
+emptied in a row next to the Vintner's press. Every hour on Longnoon's great sundial is twelve. On the Forum somebody sells
+noses, genuine, from statues, all sizes, and one of the emperor's statues there is very small. In the emperor's gallery one
+statue is only feet. The benches round Stheno's pool are full of people who were not quiet, and one of her snakes wears a
+bath cap. A man in Longnoon sells sunscreen and is doing very well. In the field above the town three
+sheep have given up on sleep and count people instead.
+
 **The community's own in the tower towns.** People in the town scenes (the build scripts' `Person` lines, added to the
 built scenes by `tools/tower/tower-add-tributes.cs`; `TowerNpc`s in `RavenNest.Combat/Tower.cs`; talk lines
 `UI_TOWN_<KEY>_n`). Five have a quest chain (`QuestChains.cs`, `UI_CHAIN_<KEY>_*`) ending in a keepsake item and a
