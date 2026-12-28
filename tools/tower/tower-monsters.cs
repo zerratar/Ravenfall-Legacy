@@ -21,12 +21,13 @@ var RV = "Assets/PolygonFantasyRivals/Prefabs/";
 var SE = "Assets/Synty/PolygonSamuraiEmpire/Prefabs/";
 var ER = "Assets/PolygonElvenRealm/Prefabs/";
 var PR = "Assets/Synty/PolygonPirateRealm/Prefabs/";
+var AE = "Assets/PolygonAncientEmpire/Prefabs/";
 // only the rows whose id starts with what %TEMP%/tower-monsters-only.txt says (e.g. "elf-"), all when there is none
 var onlyFile = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "tower-monsters-only.txt");
 var only = System.IO.File.Exists(onlyFile) ? System.IO.File.ReadAllText(onlyFile).Trim() : "";
 // id | name in the editor | folder | body ("child:<name>" of the skeleton, or a character prefab) | family (EnemyFamily) |
 // style (0 melee, 2 magic) | attack range | health bar offset | size | weapon in the right hand (or -) | where it points
-// while they stand ("up": a spear or staff held upright, "forward": a blade) | a tint of its own over the pack's colours (or -)
+// while they stand ("up": a spear or staff held upright, "forward": a blade) | a tint of its own over the pack's colours (or -) | another of the pack's colour sets (its material's name; may be left out)
 var table = new[]
 {
     "forge-imp|Cinder Imp|Forge|Assets/PolygonDungeonRealms/Prefabs/Characters/Chr_BR_Demon_01.prefab|3|2|3.5|0.1|1|-|up|1.25 0.55 0.45",
@@ -48,6 +49,17 @@ var table = new[]
     "sea-brute|Barnacle Brute|Sea|" + PR + "Characters/SM_Chr_Male_Large_01.prefab|1|0|3.5|0.3|1.1|" + PR + "Weapons/SM_Wep_Harpoon_01.prefab|up|0.50 0.92 0.92",
     "sea-commodore|Commodore Eelbeard|Sea|" + PR + "Characters/SM_Chr_Captain_04.prefab|1|0|3.5|0.25|1|" + PR + "Weapons/SM_Wep_Sword_04.prefab|forward|0.80 0.98 0.98",
     "sea-captain|Captain Fathom|Sea|" + PR + "Characters/SM_Chr_Captain_02.prefab|1|0|3.5|0.25|1|" + PR + "Weapons/SM_Wep_Sword_02.prefab|forward|-",
+    // floor 9, the Everlasting Noon (docs/tower-floors-8-9-design.md): the Ancient Empire pack's people, sunburnt; what they
+    // wear and carry of our own comes on with tower-noon-monsters.cs, run after this
+    "noon-legionary|Sun Legionary|Noon|" + AE + "Characters/SM_Chr_Soldier_Male_01.prefab|1|0|3.5|0.2|1|" + AE + "Weapons/SM_Wep_Sword_01.prefab|forward|1.10 0.94 0.86|PolygonAncientEmpire_01_B",
+    "noon-centurion|Overtime Centurion|Noon|" + AE + "Characters/SM_Chr_Captain_Male_01.prefab|1|0|3.5|0.25|1.05|" + AE + "Weapons/SM_Wep_Sword_02.prefab|forward|1.10 0.94 0.86|PolygonAncientEmpire_01_B",
+    "noon-senator|Sleepless Senator|Noon|" + AE + "Characters/SM_Chr_Politician_Male_01.prefab|1|2|3.5|0.1|1|-|up|-",
+    "noon-statue|Restless Statue|Noon|" + AE + "Characters/SM_Chr_Upperclass_Male_01.prefab|6|0|3.5|0.1|1.1|" + AE + "Weapons/SM_Wep_Spear_01.prefab|up|-",
+    "noon-gorgon|Bathhouse Gorgon|Noon|" + AE + "Characters/SM_Chr_Upperclass_Female_01.prefab|1|2|3.5|0.2|1|-|up|0.74 0.98 0.72",
+    "noon-taxman|Avaritius|Noon|" + AE + "Characters/SM_Chr_Upperclass_Male_01.prefab|1|0|3.5|0.1|1|-|up|1.06 0.90 1.10",
+    "noon-vintner|The Vintner|Noon|" + AE + "Characters/SM_Chr_Farmer_Male_01.prefab|1|0|3.5|0.15|1.05|-|up|1.12 0.86 0.92",
+    "noon-champion|Aurelia|Noon|" + AE + "Characters/SM_Chr_Soldier_Female_01.prefab|1|0|3.5|0.2|1|" + AE + "Weapons/SM_Wep_Sword_03.prefab|forward|1.12 1.0 0.80|PolygonAncientEmpire_04_A",
+    "noon-emperor|Emperor Solarius|Noon|" + AE + "Characters/SM_Chr_Leader_Male_01.prefab|1|0|3.5|0.35|1.05|-|up|1.12 1.0 0.84",
 };
 var main = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
 var all = UnityEngine.Object.FindObjectsByType<EnemyController>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None);
@@ -88,7 +100,7 @@ try
         UnityEngine.JsonUtility.FromJsonOverwrite(json, asset.Definition);
         asset.Definition.Id = id;
         asset.Definition.Name = c[1];
-        asset.Definition.Area = "Tower, " + (c[2] == "Forge" ? "the Emberforge Deeps" : c[2] == "Elven" ? "the Starfall Court" : c[2] == "Sea" ? "the Sunken Fleet" : "the Moonblossom Keep") + " (" + c[1] + ")";
+        asset.Definition.Area = "Tower, " + (c[2] == "Forge" ? "the Emberforge Deeps" : c[2] == "Elven" ? "the Starfall Court" : c[2] == "Sea" ? "the Sunken Fleet" : c[2] == "Noon" ? "the Everlasting Noon" : "the Moonblossom Keep") + " (" + c[1] + ")";
         asset.Definition.Family = (RavenNest.Combat.EnemyFamily)int.Parse(c[4]);
         asset.Definition.Style = (RavenNest.Combat.AttackStyle)int.Parse(c[5]);
         UnityEditor.EditorUtility.SetDirty(asset);
@@ -176,6 +188,12 @@ try
                 }
                 foreach (var col in w.GetComponentsInChildren<UnityEngine.Collider>(true)) UnityEngine.Object.DestroyImmediate(col);
             }
+        }
+        // another of the pack's own colour sets
+        if (c.Length > 12)
+        {
+            var look = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Material>(UnityEditor.AssetDatabase.GUIDToAssetPath(UnityEditor.AssetDatabase.FindAssets(c[12] + " t:material")[0]));
+            foreach (var r in copy.GetComponentsInChildren<UnityEngine.Renderer>(true)) r.sharedMaterials = System.Array.ConvertAll(r.sharedMaterials, _ => look);
         }
         // its own colours: a copy of the pack's material, tinted (the slag golem had moss, the sentry was steel)
         if (c[11] != "-")

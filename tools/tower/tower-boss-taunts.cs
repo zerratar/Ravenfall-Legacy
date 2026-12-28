@@ -67,6 +67,18 @@ var entries = new (string Model, UnityEngine.AnimationClip Clip, float Speed)[]
     ("sea-figurehead", cheer3, 0.75f),
     ("sea-commodore", cheer1, 0.9f),
     ("sea-captain", cheer2, 0.7f),
+    // the Everlasting Noon (floor 9): the soldiers and the vintner cheer, the emperor and the gorgon raise their arms, the
+    // senator will not stop; the calf goes on eating and the bunny looks out for whoever is late
+    ("noon-centurion", cheer1, 1f),
+    ("noon-gorgon", cheer2, 0.85f),
+    ("noon-taxman", cheer3, 0.95f),
+    ("noon-senator", cheer2, 0.9f),
+    ("noon-vintner", cheer3, 1f),
+    ("noon-statue", cheer2, 0.6f),
+    ("noon-champion", cheer1, 1f),
+    ("noon-emperor", cheer2, 0.75f),
+    ("noon-calf", Clip("Assets/Low Poly Animated Animals/- Meshes/Animals/Cow/Cow_Eating.anim", null), 1f),
+    ("noon-bunny", Clip("Assets/Low Poly Animated Animals/- Meshes/Animals/Rabbit/Rabbit_LookOut.anim", null), 1f),
 };
 if (!UnityEditor.AssetDatabase.IsValidFolder("Assets/Resources/Tower")) UnityEditor.AssetDatabase.CreateFolder("Assets/Resources", "Tower");
 var path = "Assets/Resources/Tower/Boss Taunts.asset";
