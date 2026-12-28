@@ -90,6 +90,23 @@ public sealed class TowerSky : MonoBehaviour
     // in linear colour space they go in converted, or the sky comes out lighter than picked and the horizon off the fog
     private static Color Out(Color c) => QualitySettings.activeColorSpace == ColorSpace.Linear ? c.linear : c;
 
+    /// <summary>The dome in <see cref="Zenith"/> and <see cref="Horizon"/> as they are now (an evening that comes); a starry one is made anew.</summary>
+    public void Recolor()
+    {
+        if (!dome) return;
+        if (Stars > 0f)
+        {
+            Destroy(dome);
+            dome = null;
+            return;
+        }
+        var own = dome.GetComponent<MeshFilter>().sharedMesh;
+        var vertices = own.vertices;
+        var colors = new Color[vertices.Length];
+        for (var i = 0; i < vertices.Length; i++) colors[i] = Out(SkyAt(vertices[i].y));
+        own.colors = colors;
+    }
+
     private void OnDestroy()
     {
         if (dome) Destroy(dome);

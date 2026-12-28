@@ -159,6 +159,7 @@ public sealed partial class TowerManager : MonoBehaviour
     private Vector3 spitSpot;
     // instead of the spit, for a boss with helpers from below
     private readonly TowerBossArms arms = new TowerBossArms();
+    private readonly TowerBossShades shades = new TowerBossShades();
     private int addsCalled;
     private bool addsSaid;
     private bool enraged;
@@ -2289,7 +2290,7 @@ public sealed partial class TowerManager : MonoBehaviour
         // a jump), then the blow: dust to the ring's edge, the ground shakes, everyone inside is hit and pushed back.
         // Not while a spit is on its way (one move at a time reads better)
         var radius = SlamRadius(boss);
-        if (slamAt < 0f && spitAt < 0f && !arms.Active && Time.time >= nextSlam)
+        if (slamAt < 0f && spitAt < 0f && !arms.Active && !shades.Active && Time.time >= nextSlam)
         {
             slamAt = Time.time + SlamWarning;
             slamFrom = Time.time;
@@ -2500,6 +2501,11 @@ public sealed partial class TowerManager : MonoBehaviour
             UpdateArms(boss, def);
             return;
         }
+        if (kit.Shades > 0)
+        {
+            UpdateShades(boss, def);
+            return;
+        }
         if (spitAt < 0f && slamAt < 0f && Time.time >= nextSpit)
         {
             var target = SpitTarget(boss);
@@ -2604,6 +2610,37 @@ public sealed partial class TowerManager : MonoBehaviour
             if (!p.Stats.IsDead) TowerBossFx.Knock(p, under, SlamKnockback);
         }
     }
+
+    // the sun pulled down on the ring (TowerBossShades): everybody but the one who holds him runs for the shade
+    private void UpdateShades(EnemyController boss, TowerFloorDefinition def)
+    {
+        List<PlayerController> Standing() => participants.Where(p => p && !p.isDestroyed && !p.Stats.IsDead && p.towerHandler.InTower && !fallen.Contains(p)).ToList();
+        if (!shades.Active)
+        {
+            if (slamAt >= 0f || Time.time < nextSpit) return;
+            shades.Begin(boss, fightArea.Floor, def.Boss.Shades);
+            shades.Send(Standing(), boss.TargetPlayer);
+            boss.StunnedUntil = Mathf.Max(boss.StunnedUntil, Time.time + 1.4f);
+            if (fightMovement)
+            {
+                fightMovement.Stop();
+                fightMovement.PlaySwing(true);
+            }
+            return;
+        }
+        if (!shades.Update()) return;
+        nextSpit = Time.time + SpitInterval(boss);
+        nextSlam = Mathf.Max(nextSlam, Time.time + 2f);
+        shades.Burn(boss, Standing(), def.Boss.SpitShare);
+    }
+
+    /// <summary>
+    ///     Whether the sun over floor 9 has set for this stream: once its emperor has fallen, but he has it up again for
+    ///     as long as he is fought anew (TowerNoon).
+    /// </summary>
+    public bool EveningCame => IsBeaten(EmperorsPart) && !(FightBoss && fightArea.Step == EmperorsPart);
+
+    private const int EmperorsPart = 90;
 
     // the element a boss spits: its own, or its band's when it has none (the runtime numbers carry it)
     internal static RavenNest.Combat.Element SpitElement(EnemyController boss) =>
@@ -3393,6 +3430,7 @@ public sealed partial class TowerManager : MonoBehaviour
         ClearMark(ref slamRing, ref slamMark);
         ClearMark(ref spitRing, ref spitMark);
         arms.Clear();
+        shades.Clear();
         slamAt = -1f;
         spitAt = -1f;
         fightMovement = null;

@@ -41,6 +41,17 @@ try
     // and the world's ocean goes, as it does in the game at a tower place (Ocean.NoSeaAt)
     Ocean.NoSeaAt = _ => true;
     foreach (var sea in floor.GetComponentsInChildren<TowerSea>()) sea.Pose(0f);
+    // a place with a sky of its own: its colour behind it (the dome is only there in play), and floor 9's evening (any file
+    // at %TEMP%/tower-capture-evening.txt)
+    var dome = floor.GetComponent<TowerSky>(); if (dome) { cam.clearFlags = UnityEngine.CameraClearFlags.SolidColor; cam.backgroundColor = UnityEngine.Color.Lerp(dome.Horizon, dome.Zenith, 0.6f); }
+    var noon = floor.GetComponent<TowerNoon>(); var dusk = noon && System.IO.File.Exists(System.IO.Path.Combine(tmp, "tower-capture-evening.txt")); UnityEngine.Shader.SetGlobalFloat("_NoonEvening", dusk ? 1f : 0f);
+    if (dusk)
+    {
+        cam.backgroundColor = UnityEngine.Color.Lerp(noon.EveningHorizon, noon.EveningZenith, 0.6f); UnityEngine.RenderSettings.fogColor = noon.EveningHorizon; UnityEngine.RenderSettings.ambientSkyColor = noon.EveningSky; UnityEngine.RenderSettings.ambientEquatorColor = noon.EveningEquator; UnityEngine.RenderSettings.ambientGroundColor = noon.EveningGround;
+        if (sun) { sun.transform.rotation = UnityEngine.Quaternion.Euler(noon.EveningSunAngles); sun.color = noon.EveningSun; sun.intensity = noon.EveningSunIntensity; }
+        if (noon.Sun) noon.Sun.gameObject.SetActive(false); foreach (var c in noon.Chains) c.gameObject.SetActive(false); foreach (var l in noon.Lamps) l.intensity *= 1.6f;
+    }
+    else if (noon) foreach (var l in noon.Lamps) l.intensity *= noon.LampsAtNoon;
     foreach (var s in shots)
     {
         cam.transform.position = o + s.pos;
@@ -61,7 +72,7 @@ try
     UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
 }
 catch (System.Exception e) { log.AppendLine("ERROR " + e); }
-Ocean.NoSeaAt = noSea;
+Ocean.NoSeaAt = noSea; UnityEngine.Shader.SetGlobalFloat("_NoonEvening", 0f);
 UnityEngine.RenderSettings.fog = fog; UnityEngine.RenderSettings.fogColor = fogColor; UnityEngine.RenderSettings.fogDensity = fogDensity; UnityEngine.RenderSettings.fogMode = fogMode;
 UnityEngine.RenderSettings.ambientMode = amb; UnityEngine.RenderSettings.ambientSkyColor = sky; UnityEngine.RenderSettings.ambientEquatorColor = eq; UnityEngine.RenderSettings.ambientGroundColor = gr;
 if (sun) { sun.transform.rotation = sunRot; sun.color = sunColor; sun.intensity = sunInt; }

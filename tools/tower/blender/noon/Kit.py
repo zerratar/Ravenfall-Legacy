@@ -1,0 +1,12 @@
+# Not a place: everything the kit can make, stood in rows, to look at ("look").
+floor(rect(-40,-30,40,30), 0); sun_mosaic(V(0,-6), 9)
+lion(V(-14,6), 0, 1.0); lion(V(14,6), -20, 1.0)
+temple(V(0,14), 0, 15, 14, 7.5, 6)
+cypress(V(-20,4), 9, pot=True); cypress(V(-23,8), 11); olive(V(-24,-6), pot=True); olive(V(24,-6))
+urn(V(-9,-2), 1.1, stand=1.4); urn(V(9,-2), 1.1, (pink1,pink2), 1.4); feast(V(-16,-14), 10, 6); fruitbowl(V(-9,-14), 2.5)
+gazebo(V(27,14)); house(V(-32,14), 0, 9, 7.5, 2, awn=(r1,cl1)); house(V(-32,-8), 60, 8, 7, 1, balcony=False)
+banner(V(-6,8,8)); balustrade(V(-20,-22), V(-6,-22)); stair(V(14,-22,0), V(14,-14,3), 7, carpet=3)
+person(V(5,-14), 0, 2.2, 'point', crown=True, toga=(r1,r2)); person(V(8,-14), 0, 2.2, 'sit', hold='cup'); person(V(2,-14), 0, 2.2, 'stand', head='long', hold='scroll')
+basin(disc(26,-16,4,24)); lilypads(V(26,-16,.27), 3.2); amphora(V(20,-20), 1.6); barrel(V(22,-22), 1.4); basket(V(18,-24), s=1.5); brazier(V(-3,-20)); parasol(V(-25,-18)); couch(V(-22,-18), 20)
+arcade(V(-40,28), V(40,28), 0, 9, 8, sun=True); waterfall(V(30,26.8,9), V(33,26.8,9), 9); lion_mask(V(36,27,4), -N, 1.6)
+with at_frame(V(0,-20,14)): the_sun(3)

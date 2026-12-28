@@ -730,6 +730,9 @@ public class TowerHandler : IAwayHandler
             return;
         }
 
+        // the sun is on its way down: into the shade first
+        if (player.UpdateShelter()) return;
+
         if (player.TrainingHealing)
         {
             UpdateHealing();

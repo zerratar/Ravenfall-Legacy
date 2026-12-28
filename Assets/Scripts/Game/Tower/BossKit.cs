@@ -29,6 +29,7 @@ public sealed class BossKit
     private bool spitSwung, spitThrown;
     private Vector3 spitSpot;
     private readonly TowerBossArms arms = new TowerBossArms();
+    private readonly TowerBossShades shades = new TowerBossShades();
     private int addsCalled;
     private bool addsSaid;
     private bool enraged;
@@ -89,7 +90,7 @@ public sealed class BossKit
     private void UpdateSlam()
     {
         var radius = TowerManager.SlamRadius(boss);
-        if (slamAt < 0f && spitAt < 0f && !arms.Active && Time.time >= nextSlam)
+        if (slamAt < 0f && spitAt < 0f && !arms.Active && !shades.Active && Time.time >= nextSlam)
         {
             slamAt = Time.time + TowerManager.SlamWarning;
             slamFrom = Time.time;
@@ -139,6 +140,7 @@ public sealed class BossKit
         var kit = def.Boss;
         if (kit.SpitEvery <= 0) return;
         if (kit.Arms > 0) { UpdateArms(); return; }
+        if (kit.Shades > 0) { UpdateShades(); return; }
         if (spitAt < 0f && slamAt < 0f && Time.time >= nextSpit)
         {
             var target = SpitTarget();
@@ -229,6 +231,24 @@ public sealed class BossKit
         }
     }
 
+    // the sun pulled down on the ring instead of a spit (TowerBossShades), as in the tower's own fight
+    private void UpdateShades()
+    {
+        if (!shades.Active)
+        {
+            if (slamAt >= 0f || Time.time < nextSpit) return;
+            shades.Begin(boss, floor, def.Boss.Shades);
+            shades.Send(fighters(), boss.TargetPlayer);
+            boss.StunnedUntil = Mathf.Max(boss.StunnedUntil, Time.time + 1.4f);
+            if (movement) { movement.Stop(); movement.PlaySwing(true); }
+            return;
+        }
+        if (!shades.Update()) return;
+        nextSpit = Time.time + SpitInterval();
+        nextSlam = Mathf.Max(nextSlam, Time.time + 2f);
+        shades.Burn(boss, fighters(), def.Boss.SpitShare);
+    }
+
     // the one standing farthest from it who is not holding it (healers stand back)
     private PlayerController SpitTarget()
     {
@@ -257,6 +277,7 @@ public sealed class BossKit
         Clear(ref slamRing, ref slamMark);
         Clear(ref spitRing, ref spitMark);
         arms.Clear();
+        shades.Clear();
         slamAt = spitAt = -1f;
     }
 }

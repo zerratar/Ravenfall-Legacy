@@ -422,6 +422,36 @@ public class PlayerController : MonoBehaviour, IAttackable, IPollable
     public int AutoTrainTargetLevel { get; set; }
     public bool IsStuck { get; set; }
 
+    // the emperor pulls the sun down (TowerBossShades): off to the shade, and stay in it until it has landed
+    private Vector3 shelterAt;
+    private float shelterUntil = -1f, nextShelterStep;
+
+    /// <summary>They drop what they are doing and run to <paramref name="at"/>, and wait there until <paramref name="until"/> (Time.time).</summary>
+    public void TakeShelter(Vector3 at, float until)
+    {
+        shelterAt = at;
+        shelterUntil = until;
+        nextShelterStep = 0f;
+        InterruptAction();
+    }
+
+    /// <summary>One frame of running to a shelter, asked by whoever steers them in a fight: true while they have no time for anything else.</summary>
+    public bool UpdateShelter()
+    {
+        if (Time.time >= shelterUntil || Stats.IsDead) return false;
+        var to = shelterAt - Position;
+        to.y = 0f;
+        if (to.sqrMagnitude < 0.6f * 0.6f)
+        {
+            if (Movement.IsMoving) Movement.Lock();
+            return true;
+        }
+        if (Time.time < nextShelterStep && Movement.IsMoving) return true;
+        nextShelterStep = Time.time + 0.5f;
+        if (!Movement.SetDestination(shelterAt)) Movement.DisableLocalAvoidance();
+        return true;
+    }
+
     internal void InterruptAction()
     {
         if (activeScheduledAction != null)

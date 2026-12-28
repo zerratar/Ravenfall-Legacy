@@ -105,6 +105,9 @@ public class DungeonHandler : IAwayHandler
             return;
         }
 
+        // a guardian's sun on its way down (TowerBossShades): into the shade first
+        if (player.UpdateShelter()) return;
+
         if (player.TrainingHealing)
         {
             if (!healTarget || healTarget.Stats.IsDead || healTarget.Id == player.Id || !healTarget.dungeonHandler.InDungeon)

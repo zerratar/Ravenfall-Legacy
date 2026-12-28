@@ -63,6 +63,9 @@ public class RaidHandler : MonoBehaviour
             return;
         }
 
+        // a guardian's sun on its way down (TowerBossShades): into the shade first
+        if (player.UpdateShelter()) return;
+
         // a break: the horde near them first, then its guardian (BreakRun.NextTarget)
         var foe = gameManager.Raid.Break != null ? gameManager.Raid.Break.NextTarget(player) : gameManager.Raid.BossEnemy;
         if (!foe) return;
