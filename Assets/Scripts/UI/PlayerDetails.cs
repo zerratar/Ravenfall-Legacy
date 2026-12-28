@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using TMPro;
@@ -449,6 +450,7 @@ public class PlayerDetails : MonoBehaviour
         }
 
         observedPlayer = player;
+        beside = null;
 
         if (player)
         {
@@ -466,6 +468,40 @@ public class PlayerDetails : MonoBehaviour
             uiToolkitWindow.Observe(player);
             uiToolkitWindow.SetObserveTime(timeout, timeout);
         }
+    }
+
+    private PlayerController beside;
+    private float besideLeft;
+    private float besideTotal;
+    private int besideNext;
+
+    /// <summary>
+    /// The panel goes through <paramref name="climbers"/> by itself while the camera follows nobody (the tower's group
+    /// camera): a viewer still gets to see their stats (mikdawg. on Discord, 2026-12-11). Only the panel: nobody
+    /// counts as observed, so the camera, the sounds and the name tags stay as they are. Every
+    /// <see cref="Observe"/> ends it. Gives back whom it shows.
+    /// </summary>
+    public PlayerController ShowBeside(Func<List<PlayerController>> climbers, float seconds)
+    {
+        if (!uiToolkitWindow || observedPlayer) return null;
+        besideLeft -= GameTime.deltaTime;
+        if (!beside || beside.isDestroyed || beside.Removed || besideLeft <= 0f)
+        {
+            var players = climbers();
+            beside = players.Count > 0 ? players[besideNext++ % players.Count] : null;
+            besideLeft = besideTotal = seconds;
+            uiToolkitWindow.Observe(beside);
+        }
+        if (beside) uiToolkitWindow.SetObserveTime(besideLeft, besideTotal);
+        return beside;
+    }
+
+    /// <summary>Takes down what <see cref="ShowBeside"/> shows.</summary>
+    public void EndBeside()
+    {
+        if (!beside) return;
+        beside = null;
+        if (uiToolkitWindow && !observedPlayer) uiToolkitWindow.Observe(null);
     }
 
     public void ForceUpdate()

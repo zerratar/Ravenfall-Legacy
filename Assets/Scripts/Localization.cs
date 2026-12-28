@@ -3696,6 +3696,8 @@ public static class Localization
     public static string UI_SETTINGS_RACE_CAMERA = "Regatta camera";
     public static string UI_SETTINGS_TOWER_SHARE = "Tower camera takes turns";
     public static string UI_SETTINGS_TOWER_SHARE_HINT = "While some players are in the tower and others are outside, the camera takes turns between the tower and the world, longer where more players are. A boss fight keeps the camera in the tower, and your own choice with the tower camera key holds for ten minutes. Off: the camera stays on the side you chose.";
+    public static string UI_SETTINGS_TOWER_PANEL = "Climbers' stats in the tower";
+    public static string UI_SETTINGS_TOWER_PANEL_HINT = "While the tower camera follows the whole group, the stats panel goes through the climbers one by one. Off: the panel only shows while the camera follows one player.";
     public static string UI_SETTINGS_SCREEN_SHAKE = "Screen shake";
     public static string UI_SETTINGS_SCREEN_SHAKE_HINT = "Hero mode's hits and the Kraken's roar shake the camera. Always off in potato mode.";
     public static string UI_SETTINGS_TOWER_LOOKS = "Looks at the tower";

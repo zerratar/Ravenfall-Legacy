@@ -251,6 +251,7 @@ public class GameCamera : MonoBehaviour
                 // the tower's group camera: WorldTowerCamera moves what the orbit camera looks at; a player who joins
                 // the game does not take it
                 AllowJoinObserve = false;
+                ShowClimbers();
             }
             else if (state == GameCameraType.Island)
             {
@@ -276,6 +277,27 @@ public class GameCamera : MonoBehaviour
             Shinobytes.Debug.LogWarning("GameCamera->Update: " + exc.Message);
         }
     }
+
+    // the group camera follows nobody: the stats panel goes through the climbers instead
+    private void ShowClimbers()
+    {
+        if (!SettingsApplier.TowerPanel)
+        {
+            playerObserver.EndBeside();
+            if (observeCamera.HasTarget) observeCamera.ObservePlayer(null);
+            return;
+        }
+        observeCamera.ObservePlayer(playerObserver.ShowBeside(Climbers, PlayerSettings.Instance.PlayerObserveSeconds.Default));
+    }
+
+    // those on the way up, or everyone inside while nobody climbs (the town)
+    private static readonly Func<System.Collections.Generic.List<PlayerController>> Climbers = () =>
+    {
+        var tower = TowerManager.Instance;
+        if (!tower) return new System.Collections.Generic.List<PlayerController>();
+        var climbing = tower.Players();
+        return climbing.Count > 0 ? climbing : tower.AllPlayers();
+    };
 
     private void SetOrbitCameraTarget(Transform transform)
     {
