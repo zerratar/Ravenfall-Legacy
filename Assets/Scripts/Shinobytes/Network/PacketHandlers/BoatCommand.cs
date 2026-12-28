@@ -63,6 +63,60 @@ public class BoatCommand : ChatBotCommandHandler<string>
         client.SendReply(gm, Localization.MSG_BOAT_LOOK_SET, result.Boat, slot, VariantName(variant));
     }
 
+    /// <summary>
+    /// !boat name Salty Goose names the equipped boat, !boat name says what it is called, !boat name reset takes the name
+    /// off. The broadcaster and the moderators may take someone else's off: !boat name reset zerratar.
+    /// </summary>
+    private async System.Threading.Tasks.Task Name(PlayerController player, string name, GameMessage gm, GameClient client)
+    {
+        var stack = player.Inventory.GetEquipmentBySlot(ItemSlot.Boat);
+        if (name.Length == 0)
+        {
+            if (stack == null) { client.SendReply(gm, Localization.MSG_BOAT_LOOK_NO_BOAT); return; }
+            var now = BoatLook.NameOf(stack.InventoryItem?.Tag);
+            if (now == null) client.SendReply(gm, Localization.MSG_BOAT_NAME_NONE, stack.Item.Name);
+            else client.SendReply(gm, Localization.MSG_BOAT_NAME, stack.Item.Name, now);
+            return;
+        }
+
+        var words = name.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        var reset = words[0].Equals("reset", StringComparison.OrdinalIgnoreCase) || (words.Length == 1 && words[0].Equals("none", StringComparison.OrdinalIgnoreCase));
+        var target = player;
+        if (reset && words.Length == 2)
+        {
+            var user = gm.Sender;
+            var other = PlayerManager.GetPlayerByName(words[1].TrimStart('@'));
+            if (other && other != player)
+            {
+                if (!user.IsBroadcaster && !user.IsModerator && !player.IsGameAdmin && !player.IsGameModerator)
+                {
+                    client.SendReply(gm, Localization.MSG_BOAT_NAME_NOT_YOURS);
+                    return;
+                }
+                target = other;
+                stack = other.Inventory.GetEquipmentBySlot(ItemSlot.Boat);
+            }
+            else if (!other) reset = false; // "Reset Button" is a name too
+        }
+        else if (words.Length > 1) reset = false;
+
+        var result = await Game.RavenNest.Boats.SetNameAsync(target.Id, reset ? "" : name);
+        if (result == null) { client.SendReply(gm, Localization.MSG_BOAT_FAILED); return; }
+        if (!result.Ok)
+        {
+            if (result.Error == "name") client.SendReply(gm, Localization.MSG_BOAT_NAME_BAD);
+            else LookOk(result, gm, client);
+            return;
+        }
+
+        if (stack != null && stack.InventoryItem != null) stack.InventoryItem.Tag = result.Look;
+        var boat = target.ferryHandler.OwnBoat;
+        if (boat) BoatNamePlate.Put(boat.gameObject, boat.Tier, result.Look);
+        if (target != player) client.SendReply(gm, Localization.MSG_BOAT_NAME_RESET_OTHER, target.Name, result.Boat);
+        else if (string.IsNullOrEmpty(result.Name)) client.SendReply(gm, Localization.MSG_BOAT_NAME_RESET, result.Boat);
+        else client.SendReply(gm, Localization.MSG_BOAT_NAME_SET, result.Boat, result.Name);
+    }
+
     private static bool LookOk(BoatLookResult result, GameMessage gm, GameClient client)
     {
         if (result == null) { client.SendReply(gm, Localization.MSG_BOAT_FAILED); return false; }
@@ -108,6 +162,12 @@ public class BoatCommand : ChatBotCommandHandler<string>
             if (System.Array.IndexOf(BoatLook.Slots, sub) >= 0 || sub == "sail" || sub == "planks")
             {
                 await SetLook(player, sub == "sail" ? "sails" : sub == "planks" ? "wood" : sub, rest, gm, client);
+                return;
+            }
+
+            if (sub == "name" || sub == "rename")
+            {
+                await Name(player, rest, gm, client);
                 return;
             }
 
@@ -171,7 +231,7 @@ public class BoatCommand : ChatBotCommandHandler<string>
         }
 
         BoatCrews.Ask(owner, guest, invite);
-        var boatName = BoatCrews.BoatOf(owner).Item.Name;
+        var boatName = BoatLook.Called(BoatCrews.BoatOf(owner));
         if (invite)
         {
             client.SendReply(gm, Localization.MSG_BOAT_INVITE_SENT, guest.Name, boatName);
@@ -200,7 +260,7 @@ public class BoatCommand : ChatBotCommandHandler<string>
         if (!owner || !guest || !Check(owner, guest, player, gm, client)) return;
 
         BoatCrews.Join(owner, guest);
-        var boatName = BoatCrews.BoatOf(owner).Item.Name;
+        var boatName = BoatLook.Called(BoatCrews.BoatOf(owner));
         owner.ferryHandler.Tell(Localization.MSG_BOAT_ACCEPTED_OWNER, guest.Name, boatName);
         guest.ferryHandler.Tell(Localization.MSG_BOAT_ACCEPTED_GUEST, owner.Name, boatName);
 
@@ -260,7 +320,7 @@ public class BoatCommand : ChatBotCommandHandler<string>
             return false;
         }
 
-        var boatName = boat.Item.Name;
+        var boatName = BoatLook.Called(boat);
         if (BoatCrews.SeatsOf(owner) <= 1)
         {
             if (ownerSees) client.SendReply(gm, Localization.MSG_BOAT_NO_ROOM_TYPE, boatName);
@@ -315,7 +375,7 @@ public class BoatCommand : ChatBotCommandHandler<string>
         if (host)
         {
             var hostBoat = BoatCrews.BoatOf(host);
-            client.SendReply(gm, ferry.IsGuest ? Localization.MSG_BOAT_GUEST_STATUS : Localization.MSG_BOAT_GUEST_WAITING, host.Name, hostBoat != null ? hostBoat.Item.Name : "");
+            client.SendReply(gm, ferry.IsGuest ? Localization.MSG_BOAT_GUEST_STATUS : Localization.MSG_BOAT_GUEST_WAITING, host.Name, BoatLook.Called(hostBoat));
             return;
         }
 
@@ -323,12 +383,12 @@ public class BoatCommand : ChatBotCommandHandler<string>
         if (equipped == null)
         {
             var owned = player.Inventory.GetAllItems().FirstOrDefault(i => BoatItems.Is(i.Item));
-            if (owned != null) client.SendReply(gm, Localization.MSG_BOAT_NOT_EQUIPPED, owned.Item.Name);
+            if (owned != null) client.SendReply(gm, Localization.MSG_BOAT_NOT_EQUIPPED, BoatLook.Called(owned));
             else client.SendReply(gm, Localization.MSG_BOAT_NONE);
             return;
         }
 
-        var name = equipped.Item.Name;
+        var name = BoatLook.Called(equipped);
         var speed = SailingSpeeds.Boat(BoatItems.TierOf(equipped.Item), player.Stats.Sailing.Level).ToString("0", CultureInfo.InvariantCulture);
         var boat = player.ferryHandler.OwnBoat;
         if (!boat) client.SendReply(gm, Localization.MSG_BOAT_ASHORE, name, speed);

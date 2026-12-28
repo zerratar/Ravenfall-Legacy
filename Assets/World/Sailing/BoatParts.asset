@@ -145,3 +145,5 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 39d6221cc7766194598f90c548a156d3, type: 2}
   Flag: {fileID: 4319471411807135604, guid: 977536cb3a64d0d449701a4517234f1c, type: 3}
   FlagPole: {fileID: 1883540330251645266, guid: 4d3c01e517afc8d469cc67750b173b20, type: 3}
+  NameFont: {fileID: 11400000, guid: 95eca66ad84481241b94c9370bf9421e, type: 2}
+  NameBoard: {fileID: 561932194222364204, guid: c0b818c61dc257e4abfcf14af15dbbda, type: 3}

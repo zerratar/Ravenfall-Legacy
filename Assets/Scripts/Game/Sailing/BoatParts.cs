@@ -45,4 +45,9 @@ public sealed class BoatParts : ScriptableObject
     [Header("The flag and, on the small boats, its pole")]
     public GameObject Flag;
     public GameObject FlagPole;
+
+    [Header("The boat's name (BoatNamePlate, tools/sailing/make-name-board.cs)")]
+    public TMPro.TMP_FontAsset NameFont;
+    /// <summary>A plank a unit in size, for a hull whose planks cannot carry the letters.</summary>
+    public GameObject NameBoard;
 }

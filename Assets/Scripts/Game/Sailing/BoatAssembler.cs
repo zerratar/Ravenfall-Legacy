@@ -54,6 +54,7 @@ public static class BoatAssembler
         var parts = OwnBoatPrefabs.Parts;
         if (!boat || !parts) return;
         var look = BoatLook.Parse(tag, tier);
+        BoatNamePlate.Put(boat, tier, tag);
 
         var ship = parts.For(tier);
         if (ship != null && ship.Hulls != null && ship.Hulls.Length > 0)

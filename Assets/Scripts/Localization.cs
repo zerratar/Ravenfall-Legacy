@@ -1924,6 +1924,13 @@ public static class Localization
     public static string MSG_BOAT_LOOK_NONE = "none";
     public static string MSG_BOAT_LOOK_CLAN = "clan";
     public static string MSG_BOAT_LOOK_NOCLAN = Meta("boat", "look_noclan", "fail") + "Join a clan to wear its logo on your flag or sails.";
+    public static string MSG_BOAT_NAME = Meta("boat", "name", "info") + "Your {boatName} is called {name}. !boat name <new name> renames it, !boat name reset takes the name off.";
+    public static string MSG_BOAT_NAME_NONE = Meta("boat", "name", "info") + "Your {boatName} has no name yet. Give it one: !boat name Salty Goose.";
+    public static string MSG_BOAT_NAME_SET = Meta("boat", "name", "info") + "Your {boatName} is called {name} now. May she never leak.";
+    public static string MSG_BOAT_NAME_RESET = Meta("boat", "name", "info") + "Your {boatName} has no name anymore.";
+    public static string MSG_BOAT_NAME_RESET_OTHER = Meta("boat", "name", "info") + "{playerName}'s {boatName} has no name anymore.";
+    public static string MSG_BOAT_NAME_NOT_YOURS = Meta("boat", "name", "fail") + "Only the streamer and the moderators can take the name off someone else's boat.";
+    public static string MSG_BOAT_NAME_BAD = Meta("boat", "name", "fail") + "A boat's name needs letters or digits in it, up to 24 characters.";
     public static string MSG_BOAT_BUILD_USAGE = Meta("boat", "build_usage", "info") + "Which boat? !boat build fishing boat, or !boat build sloop. !boat list says what each needs.";
     public static string MSG_BOAT_BUILT = Meta("boat", "built", "info") + "The shipwright hands over your new {boatName} for {fee} coins. Equip it with !equip and the boat's name, then set sail!";
     public static string MSG_BOAT_UNKNOWN = Meta("boat", "unknown", "info") + "The shipwright does not build a \"{query}\". She builds: {list}.";
@@ -4858,6 +4865,7 @@ public static class Localization
     // AutoRestStatus
     public static string MSG_AUTOREST_INACTIVE = Meta("info", "rest", "auto rest") + "Auto rest is currently inactive. Use !auto rest <start minute> <stop minute> to activate.";
     public static string MSG_AUTOREST_ACTIVE_WHEN_OUT = Meta("info", "rest", "auto rest") + "Auto rest is currently active. You will auto rest until you have {autoRestStopMinutes} minutes of rested as soon as you run out of rested time.";
+    public static string MSG_AUTOREST_HELD = Meta("info", "rest", "auto rest") + "Auto rest is active and takes you to rest in {seconds} seconds, until you have {autoRestStopMinutes} minutes of rested. It waits a little after you leave the tower or the onsen, or make items.";
     public static string MSG_AUTOREST_ACTIVE = Meta("info", "rest", "auto rest") + "Auto rest is currently active. You will auto rest until you have {autoRestStopMinutes} minutes of rested. You will start resting when you have {autoRestStartMinutesLeft} minutes of rested left.";
 
     // AutoRest

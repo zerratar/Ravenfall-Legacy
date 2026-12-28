@@ -576,7 +576,7 @@ public class FerryHandler : MonoBehaviour
         SetOwnBoatCourse();
         if (!AdminControlData.ControlPlayers && !gameManager.HasMessageFilter("Disembark"))
         {
-            gameManager.RavenBot?.SendReply(player, destination ? Localization.MSG_OWN_BOAT_SAILING : Localization.MSG_OWN_BOAT_WANDERING, item.Item.Name, destination ? destination.Identifier : "");
+            gameManager.RavenBot?.SendReply(player, destination ? Localization.MSG_OWN_BOAT_SAILING : Localization.MSG_OWN_BOAT_WANDERING, BoatLook.Called(item), destination ? destination.Identifier : "");
         }
         BoardCrew(from);
         return true;
@@ -864,7 +864,7 @@ public class FerryHandler : MonoBehaviour
         var ownerId = guestOwnerId;
         TellServer(() => game.RavenNest.Boats.GuestAboardAsync(ownerId, guestId));
         var item = BoatCrews.BoatOf(boat.Owner);
-        Tell(Localization.MSG_BOAT_GUEST_BOARDED, boat.Owner.Name, item != null ? item.Item.Name : "");
+        Tell(Localization.MSG_BOAT_GUEST_BOARDED, boat.Owner.Name, BoatLook.Called(item));
         return true;
     }
 

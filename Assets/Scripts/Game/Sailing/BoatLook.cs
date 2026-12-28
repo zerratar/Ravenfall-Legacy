@@ -33,6 +33,28 @@ public static class BoatLook
         return look;
     }
 
+    /// <summary>What the player named the boat ("...;name=Salty Goose" in the recipe), or null. The server keeps it clean.</summary>
+    public static string NameOf(string tag)
+    {
+        if (string.IsNullOrEmpty(tag) || !tag.StartsWith("look:", StringComparison.Ordinal)) return null;
+        foreach (var part in tag.Split(';'))
+            if (part.Length > 5 && part.StartsWith("name=", StringComparison.Ordinal)) return part.Substring(5);
+        return null;
+    }
+
+    /// <summary>What to call a boat in chat: "Sloop", or <c>Sloop "Salty Goose"</c> when it has a name.</summary>
+    public static string Called(GameInventoryItem boat)
+    {
+        if (boat == null || boat.Item == null) return "";
+        return Called(boat.Item.Name, boat.InventoryItem?.Tag);
+    }
+
+    public static string Called(string boat, string tag)
+    {
+        var name = NameOf(tag);
+        return string.IsNullOrEmpty(name) ? boat : boat + " \"" + name + "\"";
+    }
+
     /// <summary>The look of the boat a player has equipped (its stack's Tag), or the defaults.</summary>
     public static string TagOf(PlayerController player)
     {

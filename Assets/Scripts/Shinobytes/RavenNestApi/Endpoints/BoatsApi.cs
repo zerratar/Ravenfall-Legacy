@@ -43,6 +43,13 @@ namespace RavenNest.SDK.Endpoints
                 .SendAsync<BoatLookResult>(ApiRequestTarget.Boats, ApiRequestType.Post);
         }
 
+        /// <summary>!boat name Salty Goose: names the equipped boat; an empty name takes it off.</summary>
+        public Task<BoatLookResult> SetNameAsync(Guid characterId, string name)
+        {
+            return request.Create().Identifier(characterId.ToString()).Method("name").Build()
+                .SendAsync<BoatLookResult, BoatNameRequest>(ApiRequestTarget.Boats, ApiRequestType.Post, new BoatNameRequest { Name = name });
+        }
+
         /// <summary>A guest climbed aboard the owner's boat ("Guests aboard"): the owner gets a cut of their fish at sea.</summary>
         public Task<bool> GuestAboardAsync(Guid ownerId, Guid guestId)
         {

@@ -582,6 +582,18 @@ Crafting levels, parts and fees are as they were). The level is asked when build
 rowboat is, so it can go to the player's other characters (the user: give it to your new character) but not be traded,
 gifted or sold to anyone else.
 
+### Boat names (built 2026-12-28)
+
+Asked for by wchwexford on Discord. `!boat name Salty Goose` names the boat you sail, `!boat name` says what it is
+called and `!boat name reset` takes the name off. The designer on the website has a field for it too. A streamer, a
+moderator or a game admin can take somebody's name off with `!boat name reset <player>`.
+
+- Up to 24 characters: letters, digits, spaces, apostrophes, hyphens and &. The server cleans it (`BoatLooks.CleanName`).
+- It is kept in the look, `look:1;hull=2;...;name=Salty Goose`, not as the item's own name: no change to the database,
+  a boat can never pass for another item on the market, and games older than this ignore it.
+- `BoatNamePlate` paints it on both sides of the hull. Where, per boat, comes from `tools/sailing/measure-name-plates.cs`.
+  The Sloop's bone hull has ribs in the way, so there it hangs on a board (`tools/sailing/make-name-board.cs`).
+
 ### Messages in bottles (built 2026-11-23)
 
 The Message in a Bottle (2% a fishing round at sea from an own boat, an hour apart, sea only) used to do nothing. Now
