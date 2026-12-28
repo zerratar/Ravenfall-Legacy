@@ -45,7 +45,8 @@ public sealed class TowerSky : MonoBehaviour
         if (!dome) Make();
         if (!dome.activeSelf) dome.SetActive(true);
         dome.transform.position = cam.transform.position;
-        dome.transform.localScale = Vector3.one * DomeRadius;
+        // potato mode draws no further than 100 m: a dome beyond that is cut away, and the world's sky showed in its place
+        dome.transform.localScale = Vector3.one * Mathf.Min(DomeRadius, cam.farClipPlane * 0.97f);
         if (ShootingStars > 0f) Streak();
     }
 
