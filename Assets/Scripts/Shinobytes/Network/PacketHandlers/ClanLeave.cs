@@ -21,11 +21,13 @@
         }
 
         var clan = plr.clanHandler;
+        // the server's word that they left can be here before its answer, and takes the clan with it
+        var clanName = clan.ClanInfo?.Name;
         var result = await Game.RavenNest.Clan.LeaveAsync(plr.Id);
         if (result.Success)
         {
-            client.SendReply(gm, Localization.MSG_CLAN_LEFT, clan.ClanInfo.Name);
-            clan.Leave();
+            client.SendReply(gm, Localization.MSG_CLAN_LEFT, clanName);
+            if (clan.InClan) clan.Leave();
             return;
         }
 

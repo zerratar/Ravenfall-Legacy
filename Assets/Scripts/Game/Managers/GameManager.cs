@@ -515,6 +515,8 @@ public class GameManager : MonoBehaviour, IGameManager
         RegisterGameEventHandler<OutfitsChangedEventHandler>((GameEventType)60);
         // something odd found while gathering: an Old Boot, a Pet Rock (61, docs/easter-eggs.md)
         RegisterGameEventHandler<OddFindEventHandler>((GameEventType)61);
+        // a player's clan or rank changed, on the website too (62)
+        RegisterGameEventHandler<ClanMembershipChangedEventHandler>(GameEventType.ClanMembershipChanged);
         RegisterGameEventHandler<ItemRemoveByCategoryHandler>(GameEventType.ItemRemoveByCategory);
 
         RegisterGameEventHandler<ItemUnequipEventHandler>(GameEventType.ItemUnEquip);
