@@ -400,6 +400,34 @@ public partial class SyntyPlayerAppearance : MonoBehaviour
         });
     }
 
+    /// <summary>
+    /// The player joined or left a clan while playing: the clan's cape goes on, or comes off. Until then the game
+    /// has them without a cape (-1), and the clan's image had no cape to go on before they joined the game again.
+    /// </summary>
+    public void ClanChanged()
+    {
+        if (!player || !player.clanHandler) return;
+
+        var cape = player.clanHandler.InClan ? ClanCape(Mathf.Max(0, Cape)) : -1;
+        if (cape != Cape)
+        {
+            Cape = cape;
+            // a cape image still on its way is for the clan they were in
+            capeRequest = null;
+            DressAgain();
+        }
+
+        UpdateClanCape();
+    }
+
+    /// <summary>Everything off and on again, then one new combined mesh.</summary>
+    private void DressAgain()
+    {
+        var equipment = player && player.Equipment ? player.Equipment : GetComponent<PlayerEquipment>();
+        if (equipment) equipment.UpdateAppearance();
+        else UpdateAppearance();
+    }
+
     /// <summary>Hides the player's cape, or shows it again (!toggle cape).</summary>
     public void ToggleCapeVisibility()
     {
@@ -417,9 +445,7 @@ public partial class SyntyPlayerAppearance : MonoBehaviour
 
         // everything off and on again, as when armor comes off: the cape or not (UpdateAppearance), then the worn
         // items, whose chest puts its back piece on or leaves it off (EquipBack), then one new combined mesh
-        var equipment = player && player.Equipment ? player.Equipment : GetComponent<PlayerEquipment>();
-        if (equipment) equipment.UpdateAppearance();
-        else UpdateAppearance();
+        DressAgain();
 
         // back with the clan's shape and image as they are now
         if (visible) UpdateClanCape();

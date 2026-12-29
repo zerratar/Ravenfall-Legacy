@@ -69,6 +69,8 @@ public class ClanHandler : MonoBehaviour
 
     private void InvalidateGraphics()
     {
+        if (player.Appearance) player.Appearance.ClanChanged();
+
         var nameTag = player.GameManager.NameTags.Get(player);
         if (nameTag)
         {
