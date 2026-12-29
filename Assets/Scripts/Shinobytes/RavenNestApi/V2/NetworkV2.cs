@@ -232,7 +232,7 @@ namespace RavenNest.SDK.V2
             }
             else
             {
-                Outbox.ResendSoon();
+                Outbox.Reconnected();
             }
 
             lastGameState = null;

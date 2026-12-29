@@ -1974,7 +1974,7 @@ public static class Localization
     public static string MSG_BOAT_NAME_RESET = Meta("boat", "name", "info") + "Your {boatName} has no name anymore.";
     public static string MSG_BOAT_NAME_RESET_OTHER = Meta("boat", "name", "info") + "{playerName}'s {boatName} has no name anymore.";
     public static string MSG_BOAT_NAME_NOT_YOURS = Meta("boat", "name", "fail") + "Only the streamer and the moderators can take the name off someone else's boat.";
-    public static string MSG_BOAT_NAME_BAD = Meta("boat", "name", "fail") + "A boat's name needs letters or digits in it, up to 24 characters.";
+    public static string MSG_BOAT_NAME_BAD = Meta("boat", "name", "fail") + "That name will not do. A boat's name needs letters or digits in it, up to 24 characters, and no swearing.";
     public static string MSG_BOAT_BUILD_USAGE = Meta("boat", "build_usage", "info") + "Which boat? !boat build fishing boat, or !boat build sloop. !boat list says what each needs.";
     public static string MSG_BOAT_BUILT = Meta("boat", "built", "info") + "The shipwright hands over your new {boatName} for {fee} coins. Equip it with !equip and the boat's name, then set sail!";
     public static string MSG_BOAT_UNKNOWN = Meta("boat", "unknown", "info") + "The shipwright does not build a \"{query}\". She builds: {list}.";
@@ -2632,7 +2632,7 @@ public static class Localization
     public static string MSG_PET_NO_SKILL = Meta("pets", "fail") + "{name} has no skill called {skill}.";
     public static string MSG_PET_NOT_LEARNED = Meta("pets", "fail") + "{name} learns {skill} at level {level}.";
     public static string MSG_PET_NO_SLOT = Meta("pets", "fail") + "{name} has {count} skill slots.";
-    public static string MSG_PET_BAD_NAME = Meta("pets", "fail") + "That name will not do: letters, numbers and spaces only.";
+    public static string MSG_PET_BAD_NAME = Meta("pets", "fail") + "That name will not do: letters, numbers and spaces only, and no swearing.";
     public static string MSG_PET_RELEASE_CONFIRM = Meta("pets", "fail") + "Letting {name} go is for good (!pets home {name} keeps it without a place in the stable). !pets release {name} confirm, if you are sure.";
     public static string MSG_PET_RELEASED = Meta("pets") + "{name} went back to the wild. It looked back once.";
     public static string MSG_PET_ABOUT = Meta("pets") + "{kind} ({role}, {element}, {strike}): {blurb} {how} Stages: {stages}.";

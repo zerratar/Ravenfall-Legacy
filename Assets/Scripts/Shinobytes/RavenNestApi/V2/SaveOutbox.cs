@@ -195,12 +195,18 @@ namespace RavenNest.SDK.V2
             }
         }
 
-        /// <summary>Sends everything unconfirmed at the next chance, without waiting for the resend time.</summary>
-        public void ResendSoon()
+        /// <summary>
+        /// Back online in the same session: sends everything unconfirmed at the next chance, and what every player is doing
+        /// even if nothing changed here. They may have been in another stream meanwhile, and what they did there is what the
+        /// server has: a player who rested there stayed "resting" for as long as they trained here (Spade on Discord,
+        /// 2026-12-29). Not the skills: this game's may be older than what the player trained since.
+        /// </summary>
+        public void Reconnected()
         {
             foreach (var entry in players.Values)
             {
                 entry.LastSent = DateTime.MinValue;
+                entry.LastState = null;
             }
         }
 
@@ -231,6 +237,8 @@ namespace RavenNest.SDK.V2
                     entry.Unconfirmed.RemoveAll(c => c.Version <= ack.Version);
                     if (ack.Status == SaveStatus.NotInSession)
                     {
+                        // if it takes them later on, it has none of what was in this one
+                        entry.LastState = null;
                         refusedInARow[ack.CharacterId] = RefusedInARow(ack.CharacterId) + 1;
                     }
 
