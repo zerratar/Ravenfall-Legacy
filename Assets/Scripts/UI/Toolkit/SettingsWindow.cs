@@ -678,6 +678,18 @@ namespace Shinobytes.UI
             // asked for on Discord (Tiger2wild, 2026-11-06): the achievement lines were a lot in a busy chat
             BotSwitch(c, "Achievement", Localization.UI_SETTINGS_BOT_ACHIEVEMENTS, Localization.UI_SETTINGS_BOT_ACHIEVEMENTS_HINT);
 
+            BotSwitch(c, "AutoJoin", Localization.UI_SETTINGS_BOT_AUTOJOIN, Localization.UI_SETTINGS_BOT_AUTOJOIN_HINT);
+
+            // asked for on Discord (Admiral_Ner, BoomerPlayGame, 2026-12-30): the tower took over the chat
+            Section(c, Localization.UI_SETTINGS_SECTION_TOWER_CHAT);
+            BotSwitch(c, "TowerParts", Localization.UI_SETTINGS_BOT_TOWER_PARTS, Localization.UI_SETTINGS_BOT_TOWER_PARTS_HINT);
+            BotSwitch(c, "TowerBoss", Localization.UI_SETTINGS_BOT_TOWER_BOSS, Localization.UI_SETTINGS_BOT_TOWER_BOSS_HINT);
+            BotSwitch(c, "TowerFight", Localization.UI_SETTINGS_BOT_TOWER_FIGHT, Localization.UI_SETTINGS_BOT_TOWER_FIGHT_HINT);
+            BotSwitch(c, "TowerResult", Localization.UI_SETTINGS_BOT_TOWER_RESULT, Localization.UI_SETTINGS_BOT_TOWER_RESULT_HINT);
+            BotSwitch(c, "TowerRecords", Localization.UI_SETTINGS_BOT_TOWER_RECORDS, Localization.UI_SETTINGS_BOT_TOWER_RECORDS_HINT);
+            Choice(c, Localization.UI_SETTINGS_TOWER_QUIET, Localization.UI_SETTINGS_TOWER_QUIET_HINT, Localization.UI_SETTINGS_TOWER_QUIET_OPTIONS,
+                SettingsApplier.TowerQuiet, 0, SettingsApplier.SetTowerQuiet);
+
             Section(c, Localization.UI_SETTINGS_SECTION_LOOT);
             VisualElement dropsRow = null;
             BotSwitch(c, "ItemDrop", Localization.UI_SETTINGS_BOT_ITEMS, Localization.UI_SETTINGS_BOT_ITEMS_HINT, on => dropsRow.SetEnabled(on));

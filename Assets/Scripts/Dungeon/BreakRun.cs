@@ -256,7 +256,7 @@ public sealed class BreakRun
         }
 
         // the guardian's moves once raiders fight it
-        if (moves == null && guardian.InCombat) moves = new BossKit(guardian, Gate.Part, null, Fighters, (m, a) => Announce(m, a));
+        if (moves == null && guardian.InCombat) moves = new BossKit(guardian, Gate.Part, null, Fighters, AnnounceFight);
         moves?.Update();
     }
 
@@ -371,6 +371,13 @@ public sealed class BreakRun
         if (root) UnityEngine.Object.Destroy(root, guardian && guardian.Stats != null && guardian.Stats.IsDead ? 4f : 0f);
         kit?.Destroy();
         if (current == this) current = null;
+    }
+
+    // the boss's calls for help and its rage go with the tower bosses' switch too
+    private static void AnnounceFight(string message, object[] args)
+    {
+        var game = GameManager.Instance;
+        if (game && !game.HasMessageFilter("TowerFight")) Announce(message, args);
     }
 
     private static void Announce(string message, params object[] args)

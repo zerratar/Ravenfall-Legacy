@@ -73,7 +73,7 @@ public sealed partial class TowerManager
         var band = Tower.BandOf(StreamFloor);
         var brought = Mathf.Min(need - have, Tower.GateSigils(players, red));
         if (band == null || brought <= 0) return;
-        Announce(Localization.MSG_GATE_SIGILS, brought, brought == 1 ? band.Sigil : band.Sigils, Mathf.Min(need, have + brought), need);
+        Announce(TowerChat.Parts, Localization.MSG_GATE_SIGILS, brought, brought == 1 ? band.Sigil : band.Sigils, Mathf.Min(need, have + brought), need);
         RefreshState();
     }
 

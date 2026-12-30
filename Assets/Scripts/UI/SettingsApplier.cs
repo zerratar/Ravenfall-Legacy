@@ -17,7 +17,8 @@ public static class SettingsApplier
     /// </summary>
     public static readonly string[] BotMessages =
     {
-        EnchantReminder.Setting, "ExpMultiplierExpire", "PlayerWelcome", "Disembark", "TrainWarning", "DungeonResult", "RaidResult", "ItemDrop", "Achievement"
+        EnchantReminder.Setting, "ExpMultiplierExpire", "PlayerWelcome", "Disembark", "TrainWarning", "DungeonResult", "RaidResult", "ItemDrop", "Achievement",
+        "AutoJoin", "TowerParts", "TowerBoss", "TowerFight", "TowerResult", "TowerRecords"
     };
 
     /// <summary>How long players are kept in the saved game state, by the expiry setting's index.</summary>
@@ -1291,6 +1292,14 @@ public static class SettingsApplier
     }
 
     public static void SetNoExpMinutes(int index) => PlayerSettings.Instance.NoExpGainWarningMinutes = NoExpMinuteOptions[Mathf.Clamp(index, 0, NoExpMinuteOptions.Length - 1)];
+
+    /// <summary>The choices of the quiet time between tower messages, in seconds.</summary>
+    public static readonly int[] TowerQuietOptions = { 0, 15, 30, 60, 120, 300 };
+
+    /// <summary>The choice's index. A number written into the settings file by hand shows as the nearest choice below it.</summary>
+    public static int TowerQuiet => Mathf.Max(0, Array.FindLastIndex(TowerQuietOptions, s => s <= PlayerSettings.Instance.TowerChatQuietSeconds.GetValueOrDefault()));
+
+    public static void SetTowerQuiet(int index) => PlayerSettings.Instance.TowerChatQuietSeconds = TowerQuietOptions[Mathf.Clamp(index, 0, TowerQuietOptions.Length - 1)];
 
     public static bool LootOrigin => PlayerSettings.Instance.Loot == null || PlayerSettings.Instance.Loot.IncludeOrigin;
 

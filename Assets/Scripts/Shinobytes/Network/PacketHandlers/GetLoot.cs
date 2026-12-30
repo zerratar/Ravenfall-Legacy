@@ -41,9 +41,19 @@ public class GetLoot : ChatBotCommandHandler<string>
             return;
         }
 
+        // one chat message at most: a long evening's list went out as several
+        const int MaxReply = 400;
         var replyBuilder = new StringBuilder();
+        var said = 0;
         foreach (var record in loot.OrderByDescending(x => x.Time))
         {
+            if (replyBuilder.Length >= MaxReply)
+            {
+                replyBuilder.AppendFormat(Localization.MSG_LOOT_MORE, loot.Count - said);
+                break;
+            }
+
+            said++;
             var time = Utility.FormatTime(DateTime.UtcNow - record.Time);
             var when = Localization.MSG_LOOT_AGO;
 

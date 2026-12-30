@@ -65,3 +65,13 @@ Worth deciding deliberately when implementing:
 - whether a player who just received a rare drop should be exempt regardless of idle time
 - whether a send queue with real rate limiting should exist underneath all of this, so the policy
   has a real budget to spend rather than an assumed one
+
+## Whispers are not a way out (checked 2026-12-30)
+
+Sending loot as whispers was asked for (BoomerPlayGame). Twitch lets an account whisper to 40 different people a day,
+verified bot or not, and the bot's account is shared by every stream: one large tower win would use the day up. So the
+loot style "Just a total" posts one line and players ask for theirs with `!loot`.
+
+What a streamer can turn down (Settings, Bot messages): each kind of tower line (`TowerChat`), the quiet time between
+them (`TowerChatPace`), auto joins, and the loot style. The bot itself waits and joins messages since October 2026
+(ROBot's `ChatPacer`), so "no send queue" above is history.

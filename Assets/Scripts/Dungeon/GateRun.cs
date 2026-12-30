@@ -367,7 +367,7 @@ public sealed class GateRun
             return;
         }
         Phase = GatePhase.Boss;
-        kit = new BossKit(boss, Gate.Part, floor, Fighters, (message, args) => Announce(message, args));
+        kit = new BossKit(boss, Gate.Part, floor, Fighters, AnnounceFight);
         foreach (var p in manager.GetPlayers()) if (p) p.ClearTarget();
         if (Gate.Goal == GateGoal.Vault && chests.Count > 0 && ChestsOpened >= chests.Count) Announce(Localization.MSG_GATE_VAULT_DONE, BossName);
         Announce(Localization.MSG_GATE_GUARDIAN, BossName, BossLevel);
@@ -639,6 +639,13 @@ public sealed class GateRun
         }
         var tower = TowerManager.Instance;
         if (tower && Place != null) tower.UnloadGatePlace(Place);
+    }
+
+    // the guardian's calls for help and its rage go with the tower bosses' switch too
+    private void AnnounceFight(string message, object[] args)
+    {
+        var game = GameManager.Instance;
+        if (game && !game.HasMessageFilter("TowerFight")) Announce(message, args);
     }
 
     private void Announce(string message, params object[] args)

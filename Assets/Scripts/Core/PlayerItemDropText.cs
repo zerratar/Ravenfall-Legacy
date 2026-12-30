@@ -16,6 +16,8 @@ public sealed class PlayerItemDropWording
     public string FoundBy = "{0} was found by {1}.";
     /// <summary>Before the last name in a list.</summary>
     public string And = " and ";
+    /// <summary>{0} is how many items, {1} how many players.</summary>
+    public string Total = "Loot: {0} item(s) for {1} player(s). Type !loot to see yours.";
 
     public static readonly PlayerItemDropWording English = new PlayerItemDropWording();
 }
@@ -80,7 +82,7 @@ public class PlayerItemDropText
                 continue;
             try
             {
-                if (settings == PlayerItemDropMessageSettings.NoMessage)
+                if (settings == PlayerItemDropMessageSettings.NoMessage || settings == PlayerItemDropMessageSettings.TotalOnly)
                 {
                     continue;
                 }
@@ -175,6 +177,13 @@ public class PlayerItemDropText
             }
         }
 
+        if (settings == PlayerItemDropMessageSettings.TotalOnly && count > 0)
+        {
+            var players = new HashSet<string>();
+            foreach (var receivers in items.Values) players.UnionWith(receivers);
+            Append(string.Format(wording.Total, count, players.Count));
+        }
+
         if (appendStrings.Count > 0)
         {
             Append(string.Join(", ", appendStrings) + ".");
@@ -203,5 +212,7 @@ public enum PlayerItemDropMessageSettings : int
     Minimal = 2,
     ItemNameAndCountOnly = 3,
     ItemNameOnly = 4,
-    NoMessage = 5
+    NoMessage = 5,
+    /// <summary>One line with how many got something; each player asks for theirs with !loot.</summary>
+    TotalOnly = 6
 }

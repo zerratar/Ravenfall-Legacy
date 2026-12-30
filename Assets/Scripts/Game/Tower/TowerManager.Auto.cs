@@ -111,7 +111,7 @@ public sealed partial class TowerManager
         AutoNewPart(step);
         autoBossAt = Time.time + AutoBossSeconds;
         autoWaitUsed = false;
-        Announce(Localization.MSG_TOWER_BOSS_OPEN_AUTO, TowerWords.Floor(step), TowerWords.Part(step), TowerWords.BossKind(step), push.Definition.Boss.Name,
+        Announce(TowerChat.Boss, Localization.MSG_TOWER_BOSS_OPEN_AUTO, TowerWords.Floor(step), TowerWords.Part(step), TowerWords.BossKind(step), push.Definition.Boss.Name,
             Mathf.RoundToInt(AutoBossSeconds / 60f), needed);
         return true;
     }
@@ -135,7 +135,7 @@ public sealed partial class TowerManager
         var seconds = afterFloorBoss ? AutoTownFloorBossSeconds : AutoTownSeconds;
         autoClimbAt = Time.time + seconds;
         autoWaitUsed = false;
-        Announce(Localization.MSG_TOWER_IN_TOWN_AUTO, town, TowerWords.Floor(next.Number), TowerWords.Part(next.Number), next.Name, Mathf.RoundToInt(seconds / 60f));
+        Announce(TowerChat.Parts, Localization.MSG_TOWER_IN_TOWN_AUTO, town, TowerWords.Floor(next.Number), TowerWords.Part(next.Number), next.Name, Mathf.RoundToInt(seconds / 60f));
         return true;
     }
 
@@ -175,7 +175,7 @@ public sealed partial class TowerManager
         autoPaused = true;
         autoPausedWith = on != null ? CountOn(on) : 0;
         var def = Tower.Get(step);
-        Announce(Localization.MSG_TOWER_BOSS_AUTO_PAUSED, def != null ? def.Boss.Name : "", AutoMorePlayers(autoPausedWith));
+        Announce(TowerChat.Boss, Localization.MSG_TOWER_BOSS_AUTO_PAUSED, def != null ? def.Boss.Name : "", AutoMorePlayers(autoPausedWith));
     }
 
     // how many more players unpause it: a quarter more, at least two
@@ -342,7 +342,7 @@ public sealed partial class TowerManager
         }
         var floor = Tower.Get(StreamFloor);
         var name = CurrentTown != null ? CurrentTown.Name : "";
-        if (up > 0) Announce(Localization.MSG_TOWER_CLIMB_AUTO, up, name, TowerWords.Floor(StreamFloor), TowerWords.Part(StreamFloor), floor != null ? floor.Name : "");
+        if (up > 0) Announce(TowerChat.Parts, Localization.MSG_TOWER_CLIMB_AUTO, up, name, TowerWords.Floor(StreamFloor), TowerWords.Part(StreamFloor), floor != null ? floor.Name : "");
     }
 
     // a complete tower has no boss of its own to call: now and then it says the boss rush is there
@@ -362,6 +362,6 @@ public sealed partial class TowerManager
         if (Time.time < nextRushHint) return;
         nextRushHint = Time.time + RushHintSeconds;
         var back = TowerRush.Back(1, HighestBeaten, BossBackIn);
-        if (back.Count > 0) Announce(Localization.MSG_TOWER_RUSH_HINT, back.Count);
+        if (back.Count > 0) Announce(TowerChat.Parts, Localization.MSG_TOWER_RUSH_HINT, back.Count);
     }
 }

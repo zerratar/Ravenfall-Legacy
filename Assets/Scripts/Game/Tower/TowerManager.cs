@@ -304,7 +304,7 @@ public sealed partial class TowerManager : MonoBehaviour
         var push = AreaAt(StreamFloor);
         // the tower going on by itself says when the boss is called on its own in the same line (TowerManager.Auto)
         if (state.BossOpen && !wasOpen && attempt == TowerPhase.Closed && !AllCleared && push != null && !push.Loading && push.Definition != null && !AutoBossOpened(push))
-            Announce(Localization.MSG_TOWER_BOSS_OPEN, TowerWords.Floor(push.Step), TowerWords.Part(push.Step), TowerWords.BossKind(push.Step), push.Definition.Boss.Name);
+            Announce(TowerChat.Boss, Localization.MSG_TOWER_BOSS_OPEN, TowerWords.Floor(push.Step), TowerWords.Part(push.Step), TowerWords.BossKind(push.Step), push.Definition.Boss.Name);
     }
 
     // when the state came, for the bosses' times counting down since
@@ -1365,7 +1365,7 @@ public sealed partial class TowerManager : MonoBehaviour
         var def = area.Definition;
         // the climb's part opening is told to everyone; a cleared part someone went to train on is their own business
         if (joined > 0 && def != null && State != null && area.Step == StreamFloor)
-            Announce(Localization.MSG_TOWER_OPENED, TowerWords.Floor(area.Step), TowerWords.Part(area.Step), def.Name, joined, QuestText());
+            Announce(TowerChat.Parts, Localization.MSG_TOWER_OPENED, TowerWords.Floor(area.Step), TowerWords.Part(area.Step), def.Name, joined, QuestText());
         RefreshPressure(area, true);
     }
 
@@ -1999,7 +1999,7 @@ public sealed partial class TowerManager : MonoBehaviour
             var town = CurrentTown;
             var floor = Tower.Get(StreamFloor);
             if (Climb(null, true, out _) == ClimbResult.Climbing)
-                Announce(Localization.MSG_TOWER_CLIMB_STARTED, town != null ? town.Name : "", TowerWords.Floor(StreamFloor), TowerWords.Part(StreamFloor), floor != null ? floor.Name : "");
+                Announce(TowerChat.Parts, Localization.MSG_TOWER_CLIMB_STARTED, town != null ? town.Name : "", TowerWords.Floor(StreamFloor), TowerWords.Part(StreamFloor), floor != null ? floor.Name : "");
         }
         else if (key == RushStopVote) { } // a majority only: it never passes by its time
         else if (TryParseRushVote(key, out var rushFrom, out var rushTo)) PassRushVote(rushFrom, rushTo);
@@ -2007,8 +2007,8 @@ public sealed partial class TowerManager : MonoBehaviour
         {
             var def = Tower.Get(number);
             if (def == null || RequestMove(null, number, true, out _) != MoveResult.Moved) return;
-            if (number == StreamFloor) Announce(Localization.MSG_TOWER_FLOOR_BACK, TowerWords.Floor(number), TowerWords.Part(number), def.Name);
-            else Announce(Localization.MSG_TOWER_FLOOR_TRAIN, TowerWords.Floor(number), TowerWords.Part(number), def.Name, TowerWords.Floor(StreamFloor), TowerWords.Part(StreamFloor));
+            if (number == StreamFloor) Announce(TowerChat.Parts, Localization.MSG_TOWER_FLOOR_BACK, TowerWords.Floor(number), TowerWords.Part(number), def.Name);
+            else Announce(TowerChat.Parts, Localization.MSG_TOWER_FLOOR_TRAIN, TowerWords.Floor(number), TowerWords.Part(number), def.Name, TowerWords.Floor(StreamFloor), TowerWords.Part(StreamFloor));
             votes.Clear();
         }
     }
@@ -2165,7 +2165,7 @@ public sealed partial class TowerManager : MonoBehaviour
         var routed = area.Floor ? area.Floor.Route : null;
         if (routed && routed.Valid) routed.OpenToBoss();
         // told to everyone: players in the town and on other parts can join with !tower
-        if (announce) Announce(Localization.MSG_TOWER_BOSS_COUNTDOWN, TowerWords.Floor(area.Step), TowerWords.Part(area.Step), seconds, TowerWords.BossKind(area.Step), area.Definition.Boss.Name);
+        if (announce) Announce(TowerChat.Boss, Localization.MSG_TOWER_BOSS_COUNTDOWN, TowerWords.Floor(area.Step), TowerWords.Part(area.Step), seconds, TowerWords.BossKind(area.Step), area.Definition.Boss.Name);
     }
 
     // who is in the attempt: in the tower and on the part it is fought on (someone who went to the town or to another
@@ -2184,7 +2184,7 @@ public sealed partial class TowerManager : MonoBehaviour
         if (!floor || def == null || participants.Count == 0)
         {
             EndAttempt();
-            if (def != null) Announce(Localization.MSG_TOWER_BOSS_CALLED_OFF, def.Boss.Name);
+            if (def != null) Announce(TowerChat.Boss, Localization.MSG_TOWER_BOSS_CALLED_OFF, def.Boss.Name);
             return;
         }
 
@@ -2194,7 +2194,7 @@ public sealed partial class TowerManager : MonoBehaviour
         {
             Shinobytes.Debug.LogError("TowerManager: " + Tower.Label(def.Number) + " has no template for the boss " + def.Boss.Model);
             EndAttempt();
-            Announce(Localization.MSG_TOWER_BOSS_CALLED_OFF, def.Boss.Name);
+            Announce(TowerChat.Boss, Localization.MSG_TOWER_BOSS_CALLED_OFF, def.Boss.Name);
             return;
         }
         blows.Clear();
@@ -2242,7 +2242,7 @@ public sealed partial class TowerManager : MonoBehaviour
         fightMovement = boss.GetComponent<EnemyMovementController>();
         if (fightMovement) fightMovement.CombatStance = true;
         foreach (var p in participants) p.towerHandler.BossFightStarted(boss);
-        Announce(Localization.MSG_TOWER_BOSS_START, def.Boss.Name, participants.Count, def.Boss.Line ?? "");
+        Announce(TowerChat.Boss, Localization.MSG_TOWER_BOSS_START, def.Boss.Name, participants.Count, def.Boss.Line ?? "");
 
         var g = Game;
         var step = area.Step;
@@ -2458,7 +2458,7 @@ public sealed partial class TowerManager : MonoBehaviour
         var def = fightArea?.Definition;
         TrimParticipants();
         phaseEnds = Time.time;
-        Announce(Localization.MSG_TOWER_BOSS_NOW, def != null ? def.Boss.Name : "", participants.Count);
+        Announce(TowerChat.Boss, Localization.MSG_TOWER_BOSS_NOW, def != null ? def.Boss.Name : "", participants.Count);
         return true;
     }
 
@@ -2484,7 +2484,7 @@ public sealed partial class TowerManager : MonoBehaviour
             addsCalled++;
             var made = floor.SpawnAdds(kit.AddsCount);
             // said the first time only: every call read as the same line over and over (Admiral_Ner on Discord, 2026-12-20)
-            if (made > 0 && !addsSaid) { addsSaid = true; Announce(Localization.MSG_TOWER_BOSS_ADDS, kit.Name, made, def.Enemies[0].Name); }
+            if (made > 0 && !addsSaid) { addsSaid = true; Announce(TowerChat.Fight, Localization.MSG_TOWER_BOSS_ADDS, kit.Name, made, def.Enemies[0].Name); }
         }
 
         if (!enraged && kit.EnrageSeconds > 0 && Time.time - fightStarted >= kit.EnrageSeconds)
@@ -2492,7 +2492,7 @@ public sealed partial class TowerManager : MonoBehaviour
             enraged = true;
             boss.Enrage(kit.EnrageInterval, kit.EnragePower);
             nextSlam = Mathf.Min(nextSlam, Time.time + SlamInterval(boss));
-            Announce(Localization.MSG_TOWER_BOSS_ENRAGED, kit.Name);
+            Announce(TowerChat.Fight, Localization.MSG_TOWER_BOSS_ENRAGED, kit.Name);
         }
 
         if (kit.SpitEvery <= 0) return;
@@ -2751,8 +2751,8 @@ public sealed partial class TowerManager : MonoBehaviour
         EndAttempt((floorBoss ? FloorBossFallSeconds : BossFallSeconds) + 1.5f);
         // fought again: said with the clear's answer below (its time and any record)
         if (again) { }
-        else if (floorBoss) Announce(Localization.MSG_TOWER_FLOOR_BOSS_DOWN, def.Boss.Name, TowerWords.Floor(floorNumber), TowerWords.FloorName(floorNumber));
-        else Announce(Localization.MSG_TOWER_BOSS_DOWN, def.Boss.Name, TowerWords.Floor(floorNumber), TowerWords.Part(floorNumber));
+        else if (floorBoss) Announce(TowerChat.Result, Localization.MSG_TOWER_FLOOR_BOSS_DOWN, def.Boss.Name, TowerWords.Floor(floorNumber), TowerWords.FloorName(floorNumber));
+        else Announce(TowerChat.Result, Localization.MSG_TOWER_BOSS_DOWN, def.Boss.Name, TowerWords.Floor(floorNumber), TowerWords.Part(floorNumber));
         PlayBossFall(boss, def, floorNumber, again ? seconds : -1f);
         foreach (var p in standing) p.towerHandler.Celebrate();
         // a floor boss: the look at the world tower follows its fall at once (WorldTowerMoments), while the players
@@ -2788,7 +2788,7 @@ public sealed partial class TowerManager : MonoBehaviour
             // (a boss rush's says the rush's line and goes on to the next boss)
             var time = TowerRepeat.Time(result.Seconds > 0 ? result.Seconds : seconds);
             if (!(rushed && RushWon(floorNumber, def, time, players, result.Coins, result.Rewards?.Length ?? 0)))
-                Announce(Localization.MSG_TOWER_BOSS_AGAIN, def.Boss.Name, TowerWords.Floor(floorNumber), TowerWords.Part(floorNumber), time, players,
+                Announce(TowerChat.Result, Localization.MSG_TOWER_BOSS_AGAIN, def.Boss.Name, TowerWords.Floor(floorNumber), TowerWords.Part(floorNumber), time, players,
                     result.Coins.ToString("N0", CultureInfo.InvariantCulture), result.Rewards?.Length ?? 0, TowerRepeat.Wait(result.BackIn));
             AnnounceRecord(def, result);
             // the meters name whose blow felled it (the title is the first clear's to announce)
@@ -2799,7 +2799,7 @@ public sealed partial class TowerManager : MonoBehaviour
             }
             if (result.Rewards != null && result.Rewards.Length > 0) AnnounceDrops(g, g.AddItems(result.Rewards));
             // the floor's keepsakes for the village (its boss fell): said once, they are the village's for good
-            if (result.Decor != null && result.Decor.Length > 0) Announce(Localization.MSG_TOWER_KEEPSAKES, string.Join(", ", result.Decor));
+            if (result.Decor != null && result.Decor.Length > 0) Announce(TowerChat.Result, Localization.MSG_TOWER_KEEPSAKES, string.Join(", ", result.Decor));
             if (result.State != null) SetState(result.State);
             if (clearing == area) clearing = null;
             MovingToNewTown = false;
@@ -2811,7 +2811,7 @@ public sealed partial class TowerManager : MonoBehaviour
 
         // the world first is the floor boss's; a part's first clear in the world is only said with its coins
         if (result.WorldFirst) Announce(Localization.MSG_TOWER_WORLD_FIRST, def.Boss.Name, TowerWords.Floor(floorNumber), TowerWords.FloorName(floorNumber));
-        Announce(result.PartFirst && !result.WorldFirst ? Localization.MSG_TOWER_CLEARED_FIRST : Localization.MSG_TOWER_CLEARED,
+        Announce(TowerChat.Result, result.PartFirst && !result.WorldFirst ? Localization.MSG_TOWER_CLEARED_FIRST : Localization.MSG_TOWER_CLEARED,
             TowerWords.Floor(floorNumber), TowerWords.Part(floorNumber), players, result.Coins.ToString("N0", CultureInfo.InvariantCulture), result.Rewards?.Length ?? 0);
         // the last blow on a floor boss, as the server decided it: a title (several names when blows landed together)
         if (result.LastHitBy != null && result.LastHitBy.Length > 0)
@@ -2823,13 +2823,13 @@ public sealed partial class TowerManager : MonoBehaviour
                 CombatMeter.Tower.Marked.Clear();
                 foreach (var id in result.LastHitBy) CombatMeter.Tower.Marked.Add(id);
             }
-            if (hitters.Count > 0) Announce(Localization.MSG_TOWER_LAST_HIT, string.Join(", ", hitters), def.Boss.Name, Localization.UI_TITLE_FINISHER_1);
+            if (hitters.Count > 0) Announce(TowerChat.Result, Localization.MSG_TOWER_LAST_HIT, string.Join(", ", hitters), def.Boss.Name, Localization.UI_TITLE_FINISHER_1);
         }
         // the time of a first clear counts too: the first timed kill anywhere is the world's record
         AnnounceRecord(def, result);
         if (result.Rewards != null && result.Rewards.Length > 0) AnnounceDrops(g, g.AddItems(result.Rewards));
             // the floor's keepsakes for the village (its boss fell): said once, they are the village's for good
-            if (result.Decor != null && result.Decor.Length > 0) Announce(Localization.MSG_TOWER_KEEPSAKES, string.Join(", ", result.Decor));
+            if (result.Decor != null && result.Decor.Length > 0) Announce(TowerChat.Result, Localization.MSG_TOWER_KEEPSAKES, string.Join(", ", result.Decor));
         if (result.State != null) SetState(result.State);
 
         // the next part: after a moment to celebrate, everyone goes down to the town to rest and train until the
@@ -2837,7 +2837,7 @@ public sealed partial class TowerManager : MonoBehaviour
         var next = Tower.Get(StreamFloor);
         if (AllCleared || next == null)
         {
-            Announce(Localization.MSG_TOWER_TOP);
+            Announce(TowerChat.Result, Localization.MSG_TOWER_TOP);
             if (clearing == area) clearing = null;
             MovingToNewTown = false;
             return;
@@ -2854,18 +2854,18 @@ public sealed partial class TowerManager : MonoBehaviour
         }
         if (floorBoss)
         {
-            Announce(Localization.MSG_TOWER_TO_NEW_TOWN, TowerWords.Floor(next.Number), TowerWords.FloorName(next.Number), (int)ClimbDelay, town.Name, next.Name);
+            Announce(TowerChat.Parts, Localization.MSG_TOWER_TO_NEW_TOWN, TowerWords.Floor(next.Number), TowerWords.FloorName(next.Number), (int)ClimbDelay, town.Name, next.Name);
             // and what the new floor deals and is weak to, once, as the stream reaches it
             var band = Tower.BandOf(next.Number);
             if (band != null && band.Element != RavenNest.Combat.Element.Physical)
             {
                 var element = band.Element.ToString().ToLowerInvariant();
                 var weak = band.WeakTo;
-                if (weak != RavenNest.Combat.Element.Physical) Announce(Localization.MSG_TOWER_FLOOR_ADVICE, band.Number, element, element, weak.ToString().ToLowerInvariant());
-                else Announce(Localization.MSG_TOWER_FLOOR_ADVICE_PLAIN, band.Number, element, element);
+                if (weak != RavenNest.Combat.Element.Physical) Announce(TowerChat.Parts, Localization.MSG_TOWER_FLOOR_ADVICE, band.Number, element, element, weak.ToString().ToLowerInvariant());
+                else Announce(TowerChat.Parts, Localization.MSG_TOWER_FLOOR_ADVICE_PLAIN, band.Number, element, element);
             }
         }
-        else Announce(Localization.MSG_TOWER_TO_TOWN, (int)ClimbDelay, town.Name, TowerWords.Floor(next.Number), TowerWords.Part(next.Number), next.Name);
+        else Announce(TowerChat.Parts, Localization.MSG_TOWER_TO_TOWN, (int)ClimbDelay, town.Name, TowerWords.Floor(next.Number), TowerWords.Part(next.Number), next.Name);
         StartCoroutine(AfterClearRoutine(area, def, next, town));
     }
 
@@ -2881,8 +2881,8 @@ public sealed partial class TowerManager : MonoBehaviour
         AnnounceTimeRecord(def, result);
         if (!result.DpsRecord || string.IsNullOrEmpty(result.DpsRecordName)) return;
         var dps = Utility.FormatAmount(result.DpsRecordValue);
-        if (result.DpsRecordBest > 0) Announce(Localization.MSG_TOWER_RECORD_DPS, result.DpsRecordName, def.Boss.Name, dps, Utility.FormatAmount(result.DpsRecordBest));
-        else Announce(Localization.MSG_TOWER_RECORD_DPS_FIRST, result.DpsRecordName, def.Boss.Name, dps);
+        if (result.DpsRecordBest > 0) Announce(TowerChat.Records, Localization.MSG_TOWER_RECORD_DPS, result.DpsRecordName, def.Boss.Name, dps, Utility.FormatAmount(result.DpsRecordBest));
+        else Announce(TowerChat.Records, Localization.MSG_TOWER_RECORD_DPS_FIRST, result.DpsRecordName, def.Boss.Name, dps);
         if (!result.WorldRecord && !result.StreamRecord)
             Shinobytes.UI.TowerHudView.ShowRecord(Localization.UI_TOWER_RECORD_DPS, string.Format(Localization.UI_TOWER_RECORD_DPS_LINE, result.DpsRecordName, dps));
     }
@@ -2892,18 +2892,19 @@ public sealed partial class TowerManager : MonoBehaviour
         var time = TowerRepeat.Time(result.Seconds);
         if (result.WorldRecord)
         {
-            if (result.WorldBest > 0) Announce(Localization.MSG_TOWER_RECORD_WORLD, def.Boss.Name, time, TowerRepeat.Time(result.WorldBest));
-            else Announce(Localization.MSG_TOWER_RECORD_WORLD_FIRST, def.Boss.Name, time);
+            if (result.WorldBest > 0) Announce(TowerChat.Records, Localization.MSG_TOWER_RECORD_WORLD, def.Boss.Name, time, TowerRepeat.Time(result.WorldBest));
+            else Announce(TowerChat.Records, Localization.MSG_TOWER_RECORD_WORLD_FIRST, def.Boss.Name, time);
             Shinobytes.UI.TowerHudView.ShowRecord(Localization.UI_TOWER_RECORD_WORLD, string.Format(Localization.UI_TOWER_RECORD_LINE, ShortName(def.Boss.Name), time));
         }
         else if (result.StreamRecord)
         {
-            Announce(Localization.MSG_TOWER_RECORD_STREAM, def.Boss.Name, time, TowerRepeat.Time(result.StreamBest));
+            Announce(TowerChat.Records, Localization.MSG_TOWER_RECORD_STREAM, def.Boss.Name, time, TowerRepeat.Time(result.StreamBest));
             Shinobytes.UI.TowerHudView.ShowRecord(Localization.UI_TOWER_RECORD_STREAM, string.Format(Localization.UI_TOWER_RECORD_LINE, ShortName(def.Boss.Name), time));
         }
-        else if (result.Repeat && result.StreamBest > 0)
+        // (not in a boss rush: a line more after every boss, and none of it news)
+        else if (result.Repeat && result.StreamBest > 0 && rush == null)
         {
-            Announce(Localization.MSG_TOWER_RECORD_MISSED, TowerRepeat.Time(result.StreamBest), result.WorldBest > 0 ? TowerRepeat.Time(result.WorldBest) : "-");
+            Announce(TowerChat.Records, Localization.MSG_TOWER_RECORD_MISSED, TowerRepeat.Time(result.StreamBest), result.WorldBest > 0 ? TowerRepeat.Time(result.WorldBest) : "-");
         }
     }
 
@@ -3249,7 +3250,7 @@ public sealed partial class TowerManager : MonoBehaviour
         var townName = TowerTown.Loaded && TowerTown.Loaded.Town != null ? TowerTown.Loaded.Town.Name : town.Name;
         // the tower going on by itself: the town's break starts, said in the same line (TowerManager.Auto)
         if (moved > 0 && !AutoTownBreak(townName, next, cleared.IsFloorBoss))
-            Announce(Localization.MSG_TOWER_IN_TOWN, townName, TowerWords.Floor(next.Number), TowerWords.Part(next.Number), next.Name);
+            Announce(TowerChat.Parts, Localization.MSG_TOWER_IN_TOWN, townName, TowerWords.Floor(next.Number), TowerWords.Part(next.Number), next.Name);
         MovingToNewTown = false;
     }
 
@@ -3418,7 +3419,7 @@ public sealed partial class TowerManager : MonoBehaviour
         var lostOn = fightArea;
         EndAttempt();
         retryAt = Time.time + Tower.BossRetrySeconds;
-        Announce(message, def.Boss.Name, Tower.BossRetrySeconds);
+        Announce(TowerChat.Result, message, def.Boss.Name, Tower.BossRetrySeconds);
         // a boss rush tries once more or ends; the climb's own call waits and may pause (TowerManager.Rush, .Auto)
         RushLost(lostOn, def);
         AutoLost(LastLoss.Step, lostOn);
@@ -3450,8 +3451,17 @@ public sealed partial class TowerManager : MonoBehaviour
     /// <summary>The tower's last announcements as chat would read them, newest last (the tests read them; chat may be muted).</summary>
     public static readonly List<string> Said = new List<string>();
 
-    private void Announce(string message, params object[] args)
+    private readonly TowerChatPace chatPace = new TowerChatPace();
+
+    // a line that always goes: an answer, a vote, something that went wrong
+    private void Announce(string message, params object[] args) => Announce(TowerChat.Always, message, args);
+
+    private void Announce(TowerChat kind, string message, params object[] args)
     {
+        var game = Game;
+        var on = kind == TowerChat.Always || !game || !game.HasMessageFilter("Tower" + kind);
+        if (!chatPace.MaySay(kind, on, Time.realtimeSinceStartupAsDouble, PlayerSettings.Instance.TowerChatQuietSeconds.GetValueOrDefault())) return;
+
         var texts = args.Select(a => a?.ToString() ?? "").ToArray();
         Said.Add(Rendered(message, texts));
         if (Said.Count > 40) Said.RemoveAt(0);

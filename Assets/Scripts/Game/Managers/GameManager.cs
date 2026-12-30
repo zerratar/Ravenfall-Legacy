@@ -3053,7 +3053,7 @@ public class GameManager : MonoBehaviour, IGameManager
     }
     internal void AnnounceAutoDungeonJoin(List<PlayerController> players)
     {
-        if (players.Count == 0) return;
+        if (players.Count == 0 || HasMessageFilter("AutoJoin")) return;
         var playerNames = string.Join(", ", players.Select(x => "@" + x.Name));
         if (players.Count == 1)
         {
@@ -3154,7 +3154,7 @@ public class GameManager : MonoBehaviour, IGameManager
 
     internal void AnnounceAutoRaidJoin(List<PlayerController> players)
     {
-        if (players.Count == 0) return;
+        if (players.Count == 0 || HasMessageFilter("AutoJoin")) return;
         var playerNames = string.Join(", ", players.Select(x => "@" + x.Name));
         if (players.Count == 1)
         {

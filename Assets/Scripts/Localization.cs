@@ -3767,6 +3767,22 @@ public static class Localization
     public static string UI_SETTINGS_LABELS_JSON = "Json files";
     public static string UI_SETTINGS_SECTION_MESSAGES = "MESSAGES";
     public static string UI_SETTINGS_SECTION_LOOT = "LOOT";
+    public static string UI_SETTINGS_SECTION_TOWER_CHAT = "TOWER";
+    public static string UI_SETTINGS_BOT_TOWER_PARTS = "Floors and towns";
+    public static string UI_SETTINGS_BOT_TOWER_PARTS_HINT = "Which part the group is on or goes to next, town breaks, and what a floor is weak to.";
+    public static string UI_SETTINGS_BOT_TOWER_BOSS = "Boss ready and countdown";
+    public static string UI_SETTINGS_BOT_TOWER_BOSS_HINT = "When a boss can be fought, its countdown and its start. Off: players only see on stream when to join.";
+    public static string UI_SETTINGS_BOT_TOWER_FIGHT = "During boss fights";
+    public static string UI_SETTINGS_BOT_TOWER_FIGHT_HINT = "Bosses calling for help or getting enraged, in gates and breaks too.";
+    public static string UI_SETTINGS_BOT_TOWER_RESULT = "Boss results";
+    public static string UI_SETTINGS_BOT_TOWER_RESULT_HINT = "When a boss falls or holds, the reward, and how a boss rush went.";
+    public static string UI_SETTINGS_BOT_TOWER_RECORDS = "Records";
+    public static string UI_SETTINGS_BOT_TOWER_RECORDS_HINT = "Fastest kills and most damage.";
+    public static string UI_SETTINGS_TOWER_QUIET = "Quiet time between tower messages";
+    public static string UI_SETTINGS_TOWER_QUIET_HINT = "Tower messages inside this time are left out. Boss results, votes and answers to players still come through.";
+    public static string[] UI_SETTINGS_TOWER_QUIET_OPTIONS = { "None", "15 seconds", "30 seconds", "60 seconds", "2 minutes", "5 minutes" };
+    public static string UI_SETTINGS_BOT_AUTOJOIN = "Auto joins";
+    public static string UI_SETTINGS_BOT_AUTOJOIN_HINT = "Who joined a raid or dungeon with auto join. Players whose auto join failed are still told.";
     public static string UI_SETTINGS_LOOT_ORIGIN = "Say where loot came from";
     public static string UI_SETTINGS_LOOT_ORIGIN_HINT = "!loot replies tell whether each item dropped in a raid or a dungeon.";
     public static string UI_SETTINGS_SECONDS = "{0} s";
@@ -3788,8 +3804,8 @@ public static class Localization
     public static string UI_SETTINGS_EXPIRY_ALERT = "Tell chat when saved players expire";
     public static string UI_SETTINGS_RESTORE_SERVER = "Always restore players from the server";
     public static string UI_SETTINGS_DROPS = "Announcement style";
-    public static string UI_SETTINGS_DROPS_HINT = "How raid and dungeon loot is announced in chat. For example:";
-    public static string[] UI_SETTINGS_DROPS_OPTIONS = { "One item per message", "One player per message", "All in one message", "Items and counts", "Item names only", "No messages" };
+    public static string UI_SETTINGS_DROPS_HINT = "How raid, dungeon and tower loot is announced in chat. For example:";
+    public static string[] UI_SETTINGS_DROPS_OPTIONS = { "One item per message", "One player per message", "All in one message", "Items and counts", "Item names only", "No messages", "Just a total" };
     public static string UI_SETTINGS_DROPS_NONE = "(nothing is posted)";
     public static string UI_SETTINGS_PATHFINDING = "Navigation quality";
     public static string UI_SETTINGS_PATHFINDING_HINT = "How much time players get to find their way each frame. Higher is smoother with many players, and costs more CPU.";
@@ -4033,7 +4049,7 @@ public static class Localization
     public static string UI_SETTINGS_BOT_ACHIEVEMENTS = "Achievements";
     public static string UI_SETTINGS_BOT_ACHIEVEMENTS_HINT = "A chat message when a player earns an achievement. Off: they still earn it and its title, and see it with !achievements.";
     public static string UI_SETTINGS_BOT_ITEMS = "Loot announcements";
-    public static string UI_SETTINGS_BOT_ITEMS_HINT = "Only the chat messages about raid and dungeon loot. Players get their loot either way.";
+    public static string UI_SETTINGS_BOT_ITEMS_HINT = "Only the chat messages about raid, dungeon and tower loot. Players get their loot either way, and see it with !loot.";
 
     public static string UI_SETTINGS_DEV_TOOLS = "Developer tools";
     public static string UI_SETTINGS_DEV_TOOLS_HINT = "The column of debug buttons on the right of the screen.";
@@ -4091,6 +4107,7 @@ public static class Localization
             YouFoundAn = MSG_DROP_YOU_FOUND_AN,
             FoundBy = MSG_DROP_FOUND_BY,
             And = MSG_LIST_AND,
+            Total = MSG_DROP_TOTAL,
         };
     }
 
@@ -4807,6 +4824,8 @@ public static class Localization
     public static string MSG_LOOT_FILTER_NO_RESULT = Meta("info", "loot") + "The filter '{query}' did not yield any result.";
 
     // built in the game, so {0} style. {0} is how long ago, like 5m 10s
+    // after a list too long for one message
+    public static string MSG_LOOT_MORE = "And {0} older.";
     public static string MSG_LOOT_AGO = "{0} ago";
     public static string MSG_LOOT_FROM_DUNGEON_AGO = "from dungeon {0} ago";
     public static string MSG_LOOT_FROM_RAID_AGO = "from raid {0} ago";
@@ -5122,6 +5141,9 @@ public static class Localization
 
     // {0} is the item, {1} the list of players
     public static string MSG_DROP_FOUND_BY = "{0} was found by {1}.";
+
+    // {0} is how many items, {1} how many players
+    public static string MSG_DROP_TOTAL = "Loot: {0} item(s) for {1} player(s). Type !loot to see yours.";
 
     // the word before the last name in a list: "A, B and C"
     // DropEventManager

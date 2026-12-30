@@ -278,10 +278,10 @@ public sealed partial class TowerManager
         // emptied, and they stayed out of every rush after (Admiral_Ner on Discord, 2026-12-15). In a moment, when it has its part
         leftByThemselves.Clear();
         nextAutoJoin = Time.time + 2f;
-        Announce(Localization.MSG_TOWER_RUSH_STARTED, rush.Count, TowerWords.Floor(from), TowerWords.Part(from), TowerWords.Floor(to), TowerWords.Part(to), RushMinutes(rush.Planned));
+        Announce(TowerChat.Result, Localization.MSG_TOWER_RUSH_STARTED, rush.Count, TowerWords.Floor(from), TowerWords.Part(from), TowerWords.Floor(to), TowerWords.Part(to), RushMinutes(rush.Planned));
         var away = TowerRush.Away(from, to, BossBackIn);
         if (away.Count > 0)
-            Announce(Localization.MSG_TOWER_RUSH_AWAY, away.Count, string.Join(", ", away.Take(8).Select(Tower.Short)) + (away.Count > 8 ? ", ..." : ""));
+            Announce(TowerChat.Parts, Localization.MSG_TOWER_RUSH_AWAY, away.Count, string.Join(", ", away.Take(8).Select(Tower.Short)) + (away.Count > 8 ? ", ..." : ""));
         Shinobytes.Debug.Log("Tower: boss rush from " + Tower.Short(from) + " to " + Tower.Short(to) + ", " + rush.Count + " back, " + away.Count + " away, " + group.Count + " player(s).");
     }
 
@@ -329,7 +329,7 @@ public sealed partial class TowerManager
         r.Cursor = Mathf.Max(r.Cursor, step + 1);
         r.Hurry = false;
         if (r.Stage != RushStage.Break) r.Stage = RushStage.Moving;
-        Announce(Localization.MSG_TOWER_RUSH_SKIPPED, boss);
+        Announce(TowerChat.Boss, Localization.MSG_TOWER_RUSH_SKIPPED, boss);
         return true;
     }
 
@@ -360,30 +360,30 @@ public sealed partial class TowerManager
         switch (how)
         {
             case RushEnd.Complete:
-                Announce(Localization.MSG_TOWER_RUSH_DONE, r.Wins, time);
+                Announce(TowerChat.Result, Localization.MSG_TOWER_RUSH_DONE, r.Wins, time);
                 if (r.Wins > 0) Shinobytes.UI.TowerHudView.ShowRecord(Localization.UI_TOWER_RUSH_DONE, string.Format(Localization.UI_TOWER_RUSH_DONE_LINE, r.Wins, time));
                 break;
             case RushEnd.Stopped:
-                Announce(Localization.MSG_TOWER_RUSH_STOPPED, r.Wins, time);
+                Announce(TowerChat.Result, Localization.MSG_TOWER_RUSH_STOPPED, r.Wins, time);
                 break;
             case RushEnd.Held:
-                Announce(Localization.MSG_TOWER_RUSH_HELD, boss ?? "", r.Wins, time);
+                Announce(TowerChat.Result, Localization.MSG_TOWER_RUSH_HELD, boss ?? "", r.Wins, time);
                 break;
             case RushEnd.Empty:
-                Announce(Localization.MSG_TOWER_RUSH_EMPTY, r.Wins);
+                Announce(TowerChat.Result, Localization.MSG_TOWER_RUSH_EMPTY, r.Wins);
                 break;
         }
         Shinobytes.Debug.Log("Tower: boss rush ended (" + how + ") after " + r.Wins + " win(s) of " + r.Count + " in " + time + ".");
         // the whole tower is beaten: there is no climb to go back to, so they stay and train, and it is said (players wondered
         // whether they should have gone to the town: Admiral_Ner on Discord, 2026-12-15; the owner keeps it so for now)
         if (AllCleared && how != RushEnd.Closed && how != RushEnd.Empty && area != null && areas.Contains(area) && CountOn(area) > 0)
-            Announce(Localization.MSG_TOWER_RUSH_STAY, TowerWords.Floor(area.Step), TowerWords.Part(area.Step));
+            Announce(TowerChat.Parts, Localization.MSG_TOWER_RUSH_STAY, TowerWords.Floor(area.Step), TowerWords.Part(area.Step));
         if (how == RushEnd.Closed || how == RushEnd.Empty || AllCleared || area == null || !areas.Contains(area) || area.Step == StreamFloor) return;
         if (attempt != TowerPhase.Closed || clearing != null) return;
         var group = RushMembers(r);
         group.RemoveAll(p => OnOwnWay(p));
         if (group.Count > 0 && MoveGroup(StreamFloor, group, out _))
-            Announce(Localization.MSG_TOWER_RUSH_TO_CLIMB, TowerWords.Floor(StreamFloor), TowerWords.Part(StreamFloor));
+            Announce(TowerChat.Parts, Localization.MSG_TOWER_RUSH_TO_CLIMB, TowerWords.Floor(StreamFloor), TowerWords.Part(StreamFloor));
     }
 
     // ---- Every frame -------------------------------------------------------------------------------------------
@@ -494,7 +494,7 @@ public sealed partial class TowerManager
         // on at once (a short break first, so the stage's time starts again even when it was Moving)
         r.Stage = RushStage.Break;
         r.StageUntil = Time.time;
-        Announce(Localization.MSG_TOWER_RUSH_SKIPPED, def != null ? def.Boss.Name : Tower.Short(step));
+        Announce(TowerChat.Boss, Localization.MSG_TOWER_RUSH_SKIPPED, def != null ? def.Boss.Name : Tower.Short(step));
         return true;
     }
 
@@ -561,7 +561,7 @@ public sealed partial class TowerManager
         r.Hurry = false;
         StartCountdown(area, TowerRush.CountdownSeconds, false);
         r.Stage = RushStage.Countdown;
-        Announce(Localization.MSG_TOWER_RUSH_COUNTDOWN, r.Index, r.Count, TowerWords.Floor(area.Step), TowerWords.Part(area.Step), def.Boss.Name, TowerRush.CountdownSeconds);
+        Announce(TowerChat.Boss, Localization.MSG_TOWER_RUSH_COUNTDOWN, r.Index, r.Count, TowerWords.Floor(area.Step), TowerWords.Part(area.Step), def.Boss.Name, TowerRush.CountdownSeconds);
     }
 
     // The way to the boss's room opens before the players arrive (they arrive in it: TowerRoute.Arrival); an area still
@@ -598,7 +598,7 @@ public sealed partial class TowerManager
         r.NotBefore = (float)TowerRush.CountdownNotBefore(r.FellAt);
         r.StageUntil = r.FellAt + (float)TowerRush.BreakAfter(fall);
         r.Stage = RushStage.Break;
-        Announce(Localization.MSG_TOWER_RUSH_WON, r.Done.Count, r.Count, def.Boss.Name, time, players,
+        Announce(TowerChat.Result, Localization.MSG_TOWER_RUSH_WON, r.Done.Count, r.Count, def.Boss.Name, time, players,
             coins.ToString("N0", CultureInfo.InvariantCulture), items, RushNextText(TowerRush.Next(r.From, r.To, r.Cursor, r.Done, BossBackIn)));
         // the balance check the owner asked for (A8): every repeat kill of a rush in the log
         Shinobytes.Debug.Log("Tower: rush kill " + r.Done.Count + "/" + r.Count + " " + Tower.Short(step) + " in " + time + " with " + players + " player(s).");
@@ -651,6 +651,6 @@ public sealed partial class TowerManager
             return;
         }
         r.Stage = RushStage.Regroup;
-        Announce(Localization.MSG_TOWER_RUSH_RETRY, def.Boss.Name);
+        Announce(TowerChat.Boss, Localization.MSG_TOWER_RUSH_RETRY, def.Boss.Name);
     }
 }

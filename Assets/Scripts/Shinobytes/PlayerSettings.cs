@@ -148,6 +148,8 @@ public class PlayerSettings
     public int? PathfindingQualitySettings;
     public int? QualityLevel;
     public int? NoExpGainWarningMinutes;
+    /// <summary>Seconds the bot is quiet about the tower after a tower message; see TowerChatPace.</summary>
+    public int? TowerChatQuietSeconds;
 
     public double? PlayerAfkHours;
     public string RavenBotServer;
@@ -466,6 +468,7 @@ public class PlayerSettings
             Serialize(sw, "enableIslandCameraOnStart", obj.EnableIslandCameraOnStart);
 
             Serialize(sw, "noExpGainWarningMinutes", obj.NoExpGainWarningMinutes);
+            Serialize(sw, "towerChatQuietSeconds", obj.TowerChatQuietSeconds);
             Serialize(sw, "qualityLevel", obj.QualityLevel);
             Serialize(sw, "islandObserveSeconds", obj.IslandObserveSeconds);
             Serialize(sw, "canObserveEmptyIslands", obj.CanObserveEmptyIslands);
