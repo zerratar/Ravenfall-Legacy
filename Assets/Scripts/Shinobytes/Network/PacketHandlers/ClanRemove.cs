@@ -29,7 +29,8 @@
 
         if (await Game.RavenNest.Clan.RemoveMemberAsync(plr.Id, otherPlayer.Id))
         {
-            otherPlayer.clanHandler.Leave();
+            // the server's word can be here before its answer
+            if (otherPlayer.clanHandler.InClan) otherPlayer.clanHandler.Leave();
             client.SendReply(gm, Localization.MSG_CLAN_REMOVED, data.Username);
             return;
         }

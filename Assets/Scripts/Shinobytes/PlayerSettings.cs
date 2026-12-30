@@ -145,6 +145,8 @@ public class PlayerSettings
     /// <summary>Players the server remembers but the state file did not have come back without asking (ServerPlayerRestore).</summary>
     public bool? AlwaysRestoreFromServer;
     public int? ItemDropMessageType;
+    /// <summary>The loot style went over to "Just a total" once (v0.9.9); picking another afterwards stays.</summary>
+    public bool? LootTotalMoved;
     public int? PathfindingQualitySettings;
     public int? QualityLevel;
     public int? NoExpGainWarningMinutes;
@@ -253,6 +255,16 @@ public class PlayerSettings
         if (Instance.BotMessageFilters == null)
         {
             Instance.BotMessageFilters = new string[0];
+            wasUpdated = true;
+        }
+
+        // loot as one line is the default since v0.9.9. The old settings menu wrote the old default (0) with every
+        // save, so a stored 0 says nothing about what the streamer wants: it moves over once
+        if (!Instance.LootTotalMoved.GetValueOrDefault())
+        {
+            if (Instance.ItemDropMessageType.GetValueOrDefault() == (int)PlayerItemDropMessageSettings.OneItemPerRow)
+                Instance.ItemDropMessageType = (int)PlayerItemDropMessageSettings.TotalOnly;
+            Instance.LootTotalMoved = true;
             wasUpdated = true;
         }
 
@@ -552,6 +564,7 @@ public class PlayerSettings
             Serialize(sw, "playerCacheExpiryTime", obj.PlayerCacheExpiryTime);
             Serialize(sw, "alwaysRestoreFromServer", obj.AlwaysRestoreFromServer);
             Serialize(sw, "itemDropMessageType", obj.ItemDropMessageType);
+            Serialize(sw, "lootTotalMoved", obj.LootTotalMoved);
             Serialize(sw, "pathfindingQualitySettings", obj.PathfindingQualitySettings);
 
             Serialize(sw, "localBotServerDisabled", obj.LocalBotServerDisabled);

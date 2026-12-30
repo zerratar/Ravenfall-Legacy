@@ -291,7 +291,7 @@ public class GameManager : MonoBehaviour, IGameManager
     private bool logoCensor;
     public bool AlertExpiredStateCacheInChat { get; set; } = true;
     public bool PlayerNamesVisible { get; set; } = true;
-    public PlayerItemDropMessageSettings ItemDropMessageSettings { get; set; }
+    public PlayerItemDropMessageSettings ItemDropMessageSettings { get; set; } = PlayerItemDropMessageSettings.TotalOnly;
     public int PlayerBoostRequirement { get; set; } = 0;
 
     public bool PotatoMode

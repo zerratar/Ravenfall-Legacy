@@ -56,7 +56,7 @@ public static class SettingsApplier
         public static int PlayerStateExpiry => PlayerCacheExpiry.Length - 1;
         public const bool AlertExpiredState = false;
         public const bool AlwaysRestoreFromServer = false;
-        public const int ItemDropMessages = (int)PlayerItemDropMessageSettings.OneItemPerRow;
+        public const int ItemDropMessages = (int)PlayerItemDropMessageSettings.TotalOnly;
         public const int PathfindingQuality = 1;
         public const bool AutoAssignHouses = true;
         public const bool StreamLabels = true;
