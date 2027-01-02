@@ -118,7 +118,7 @@ namespace Shinobytes.UI
             Floor = floor;
 
             title.text = string.Format(Localization.UI_TOWER_MAP_TITLE, floor, info.Name);
-            bonus.text = string.Format(Localization.UI_TOWER_MAP_EXP, Mathf.RoundToInt((float)(Tower.ExpBonus(floor) * 100)).ToString(CultureInfo.InvariantCulture));
+            bonus.text = string.Format(Localization.UI_TOWER_MAP_EXP, Mathf.RoundToInt((float)(tower.ExpBonus * 100)).ToString(CultureInfo.InvariantCulture));
             var weak = info.WeakTo;
             if (info.Element == Element.Physical) advice.text = "";
             else if (weak == Element.Physical) advice.text = string.Format(Localization.UI_TOWER_MAP_ADVICE_PLAIN, Word(info.Element));

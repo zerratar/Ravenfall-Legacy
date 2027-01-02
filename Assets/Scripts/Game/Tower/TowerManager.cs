@@ -355,6 +355,13 @@ public sealed partial class TowerManager : MonoBehaviour
     /// <summary>The floor the stream works on: the lowest not cleared, or the top floor when all are.</summary>
     public int StreamFloor => State == null ? 1 : Mathf.Clamp(State.Floor, 1, Tower.TopFloor);
 
+    /// <summary>
+    ///     The share more experience combat skills and Healing earn on any part: 5% for each floor up to the highest the
+    ///     stream has reached, on the lower ones too (the owner, 2027-01-02, after Subsistence_Sasquatch on Discord).
+    ///     It was the floor's own until then, and a group training further down lost the rest.
+    /// </summary>
+    public double ExpBonus => Tower.ExpBonus(Tower.FloorOf(StreamFloor));
+
     /// <summary>The stream has cleared every floor that exists so far.</summary>
     public bool AllCleared => State != null && State.Floor > Tower.TopFloor;
 
@@ -3153,7 +3160,7 @@ public sealed partial class TowerManager : MonoBehaviour
     ///     A won boss attempt pays Slayer experience, as a dungeon boss does (DungeonController.AddExperienceReward: the
     ///     same factor from the boss's combat level, and its small bonus in the trained skill); a floor boss 2.5 times
     ///     that. Everyone who fought in the attempt gets it, knocked out ones included; whoever sat it out gets nothing.
-    ///     The floor's experience bonus (Tower.ExpBonus) applies to both. The players are still on the part here, so a
+    ///     The tower's experience bonus (ExpBonus) applies to both. The players are still on the part here, so a
     ///     combat skill or Healing already gets that bonus from GetExperience and is not given it twice.
     /// </summary>
     private void PaySlayer(List<PlayerController> fought, TowerFloorDefinition def, int bossLevel)
@@ -3165,7 +3172,7 @@ public sealed partial class TowerManager : MonoBehaviour
         var slayer = Mathf.Max(bossLevel / 200, 70) * 0.125 * dungeonFactor;
         var skill = Math.Max(5, slayer * 0.5) * share;
         slayer *= share;
-        var bonus = 1d + Tower.ExpBonus(def.Floor);
+        var bonus = 1d + ExpBonus;
         foreach (var p in fought)
         {
             if (!p || p.isDestroyed || p.towerHandler == null || !p.towerHandler.InTower) continue;

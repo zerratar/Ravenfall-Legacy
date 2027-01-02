@@ -522,10 +522,10 @@ namespace Shinobytes.UI
             fill.style.width = new Length(share * 100f, LengthUnit.Percent);
         }
 
-        // "+10% exp" for a floor's parts (RavenNest.Combat.Tower.ExpBonus), hidden in a town
+        // "+10% exp" on a part (TowerManager.ExpBonus, the same on every floor), hidden in a town
         private void SetBonus(int floor)
         {
-            var percent = floor > 0 ? Mathf.RoundToInt((float)(Tower.ExpBonus(floor) * 100)) : 0;
+            var percent = floor > 0 && TowerManager.Instance ? Mathf.RoundToInt((float)(TowerManager.Instance.ExpBonus * 100)) : 0;
             Show(bonus, percent > 0);
             if (percent > 0) Set(bonus, string.Format(Localization.UI_TOWER_EXP_BONUS, percent));
         }

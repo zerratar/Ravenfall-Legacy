@@ -1359,6 +1359,9 @@ island's rate. The tower panel shows "+10% exp" in gold beside the players count
 the floor's name, the website's tower page a badge per floor and a line under the rules. The player details window
 shows the time to the next level on a part (it said "Not able to train here" for combat skills there).
 
+Since 2027-01-02 (v0.9.9) the bonus is that of the highest floor the stream has reached, on every part, the lower floors'
+too (`TowerManager.ExpBonus`; the owner, after a suggestion on Discord). It was each floor's own until then.
+
 **Slayer from tower bosses** (the owner, 2026-11-27; `TowerManager.PaySlayer`). None was paid. A won attempt pays
 everyone who fought in it, knocked out ones included (not those who sat it out, nothing for a lost attempt), once the
 server has the clear: a mini boss the dungeon boss's reward (`DungeonController.AddExperienceReward`: Slayer factor

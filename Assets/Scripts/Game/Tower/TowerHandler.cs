@@ -158,10 +158,10 @@ public class TowerHandler : IAwayHandler
     }
 
     /// <summary>
-    ///     The share more experience a combat skill or Healing earns here (RavenNest.Combat.Tower.ExpBonus): 5% a floor
-    ///     on a part of the tower, the climb's or a cleared one, on everything earned there; nothing in a town.
+    ///     The share more experience a combat skill or Healing earns here (TowerManager.ExpBonus): 5% for each floor the
+    ///     stream has reached, on every part, the climb's or a cleared one, on everything earned there; nothing in a town.
     /// </summary>
-    public double ExpBonus => InTower && floor && floor.Definition != null ? RavenNest.Combat.Tower.ExpBonus(floor.Definition.Floor) : 0;
+    public double ExpBonus => InTower && floor && floor.Definition != null && TowerManager.Instance ? TowerManager.Instance.ExpBonus : 0;
 
     public enum RestResult { Resting, AlreadyResting, NotInTown, Full }
 
