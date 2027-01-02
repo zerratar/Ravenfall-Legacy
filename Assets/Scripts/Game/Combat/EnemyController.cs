@@ -1239,7 +1239,7 @@ public class EnemyController : MonoBehaviour, IAttackable, IPollable, IHasEnemyD
             var took = Mathf.Max(0, Mathf.Min(damage, (int)Stats.Health.CurrentValue));
             Stats.Health.Add(-damage);
             HeroHelpers.Damage(player, took);
-            // the tower's meters (a boss fight, or the part being trained on): what the blow took, whatever dealt it
+            // the meters (a dungeon, a tower boss, or the part being trained on): what the blow took, whatever dealt it
             TowerManager.MeterHit(player, this, took);
             Struck?.Invoke(this, player, Stats.IsDead);
 

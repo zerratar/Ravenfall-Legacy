@@ -392,7 +392,7 @@ public static class CombatEffects
             {
                 var hot = entry.Hots[i];
                 var healed = Mathf.RoundToInt((float)(hot.PerSecond * seconds));
-                if (healed >= 1) fighter.Heal(healed);
+                if (healed >= 1 && fighter.Heal(healed) && hot.Healer is PlayerController healer && healer && healer.Combat != null) healer.Combat.CountHealing(healed);
                 if (hot.Until <= now) entry.Hots.RemoveAt(i);
             }
 
@@ -407,7 +407,11 @@ public static class CombatEffects
                 + dot.Poison * CombatMath.ResistanceMultiplier(sheet != null ? sheet.Resistance.Poison : 0, sheet != null && sheet.IsPlayer);
             if (sheet != null) damage *= sheet.DamageTakenMultiplier; // damage reduction
             var amount = Mathf.RoundToInt((float)damage);
-            if (amount >= 1) Deal(entry.Source, fighter, amount);
+            if (amount >= 1)
+            {
+                if (fighter is EnemyController && entry.Source is PlayerController burner && burner) burner.SessionStats.AddDamageDealt(amount);
+                Deal(entry.Source, fighter, amount);
+            }
         }
 
         foreach (var fighter in gone) entries.Remove(fighter);

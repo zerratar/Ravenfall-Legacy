@@ -267,7 +267,7 @@ public class PlayerCombat
             if (!target.Heal(heal))
                 return true;
 
-            owner.SessionStats.AddHealingDealt(heal);
+            CountHealing(heal);
             if (target is PlayerController healed)
             {
                 HeroHelpers.Healing(owner, healed, heal);
@@ -278,8 +278,6 @@ public class PlayerCombat
             }
             // Holy Fire: the heal also strikes an enemy
             if (!idleSelfHeal) CombatPaths.HealStruck(owner, target, heal);
-            if (owner.dungeonHandler != null && owner.dungeonHandler.InDungeon) CombatMeter.Dungeon.AddHealing(owner, heal);
-            else TowerManager.MeterOf(owner)?.AddHealing(owner, heal);
 
             // allow for some variation in gains based on how high you heal.
             var state = ExpGainState.FullGain;
@@ -300,6 +298,19 @@ public class PlayerCombat
             owner.InCombat = false;
         }
         return true;
+    }
+
+    /// <summary>
+    ///     A heal of this player's landed, their own or their battle pet's: onto the session's numbers (!dps) and the
+    ///     meter of the fight they are in. Only the basic heal used to count, so a healing pet and the heal skills
+    ///     were in no statistics at all (mikdawg on Discord, 2027-01-02).
+    /// </summary>
+    public void CountHealing(int amount)
+    {
+        if (amount <= 0) return;
+        owner.SessionStats.AddHealingDealt(amount);
+        if (owner.dungeonHandler != null && owner.dungeonHandler.InDungeon) CombatMeter.Dungeon.AddHealing(owner, amount);
+        else TowerManager.MeterOf(owner)?.AddHealing(owner, amount);
     }
 
     // combat v2: the enemies fighting the healed player take note of the healer (half the heal, shared)
@@ -333,8 +344,7 @@ public class PlayerCombat
 
         var damage = CalculateDamage(enemy);
 
-        owner.SessionStats.AddDamageDealt(damage);
-        if (owner.dungeonHandler != null && owner.dungeonHandler.InDungeon) CombatMeter.Dungeon.AddDamage(owner, damage);
+        owner.SessionStats.AddDamageDealt(damage); // (the meters count it in EnemyController.TakeDamage)
 
         if (enemy == null || !enemy.TakeDamage(owner, damage))
         {
@@ -359,7 +369,6 @@ public class PlayerCombat
         var damage = Mathf.RoundToInt(CalculateDamage(enemy) * (float)RavenNest.Combat.DualWield.TwinStrikeBlow);
         if (damage <= 0) return;
         owner.SessionStats.AddDamageDealt(damage);
-        if (owner.dungeonHandler != null && owner.dungeonHandler.InDungeon) CombatMeter.Dungeon.AddDamage(owner, damage);
         if (enemy.TakeDamage(owner, damage)) Defeated(enemy);
     }
 

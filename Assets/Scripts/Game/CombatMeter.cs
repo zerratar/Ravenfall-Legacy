@@ -55,7 +55,7 @@ public sealed class CombatMeter
         public long Taken;
         /// <summary>Boss area attacks the player escaped with Substitution (docs/substitution-escape-idea.md), shown on the Damage Taken tab.</summary>
         public int Escaped;
-        /// <summary>The style the player last attacked or healed with, for the row icon.</summary>
+        /// <summary>What the player fought as when they last did something (melee, ranged, magic, healing), for the row icon.</summary>
         public CombatStyle Style;
     }
 
@@ -125,7 +125,7 @@ public sealed class CombatMeter
         var e = Get(player);
         if (e == null) return;
         e.Damage += amount;
-        e.Style = player.TrainingRanged ? CombatStyle.Ranged : player.TrainingMagic ? CombatStyle.Magic : CombatStyle.Melee;
+        e.Style = StyleOf(player);
         TotalDamage += amount;
     }
 
@@ -135,7 +135,7 @@ public sealed class CombatMeter
         var e = Get(player);
         if (e == null) return;
         e.Healing += amount;
-        e.Style = CombatStyle.Healing;
+        e.Style = StyleOf(player); // (a fighter's pet heals too: that makes them no healer)
         TotalHealing += amount;
     }
 
@@ -159,6 +159,12 @@ public sealed class CombatMeter
     /// <summary>A player's entry in this run, or null when they did nothing in it.</summary>
     public Entry Find(Guid playerId) => byPlayer.TryGetValue(playerId, out var e) ? e : null;
 
+    private static CombatStyle StyleOf(PlayerController player) =>
+        player.TrainingHealing ? CombatStyle.Healing
+        : player.TrainingRanged ? CombatStyle.Ranged
+        : player.TrainingMagic ? CombatStyle.Magic
+        : CombatStyle.Melee;
+
     private Entry Get(PlayerController player)
     {
         if (!player)
@@ -173,10 +179,7 @@ public sealed class CombatMeter
             {
                 PlayerId = id,
                 Name = player.PlayerName,
-                Style = player.TrainingHealing ? CombatStyle.Healing
-                    : player.TrainingRanged ? CombatStyle.Ranged
-                    : player.TrainingMagic ? CombatStyle.Magic
-                    : CombatStyle.Melee,
+                Style = StyleOf(player),
             };
             byPlayer[id] = e;
             entries.Add(e);

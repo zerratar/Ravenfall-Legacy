@@ -736,13 +736,18 @@ public sealed class BattlePetController : MonoBehaviour
                         CombatEffects.AddDamageOverTime(Owner, t, effect.Element, TypicalHit() * effect.Amount, seconds);
                         break;
                     case SkillEffectKind.Heal:
-                        { var amount = HealAmount(effect.Amount); t.Heal(amount); HealingThreat(t, amount); }
+                        { var amount = HealAmount(effect.Amount); if (t.Heal(amount)) Owner.Combat.CountHealing(amount); HealingThreat(t, amount); }
                         break;
                     case SkillEffectKind.HealOverTime:
                         CombatEffects.AddHealOverTime(Owner, t, HealAmount(effect.Amount), seconds);
                         break;
                     case SkillEffectKind.HealPercent:
-                        { var s = t.GetStats(); if (s != null) t.Heal(Mathf.RoundToInt((float)(s.Health.MaxValue * effect.Amount))); }
+                        {
+                            var s = t.GetStats();
+                            if (s == null) break;
+                            var amount = Mathf.RoundToInt((float)(s.Health.MaxValue * effect.Amount));
+                            if (t.Heal(amount)) Owner.Combat.CountHealing(amount);
+                        }
                         break;
                     case SkillEffectKind.Shield:
                         if (t is PlayerController shielded) shielded.AddShield(HealAmount(effect.Amount), seconds);

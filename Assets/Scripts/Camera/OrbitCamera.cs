@@ -105,6 +105,9 @@ public class OrbitCamera : MonoBehaviour
     {
         if (Manual) return;
         orbitAngles += RotationSpeed * Time.unscaledDeltaTime * orbitAxis;
+        // kept within a turn: after days of turning the angle was so large that a float no longer held the small step of a
+        // frame, and the camera jittered until the game was restarted (Admiral_Ner on Discord, 2027-01-01)
+        orbitAngles.y = Mathf.Repeat(orbitAngles.y, 360f);
     }
 
     private void UpdateFocusPoint()

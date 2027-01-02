@@ -290,7 +290,7 @@ public sealed class CombatSkillRunner
                     case SkillEffectKind.Heal:
                         {
                             var healed = CombatRules.SkillHeal(owner, effect.Amount);
-                            t.Heal(healed);
+                            if (t.Heal(healed)) owner.Combat.CountHealing(healed);
                             CombatPaths.HealStruck(owner, t, healed); // Holy Fire
                             break;
                         }
@@ -300,7 +300,9 @@ public sealed class CombatSkillRunner
                     case SkillEffectKind.HealPercent:
                         {
                             var s = t.GetStats();
-                            if (s != null) t.Heal(Mathf.RoundToInt((float)(s.Health.MaxValue * effect.Amount)));
+                            if (s == null) break;
+                            var restored = Mathf.RoundToInt((float)(s.Health.MaxValue * effect.Amount));
+                            if (t.Heal(restored)) owner.Combat.CountHealing(restored);
                             break;
                         }
                     case SkillEffectKind.Shield:

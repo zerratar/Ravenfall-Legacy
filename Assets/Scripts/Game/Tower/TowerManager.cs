@@ -624,10 +624,19 @@ public sealed partial class TowerManager : MonoBehaviour
         return area.Meter.Running ? area.Meter : null;
     }
 
-    /// <summary>A player's blow took <paramref name="took"/> health off a monster (EnemyController.TakeDamage): onto their meter.</summary>
+    /// <summary>
+    ///     A player's blow took <paramref name="took"/> health off a monster (EnemyController.TakeDamage): onto their
+    ///     meter, a dungeon's too. All of it comes through here: swings, skills, burns and the battle pet's bites (the
+    ///     dungeon's meter only had the swings until 2027-01-02).
+    /// </summary>
     public static void MeterHit(PlayerController player, EnemyController enemy, int took)
     {
         if (took <= 0) return;
+        if (player.dungeonHandler != null && player.dungeonHandler.InDungeon)
+        {
+            CombatMeter.Dungeon.AddDamage(player, took);
+            return;
+        }
         var meter = MeterOf(player);
         if (meter == null) return;
         meter.AddDamage(player, took);
