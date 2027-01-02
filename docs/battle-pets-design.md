@@ -511,6 +511,7 @@ line of their own here. Sea animals and the big savanna ones are left out.
 | spider | Spiderling, Weaver, Silk Matron (Spider_Green, Spider_Yellow, Spider_Red) | support | poison | bites | **Web 1**, Hex 25, Venom Breath 60 | Spider Egg, 35, 120 | rare+ dungeons, tower floors 4+, quests |
 | penguin | Penguin Chick, Penguin, Emperor Penguin (Penguin, growing) | support | ice | bolts | **Snowball 1**, Hex 25, Frost Breath 60 | Penguin Egg, 20, 120 | tower floors 10+, the regatta, quests |
 | reindeer | Reindeer Calf, Donner, Blitzen (Reindeer, growing) | support | lightning | bites | Spark 1, Howl 1, Storm Breath 60 | Reindeer Egg, 45, 150 | raids, tower floors 10+, quests |
+| dolphin (2027-01-02) | Space Calf, Cosmic Cadet, Commander Eddie (Dolphin_Calf, Dolphin_Cadet, Dolphin_Commander) | healer | lightning | bolts | Lick Wounds 1, **Sonar 25**, Purify 60 | Dolphin Egg, 50, 150 | tower floors 7+, the regatta, quests |
 | cat | Void Kitten, Orange Cat, Snow Cat (Cat_Black, Cat_Orange, Cat_White) | gatherer | none | bites | Forage 1, Keen Nose 25, Dig 60 | Kitten Egg, 1, 60 | dungeons, tower floors, quests |
 | pig | Piglet, Truffle Pig, Truffle Baron (Pig, growing) | gatherer | none | bites | Forage 1, Keen Nose 25, Dig 60 | Piglet Egg, 10, 90 | dungeons, tower floors, quests |
 | chicken | Chick, Hen, Rooster (Chick, Hen, Rooster) | gatherer | none | bites | Forage 1, Keen Nose 25, Dig 60 | Chick Egg, 1, 30 | dungeons, quests, Ravebridge |
@@ -556,6 +557,7 @@ on 45 s):
 | Wool Coat (sheep) | healer, 25 | 18 s | an ally below 60% | a shield of 150% of a heal for 8 s on the most hurt |
 | Snowball (penguin) | support, 1 | 16 s | in a fight | 80% of a hit as ice, and the target is frozen for 1.5 s |
 | Web (spider) | support, 1 | 18 s | in a fight | the target is rooted for 3 s and takes 10% more damage for 6 s |
+| Sonar (dolphin, 2027-01-02) | support, 25 | 20 s | in a fight | up to 6 enemies within 6 m take 8% more damage for 6 s |
 | HONK (goose) | damage, 1 | 14 s | in a fight | 100% of a hit, and the target deals 15% less damage for 5 s |
 
 The game already carried every one of these effects for pets (`BattlePetController.Apply`), and the website words them
@@ -577,10 +579,10 @@ always gives an egg (a play streak's) cannot give more: there the animals share 
 | Dungeons, rare and harder | spider 4, tiger 3 |
 | Dungeons, epic and legendary | lion 2 |
 | Raids | dog 5, goose 4, boar 4, eagle 3, reindeer 3, tiger 3, horse 3, lion 2 |
-| Tower chests (a tier is three floors) | cat 5, pig 4; floors 4+: panda 4, spider 4; floors 7+: horse 3; floors 10+: penguin 5, reindeer 3; floors 13+: eagle 4 |
-| Quests | all 18 (rat, chicken, dog, cat 6; goose, pig, sheep 5; boar, capybara, panda, penguin 4; spider, parrot, eagle, reindeer 3; tiger, horse, lion 2; the dragon stays the rarest at 1) |
+| Tower chests (a tier is three floors) | cat 5, pig 4; floors 4+: panda 4, spider 4; floors 7+: horse 3, dolphin 4; floors 10+: penguin 5, reindeer 3; floors 13+: eagle 4 |
+| Quests | all 19 (rat, chicken, dog, cat 6; goose, pig, sheep 5; boar, capybara, panda, penguin 4; spider, parrot, eagle, reindeer, dolphin 3; tiger, horse, lion 2; the dragon stays the rarest at 1) |
 | The pirate raid | parrot 4 (the Bomb Egg stays the usual find) |
-| The regatta | capybara 3, penguin 3, parrot 2 (the Shell Egg stays the usual find) |
+| The regatta | capybara 3, penguin 3, parrot 2, dolphin 2 (the Shell Egg stays the usual find) |
 | Ravebridge's story quests | rat 6, chicken 5, dog 4, sheep 4 (Lumbridge's rats, chickens and sheep pen; the Practice Dummy Egg stays the usual find) |
 
 **Built in phase 1**
@@ -596,6 +598,13 @@ always gives an egg (a play streak's) cannot give more: there the animals share 
   clips are skipped like " to " ones, a model with no attack clip barks or shakes when it casts (the dogs, the
   penguin), and "fly" is a way to move for a model with no run or walk. `tools/items/egg-icons.py` knows the 18 eggs'
   shells and skips a species without renders.
+
+**Eddie, the dolphin in a spacesuit** (2027-01-02, wchwexford on Discord: "Eddie the Dolphin in a spacesuit"). The
+pack's dolphin with a suit of our own that grows with it: blue and white with a fish bowl helmet, then orange with a
+jetpack, then the commander's navy and gold. `tools/pets/dolphin-suit.py` (Blender) models the parts
+(`dolphin-suit.json`) and paints the suit on the dolphin's texture by where each face sits on the body;
+`tools/pets/dolphin-prefabs.cs` (the editor) puts the three prefabs together. It floats, standing on its tail when idle,
+and "swimming" is a way to move in `PetClipPlayer`.
 
 **Phase 2, done in the editor** (2026-11-21)
 

@@ -42,7 +42,7 @@ public sealed class PetClipPlayer
         // was left out for it gets it here, where only eating as a word of its own is left out
         if (!clips.ContainsKey(Kind.Idle)) Pick(Kind.Idle, available, new[] { "idle" }, new[] { "sit", "_eat", " eat", "eating", "lie", " to ", "_to_", "happy" });
         Pick(Kind.Move, available, new[] { "run forward", "run_forward", "run", "walk forward", "walk_forward", "walk", "move", "jump_walk",
-            "fly forward", "slither", "roll forward", "forward", "fly" }, new[] { "left", "right", "back", "w root", "attack", "dash", " to ", "_to_", "idle" });
+            "fly forward", "slither", "roll forward", "forward", "fly", "swimming" }, new[] { "left", "right", "back", "w root", "attack", "dash", " to ", "_to_", "idle" });
         if (bolt) Pick(Kind.Attack, available, new[] { "projectile attack", "projectile", "fireball", "cast spell", "spell" }, new[] { "w root", "upward", "trajectory", "low" });
         if (!clips.ContainsKey(Kind.Attack))
             Pick(Kind.Attack, available, new[] { "bite", "stab", "attack_01", "attack-r1", "attack", "fireball" }, new[] { "w root", "long range", "_to_" });

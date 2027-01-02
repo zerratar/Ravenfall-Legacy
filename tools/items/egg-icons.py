@@ -51,6 +51,7 @@ EGGS = {
     "spider": ("Spider Egg", (220, 224, 214), (90, 170, 70), "bands"),
     "penguin": ("Penguin Egg", (228, 236, 244), (40, 48, 64), "bands"),
     "reindeer": ("Reindeer Egg", (140, 100, 76), (220, 50, 50), "spots"),
+    "dolphin": ("Dolphin Egg", (238, 240, 244), (240, 122, 40), "bands"),
     "cat": ("Kitten Egg", (60, 56, 64), (240, 150, 60), "stripes"),
     "pig": ("Piglet Egg", (240, 180, 180), (200, 120, 130), "spots"),
     "chicken": ("Chick Egg", (236, 214, 180), (250, 220, 90), "spots"),

@@ -119,7 +119,8 @@ public static class PetModels
             if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
             if (!any) { bounds = r.bounds; any = true; } else bounds.Encapsulate(r.bounds);
         }
-        height = any ? bounds.size.y : 1f;
+        // a model that floats (the dolphin) is as high as its top is above the ground
+        height = any ? Mathf.Max(bounds.size.y, bounds.max.y - go.transform.position.y) : 1f;
         return any ? Mathf.Max(bounds.size.y, Mathf.Max(bounds.size.x, bounds.size.z) * 0.6f) : 1f;
     }
 
